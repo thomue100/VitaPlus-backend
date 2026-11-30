@@ -1,0 +1,922 @@
+[
+  {
+    "id": "A1000",
+    "titel": "Prof. Dr. med.",
+    "vorname": "Julia",
+    "nachname": "Hoffmann",
+    "fachrichtung": "Allgemeinmedizin",
+    "strasse": "Friedrichstraße 1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "telefon": "030 100000",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": false
+  },
+  {
+    "id": "A1001",
+    "titel": "Dr. med.",
+    "vorname": "Ole",
+    "nachname": "Richter",
+    "fachrichtung": "Innere Medizin",
+    "strasse": "Hohe Straße 14",
+    "plz": "50667",
+    "ort": "Köln",
+    "telefon": "031 103791",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1002",
+    "titel": "Dr. med.",
+    "vorname": "Hanna",
+    "nachname": "Zimmermann",
+    "fachrichtung": "Kinder- und Jugendmedizin",
+    "strasse": "Ottenser Hauptstraße 27",
+    "plz": "22765",
+    "ort": "Hamburg",
+    "telefon": "032 107582",
+    "barrierefrei": true,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch",
+      "Türkisch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1003",
+    "titel": "Dr. med. dent.",
+    "vorname": "Stefan",
+    "nachname": "Neumann",
+    "fachrichtung": "Zahnmedizin",
+    "strasse": "Prenzlauer Allee 40",
+    "plz": "10405",
+    "ort": "Berlin",
+    "telefon": "033 111373",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Polnisch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1004",
+    "titel": "Dr. med.",
+    "vorname": "Sevgi",
+    "nachname": "Fischer",
+    "fachrichtung": "Augenheilkunde",
+    "strasse": "Töngesgasse 53",
+    "plz": "60311",
+    "ort": "Frankfurt am Main",
+    "telefon": "034 115164",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Arabisch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1005",
+    "titel": "Prof. Dr. med.",
+    "vorname": "Tobias",
+    "nachname": "Hartmann",
+    "fachrichtung": "Dermatologie",
+    "strasse": "Sendlinger Straße 66",
+    "plz": "80331",
+    "ort": "München",
+    "telefon": "035 118955",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch",
+      "Französisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1006",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Miriam",
+    "nachname": "Wolf",
+    "fachrichtung": "Gynäkologie",
+    "strasse": "Karl-Marx-Straße 79",
+    "plz": "12043",
+    "ort": "Berlin",
+    "telefon": "036 122746",
+    "barrierefrei": true,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": false
+  },
+  {
+    "id": "A1007",
+    "titel": "Dr. med.",
+    "vorname": "Martin",
+    "nachname": "Lange",
+    "fachrichtung": "Orthopädie",
+    "strasse": "Grimmaische Straße 92",
+    "plz": "04109",
+    "ort": "Leipzig",
+    "telefon": "037 126537",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1008",
+    "titel": "Dr. med.",
+    "vorname": "Leyla",
+    "nachname": "Vogel",
+    "fachrichtung": "HNO-Heilkunde",
+    "strasse": "Leopoldstraße 105",
+    "plz": "80801",
+    "ort": "München",
+    "telefon": "038 130328",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Türkisch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1009",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Andreas",
+    "nachname": "Kowalski",
+    "fachrichtung": "Psychotherapie",
+    "strasse": "Mönckebergstraße 118",
+    "plz": "20095",
+    "ort": "Hamburg",
+    "telefon": "039 134119",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Polnisch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1010",
+    "titel": "Prof. Dr. med.",
+    "vorname": "Ines",
+    "nachname": "Schulz",
+    "fachrichtung": "Kardiologie",
+    "strasse": "Friedrichstraße 131",
+    "plz": "10117",
+    "ort": "Berlin",
+    "telefon": "040 137910",
+    "barrierefrei": false,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch",
+      "Arabisch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1011",
+    "titel": "Dr. med.",
+    "vorname": "Frank",
+    "nachname": "Krüger",
+    "fachrichtung": "Urologie",
+    "strasse": "Hohe Straße 4",
+    "plz": "50667",
+    "ort": "Köln",
+    "telefon": "041 141701",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch",
+      "Französisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1012",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Katrin",
+    "nachname": "Arslan",
+    "fachrichtung": "Allgemeinmedizin",
+    "strasse": "Ottenser Hauptstraße 17",
+    "plz": "22765",
+    "ort": "Hamburg",
+    "telefon": "042 145492",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": false
+  },
+  {
+    "id": "A1013",
+    "titel": "Dr. med.",
+    "vorname": "Piotr",
+    "nachname": "Braun",
+    "fachrichtung": "Innere Medizin",
+    "strasse": "Prenzlauer Allee 30",
+    "plz": "10405",
+    "ort": "Berlin",
+    "telefon": "043 149283",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1014",
+    "titel": "Dr. med.",
+    "vorname": "Julia",
+    "nachname": "Özdemir",
+    "fachrichtung": "Kinder- und Jugendmedizin",
+    "strasse": "Töngesgasse 43",
+    "plz": "60311",
+    "ort": "Frankfurt am Main",
+    "telefon": "044 153074",
+    "barrierefrei": true,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch",
+      "Türkisch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1015",
+    "titel": "Dr. med. dent.",
+    "vorname": "Ole",
+    "nachname": "Hoffmann",
+    "fachrichtung": "Zahnmedizin",
+    "strasse": "Sendlinger Straße 56",
+    "plz": "80331",
+    "ort": "München",
+    "telefon": "045 156865",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Polnisch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1016",
+    "titel": "Dr. med.",
+    "vorname": "Hanna",
+    "nachname": "Richter",
+    "fachrichtung": "Augenheilkunde",
+    "strasse": "Karl-Marx-Straße 69",
+    "plz": "12043",
+    "ort": "Berlin",
+    "telefon": "046 160656",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Arabisch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1017",
+    "titel": "Dr. med.",
+    "vorname": "Stefan",
+    "nachname": "Zimmermann",
+    "fachrichtung": "Dermatologie",
+    "strasse": "Grimmaische Straße 82",
+    "plz": "04109",
+    "ort": "Leipzig",
+    "telefon": "047 164447",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch",
+      "Französisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1018",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Sevgi",
+    "nachname": "Neumann",
+    "fachrichtung": "Gynäkologie",
+    "strasse": "Leopoldstraße 95",
+    "plz": "80801",
+    "ort": "München",
+    "telefon": "048 168238",
+    "barrierefrei": true,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": false
+  },
+  {
+    "id": "A1019",
+    "titel": "Dr. med.",
+    "vorname": "Tobias",
+    "nachname": "Fischer",
+    "fachrichtung": "Orthopädie",
+    "strasse": "Mönckebergstraße 108",
+    "plz": "20095",
+    "ort": "Hamburg",
+    "telefon": "049 172029",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1020",
+    "titel": "Prof. Dr. med.",
+    "vorname": "Miriam",
+    "nachname": "Hartmann",
+    "fachrichtung": "HNO-Heilkunde",
+    "strasse": "Friedrichstraße 121",
+    "plz": "10117",
+    "ort": "Berlin",
+    "telefon": "050 175820",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Türkisch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1021",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Martin",
+    "nachname": "Wolf",
+    "fachrichtung": "Psychotherapie",
+    "strasse": "Hohe Straße 134",
+    "plz": "50667",
+    "ort": "Köln",
+    "telefon": "051 179611",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Polnisch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1022",
+    "titel": "Dr. med.",
+    "vorname": "Leyla",
+    "nachname": "Lange",
+    "fachrichtung": "Kardiologie",
+    "strasse": "Ottenser Hauptstraße 7",
+    "plz": "22765",
+    "ort": "Hamburg",
+    "telefon": "052 183402",
+    "barrierefrei": false,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch",
+      "Arabisch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1023",
+    "titel": "Dr. med.",
+    "vorname": "Andreas",
+    "nachname": "Vogel",
+    "fachrichtung": "Urologie",
+    "strasse": "Prenzlauer Allee 20",
+    "plz": "10405",
+    "ort": "Berlin",
+    "telefon": "053 187193",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch",
+      "Französisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1024",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Ines",
+    "nachname": "Kowalski",
+    "fachrichtung": "Allgemeinmedizin",
+    "strasse": "Töngesgasse 33",
+    "plz": "60311",
+    "ort": "Frankfurt am Main",
+    "telefon": "054 190984",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": false
+  },
+  {
+    "id": "A1025",
+    "titel": "Prof. Dr. med.",
+    "vorname": "Frank",
+    "nachname": "Schulz",
+    "fachrichtung": "Innere Medizin",
+    "strasse": "Sendlinger Straße 46",
+    "plz": "80331",
+    "ort": "München",
+    "telefon": "055 194775",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1026",
+    "titel": "Dr. med.",
+    "vorname": "Katrin",
+    "nachname": "Krüger",
+    "fachrichtung": "Kinder- und Jugendmedizin",
+    "strasse": "Karl-Marx-Straße 59",
+    "plz": "12043",
+    "ort": "Berlin",
+    "telefon": "056 198566",
+    "barrierefrei": true,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch",
+      "Türkisch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1027",
+    "titel": "Dr. med. dent.",
+    "vorname": "Piotr",
+    "nachname": "Arslan",
+    "fachrichtung": "Zahnmedizin",
+    "strasse": "Grimmaische Straße 72",
+    "plz": "04109",
+    "ort": "Leipzig",
+    "telefon": "057 202357",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Polnisch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1028",
+    "titel": "Dr. med.",
+    "vorname": "Julia",
+    "nachname": "Braun",
+    "fachrichtung": "Augenheilkunde",
+    "strasse": "Leopoldstraße 85",
+    "plz": "80801",
+    "ort": "München",
+    "telefon": "058 206148",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Arabisch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1029",
+    "titel": "Dr. med.",
+    "vorname": "Ole",
+    "nachname": "Özdemir",
+    "fachrichtung": "Dermatologie",
+    "strasse": "Mönckebergstraße 98",
+    "plz": "20095",
+    "ort": "Hamburg",
+    "telefon": "059 209939",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch",
+      "Französisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1030",
+    "titel": "Prof. Dr. med.",
+    "vorname": "Hanna",
+    "nachname": "Hoffmann",
+    "fachrichtung": "Gynäkologie",
+    "strasse": "Friedrichstraße 111",
+    "plz": "10117",
+    "ort": "Berlin",
+    "telefon": "060 213730",
+    "barrierefrei": true,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": false
+  },
+  {
+    "id": "A1031",
+    "titel": "Dr. med.",
+    "vorname": "Stefan",
+    "nachname": "Richter",
+    "fachrichtung": "Orthopädie",
+    "strasse": "Hohe Straße 124",
+    "plz": "50667",
+    "ort": "Köln",
+    "telefon": "061 217521",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1032",
+    "titel": "Dr. med.",
+    "vorname": "Sevgi",
+    "nachname": "Zimmermann",
+    "fachrichtung": "HNO-Heilkunde",
+    "strasse": "Ottenser Hauptstraße 137",
+    "plz": "22765",
+    "ort": "Hamburg",
+    "telefon": "062 221312",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Türkisch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1033",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Tobias",
+    "nachname": "Neumann",
+    "fachrichtung": "Psychotherapie",
+    "strasse": "Prenzlauer Allee 10",
+    "plz": "10405",
+    "ort": "Berlin",
+    "telefon": "063 225103",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Polnisch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1034",
+    "titel": "Dr. med.",
+    "vorname": "Miriam",
+    "nachname": "Fischer",
+    "fachrichtung": "Kardiologie",
+    "strasse": "Töngesgasse 23",
+    "plz": "60311",
+    "ort": "Frankfurt am Main",
+    "telefon": "064 228894",
+    "barrierefrei": false,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch",
+      "Arabisch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1035",
+    "titel": "Prof. Dr. med.",
+    "vorname": "Martin",
+    "nachname": "Hartmann",
+    "fachrichtung": "Urologie",
+    "strasse": "Sendlinger Straße 36",
+    "plz": "80331",
+    "ort": "München",
+    "telefon": "065 232685",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch",
+      "Französisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1036",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Leyla",
+    "nachname": "Wolf",
+    "fachrichtung": "Allgemeinmedizin",
+    "strasse": "Karl-Marx-Straße 49",
+    "plz": "12043",
+    "ort": "Berlin",
+    "telefon": "066 236476",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": false
+  },
+  {
+    "id": "A1037",
+    "titel": "Dr. med.",
+    "vorname": "Andreas",
+    "nachname": "Lange",
+    "fachrichtung": "Innere Medizin",
+    "strasse": "Grimmaische Straße 62",
+    "plz": "04109",
+    "ort": "Leipzig",
+    "telefon": "067 240267",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1038",
+    "titel": "Dr. med.",
+    "vorname": "Ines",
+    "nachname": "Vogel",
+    "fachrichtung": "Kinder- und Jugendmedizin",
+    "strasse": "Leopoldstraße 75",
+    "plz": "80801",
+    "ort": "München",
+    "telefon": "068 244058",
+    "barrierefrei": true,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch",
+      "Türkisch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1039",
+    "titel": "Dr. med. dent.",
+    "vorname": "Frank",
+    "nachname": "Kowalski",
+    "fachrichtung": "Zahnmedizin",
+    "strasse": "Mönckebergstraße 88",
+    "plz": "20095",
+    "ort": "Hamburg",
+    "telefon": "069 247849",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Polnisch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1040",
+    "titel": "Prof. Dr. med.",
+    "vorname": "Katrin",
+    "nachname": "Schulz",
+    "fachrichtung": "Augenheilkunde",
+    "strasse": "Friedrichstraße 101",
+    "plz": "10117",
+    "ort": "Berlin",
+    "telefon": "070 251640",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Arabisch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1041",
+    "titel": "Dr. med.",
+    "vorname": "Piotr",
+    "nachname": "Krüger",
+    "fachrichtung": "Dermatologie",
+    "strasse": "Hohe Straße 114",
+    "plz": "50667",
+    "ort": "Köln",
+    "telefon": "071 255431",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch",
+      "Französisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1042",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Julia",
+    "nachname": "Arslan",
+    "fachrichtung": "Gynäkologie",
+    "strasse": "Ottenser Hauptstraße 127",
+    "plz": "22765",
+    "ort": "Hamburg",
+    "telefon": "072 259222",
+    "barrierefrei": true,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": false
+  },
+  {
+    "id": "A1043",
+    "titel": "Dr. med.",
+    "vorname": "Ole",
+    "nachname": "Braun",
+    "fachrichtung": "Orthopädie",
+    "strasse": "Prenzlauer Allee 140",
+    "plz": "10405",
+    "ort": "Berlin",
+    "telefon": "073 263013",
+    "barrierefrei": false,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1044",
+    "titel": "Dr. med.",
+    "vorname": "Hanna",
+    "nachname": "Özdemir",
+    "fachrichtung": "HNO-Heilkunde",
+    "strasse": "Töngesgasse 13",
+    "plz": "60311",
+    "ort": "Frankfurt am Main",
+    "telefon": "074 266804",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Türkisch"
+    ],
+    "sprechzeiten": "Mo–Fr 08:00–12:00, Di + Do 15:00–18:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1045",
+    "titel": "Dipl.-Psych.",
+    "vorname": "Stefan",
+    "nachname": "Hoffmann",
+    "fachrichtung": "Psychotherapie",
+    "strasse": "Sendlinger Straße 26",
+    "plz": "80331",
+    "ort": "München",
+    "telefon": "075 270595",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Polnisch",
+      "Englisch"
+    ],
+    "sprechzeiten": "Mo, Di, Do 08:00–18:00, Mi + Fr 08:00–13:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1046",
+    "titel": "Dr. med.",
+    "vorname": "Sevgi",
+    "nachname": "Richter",
+    "fachrichtung": "Kardiologie",
+    "strasse": "Karl-Marx-Straße 39",
+    "plz": "12043",
+    "ort": "Berlin",
+    "telefon": "076 274386",
+    "barrierefrei": false,
+    "onlineTermin": false,
+    "sprachen": [
+      "Deutsch",
+      "Arabisch"
+    ],
+    "sprechzeiten": "Mo–Do 07:30–16:00, Fr 07:30–12:00",
+    "neuePatienten": true
+  },
+  {
+    "id": "A1047",
+    "titel": "Dr. med.",
+    "vorname": "Tobias",
+    "nachname": "Zimmermann",
+    "fachrichtung": "Urologie",
+    "strasse": "Grimmaische Straße 52",
+    "plz": "04109",
+    "ort": "Leipzig",
+    "telefon": "077 278177",
+    "barrierefrei": true,
+    "onlineTermin": true,
+    "sprachen": [
+      "Deutsch",
+      "Englisch",
+      "Französisch"
+    ],
+    "sprechzeiten": "Nach Vereinbarung",
+    "neuePatienten": true
+  }
+]

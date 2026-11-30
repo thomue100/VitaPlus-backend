@@ -78,4 +78,84 @@ public class Bestaende {
         double genutzt = akte.path("verhinderungKurzzeitGenutzt").path(jahr).asDouble(0);
         return r2(Math.max(0, Fachwerte.GEMEINSAMER_JAHRESBETRAG - genutzt));
     }
+
+    /** Entlastungsbetrag im Überblick: Anspruch, genutzt, Übertrag und verfügbar. */
+    public static java.util.Map<String, Object> entlastung(JsonNode akte, LocalDate stichtag) {
+        int jahr = stichtag.getYear();
+        LocalDate seit = Datum.parse(akte.path("seit").asString());
+        int startMonat = seit.getYear() == jahr ? seit.getMonthValue() - 1 : 0;
+        int monate = Math.max(0, stichtag.getMonthValue() - 1 - startMonat + 1);
+        double anspruch = monate * Fachwerte.ENTLASTUNGSBETRAG_MONAT;
+        double genutzt = genutztIm(akte, String.valueOf(jahr));
+        double uebertrag = 0;
+        if (stichtag.getMonthValue() - 1 < 6 && seit.getYear() < jahr) {
+            int vorjahrStart = seit.getYear() == jahr - 1 ? seit.getMonthValue() - 1 : 0;
+            uebertrag = Math.max(0, (12 - vorjahrStart) * Fachwerte.ENTLASTUNGSBETRAG_MONAT - genutztIm(akte, String.valueOf(jahr - 1)));
+        }
+        var m = new java.util.LinkedHashMap<String, Object>();
+        m.put("anspruch", anspruch);
+        m.put("genutzt", r2(genutzt));
+        m.put("uebertrag", r2(uebertrag));
+        m.put("verfuegbar", r2(Math.max(0, anspruch + uebertrag - genutzt)));
+        return m;
+    }
+
+    public static java.util.Map<String, Object> gemeinsamesBudget(JsonNode akte, String jahr) {
+        double genutzt = akte.path("verhinderungKurzzeitGenutzt").path(jahr).asDouble(0);
+        var m = new java.util.LinkedHashMap<String, Object>();
+        m.put("gesamt", Fachwerte.GEMEINSAMER_JAHRESBETRAG);
+        m.put("genutzt", genutzt);
+        m.put("rest", r2(Math.max(0, Fachwerte.GEMEINSAMER_JAHRESBETRAG - genutzt)));
+        return m;
+    }
+
+    public List<JsonNode> buchungen(String benutzerId) {
+        return lesen("beitragsbuchung", benutzerId);
+    }
+
+    /** Beitragskonto: Soll, Zahlungen, offen, überfällig, Mahnstufe und Säumniszuschlag – wie {@code kontostand()} der Simulation. */
+    public java.util.Map<String, Object> kontostand(String benutzerId, LocalDate heute) {
+        List<JsonNode> b = lesen("beitragsbuchung", benutzerId);
+        double soll = 0, zahlungen = 0;
+        for (JsonNode x : b) {
+            String art = x.path("art").asString();
+            if (List.of("SOLL", "SAEUMNISZUSCHLAG", "MAHNGEBUEHR").contains(art)) soll += x.path("betrag").asDouble();
+            if ("ZAHLUNG".equals(art) || "RATE".equals(art)) zahlungen += x.path("betrag").asDouble();
+        }
+        double offen = r2(soll - zahlungen);
+        double rest = zahlungen, ueberfaellig = 0, zuschlag = 0;
+        String aelteste = null;
+        List<JsonNode> sollbuchungen = b.stream().filter(x -> "SOLL".equals(x.path("art").asString()))
+                .sorted(java.util.Comparator.comparing((JsonNode x) -> x.path("faellig").asString(x.path("datum").asString()))).toList();
+        for (JsonNode x : sollbuchungen) {
+            double betrag = x.path("betrag").asDouble();
+            if (rest >= betrag - 0.001) {
+                rest -= betrag;
+                continue;
+            }
+            String faellig = x.hasNonNull("faellig") && !x.path("faellig").asString().isEmpty() ? x.path("faellig").asString() : x.path("datum").asString();
+            if (Datum.parse(faellig).isBefore(heute)) {
+                ueberfaellig += betrag - Math.max(rest, 0);
+                if (aelteste == null) aelteste = faellig;
+                long monate = (long) Math.ceil(Datum.tageZwischen(Datum.parse(faellig), heute) / 30.0);
+                zuschlag += Math.floor((betrag - Math.max(rest, 0)) / 50) * 50 * Fachwerte.SAEUMNISZUSCHLAG_PROZENT / 100 * monate;
+            }
+            rest = 0;
+        }
+        long tage = aelteste == null ? 0 : Datum.tageZwischen(Datum.parse(aelteste), heute);
+        int mahnstufe = ueberfaellig <= 0 ? 0 : tage > 60 ? 3 : tage > 30 ? 2 : 1;
+        var m = new java.util.LinkedHashMap<String, Object>();
+        m.put("soll", r2(soll));
+        m.put("gezahlt", r2(zahlungen));
+        m.put("offen", Math.max(0, offen));
+        m.put("ueberfaellig", r2(ueberfaellig));
+        m.put("mahnstufe", mahnstufe);
+        if (aelteste != null) m.put("aeltesteFaelligkeit", aelteste);
+        m.put("saeumniszuschlagVorschau", r2(zuschlag));
+        return m;
+    }
+
+    public List<JsonNode> zuzahlungen(String benutzerId) {
+        return lesen("zuzahlung", benutzerId);
+    }
 }

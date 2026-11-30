@@ -35,6 +35,18 @@ const startdaten = {
   dokumente: store.dokumente,
   benachrichtigungen: store.benachrichtigungen,
   karten: store.karten,
+  einwilligungen: store.einwilligungen,
+  aenderungshistorie: store.aenderungshistorie,
+  protokoll: store.protokoll,
+  leistungsdaten: store.leistungsdaten,
+  arbeitgebermeldungen: store.arbeitgebermeldungen,
+  krankengeldZahlungen: store.krankengeldZahlungen,
+  bonus: store.bonus,
+  termine: store.termine,
+  kursbuchungen: store.kursbuchungen,
+  gesundheitsziele: store.gesundheitsziele,
+  challengeTeilnahmen: store.challengeTeilnahmen,
+  arztFavoriten: store.arztFavoriten,
 };
 writeFileSync(ziel, JSON.stringify(startdaten, null, 2) + '\n');
 console.log(`${ziel}: ${startdaten.benutzer.length} Benutzer, ${startdaten.familie.length} Familienmitglieder, ${startdaten.vorgaenge.length} Vorgänge, ${startdaten.nachrichten.length} Nachrichten`);

@@ -190,6 +190,16 @@ public class Verarbeitung {
                 repo.speichern(v);
             }
         }
+        // Bonusmaßnahmen mit Nachweis werden nach zwei Tagen bestätigt, vergangene Termine gelten als durchgeführt
+        String vorZweiTagen = zeit.lokal(zeit.jetzt().toEpochMilli() - 2L * 86400 * 1000);
+        jdbc.sql("""
+                        update bonusmassnahme set daten = jsonb_set(daten, '{status}', '"BESTAETIGT"')
+                        where daten ->> 'status' = 'ERFASST' and daten ->> 'eingereichtAm' <= ?""")
+                .param(vorZweiTagen).update();
+        jdbc.sql("""
+                        update termin set daten = jsonb_set(daten, '{status}', '"DURCHGEFUEHRT"')
+                        where daten ->> 'status' = 'GEBUCHT' and daten ->> 'datum' < ?""")
+                .param(zeit.heute().toString()).update();
         jdbc.sql("""
                         update gesundheitskarte set daten = jsonb_set(daten, '{status}', '"ABGELAUFEN"')
                         where daten ->> 'status' = 'AKTIV' and daten ->> 'gueltigBis' < ?""")

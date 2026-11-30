@@ -36,7 +36,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -83,13 +83,20 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "vorgaenge", "benachrichtigungen");
+    private static final List<String> BEREICHE = List.of("benutzer", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit");
 
     private void bereichLaden(JsonNode s, String bereich) {
         switch (bereich) {
             case "benutzer" -> benutzerLaden(s);
             case "vorgaenge" -> vorgaengeLaden(s);
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
+            case "konto" -> kontoLaden(s);
+            case "gesundheit" -> gesundheitLaden(s);
+            case "versicherung" -> {
+                dokumenteLaden(s, "leistungsdaten", "leistungsdatum");
+                dokumenteLaden(s, "arbeitgebermeldungen", "arbeitgebermeldung");
+                dokumenteLaden(s, "krankengeldZahlungen", "krankengeldzahlung");
+            }
             default -> throw new IllegalArgumentException(bereich);
         }
         jdbc.sql("insert into startdaten_bereich (bereich) values (?) on conflict do nothing").param(bereich).update();
@@ -142,6 +149,48 @@ public class StartdatenLader implements ApplicationRunner {
         dokumenteLaden(s, "beitragskonto", "beitragsbuchung");
         dokumenteLaden(s, "zuzahlungen", "zuzahlung");
         dokumenteLaden(s, "dokumente", "dokument");
+    }
+
+    /** Einwilligungen, Änderungshistorie und Sicherheitsprotokoll. */
+    private void kontoLaden(JsonNode s) {
+        for (JsonNode e : s.path("einwilligungen")) {
+            jdbc.sql("insert into einwilligung (id, benutzer_id, code, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(e.path("id").asString(), e.path("benutzerId").asString(), e.path("code").asString(), json.writeValueAsString(e)).update();
+        }
+        for (JsonNode h : s.path("aenderungshistorie")) {
+            jdbc.sql("insert into aenderungshistorie (id, benutzer_id, zeitpunkt, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(h.path("id").asString(), h.path("benutzerId").asString(), h.path("zeitpunkt").asString(), json.writeValueAsString(h)).update();
+        }
+        for (JsonNode p : s.path("protokoll")) {
+            jdbc.sql("""
+                            insert into protokolleintrag (id, benutzer_id, akteur_id, zeitpunkt, ereignis, details, geraet, stufe)
+                            values (?, ?, ?, ?, ?, ?, ?, ?) on conflict do nothing""")
+                    .params(p.path("id").asString(), p.hasNonNull("benutzerId") ? p.path("benutzerId").asString() : null,
+                            p.hasNonNull("akteurId") ? p.path("akteurId").asString() : null, p.path("zeitpunkt").asString(), p.path("ereignis").asString(),
+                            p.path("details").asString(""), p.hasNonNull("geraet") ? p.path("geraet").asString() : null, p.path("stufe").asString("INFO"))
+                    .update();
+        }
+    }
+
+    /** Bonusprogramm, Termine, Kurse, Ziele, Challenges und Arzt-Favoriten. */
+    private void gesundheitLaden(JsonNode s) {
+        dokumenteLaden(s, "bonus", "bonusmassnahme");
+        dokumenteLaden(s, "termine", "termin");
+        dokumenteLaden(s, "gesundheitsziele", "gesundheitsziel");
+        for (JsonNode k : s.path("kursbuchungen")) {
+            jdbc.sql("insert into kursbuchung (id, benutzer_id, kurs_id, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(k.path("id").asString(), k.path("benutzerId").asString(), k.path("kursId").asString(), json.writeValueAsString(k)).update();
+        }
+        for (JsonNode c : s.path("challengeTeilnahmen")) {
+            jdbc.sql("insert into challengeteilnahme (benutzer_id, challenge_id, daten) values (?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(c.path("benutzerId").asString(), c.path("challengeId").asString(), json.writeValueAsString(c)).update();
+        }
+        for (var e : s.path("arztFavoriten").properties()) {
+            int i = 0;
+            for (JsonNode a : e.getValue()) {
+                jdbc.sql("insert into arztfavorit (benutzer_id, arzt_id, position) values (?, ?, ?) on conflict do nothing").params(e.getKey(), a.asString(), i++).update();
+            }
+        }
     }
 
     /** Glocke und Gesundheitskarten. */

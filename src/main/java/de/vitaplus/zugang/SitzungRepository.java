@@ -66,6 +66,17 @@ public class SitzungRepository {
         jdbc.sql("delete from sitzung where token = ?").param(token).update();
     }
 
+    /** Gültige, endgültige Sitzungen einer Person (für „Angemeldete Geräte“). */
+    public java.util.List<Sitzung> fuer(String benutzerId) {
+        return jdbc.sql("select * from sitzung where benutzer_id = ? and not vorlaeufig and ablauf > ? order by erstellt")
+                .params(benutzerId, Timestamp.from(zeit.jetzt())).query(this::zeile).list();
+    }
+
+    /** Alle Sitzungen einer Person beenden, außer der angegebenen. */
+    public void alleEntfernenFuerAusser(String benutzerId, String ausser) {
+        jdbc.sql("delete from sitzung where benutzer_id = ? and token <> ?").params(benutzerId, ausser == null ? "" : ausser).update();
+    }
+
     public void alleEntfernenFuer(String benutzerId) {
         jdbc.sql("delete from sitzung where benutzer_id = ?").param(benutzerId).update();
     }

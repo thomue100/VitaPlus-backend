@@ -138,6 +138,7 @@ class VorgaengeTest extends TestBasis {
         JsonNode budget = get("/api/erstattung/budget?leistung=REISEIMPF&jahr=" + LocalDate.now().getYear(), anna).body();
         assertThat(budget.path("bereitsErstattet").asDouble()).isEqualTo(40);
         assertThat(budget.path("jahresMax").asInt()).isEqualTo(250);
+        assertThat(budget.has("maxAnzahl") && budget.get("maxAnzahl").isNull()).isTrue();
         assertThat(get("/api/erstattung/personen", anna).body().size()).isEqualTo(3);
     }
 

@@ -2463,5 +2463,832 @@
       "status": "AKTIV",
       "fotoVorhanden": true
     }
-  ]
+  ],
+  "einwilligungen": [
+    {
+      "id": "ew1",
+      "benutzerId": "u1",
+      "code": "BONUS_DATEN",
+      "erteilt": true,
+      "zeitpunkt": "2019-01-01T10:00:00",
+      "historie": [
+        {
+          "zeitpunkt": "2019-01-01T10:00:00",
+          "erteilt": true,
+          "kanal": "Papier"
+        }
+      ]
+    },
+    {
+      "id": "ew2",
+      "benutzerId": "u1",
+      "code": "WERBUNG_EMAIL",
+      "erteilt": true,
+      "zeitpunkt": "2023-05-04T19:22:00",
+      "historie": [
+        {
+          "zeitpunkt": "2023-05-04T19:22:00",
+          "erteilt": true,
+          "kanal": "Online"
+        }
+      ]
+    },
+    {
+      "id": "ew3",
+      "benutzerId": "u1",
+      "code": "PERSONALISIERTE_INFOS",
+      "erteilt": false,
+      "zeitpunkt": "2025-02-11T08:00:00",
+      "historie": [
+        {
+          "zeitpunkt": "2024-01-15T12:00:00",
+          "erteilt": true,
+          "kanal": "Online"
+        },
+        {
+          "zeitpunkt": "2025-02-11T08:00:00",
+          "erteilt": false,
+          "kanal": "Online"
+        }
+      ]
+    },
+    {
+      "id": "ew4",
+      "benutzerId": "u2",
+      "code": "BONUS_DATEN",
+      "erteilt": true,
+      "zeitpunkt": "2024-03-01T15:00:00",
+      "historie": [
+        {
+          "zeitpunkt": "2024-03-01T15:00:00",
+          "erteilt": true,
+          "kanal": "App"
+        }
+      ]
+    },
+    {
+      "id": "ew5",
+      "benutzerId": "u3",
+      "code": "BONUS_DATEN",
+      "erteilt": true,
+      "zeitpunkt": "2016-01-01T09:00:00",
+      "historie": [
+        {
+          "zeitpunkt": "2016-01-01T09:00:00",
+          "erteilt": true,
+          "kanal": "Papier"
+        }
+      ]
+    }
+  ],
+  "aenderungshistorie": [
+    {
+      "id": "ah1",
+      "benutzerId": "u1",
+      "zeitpunkt": "2024-06-02T11:20:00",
+      "bereich": "Adresse",
+      "alt": "Schönhauser Allee 80, 10439 Berlin",
+      "neu": "Lindenallee 12a, 10405 Berlin",
+      "von": "Anna Schmidt"
+    },
+    {
+      "id": "ah2",
+      "benutzerId": "u1",
+      "zeitpunkt": "2025-01-10T08:15:00",
+      "bereich": "Mobilnummer",
+      "alt": "0171 1111111",
+      "neu": "0171 2345678",
+      "von": "Anna Schmidt"
+    }
+  ],
+  "protokoll": [
+    {
+      "id": "pr1",
+      "benutzerId": "u1",
+      "akteurId": "u1",
+      "zeitpunkt": "2026-11-20T18:42:00",
+      "ereignis": "ANMELDUNG",
+      "details": "Erfolgreiche Anmeldung",
+      "geraet": "Firefox auf Windows",
+      "stufe": "INFO"
+    },
+    {
+      "id": "pr2",
+      "benutzerId": "u1",
+      "akteurId": "s1",
+      "zeitpunkt": "2026-11-19T09:00:00",
+      "ereignis": "DATENZUGRIFF",
+      "details": "Vorgang VP-2026-001187 durch Sachbearbeitung geöffnet",
+      "stufe": "INFO"
+    },
+    {
+      "id": "pr3",
+      "benutzerId": "u4",
+      "zeitpunkt": "2026-11-25T22:13:00",
+      "ereignis": "ANMELDUNG_FEHLGESCHLAGEN",
+      "details": "Falsches Passwort (Versuch 3)",
+      "geraet": "Chrome auf Android",
+      "stufe": "WARNUNG"
+    },
+    {
+      "id": "pr4",
+      "benutzerId": "u4",
+      "zeitpunkt": "2026-11-25T22:13:00",
+      "ereignis": "KONTO_GESPERRT",
+      "details": "Automatische Sperre nach 3 Fehlversuchen",
+      "geraet": "Chrome auf Android",
+      "stufe": "KRITISCH"
+    }
+  ],
+  "leistungsdaten": [
+    {
+      "id": "ld1",
+      "benutzerId": "u1",
+      "person": "Anna Schmidt",
+      "quartal": "1/2025",
+      "datum": "2025-01-05",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Julia Hoffmann (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 38
+    },
+    {
+      "id": "ld2",
+      "benutzerId": "u1",
+      "person": "Anna Schmidt",
+      "quartal": "2/2025",
+      "datum": "2025-05-08",
+      "bereich": "ZAHNAERZTLICH",
+      "leistungserbringer": "Dr. med. dent. Ines Lange (Zahnmedizin)",
+      "beschreibung": "Kontrolluntersuchung, Zahnstein entfernen",
+      "betrag": 55
+    },
+    {
+      "id": "ld3",
+      "benutzerId": "u1",
+      "person": "Anna Schmidt",
+      "quartal": "4/2025",
+      "datum": "2025-10-14",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Julia Hoffmann (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 89
+    },
+    {
+      "id": "ld4",
+      "benutzerId": "u1",
+      "person": "Anna Schmidt",
+      "quartal": "1/2026",
+      "datum": "2026-02-17",
+      "bereich": "ZAHNAERZTLICH",
+      "leistungserbringer": "Dr. med. dent. Ines Lange (Zahnmedizin)",
+      "beschreibung": "Kontrolluntersuchung, Zahnstein entfernen",
+      "betrag": 46
+    },
+    {
+      "id": "ld5",
+      "benutzerId": "u1",
+      "person": "Anna Schmidt",
+      "quartal": "3/2026",
+      "datum": "2026-07-23",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Julia Hoffmann (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 80
+    },
+    {
+      "id": "ld6",
+      "benutzerId": "u1",
+      "person": "Lena Schmidt",
+      "quartal": "1/2025",
+      "datum": "2025-01-05",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Katrin Zimmermann (Kinder- und Jugendmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 49
+    },
+    {
+      "id": "ld7",
+      "benutzerId": "u1",
+      "person": "Lena Schmidt",
+      "quartal": "3/2025",
+      "datum": "2025-09-11",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Katrin Zimmermann (Kinder- und Jugendmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 83
+    },
+    {
+      "id": "ld8",
+      "benutzerId": "u1",
+      "person": "Lena Schmidt",
+      "quartal": "4/2025",
+      "datum": "2025-10-14",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Katrin Zimmermann (Kinder- und Jugendmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 40
+    },
+    {
+      "id": "ld9",
+      "benutzerId": "u1",
+      "person": "Lena Schmidt",
+      "quartal": "2/2026",
+      "datum": "2026-06-20",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Katrin Zimmermann (Kinder- und Jugendmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 74
+    },
+    {
+      "id": "ld10",
+      "benutzerId": "u1",
+      "person": "Lena Schmidt",
+      "quartal": "3/2026",
+      "datum": "2026-07-23",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Katrin Zimmermann (Kinder- und Jugendmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 91
+    },
+    {
+      "id": "ld11",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "1/2025",
+      "datum": "2025-01-05",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Ole Neumann (Augenheilkunde)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 60
+    },
+    {
+      "id": "ld12",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "1/2025",
+      "datum": "2025-01-08",
+      "bereich": "ARZNEIMITTEL",
+      "leistungserbringer": "Löwen-Apotheke",
+      "beschreibung": "Metoprolol 47,5 mg, 100 St.; Ramipril 5 mg, 98 St.",
+      "betrag": 64.18
+    },
+    {
+      "id": "ld13",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "2/2025",
+      "datum": "2025-05-08",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Prof. Dr. med. Stefan Krüger (Kardiologie)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 77
+    },
+    {
+      "id": "ld14",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "2/2025",
+      "datum": "2025-05-10",
+      "bereich": "ARZNEIMITTEL",
+      "leistungserbringer": "Löwen-Apotheke",
+      "beschreibung": "Metoprolol 47,5 mg, 100 St.; Ramipril 5 mg, 98 St.",
+      "betrag": 64.18
+    },
+    {
+      "id": "ld15",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "3/2025",
+      "datum": "2025-09-11",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Hanna Richter (Innere Medizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 94
+    },
+    {
+      "id": "ld16",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "3/2025",
+      "datum": "2025-09-12",
+      "bereich": "ARZNEIMITTEL",
+      "leistungserbringer": "Löwen-Apotheke",
+      "beschreibung": "Metoprolol 47,5 mg, 100 St.; Ramipril 5 mg, 98 St.",
+      "betrag": 64.18
+    },
+    {
+      "id": "ld17",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "4/2025",
+      "datum": "2025-10-14",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Ole Neumann (Augenheilkunde)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 51
+    },
+    {
+      "id": "ld18",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "4/2025",
+      "datum": "2025-10-14",
+      "bereich": "ARZNEIMITTEL",
+      "leistungserbringer": "Löwen-Apotheke",
+      "beschreibung": "Metoprolol 47,5 mg, 100 St.; Ramipril 5 mg, 98 St.",
+      "betrag": 64.18
+    },
+    {
+      "id": "ld19",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "1/2026",
+      "datum": "2026-02-17",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Prof. Dr. med. Stefan Krüger (Kardiologie)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 68
+    },
+    {
+      "id": "ld20",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "1/2026",
+      "datum": "2026-02-16",
+      "bereich": "ARZNEIMITTEL",
+      "leistungserbringer": "Löwen-Apotheke",
+      "beschreibung": "Metoprolol 47,5 mg, 100 St.; Ramipril 5 mg, 98 St.",
+      "betrag": 64.18
+    },
+    {
+      "id": "ld21",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "2/2026",
+      "datum": "2026-06-20",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Hanna Richter (Innere Medizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 85
+    },
+    {
+      "id": "ld22",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "2/2026",
+      "datum": "2026-06-18",
+      "bereich": "ARZNEIMITTEL",
+      "leistungserbringer": "Löwen-Apotheke",
+      "beschreibung": "Metoprolol 47,5 mg, 100 St.; Ramipril 5 mg, 98 St.",
+      "betrag": 64.18
+    },
+    {
+      "id": "ld23",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "3/2026",
+      "datum": "2026-07-23",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Ole Neumann (Augenheilkunde)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 42
+    },
+    {
+      "id": "ld24",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "3/2026",
+      "datum": "2026-07-20",
+      "bereich": "ARZNEIMITTEL",
+      "leistungserbringer": "Löwen-Apotheke",
+      "beschreibung": "Metoprolol 47,5 mg, 100 St.; Ramipril 5 mg, 98 St.",
+      "betrag": 64.18
+    },
+    {
+      "id": "ld25",
+      "benutzerId": "u2",
+      "person": "Max Mustermann",
+      "quartal": "1/2025",
+      "datum": "2025-01-05",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Tobias Schulz (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 71
+    },
+    {
+      "id": "ld26",
+      "benutzerId": "u2",
+      "person": "Max Mustermann",
+      "quartal": "2/2025",
+      "datum": "2025-05-08",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Tobias Schulz (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 88
+    },
+    {
+      "id": "ld27",
+      "benutzerId": "u2",
+      "person": "Max Mustermann",
+      "quartal": "4/2025",
+      "datum": "2025-10-14",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Tobias Schulz (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 62
+    },
+    {
+      "id": "ld28",
+      "benutzerId": "u2",
+      "person": "Max Mustermann",
+      "quartal": "1/2026",
+      "datum": "2026-02-17",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Tobias Schulz (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 79
+    },
+    {
+      "id": "ld29",
+      "benutzerId": "u2",
+      "person": "Max Mustermann",
+      "quartal": "3/2026",
+      "datum": "2026-07-23",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Tobias Schulz (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 53
+    },
+    {
+      "id": "ld30",
+      "benutzerId": "u5",
+      "person": "Paul Weber",
+      "quartal": "1/2025",
+      "datum": "2025-01-05",
+      "bereich": "ZAHNAERZTLICH",
+      "leistungserbringer": "Dr. med. dent. Sophie Maier (Zahnmedizin)",
+      "beschreibung": "Kontrolluntersuchung, Zahnstein entfernen",
+      "betrag": 82
+    },
+    {
+      "id": "ld31",
+      "benutzerId": "u5",
+      "person": "Paul Weber",
+      "quartal": "3/2025",
+      "datum": "2025-09-11",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Felix Huber (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 56
+    },
+    {
+      "id": "ld32",
+      "benutzerId": "u5",
+      "person": "Paul Weber",
+      "quartal": "4/2025",
+      "datum": "2025-10-14",
+      "bereich": "ZAHNAERZTLICH",
+      "leistungserbringer": "Dr. med. dent. Sophie Maier (Zahnmedizin)",
+      "beschreibung": "Kontrolluntersuchung, Zahnstein entfernen",
+      "betrag": 73
+    },
+    {
+      "id": "ld33",
+      "benutzerId": "u5",
+      "person": "Paul Weber",
+      "quartal": "2/2026",
+      "datum": "2026-06-20",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Felix Huber (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 47
+    },
+    {
+      "id": "ld34",
+      "benutzerId": "u5",
+      "person": "Paul Weber",
+      "quartal": "3/2026",
+      "datum": "2026-07-23",
+      "bereich": "ZAHNAERZTLICH",
+      "leistungserbringer": "Dr. med. dent. Sophie Maier (Zahnmedizin)",
+      "beschreibung": "Kontrolluntersuchung, Zahnstein entfernen",
+      "betrag": 64
+    },
+    {
+      "id": "ld35",
+      "benutzerId": "u4",
+      "person": "Jonas Klein",
+      "quartal": "2/2025",
+      "datum": "2025-05-08",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Laura Becker (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 50
+    },
+    {
+      "id": "ld36",
+      "benutzerId": "u4",
+      "person": "Jonas Klein",
+      "quartal": "3/2025",
+      "datum": "2025-09-11",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Laura Becker (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 67
+    },
+    {
+      "id": "ld37",
+      "benutzerId": "u4",
+      "person": "Jonas Klein",
+      "quartal": "1/2026",
+      "datum": "2026-02-17",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Laura Becker (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 41
+    },
+    {
+      "id": "ld38",
+      "benutzerId": "u4",
+      "person": "Jonas Klein",
+      "quartal": "2/2026",
+      "datum": "2026-06-20",
+      "bereich": "AERZTLICH",
+      "leistungserbringer": "Dr. med. Laura Becker (Allgemeinmedizin)",
+      "beschreibung": "Grundpauschale, Untersuchung und Beratung",
+      "betrag": 58
+    },
+    {
+      "id": "ld39",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "quartal": "2/2026",
+      "datum": "2026-05-12",
+      "bereich": "KRANKENHAUS",
+      "leistungserbringer": "Klinikum Schwabing",
+      "beschreibung": "Stationärer Aufenthalt 12.05.–16.05.2026 (Fallpauschale)",
+      "betrag": 4812.4
+    }
+  ],
+  "arbeitgebermeldungen": [
+    {
+      "id": "am1",
+      "benutzerId": "u1",
+      "arbeitgeber": "Nordlicht Logistik GmbH",
+      "zeitraumVon": "2025-01-01",
+      "zeitraumBis": "2025-12-31",
+      "grund": "JAHRESMELDUNG",
+      "entgelt": 49800,
+      "eingang": "2026-02-11"
+    },
+    {
+      "id": "am2",
+      "benutzerId": "u1",
+      "arbeitgeber": "Nordlicht Logistik GmbH",
+      "zeitraumVon": "2024-01-01",
+      "zeitraumBis": "2024-12-31",
+      "grund": "JAHRESMELDUNG",
+      "entgelt": 47400,
+      "eingang": "2025-02-09"
+    },
+    {
+      "id": "am3",
+      "benutzerId": "u1",
+      "arbeitgeber": "Nordlicht Logistik GmbH",
+      "zeitraumVon": "2025-01-06",
+      "zeitraumBis": "2025-03-14",
+      "grund": "UNTERBRECHUNG",
+      "entgelt": 0,
+      "eingang": "2025-03-20"
+    },
+    {
+      "id": "am4",
+      "benutzerId": "u1",
+      "arbeitgeber": "Nordlicht Logistik GmbH",
+      "zeitraumVon": "2019-04-01",
+      "zeitraumBis": "2019-04-01",
+      "grund": "ANMELDUNG",
+      "entgelt": 0,
+      "eingang": "2019-04-03"
+    }
+  ],
+  "krankengeldZahlungen": [
+    {
+      "id": "kg1",
+      "benutzerId": "u1",
+      "vorgangId": "v0kg",
+      "zeitraumVon": "2025-02-17",
+      "zeitraumBis": "2025-02-28",
+      "tage": 12,
+      "brutto": 1034.4,
+      "abzuege": 128.53,
+      "netto": 905.87,
+      "ausgezahltAm": "2025-03-04"
+    },
+    {
+      "id": "kg2",
+      "benutzerId": "u1",
+      "vorgangId": "v0kg",
+      "zeitraumVon": "2025-03-01",
+      "zeitraumBis": "2025-03-14",
+      "tage": 14,
+      "brutto": 1206.8,
+      "abzuege": 149.95,
+      "netto": 1056.85,
+      "ausgezahltAm": "2025-03-18"
+    }
+  ],
+  "bonus": [
+    {
+      "id": "b1",
+      "benutzerId": "u1",
+      "code": "CHECKUP",
+      "datum": "2025-03-01",
+      "punkte": 300,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2025-03-01T12:00:00",
+      "eingeloest": true
+    },
+    {
+      "id": "b2",
+      "benutzerId": "u1",
+      "code": "VEREIN",
+      "datum": "2025-06-15",
+      "punkte": 200,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2025-06-15T12:00:00",
+      "eingeloest": true
+    },
+    {
+      "id": "b3",
+      "benutzerId": "u1",
+      "code": "ZAHN",
+      "datum": "2025-09-09",
+      "punkte": 150,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2025-09-09T12:00:00",
+      "eingeloest": true
+    },
+    {
+      "id": "b4",
+      "benutzerId": "u1",
+      "code": "BLUTSPENDE",
+      "datum": "2025-11-02",
+      "punkte": 50,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2025-11-02T12:00:00",
+      "eingeloest": true
+    },
+    {
+      "id": "b5",
+      "benutzerId": "u1",
+      "code": "CHECKUP",
+      "datum": "2026-02-14",
+      "punkte": 300,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2026-02-14T12:00:00",
+      "eingeloest": false
+    },
+    {
+      "id": "b6",
+      "benutzerId": "u1",
+      "code": "ZAHN",
+      "datum": "2026-04-02",
+      "punkte": 150,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2026-04-02T12:00:00",
+      "eingeloest": false
+    },
+    {
+      "id": "b7",
+      "benutzerId": "u1",
+      "code": "VEREIN",
+      "datum": "2026-09-01",
+      "punkte": 200,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2026-11-26T19:20:00",
+      "eingeloest": false
+    },
+    {
+      "id": "b8",
+      "benutzerId": "u2",
+      "code": "FITNESS",
+      "datum": "2026-01-20",
+      "punkte": 200,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2026-01-20T12:00:00",
+      "eingeloest": false
+    },
+    {
+      "id": "b9",
+      "benutzerId": "u3",
+      "code": "NICHTRAUCHER",
+      "datum": "2026-01-10",
+      "punkte": 150,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2026-01-10T12:00:00",
+      "eingeloest": false
+    },
+    {
+      "id": "b10",
+      "benutzerId": "u3",
+      "code": "HAUT",
+      "datum": "2026-05-19",
+      "punkte": 150,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2026-05-19T12:00:00",
+      "eingeloest": false
+    },
+    {
+      "id": "b11",
+      "benutzerId": "u3",
+      "code": "IMPFUNG",
+      "datum": "2026-10-21",
+      "punkte": 100,
+      "status": "BESTAETIGT",
+      "eingereichtAm": "2026-10-21T12:00:00",
+      "eingeloest": false
+    },
+    {
+      "id": "b-u5-1",
+      "benutzerId": "u5",
+      "code": "CHECKUP",
+      "datum": "2026-09-01",
+      "punkte": 300,
+      "status": "BESTAETIGT",
+      "eingeloest": false,
+      "eingereichtAm": "2026-09-03T10:15:00"
+    },
+    {
+      "id": "b-u5-2",
+      "benutzerId": "u5",
+      "code": "SPORTABZ",
+      "datum": "2026-10-21",
+      "punkte": 250,
+      "status": "BESTAETIGT",
+      "eingeloest": false,
+      "eingereichtAm": "2026-10-22T10:15:00"
+    }
+  ],
+  "termine": [
+    {
+      "id": "t1",
+      "benutzerId": "u1",
+      "thema": "Krankengeld",
+      "kanal": "TELEFON",
+      "datum": "2026-12-03",
+      "uhrzeit": "10:30",
+      "telefon": "0171 2345678",
+      "status": "GEBUCHT",
+      "gebuchtAm": "2026-11-12T09:30:00"
+    },
+    {
+      "id": "t2",
+      "benutzerId": "u1",
+      "thema": "Familienversicherung",
+      "kanal": "FILIALE",
+      "filiale": "Berlin-Mitte, Friedrichstraße 112",
+      "datum": "2026-06-18",
+      "uhrzeit": "14:00",
+      "status": "DURCHGEFUEHRT",
+      "gebuchtAm": "2026-06-01T12:00:00"
+    }
+  ],
+  "kursbuchungen": [
+    {
+      "id": "kb1",
+      "benutzerId": "u1",
+      "kursId": "K10",
+      "gebuchtAm": "2026-11-03T20:00:00",
+      "status": "GEBUCHT"
+    }
+  ],
+  "gesundheitsziele": [
+    {
+      "id": "gz1",
+      "benutzerId": "u1",
+      "titel": "Zweimal pro Woche laufen",
+      "kategorie": "BEWEGUNG",
+      "zielwert": 40,
+      "einheit": "Läufe",
+      "aktuell": 27,
+      "bis": "2026-12-31",
+      "erreicht": false
+    }
+  ],
+  "challengeTeilnahmen": [
+    {
+      "benutzerId": "u1",
+      "challengeId": "C1",
+      "seit": "2026-11-10",
+      "fortschritt": 14
+    }
+  ],
+  "arztFavoriten": {
+    "u1": [
+      "A1002",
+      "A1015"
+    ]
+  }
 }

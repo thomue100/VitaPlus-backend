@@ -15,11 +15,14 @@ public final class Berechnungen {
     private Berechnungen() {
     }
 
-    /** Anteile der versicherten Person am Monatsbeitrag (ohne Bundesland-Sonderregel). */
-    public record Beitrag(double kvAnteilVersicherter, double zusatzAnteilVersicherter, double pvAnteilVersicherter, double summeVersicherter) {
+    /** Monatsbeitrag mit allen Anteilen – wie {@code BeitragsErgebnis} in {@code util/berechnungen.ts}. */
+    public record Beitrag(double bemessungsgrundlage, double kvSatz, double kvGesamt, double kvAnteilVersicherter, double zusatzGesamt,
+                          double zusatzAnteilVersicherter, double pvSatz, double pvGesamt, double pvAnteilVersicherter, double summeVersicherter,
+                          double summeArbeitgeber, double summeGesamt, List<String> hinweise, Boolean versicherungsfrei) {
     }
 
     public static Beitrag beitrag(String beschaeftigung, double bruttoMonat, int kinder, int alter, boolean krankengeldanspruch) {
+        List<String> hinweise = new ArrayList<>();
         double ag = PFLEGE_SATZ / 2;
         double an = PFLEGE_SATZ / 2;
         if (kinder == 0 && alter >= 23) an += PFLEGE_KINDERLOS_ZUSCHLAG;
@@ -27,28 +30,53 @@ public final class Berechnungen {
         double pvSatz = r2(an);
 
         if ("MINIJOB".equals(beschaeftigung) || ("ANGESTELLT".equals(beschaeftigung) && bruttoMonat <= MINIJOB_GRENZE)) {
-            return new Beitrag(0, 0, 0, 0);
+            return new Beitrag(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                    List.of("Bis 603,00 € monatlich handelt es sich um einen Minijob. Es fallen für Sie keine eigenen Beiträge an."), true);
         }
         if ("STUDENT".equals(beschaeftigung)) {
             double kv = STUDENT_BEITRAG_KV;
             double pv = kinder == 0 && alter >= 23 ? r2(STUDENT_BEITRAG_PV * 1.17) : STUDENT_BEITRAG_PV;
-            return new Beitrag(kv, 0, pv, r2(kv + pv));
+            hinweise.add("Für Studierende gilt ein pauschaler Beitrag unabhängig vom Einkommen.");
+            if (alter >= 30) hinweise.add("Ab dem 30. Lebensjahr endet die studentische Krankenversicherung in der Regel.");
+            if (bruttoMonat > 0) hinweise.add("Einkünfte aus Nebenjobs bis 20 Wochenstunden bleiben in der Regel beitragsfrei.");
+            return new Beitrag(0, 0, kv, kv, 0, 0, 0, pv, pv, r2(kv + pv), 0, r2(kv + pv), hinweise, null);
         }
         double grundlage = Math.min(bruttoMonat, BEMESSUNGSGRENZE_MONAT);
+        if (bruttoMonat > BEMESSUNGSGRENZE_MONAT) {
+            hinweise.add("Ihr Einkommen liegt über der Beitragsbemessungsgrenze. Der Beitrag wird aus der Bemessungsgrenze berechnet.");
+        }
+        if ("ANGESTELLT".equals(beschaeftigung) && bruttoMonat * 12 > VERSICHERUNGSPFLICHTGRENZE_JAHR) {
+            hinweise.add("Ihr Jahreseinkommen überschreitet die Versicherungspflichtgrenze. Sie sind freiwillig versichert.");
+        }
         if ("SELBSTSTAENDIG".equals(beschaeftigung)) {
-            if (grundlage < MINDESTBEMESSUNG_SELBSTSTAENDIG) grundlage = MINDESTBEMESSUNG_SELBSTSTAENDIG;
+            if (grundlage < MINDESTBEMESSUNG_SELBSTSTAENDIG) {
+                grundlage = MINDESTBEMESSUNG_SELBSTSTAENDIG;
+                hinweise.add("Für Selbstständige gilt eine Mindestbemessungsgrundlage.");
+            }
             double kvSatz = krankengeldanspruch ? ALLGEMEINER_SATZ : ERMAESSIGTER_SATZ;
+            if (!krankengeldanspruch) hinweise.add("Ohne Krankengeldanspruch gilt der ermäßigte Beitragssatz.");
             double kv = r2(grundlage * kvSatz / 100);
             double zb = r2(grundlage * ZUSATZBEITRAG / 100);
-            double pvB = r2(grundlage * (pvSatz + ag) / 100);
-            return new Beitrag(kv, zb, pvB, r2(kv + zb + pvB));
+            double pvSatzGesamt = pvSatz + ag;
+            double pvB = r2(grundlage * pvSatzGesamt / 100);
+            return new Beitrag(grundlage, kvSatz, kv, kv, zb, zb, r2(pvSatzGesamt), pvB, pvB, r2(kv + zb + pvB), 0, r2(kv + zb + pvB), hinweise, null);
         }
+        // Angestellte und Rentner: paritätische Finanzierung
         double kvGesamt = r2(grundlage * ALLGEMEINER_SATZ / 100);
         double zbGesamt = r2(grundlage * ZUSATZBEITRAG / 100);
-        double pvAn = "RENTNER".equals(beschaeftigung) ? r2(grundlage * (pvSatz + ag) / 100) : r2(grundlage * pvSatz / 100);
+        boolean rentner = "RENTNER".equals(beschaeftigung);
+        double pvAn = r2(grundlage * pvSatz / 100);
+        double pvAg = rentner ? 0 : r2(grundlage * ag / 100);
+        double pvAnRentner = rentner ? r2(grundlage * (pvSatz + ag) / 100) : pvAn;
+        if (rentner) {
+            hinweise.add("Den Pflegebeitrag tragen Rentnerinnen und Rentner allein. Die Rentenversicherung übernimmt die Hälfte des Krankenversicherungsbeitrags.");
+        }
         double kvAn = r2(kvGesamt / 2);
         double zbAn = r2(zbGesamt / 2);
-        return new Beitrag(kvAn, zbAn, pvAn, r2(kvAn + zbAn + pvAn));
+        double summeAn = r2(kvAn + zbAn + pvAnRentner);
+        double summeAg = r2(kvGesamt - kvAn + zbGesamt - zbAn + pvAg);
+        return new Beitrag(grundlage, ALLGEMEINER_SATZ, kvGesamt, kvAn, zbGesamt, zbAn, r2(pvSatz + ag), r2(pvAnRentner + pvAg), pvAnRentner, summeAn, summeAg,
+                r2(summeAn + summeAg), hinweise, null);
     }
 
     public record Erstattungsvorschau(boolean moeglich, double betrag, double restJahresbudget, List<String> gruende) {
