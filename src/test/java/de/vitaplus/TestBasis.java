@@ -91,6 +91,15 @@ public abstract class TestBasis {
         return post(pfad, body, null);
     }
 
+    protected Antwort put(String pfad, Object body, String token) throws Exception {
+        return senden(HttpRequest.newBuilder(uri(pfad)).header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))), token);
+    }
+
+    protected Antwort loeschen(String pfad, String token) throws Exception {
+        return senden(HttpRequest.newBuilder(uri(pfad)).DELETE(), token);
+    }
+
     protected Antwort get(String pfad, String token) throws Exception {
         return senden(HttpRequest.newBuilder(uri(pfad)).GET(), token);
     }

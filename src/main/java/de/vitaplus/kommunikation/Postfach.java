@@ -9,6 +9,7 @@ import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.Zeit;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /** Legt Nachrichten im Postfach ab – mit Benachrichtigung und, bei wichtigen Nachrichten, Hinweis-E-Mail ohne Inhalt. */
@@ -16,6 +17,21 @@ import tools.jackson.databind.node.ObjectNode;
 public class Postfach {
 
     private static final Pattern HINWEISWUERDIG = Pattern.compile("^(Rückfrage|Entscheidung|Bescheid|Zahlungsavis|AW:|Widerspruchsbescheid)");
+
+    /** Angaben einer Nachricht über Betreff und Text hinaus; {@code null} heißt „wie üblich“. */
+    public record Optionen(String kategorie, String absender, String vorgangId, Boolean wichtig, Boolean gelesen, ArrayNode anhaenge) {
+        public static Optionen von(String kategorie, String absender) {
+            return new Optionen(kategorie, absender, null, null, null, null);
+        }
+
+        public Optionen zumVorgang(String id) {
+            return new Optionen(kategorie, absender, id, wichtig, gelesen, anhaenge);
+        }
+
+        public Optionen alsWichtig() {
+            return new Optionen(kategorie, absender, vorgangId, true, gelesen, anhaenge);
+        }
+    }
 
     private final JdbcClient jdbc;
     private final Zeit zeit;
@@ -32,32 +48,43 @@ public class Postfach {
     }
 
     public void nachricht(Benutzer empfaenger, String betreff, String text, String kategorie, String absender, boolean wichtig) {
+        nachricht(empfaenger, betreff, text, new Optionen(kategorie, absender, null, wichtig, null, null));
+    }
+
+    public ObjectNode nachricht(Benutzer empfaenger, String betreff, String text, Optionen o) {
         String id = Ids.neu("n");
         String datum = zeit.jetztIso();
+        String kategorie = o.kategorie() == null ? "ALLGEMEIN" : o.kategorie();
+        ArrayNode anhaenge = o.anhaenge() == null ? json.createArrayNode() : o.anhaenge();
+        boolean wichtig = Boolean.TRUE.equals(o.wichtig());
         ObjectNode n = json.createObjectNode();
         n.put("id", id);
         n.put("benutzerId", empfaenger.id);
         n.put("ordner", "EINGANG");
         n.put("betreff", betreff);
         n.put("text", text);
-        n.put("absender", absender);
+        n.put("absender", o.absender() == null ? "VitaPlus Kundenservice" : o.absender());
         n.put("empfaenger", empfaenger.vollerName());
         n.put("datum", datum);
-        n.put("gelesen", false);
+        n.put("gelesen", Boolean.TRUE.equals(o.gelesen()));
         n.put("kategorie", kategorie);
-        n.putArray("anhaenge");
+        n.set("anhaenge", anhaenge);
         n.put("wichtig", wichtig);
+        if (o.vorgangId() != null) n.put("vorgangId", o.vorgangId());
         jdbc.sql("insert into nachricht (id, benutzer_id, datum, daten) values (?, ?, ?, cast(? as jsonb))")
                 .params(id, empfaenger.id, datum, json.writeValueAsString(n)).update();
 
-        benachrichtigungen.benachrichtigen(empfaenger, "BONUS".equals(kategorie) ? "BONUS" : "NACHRICHT", "Neue Nachricht", betreff, "/postfach/" + id);
+        boolean mitAnhang = !anhaenge.isEmpty();
+        benachrichtigungen.benachrichtigen(empfaenger, mitAnhang ? "DOKUMENT" : "BONUS".equals(kategorie) ? "BONUS" : "NACHRICHT",
+                mitAnhang ? "Neues Dokument im Postfach" : "Neue Nachricht", betreff, "/postfach/" + id);
         var emailErlaubt = empfaenger.profil.path("kommunikation").path("email");
-        boolean hinweis = wichtig || HINWEISWUERDIG.matcher(betreff).find();
+        boolean hinweis = wichtig || mitAnhang || HINWEISWUERDIG.matcher(betreff).find();
         if (hinweis && empfaenger.istVersicherter() && !(emailErlaubt.isBoolean() && !emailErlaubt.booleanValue())) {
             versand.versenden(Versand.Kanal.EMAIL, empfaenger.email, "Neue Nachricht in Ihrer Online-Geschäftsstelle",
                     "Guten Tag " + empfaenger.vollerName() + ",\n\nin Ihrem Postfach der VitaPlus Online-Geschäftsstelle liegt eine neue Nachricht für Sie: „"
                             + betreff + "“.\n\nAus Datenschutzgründen versenden wir die Inhalte nicht per E-Mail. Bitte melden Sie sich an, um die Nachricht zu lesen.\n\nIhre VitaPlus",
                     new Versand.Link("Zum Postfach", "/postfach/" + id), empfaenger.id, false);
         }
+        return n;
     }
 }

@@ -36,7 +36,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("vorgang", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -122,6 +122,18 @@ public class StartdatenLader implements ApplicationRunner {
         for (JsonNode n : s.path("nachrichten")) {
             jdbc.sql("insert into nachricht (id, benutzer_id, datum, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
                     .params(n.path("id").asString(), n.path("benutzerId").asString(), n.path("datum").asString(), json.writeValueAsString(n)).update();
+        }
+        dokumenteLaden(s, "pflege", "pflegeakte");
+        dokumenteLaden(s, "beitragskonto", "beitragsbuchung");
+        dokumenteLaden(s, "zuzahlungen", "zuzahlung");
+        dokumenteLaden(s, "dokumente", "dokument");
+    }
+
+    /** Einträge mit id und benutzerId als JSON-Dokument in eine Tabelle (id, benutzer_id, daten). */
+    private void dokumenteLaden(JsonNode s, String bereich, String tabelle) {
+        for (JsonNode e : s.path(bereich)) {
+            jdbc.sql("insert into " + tabelle + " (id, benutzer_id, daten) values (?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(e.path("id").asString(), e.path("benutzerId").asString(), json.writeValueAsString(e)).update();
         }
     }
 

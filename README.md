@@ -11,7 +11,8 @@ Es löst das Simulations-Backend des Frontends Bereich für Bereich ab. Grundlag
 | Anmeldung & Registrierung | `/api/auth/**`, `/api/registrierung/**`, `/api/passwort/**` (12) | umgesetzt |
 | Dateien | `/api/dateien/**` (3) | umgesetzt |
 | Demo-Werkzeuge | `/api/demo/postausgang`, `/api/demo/postausgang/gelesen`, `/api/demo/status`, `/api/demo/stoerung` (4) | umgesetzt, nur mit `VITAPLUS_DEMO=true` |
-| alle übrigen (138) | | Simulation im Frontend |
+| Vorgänge, Anträge, Formulare | `/api/vorgaenge/**`, `/api/antraege/**`, `/api/formulare/**`, `/api/oeffentlich/formulare/**`, `/api/erstattung/**`, `/api/arbeitsunfaehigkeit` (20) | umgesetzt (Phase 3), Bearbeitung folgt mit Phase 4 |
+| alle übrigen (118) | | Simulation im Frontend |
 
 ## Lokal starten
 
@@ -77,6 +78,10 @@ Nach dem Anlegen per Blueprint `ERLAUBTE_URSPRUENGE` setzen und im Frontend `bas
     ├── benutzer       Benutzerkonten
     ├── anmeldung      Anmeldung, zweiter Faktor, externe Identität, Registrierung, Passwort
     ├── dateien        Upload und Abruf von Anhängen
+    ├── vorgaenge      Meine Vorgänge: Liste, Übersicht, Zurückziehen, Nachreichen, Archivieren
+    ├── formulare      Formularkatalog, JSON Schema und UI Schema für JSON Forms, formale Prüfung
+    ├── antraege       Anträge mit fachlichen Regeln je Formular, Kostenerstattung, Krankmeldung
+    ├── familie        Familienversicherte (Auswahl in Anträgen)
     ├── kommunikation  Protokoll, Benachrichtigungen, Postfach, Versand (Postausgang)
     └── startdaten     Startdaten aus der Simulation
 
@@ -84,6 +89,12 @@ Nach dem Anlegen per Blueprint `ERLAUBTE_URSPRUENGE` setzen und im Frontend `bas
 - Fehlversuche, Sperren und Protokolleinträge bleiben auch bei einer Fehlerantwort gespeichert (kein Rollback bei `ApiFehler`).
 - Profilangaben, die noch kein umgestellter Bereich braucht (Adresse, Bank, Einstellungen …), liegen im JSON-Feld
   `benutzer.profil`. Sie bekommen eigene Spalten, sobald der Bereich „Persönliche Daten“ umgestellt wird.
+- Vorgänge sind JSON-Dokumente in derselben Form wie im API-Vertrag (`vorgang.daten`); Status, Typ und Zeitpunkte stehen
+  zusätzlich in Spalten. Vorgangsnummern kommen aus der Sequenz `vorgangsnummer_seq` (ab 2000, hinter den Startdaten).
+- Der Formularkatalog (`src/main/resources/formulare/formularkatalog.json`) ist eine Kopie von `docs/api/formularkatalog.json`
+  aus dem Frontend-Repo; nach Änderungen dort `npm run api:vertrag` ausführen und die Datei hierher kopieren.
+- Pflegeakte, Beitragskonto und Zuzahlungen liegen schon als Startdaten vor, weil Antragsregeln sie lesen
+  (Pflegegrad, offene Beiträge, Belastungsgrenze). Ihre eigenen Bereiche folgen in Phase 5.
 - Versand (E-Mail, SMS, Brief) landet im Postausgang (`ausgehende_nachricht`); ein echtes Gateway kommt später dorthin.
 
 ## Startdaten aktualisieren
@@ -94,6 +105,14 @@ Nach dem Anlegen per Blueprint `ERLAUBTE_URSPRUENGE` setzen und im Frontend `bas
     node werkzeuge/startdaten-export.mjs store.json
 
 ## Grenzen im Mischbetrieb
+
+- Vorgänge im Java-Backend werden noch nicht weiterbearbeitet: Dunkelverarbeitung, Sachbearbeitung, Zahlläufe und
+  Antworten des Service-Teams kommen mit Phase 4. Bis dahin bleiben neue Anträge „Eingereicht“, und die Sachbearbeitung im
+  Frontend sieht nur die Vorgänge der Simulation. `/api/vorgaenge/**` und die übrigen Routen der Phase 3 deshalb
+  erst zusammen mit Phase 4 im Mischbetrieb einschalten.
+- Testszenarien und Zeitraffer der Demo-Werkzeuge legen Vorgänge in der Simulation an.
+- Anders als die Simulation (je Browser ein eigener Bestand) teilen sich alle Tester den Bestand des Java-Backends, bis die
+  Mandanten je Tester kommen. Offene Anträge eines Prüflaufs (z. B. ein Rückruf) wirken sich auf den nächsten aus.
 
 - Dateien gehören fachlich zu den Bereichen, die sie verwenden: Die Simulation prüft Anhänge von Anträgen und Nachrichten
   in ihrem eigenen Bestand und listet unter „Von mir hochgeladen“ nur ihre eigenen Uploads. `/api/dateien/**` deshalb

@@ -30,6 +30,11 @@ public class Zeit {
         return LocalDateTime.now(uhr).format(LOKAL);
     }
 
+    /** Lokale Uhrzeit (Europe/Berlin). */
+    public LocalDateTime jetztLokal() {
+        return LocalDateTime.now(uhr);
+    }
+
     public LocalDate heute() {
         return LocalDate.now(uhr);
     }

@@ -1655,5 +1655,694 @@
       "anhaenge": [],
       "wichtig": false
     }
-  ]
+  ],
+  "pflege": [
+    {
+      "id": "p1",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "pflegegrad": 2,
+      "seit": "2025-08-01",
+      "leistungsart": "PFLEGEGELD",
+      "pflegepersonen": [
+        {
+          "name": "Paul Weber",
+          "stundenProWoche": 12,
+          "rentenversichert": true
+        }
+      ],
+      "entlastungGenutzt": {
+        "2026-03": 131,
+        "2026-04": 131,
+        "2026-06": 98.5,
+        "2026-09": 131
+      },
+      "verhinderungKurzzeitGenutzt": {
+        "2026": 1240
+      }
+    }
+  ],
+  "beitragskonto": [
+    {
+      "id": "bku41",
+      "benutzerId": "u4",
+      "datum": "2026-01-01",
+      "faellig": "2026-02-15",
+      "monat": "2026-01",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 01/2026"
+    },
+    {
+      "id": "bku42",
+      "benutzerId": "u4",
+      "datum": "2026-02-14",
+      "monat": "2026-01",
+      "art": "ZAHLUNG",
+      "betrag": 766.44,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku43",
+      "benutzerId": "u4",
+      "datum": "2026-02-01",
+      "faellig": "2026-03-15",
+      "monat": "2026-02",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 02/2026"
+    },
+    {
+      "id": "bku44",
+      "benutzerId": "u4",
+      "datum": "2026-03-14",
+      "monat": "2026-02",
+      "art": "ZAHLUNG",
+      "betrag": 766.44,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku45",
+      "benutzerId": "u4",
+      "datum": "2026-03-01",
+      "faellig": "2026-04-15",
+      "monat": "2026-03",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 03/2026"
+    },
+    {
+      "id": "bku46",
+      "benutzerId": "u4",
+      "datum": "2026-04-14",
+      "monat": "2026-03",
+      "art": "ZAHLUNG",
+      "betrag": 766.44,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku47",
+      "benutzerId": "u4",
+      "datum": "2026-04-01",
+      "faellig": "2026-05-15",
+      "monat": "2026-04",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 04/2026"
+    },
+    {
+      "id": "bku48",
+      "benutzerId": "u4",
+      "datum": "2026-05-14",
+      "monat": "2026-04",
+      "art": "ZAHLUNG",
+      "betrag": 766.44,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku49",
+      "benutzerId": "u4",
+      "datum": "2026-05-01",
+      "faellig": "2026-06-15",
+      "monat": "2026-05",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 05/2026"
+    },
+    {
+      "id": "bku410",
+      "benutzerId": "u4",
+      "datum": "2026-06-14",
+      "monat": "2026-05",
+      "art": "ZAHLUNG",
+      "betrag": 766.44,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku411",
+      "benutzerId": "u4",
+      "datum": "2026-06-01",
+      "faellig": "2026-07-15",
+      "monat": "2026-06",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 06/2026"
+    },
+    {
+      "id": "bku412",
+      "benutzerId": "u4",
+      "datum": "2026-07-14",
+      "monat": "2026-06",
+      "art": "ZAHLUNG",
+      "betrag": 766.44,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku413",
+      "benutzerId": "u4",
+      "datum": "2026-07-01",
+      "faellig": "2026-08-15",
+      "monat": "2026-07",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 07/2026"
+    },
+    {
+      "id": "bku414",
+      "benutzerId": "u4",
+      "datum": "2026-08-14",
+      "monat": "2026-07",
+      "art": "ZAHLUNG",
+      "betrag": 766.44,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku415",
+      "benutzerId": "u4",
+      "datum": "2026-08-01",
+      "faellig": "2026-09-15",
+      "monat": "2026-08",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 08/2026"
+    },
+    {
+      "id": "bku416",
+      "benutzerId": "u4",
+      "datum": "2026-09-14",
+      "monat": "2026-08",
+      "art": "ZAHLUNG",
+      "betrag": 766.44,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku417",
+      "benutzerId": "u4",
+      "datum": "2026-09-01",
+      "faellig": "2026-10-15",
+      "monat": "2026-09",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 09/2026"
+    },
+    {
+      "id": "bku418",
+      "benutzerId": "u4",
+      "datum": "2026-10-01",
+      "faellig": "2026-11-15",
+      "monat": "2026-10",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 10/2026"
+    },
+    {
+      "id": "bku419",
+      "benutzerId": "u4",
+      "datum": "2026-11-01",
+      "faellig": "2026-12-15",
+      "monat": "2026-11",
+      "art": "SOLL",
+      "betrag": 766.44,
+      "text": "Beitrag 11/2026"
+    },
+    {
+      "id": "bku4sz1",
+      "benutzerId": "u4",
+      "datum": "2026-11-16",
+      "art": "SAEUMNISZUSCHLAG",
+      "betrag": 7.5,
+      "text": "Säumniszuschlag Beitrag 09/2026"
+    },
+    {
+      "id": "bku4mg1",
+      "benutzerId": "u4",
+      "datum": "2026-11-02",
+      "art": "MAHNGEBUEHR",
+      "betrag": 5,
+      "text": "Mahngebühr 1. Mahnung"
+    },
+    {
+      "id": "bku21",
+      "benutzerId": "u2",
+      "datum": "2026-01-01",
+      "faellig": "2026-02-15",
+      "monat": "2026-01",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 01/2026"
+    },
+    {
+      "id": "bku22",
+      "benutzerId": "u2",
+      "datum": "2026-02-14",
+      "monat": "2026-01",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku23",
+      "benutzerId": "u2",
+      "datum": "2026-02-01",
+      "faellig": "2026-03-15",
+      "monat": "2026-02",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 02/2026"
+    },
+    {
+      "id": "bku24",
+      "benutzerId": "u2",
+      "datum": "2026-03-14",
+      "monat": "2026-02",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku25",
+      "benutzerId": "u2",
+      "datum": "2026-03-01",
+      "faellig": "2026-04-15",
+      "monat": "2026-03",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 03/2026"
+    },
+    {
+      "id": "bku26",
+      "benutzerId": "u2",
+      "datum": "2026-04-14",
+      "monat": "2026-03",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku27",
+      "benutzerId": "u2",
+      "datum": "2026-04-01",
+      "faellig": "2026-05-15",
+      "monat": "2026-04",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 04/2026"
+    },
+    {
+      "id": "bku28",
+      "benutzerId": "u2",
+      "datum": "2026-05-14",
+      "monat": "2026-04",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku29",
+      "benutzerId": "u2",
+      "datum": "2026-05-01",
+      "faellig": "2026-06-15",
+      "monat": "2026-05",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 05/2026"
+    },
+    {
+      "id": "bku210",
+      "benutzerId": "u2",
+      "datum": "2026-06-14",
+      "monat": "2026-05",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku211",
+      "benutzerId": "u2",
+      "datum": "2026-06-01",
+      "faellig": "2026-07-15",
+      "monat": "2026-06",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 06/2026"
+    },
+    {
+      "id": "bku212",
+      "benutzerId": "u2",
+      "datum": "2026-07-14",
+      "monat": "2026-06",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku213",
+      "benutzerId": "u2",
+      "datum": "2026-07-01",
+      "faellig": "2026-08-15",
+      "monat": "2026-07",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 07/2026"
+    },
+    {
+      "id": "bku214",
+      "benutzerId": "u2",
+      "datum": "2026-08-14",
+      "monat": "2026-07",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku215",
+      "benutzerId": "u2",
+      "datum": "2026-08-01",
+      "faellig": "2026-09-15",
+      "monat": "2026-08",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 08/2026"
+    },
+    {
+      "id": "bku216",
+      "benutzerId": "u2",
+      "datum": "2026-09-14",
+      "monat": "2026-08",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku217",
+      "benutzerId": "u2",
+      "datum": "2026-09-01",
+      "faellig": "2026-10-15",
+      "monat": "2026-09",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 09/2026"
+    },
+    {
+      "id": "bku218",
+      "benutzerId": "u2",
+      "datum": "2026-10-14",
+      "monat": "2026-09",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku219",
+      "benutzerId": "u2",
+      "datum": "2026-10-01",
+      "faellig": "2026-11-15",
+      "monat": "2026-10",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 10/2026"
+    },
+    {
+      "id": "bku220",
+      "benutzerId": "u2",
+      "datum": "2026-11-14",
+      "monat": "2026-10",
+      "art": "ZAHLUNG",
+      "betrag": 131.91,
+      "text": "SEPA-Lastschrift"
+    },
+    {
+      "id": "bku221",
+      "benutzerId": "u2",
+      "datum": "2026-11-01",
+      "faellig": "2026-12-15",
+      "monat": "2026-11",
+      "art": "SOLL",
+      "betrag": 131.91,
+      "text": "Beitrag 11/2026"
+    },
+    {
+      "id": "bku222",
+      "benutzerId": "u2",
+      "datum": "2026-04-20",
+      "art": "GUTSCHRIFT",
+      "betrag": 18.4,
+      "text": "Erstattung Überzahlung 2025"
+    }
+  ],
+  "zuzahlungen": [
+    {
+      "id": "z1",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-01-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 7.5,
+      "leistungserbringer": "Apotheke am Markt"
+    },
+    {
+      "id": "z2",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-01-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 10,
+      "leistungserbringer": "Stern-Apotheke"
+    },
+    {
+      "id": "z3",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-02-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 10,
+      "leistungserbringer": "Stern-Apotheke"
+    },
+    {
+      "id": "z4",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-02-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 6.32,
+      "leistungserbringer": "Löwen-Apotheke"
+    },
+    {
+      "id": "z5",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-03-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 6.32,
+      "leistungserbringer": "Löwen-Apotheke"
+    },
+    {
+      "id": "z6",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-03-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 5,
+      "leistungserbringer": "Apotheke am Markt"
+    },
+    {
+      "id": "z7",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-04-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 5,
+      "leistungserbringer": "Apotheke am Markt"
+    },
+    {
+      "id": "z8",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-04-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 7.5,
+      "leistungserbringer": "Stern-Apotheke"
+    },
+    {
+      "id": "z9",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-05-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 7.5,
+      "leistungserbringer": "Stern-Apotheke"
+    },
+    {
+      "id": "z10",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-05-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 10,
+      "leistungserbringer": "Löwen-Apotheke"
+    },
+    {
+      "id": "z11",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-06-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 10,
+      "leistungserbringer": "Löwen-Apotheke"
+    },
+    {
+      "id": "z12",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-06-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 6.32,
+      "leistungserbringer": "Apotheke am Markt"
+    },
+    {
+      "id": "z13",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-07-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 6.32,
+      "leistungserbringer": "Apotheke am Markt"
+    },
+    {
+      "id": "z14",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-07-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 5,
+      "leistungserbringer": "Stern-Apotheke"
+    },
+    {
+      "id": "z15",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-08-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 5,
+      "leistungserbringer": "Stern-Apotheke"
+    },
+    {
+      "id": "z16",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-08-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 7.5,
+      "leistungserbringer": "Löwen-Apotheke"
+    },
+    {
+      "id": "z17",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-09-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 7.5,
+      "leistungserbringer": "Löwen-Apotheke"
+    },
+    {
+      "id": "z18",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-09-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 10,
+      "leistungserbringer": "Apotheke am Markt"
+    },
+    {
+      "id": "z19",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-10-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 10,
+      "leistungserbringer": "Apotheke am Markt"
+    },
+    {
+      "id": "z20",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-10-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 6.32,
+      "leistungserbringer": "Stern-Apotheke"
+    },
+    {
+      "id": "z21",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-11-04",
+      "art": "ARZNEIMITTEL",
+      "betrag": 6.32,
+      "leistungserbringer": "Stern-Apotheke"
+    },
+    {
+      "id": "z22",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-11-17",
+      "art": "ARZNEIMITTEL",
+      "betrag": 5,
+      "leistungserbringer": "Löwen-Apotheke"
+    },
+    {
+      "id": "z23",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-05-12",
+      "art": "KRANKENHAUS",
+      "betrag": 50,
+      "leistungserbringer": "Klinikum Schwabing (5 Tage)"
+    },
+    {
+      "id": "z24",
+      "benutzerId": "u3",
+      "person": "Dr. Erika Weber",
+      "datum": "2026-06-03",
+      "art": "HEILMITTEL",
+      "betrag": 28.4,
+      "leistungserbringer": "Physiotherapie Leopold"
+    },
+    {
+      "id": "z25",
+      "benutzerId": "u1",
+      "person": "Anna Schmidt",
+      "datum": "2026-02-20",
+      "art": "ARZNEIMITTEL",
+      "betrag": 5,
+      "leistungserbringer": "Apotheke am Markt"
+    },
+    {
+      "id": "z26",
+      "benutzerId": "u1",
+      "person": "Anna Schmidt",
+      "datum": "2026-07-08",
+      "art": "HEILMITTEL",
+      "betrag": 36.8,
+      "leistungserbringer": "Physio am Park"
+    },
+    {
+      "id": "z27",
+      "benutzerId": "u1",
+      "person": "Thomas Schmidt",
+      "datum": "2026-09-15",
+      "art": "ARZNEIMITTEL",
+      "betrag": 7.2,
+      "leistungserbringer": "Löwen-Apotheke"
+    },
+    {
+      "id": "z28",
+      "benutzerId": "u1",
+      "person": "Anna Schmidt",
+      "datum": "2025-03-02",
+      "art": "ARZNEIMITTEL",
+      "betrag": 10,
+      "leistungserbringer": "Stern-Apotheke"
+    }
+  ],
+  "dokumente": []
 }
