@@ -72,10 +72,34 @@ Wartungsmodus, Störung und CORS, alle Fachbereiche sowie getrennte Testbeständ
 | `DB_USER`, `DB_PASSWORD` | `vitaplus`, `vitaplus` | Zugang zur Datenbank |
 | `DB_POOL` | `5` | höchstens so viele Datenbankverbindungen |
 | `ERLAUBTE_URSPRUENGE` | `http://localhost:4200` | kommagetrennte Ursprünge für CORS, z. B. Vercel-Adresse und `http://localhost:4200` |
+| `BREVO_API_KEY` | – | API-Schlüssel von Brevo; ohne ihn landen E-Mails nur im Demo-Postausgang |
+| `EMAIL_ABSENDER`, `EMAIL_ABSENDER_NAME` | –, `VitaPlus Online-Geschäftsstelle` | bei Brevo bestätigte Absenderadresse und Anzeigename |
+| `EMAIL_EMPFAENGER` | – | Positivliste der Empfänger, kommagetrennt: Adressen oder Domains mit `@` davor (`pia@firma.de,@team.de`) |
+| `FRONTEND_URL` | – | Adresse des Frontends für Links in E-Mails |
+| `EMAIL_TAGESLIMIT` | `250` | höchstens so viele E-Mails am Tag (Brevo Free: 300) |
 | `VITAPLUS_DEMO` | `true` | Aktivierungscode (`entwicklerCode`) und Rücksetz-Link (`entwicklerLink`) in den Antworten mitliefern |
 
 CORS gilt für `/api/**` ohne Credentials (Anmeldung per `Authorization: Bearer`, keine Cookies). Erlaubte Header:
 `Authorization`, `Content-Type`, `X-VP-Sandbox`; Methoden: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`.
+
+## E-Mail-Versand
+
+E-Mails (Passwort zurücksetzen, Willkommen, Eingangsbestätigung, Entscheidung, Mitgliedsbestätigung, Hinweis auf neue
+Nachrichten) landen immer im Demo-Postausgang. Zusätzlich verschickt das Backend sie über die HTTP-Schnittstelle von
+[Brevo](https://www.brevo.com) (kostenlos bis 300 E-Mails am Tag, keine eigene Domain nötig), wenn `BREVO_API_KEY`,
+`EMAIL_ABSENDER` und `EMAIL_EMPFAENGER` gesetzt sind.
+
+- **Nur an erlaubte Empfänger:** Die Testzugänge haben Adressen wie `anna.schmidt@example.de` – diese Domains gehören
+  echten Dritten. Verschickt wird deshalb nur an Adressen oder Domains aus `EMAIL_EMPFAENGER`. Wer echte E-Mails
+  bekommen möchte, registriert sich bzw. wird Mitglied mit einer dort eingetragenen Adresse.
+- Jede E-Mail trägt `[VitaPlus Test]` im Betreff und einen Hinweis, dass VitaPlus eine fiktive Krankenkasse ist.
+- Verschickt wird nach dem erfolgreichen Speichern im Hintergrund; eine gestörte Schnittstelle verzögert keine Anfrage
+  und lässt keinen Antrag scheitern (Fehler stehen im Log). Links zeigen auf `FRONTEND_URL`.
+- SMS und Briefe bleiben simuliert.
+
+Einrichtung: Bei Brevo ein kostenloses Konto anlegen, unter *Senders, Domains & Dedicated IPs → Senders* eine
+Absenderadresse hinzufügen und bestätigen, unter *SMTP & API → API Keys* einen Schlüssel erzeugen. Die Werte bei Render
+als Umgebungsvariablen eintragen.
 
 ## Testbestände je Tester (Mandanten)
 
@@ -175,7 +199,7 @@ Im Betrieb:
   Service-Teams und Fristerinnerungen je Testbestand nachgeholt – mit denselben Wartezeiten wie die Simulation (z. B. Dunkelentscheidung
   nach 45 Sekunden). So können Render und die Datenbank schlafen.
 - Startdaten werden je Bereich geladen (`startdaten_bereich`); fehlt einer in einer bestehenden Datenbank, ergänzt ihn der Start.
-- Versand (E-Mail, SMS, Brief) landet im Postausgang (`ausgehende_nachricht`); ein echtes Gateway kommt später dorthin.
+- Versand (E-Mail, SMS, Brief) landet im Postausgang (`ausgehende_nachricht`); E-Mails an erlaubte Empfänger verschickt zusätzlich Brevo (siehe „E-Mail-Versand“).
 
 ## Startdaten aktualisieren
 

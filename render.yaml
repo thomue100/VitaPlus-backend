@@ -22,3 +22,12 @@ services:
         sync: false
       - key: VITAPLUS_DEMO
         value: "true"
+      # Echter E-Mail-Versand über Brevo (optional, siehe README „E-Mail-Versand“)
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_ABSENDER
+        sync: false
+      - key: EMAIL_EMPFAENGER
+        sync: false
+      - key: FRONTEND_URL
+        value: https://vitaplus-omega.vercel.app

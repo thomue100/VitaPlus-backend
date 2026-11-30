@@ -45,5 +45,17 @@ vitaplus:
   # Liefert Aktivierungscodes und Rücksetz-Links in der Antwort mit (wie die Simulation in der Entwicklungsumgebung)
   demo: ${VITAPLUS_DEMO:true}
   zeitzone: Europe/Berlin
+  # Echter E-Mail-Versand über Brevo (kostenlos bis 300 am Tag). Ohne Schlüssel, Absender oder Empfängerliste
+  # landen E-Mails nur im Demo-Postausgang.
+  email:
+    brevo-schluessel: ${BREVO_API_KEY:}
+    # bei Brevo bestätigte Absenderadresse
+    absender: ${EMAIL_ABSENDER:}
+    absender-name: ${EMAIL_ABSENDER_NAME:VitaPlus Online-Geschäftsstelle}
+    # Positivliste, kommagetrennt: einzelne Adressen oder Domains mit @ davor, z. B. "pia@firma.de,@team.de"
+    empfaenger: ${EMAIL_EMPFAENGER:}
+    # Adresse des Frontends für Links in E-Mails, z. B. https://vitaplus-omega.vercel.app
+    frontend-url: ${FRONTEND_URL:}
+    tageslimit: ${EMAIL_TAGESLIMIT:250}
   sitzung-minuten: 15
   max-login-fehlversuche: 3

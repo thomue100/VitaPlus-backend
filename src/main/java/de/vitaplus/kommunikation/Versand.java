@@ -10,8 +10,8 @@ import de.vitaplus.gemeinsam.Zeit;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Übergabe an E-Mail-, SMS- und Briefversand. Im Demo-Betrieb landet alles im Postausgang
- * (Tabelle {@code ausgehende_nachricht}); ein echtes Gateway würde hier angeschlossen.
+ * Übergabe an E-Mail-, SMS- und Briefversand. Alles landet im Demo-Postausgang (Tabelle {@code ausgehende_nachricht});
+ * E-Mails an erlaubte Empfänger verschickt zusätzlich {@link EmailVersand}. SMS und Briefe bleiben simuliert.
  */
 @Service
 public class Versand {
@@ -24,11 +24,13 @@ public class Versand {
     private final JdbcClient jdbc;
     private final Zeit zeit;
     private final JsonMapper json;
+    private final EmailVersand email;
 
-    public Versand(JdbcClient jdbc, Zeit zeit, JsonMapper json) {
+    public Versand(JdbcClient jdbc, Zeit zeit, JsonMapper json, EmailVersand email) {
         this.jdbc = jdbc;
         this.zeit = zeit;
         this.json = json;
+        this.email = email;
     }
 
     public void versenden(Kanal kanal, String an, String betreff, String text, Link link, String empfaengerId, boolean ohneAnmeldung) {
@@ -39,6 +41,7 @@ public class Versand {
                         link == null ? null : json.writeValueAsString(Map.of("text", link.text(), "ziel", link.ziel())),
                         empfaengerId, ohneAnmeldung)
                 .update();
+        if (kanal == Kanal.EMAIL) email.senden(an, betreff, text, link);
     }
 
     /** Nach erfolgreicher Anmeldung gehören die SMS-Codes wieder nur der angemeldeten Person. */
