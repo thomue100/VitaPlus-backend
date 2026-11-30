@@ -231,7 +231,7 @@ public class Entscheidungen {
     }
 
     private Optional<ObjectNode> pflegeakte(String benutzerId) {
-        return jdbc.sql("select daten from pflegeakte where benutzer_id = ? order by id limit 1").param(benutzerId)
+        return jdbc.sql("select daten from pflegeakte where benutzer_id = ? order by nr limit 1").param(benutzerId)
                 .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional();
     }
 

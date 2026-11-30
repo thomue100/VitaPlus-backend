@@ -121,7 +121,7 @@ public class InhalteController {
         m.put("wartungsmodus", z.wartungsmodus());
         m.put("wartungstext", z.wartungstext());
         m.put("version", z.version());
-        m.put("meldungen", jdbc.sql("select daten from meldung order by id").query((rs, n) -> json.readTree(rs.getString(1))).list().stream()
+        m.put("meldungen", jdbc.sql("select daten from meldung order by nr").query((rs, n) -> json.readTree(rs.getString(1))).list().stream()
                 .filter(x -> x.path("aktivVon").asString().compareTo(h) <= 0 && x.path("aktivBis").asString().compareTo(h) >= 0)
                 .filter(x -> "ALLE".equals(x.path("zielgruppe").asString()) || ziel.equals(x.path("zielgruppe").asString())).toList());
         return m;

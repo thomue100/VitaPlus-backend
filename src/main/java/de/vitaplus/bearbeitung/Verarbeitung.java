@@ -164,7 +164,7 @@ public class Verarbeitung {
     }
 
     private String statusStand() {
-        return String.join(",", jdbc.sql("select id || ':' || status from vorgang order by id").query(String.class).list());
+        return String.join(",", jdbc.sql("select id || ':' || status from vorgang order by nr").query(String.class).list());
     }
 
     private List<ObjectNode> inVerarbeitung() {
@@ -367,7 +367,7 @@ public class Verarbeitung {
         }
         switch (typ) {
             case "PFLEGEGRAD" -> {
-                int grad = jdbc.sql("select cast(daten ->> 'pflegegrad' as int) from pflegeakte where benutzer_id = ? order by id limit 1")
+                int grad = jdbc.sql("select cast(daten ->> 'pflegegrad' as int) from pflegeakte where benutzer_id = ? order by nr limit 1")
                         .param(v.path("benutzerId").asString()).query(Integer.class).optional().map(g -> g + 1).orElse(2);
                 return new Entscheidung("GENEHMIGT", null, null, json.createObjectNode().put("pflegegrad", Math.min(5, grad)));
             }

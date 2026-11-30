@@ -65,7 +65,7 @@ public class VollmachtController {
     // ------------------------------------------------------------------ Bestand
 
     private List<ObjectNode> alle(String sqlBedingung, Object... parameter) {
-        return jdbc.sql("select daten from vollmacht where " + sqlBedingung + " order by id").params(parameter)
+        return jdbc.sql("select daten from vollmacht where " + sqlBedingung + " order by nr").params(parameter)
                 .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
     }
 
@@ -250,7 +250,7 @@ public class VollmachtController {
             return json.createObjectNode().put("vorgangsnummer", x.path("vorgangsnummer").asString()).put("titel", x.path("titel").asString())
                     .put("status", x.path("status").asString()).put("geaendertAm", x.path("geaendertAm").asString());
         }).list()) : null);
-        m.set("pflege", darf.test("PFLEGE") ? jdbc.sql("select daten from pflegeakte where benutzer_id = ? order by id limit 1").param(geber.id)
+        m.set("pflege", darf.test("PFLEGE") ? jdbc.sql("select daten from pflegeakte where benutzer_id = ? order by nr limit 1").param(geber.id)
                 .query((rs, n) -> json.readTree(rs.getString(1))).optional().orElse(null) : null);
         return m;
     }

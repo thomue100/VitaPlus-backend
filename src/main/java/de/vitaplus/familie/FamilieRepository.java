@@ -21,7 +21,7 @@ public class FamilieRepository {
     }
 
     public List<ObjectNode> alle(String hauptversicherterId) {
-        return jdbc.sql("select daten from familienmitglied where hauptversicherter_id = ? order by id").param(hauptversicherterId)
+        return jdbc.sql("select daten from familienmitglied where hauptversicherter_id = ? order by nr").param(hauptversicherterId)
                 .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
     }
 

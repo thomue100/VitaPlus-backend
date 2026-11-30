@@ -221,7 +221,7 @@ public class FamilieKartenController {
     // ------------------------------------------------------------------ Karten
 
     private List<ObjectNode> karten(String benutzerId) {
-        return jdbc.sql("select daten from gesundheitskarte where benutzer_id = ? order by id").param(benutzerId)
+        return jdbc.sql("select daten from gesundheitskarte where benutzer_id = ? order by nr").param(benutzerId)
                 .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
     }
 

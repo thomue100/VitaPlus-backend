@@ -339,7 +339,7 @@ public class AdminController {
     @NurRolle("ADMIN")
     @GetMapping("/feedback")
     public Map<String, Object> feedback() {
-        List<JsonNode> l = jdbc.sql("select daten from feedback order by id").query((rs, n) -> json.readTree(rs.getString(1))).list();
+        List<JsonNode> l = jdbc.sql("select daten from feedback order by nr").query((rs, n) -> json.readTree(rs.getString(1))).list();
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("anzahl", l.size());
         m.put("durchschnitt", l.isEmpty() ? 0 : Math.round(l.stream().mapToDouble(f -> f.path("bewertung").asDouble()).sum() / l.size() * 10) / 10.0);

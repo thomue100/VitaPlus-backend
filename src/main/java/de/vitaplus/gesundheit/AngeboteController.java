@@ -292,7 +292,7 @@ public class AngeboteController {
 
     private Map<String, Object> ziele(Benutzer b) {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("ziele", dokumente("select daten from gesundheitsziel where benutzer_id = ? order by id", b.id));
+        m.put("ziele", dokumente("select daten from gesundheitsziel where benutzer_id = ? order by nr", b.id));
         List<ObjectNode> teilnahmen = dokumente("select daten from challengeteilnahme where benutzer_id = ?", b.id);
         List<ObjectNode> challenges = new ArrayList<>();
         for (Challenge c : CHALLENGES) {

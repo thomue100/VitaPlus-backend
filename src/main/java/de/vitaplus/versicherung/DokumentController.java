@@ -164,7 +164,7 @@ public class DokumentController {
                 if (Datum.parse(bis).isBefore(Datum.parse(von))) throw new ApiFehler(400, "Das Reiseende darf nicht vor dem Beginn liegen.", "bis");
                 if (Datum.tageZwischen(von, bis) > 90) throw new ApiFehler(400, "Die Ersatzbescheinigung kann für höchstens 90 Tage ausgestellt werden.", "bis");
                 if (Datum.parse(von).isAfter(heute.plusDays(30))) throw new ApiFehler(400, "Die Bescheinigung kann frühestens 30 Tage vor Reisebeginn angefordert werden.", "von");
-                String kartennummer = jdbc.sql("select daten ->> 'kartennummer' from gesundheitskarte where benutzer_id = ? and familienmitglied_id is null order by id limit 1")
+                String kartennummer = jdbc.sql("select daten ->> 'kartennummer' from gesundheitskarte where benutzer_id = ? and familienmitglied_id is null order by nr limit 1")
                         .param(b.id).query(String.class).optional().orElse("-");
                 zeilen.addAll(List.of("Reiseland: " + land, "Gültig von " + Datum.format(von) + " bis " + Datum.format(bis), "",
                         "Kennnummer des Trägers: 102030405 – VitaPlus", "Kartennummer: " + kartennummer, "",

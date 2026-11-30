@@ -386,7 +386,7 @@ public class KontoController {
     }
 
     private List<JsonNode> dokumente(String tabelle, String spalte, String benutzerId) {
-        return jdbc.sql("select daten from " + tabelle + " where " + spalte + " = ? order by id").param(benutzerId)
+        return jdbc.sql("select daten from " + tabelle + " where " + spalte + " = ? order by nr").param(benutzerId)
                 .query((rs, n) -> json.readTree(rs.getString(1))).list();
     }
 

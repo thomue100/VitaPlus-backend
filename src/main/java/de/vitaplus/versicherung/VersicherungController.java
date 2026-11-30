@@ -74,7 +74,7 @@ public class VersicherungController {
     }
 
     private List<JsonNode> dokumente(String tabelle, String benutzerId) {
-        return jdbc.sql("select daten from " + tabelle + " where benutzer_id = ? order by id").param(benutzerId).query((rs, n) -> json.readTree(rs.getString(1))).list();
+        return jdbc.sql("select daten from " + tabelle + " where benutzer_id = ? order by nr").param(benutzerId).query((rs, n) -> json.readTree(rs.getString(1))).list();
     }
 
     private static String tarif(Benutzer b) {
