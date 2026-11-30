@@ -149,7 +149,7 @@ public class Assistent {
 
     private List<Thema> themen() {
         List<Thema> l = new ArrayList<>();
-        l.add(new Thema("KARTE", List.of("karte", "ersatzbescheinigung", "gesundheitskarte", "egk", "versichertenkarte", re("karte.*(verloren|gestohlen|weg|kaputt|defekt)")),
+        l.add(new Thema("KARTE", List.of("karte", "ersatzbescheinigung", "gesundheitskarte", "egk", "versichertenkarte", "foto", "lichtbild", re("karte.*(verloren|gestohlen|weg|kaputt|defekt)")),
                 new Link("Gesundheitskarte verwalten", "/gesundheitskarte"),
                 "Unter „Gesundheitskarte“ wählen Sie die Karte aus, klicken auf „Sperren“ und bestätigen den Grund. Danach können Sie direkt eine Ersatzkarte bestellen – bei Bedarf mit neuem Foto.",
                 z -> {
@@ -290,7 +290,7 @@ public class Assistent {
                 "befreiung", "widerspruch", "kieferorthop", "kuenstliche befruchtung", "diga", "app auf rezept"), new Link("Antragscenter", "/antraege"), null, this::antrag));
         l.add(new Thema("AUSLAND", List.of("ausland", "urlaub", "reise", "reisen", "auslandsreise"), new Link("Leistungen im Ausland", "/leistungen"), null,
                 z -> Teil.text("In der EU, im EWR und in der Schweiz gilt Ihre Gesundheitskarte (Rückseite). Außerhalb dieser Länder empfehlen wir eine private Auslandsreise-Krankenversicherung. Reiseschutzimpfungen erstatten wir je nach Tarif.")
-                        .vorschlaege("Reiseimpfung erstatten", "Ersatzbescheinigung für die Reise")));
+                        .vorschlaege("Reiseschutzimpfung erstatten", "Auslandskrankenschein (EHIC)")));
         l.add(new Thema("BESCHWERDE", List.of("beschwerde", "beschweren", "unzufrieden", "frechheit", "unverschaemt", "schlechter service", "aergern", "aergerlich"),
                 new Link("Beschwerde einreichen", "/antraege/neu/BESCHWERDE"), null,
                 z -> Teil.text("Das tut mir leid – Ihr Ärger ist verständlich. Schildern Sie uns den Fall gern über unser Beschwerdeformular, unser Beschwerdemanagement meldet sich innerhalb von zwei Werktagen. Oder möchten Sie direkt mit jemandem sprechen?")

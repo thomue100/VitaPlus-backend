@@ -70,6 +70,11 @@ class BetriebTest extends TestBasis {
         assertThat(post("/api/chat", Map.of("text", "Ich habe Fieber")).text("text")).contains("116 117");
         assertThat(post("/api/chat", Map.of("text", "Ich bin so traurig")).text("text")).isEqualTo("Das tut mir leid. Was macht Sie traurig?");
         assertThat(post("/api/chat", Map.of("text", "")).status()).isEqualTo(400);
+
+        // Jeder Vorschlagsknopf des Assistenten führt zu einer passenden Antwort
+        assertThat(post("/api/chat", Map.of("text", "Neues Foto")).text("text")).startsWith("Ein neues Foto laden Sie");
+        assertThat(post("/api/chat", Map.of("text", "Reiseschutzimpfung erstatten")).text("text")).startsWith("Reiseschutzimpfung:");
+        assertThat(post("/api/chat", Map.of("text", "Auslandskrankenschein (EHIC)")).text("text")).contains("Rückseite Ihrer Gesundheitskarte");
     }
 
     @Test
