@@ -125,7 +125,7 @@ Einmalig einrichten:
    `DB_PASSWORD` und `ERLAUBTE_URSPRUENGE` (Vercel-Adresse und `http://localhost:4200`) eintragen.
 4. Den Deploy-Hook des Dienstes (Render: Settings → Deploy Hook) im GitHub-Repo als Secret `RENDER_DEPLOY_HOOK` hinterlegen.
 5. Im Frontend `public/konfiguration.json` auf `"modus": "echt"` und `basisUrl` auf die Render-Adresse stellen
-   (Platzhalter: `https://vitaplus-backend.onrender.com`).
+   (derzeit `https://vitaplus-backend-latest.onrender.com`).
 
 Im Betrieb:
 
