@@ -1,0 +1,71 @@
+package de.vitaplus.benutzer;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/**
+ * Benutzerkonto der Online-Geschäftsstelle. Anmelderelevante Angaben sind eigene Spalten; alle übrigen
+ * Profilangaben liegen bis zur Umstellung der jeweiligen Bereiche im JSON-Dokument {@link #profil}.
+ */
+public class Benutzer {
+
+    public static final String VERSICHERTER = "VERSICHERTER";
+
+    public String id;
+    public String rolle;
+    public String email;
+    public String passwortHash;
+    public String versichertennummer;
+    public String vorname;
+    public String nachname;
+    public LocalDate geburtsdatum;
+    public String konto = "AKTIV";
+    public boolean gesperrt;
+    public int fehlversuche;
+    public boolean zweiFaktorAktiv;
+    public String zweiFaktorCode;
+    public String aktivierungscode;
+    public String letzterLogin;
+    public String passwortGeaendertAm;
+    public List<String> bekannteGeraete = new ArrayList<>();
+    public ObjectNode profil;
+
+    public boolean istVersicherter() {
+        return VERSICHERTER.equals(rolle);
+    }
+
+    public String profilText(String feld) {
+        JsonNode n = profil.path(feld);
+        return n.isValueNode() && !n.isNull() ? n.asString() : null;
+    }
+
+    /** Titel, Vor- und Nachname. */
+    public String vollerName() {
+        String titel = profilText("titel");
+        return (titel != null && !titel.isBlank() ? titel + " " : "") + vorname + " " + nachname;
+    }
+
+    /** Darstellung für das Frontend – ohne Passwort, Sicherheitscode, Fehlversuche und Aktivierungscode. */
+    public ObjectNode alsAntwort() {
+        ObjectNode o = profil.deepCopy();
+        o.put("id", id);
+        o.put("rolle", rolle);
+        o.put("email", email);
+        if (versichertennummer != null) o.put("versichertennummer", versichertennummer);
+        o.put("vorname", vorname);
+        o.put("nachname", nachname);
+        o.put("geburtsdatum", geburtsdatum.toString());
+        o.put("konto", konto);
+        o.put("gesperrt", gesperrt);
+        o.put("zweiFaktorAktiv", zweiFaktorAktiv);
+        if (letzterLogin != null) o.put("letzterLogin", letzterLogin);
+        if (passwortGeaendertAm != null) o.put("passwortGeaendertAm", passwortGeaendertAm);
+        var geraete = o.putArray("bekannteGeraete");
+        bekannteGeraete.forEach(geraete::add);
+        return o;
+    }
+}

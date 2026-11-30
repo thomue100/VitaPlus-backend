@@ -1,0 +1,41 @@
+# Render-Blueprint: Web Service (Docker) und PostgreSQL in Frankfurt, beide im Free-Tarif.
+# Den Dienstnamen beim Einrichten festlegen; „vitaplus-backend“ ist ein Platzhalter.
+services:
+  - type: web
+    name: vitaplus-backend
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: ERLAUBTE_URSPRUENGE
+        sync: false # z. B. https://<projekt>.vercel.app,http://localhost:4200
+      - key: VITAPLUS_DEMO
+        value: "true"
+      - key: DB_HOST
+        fromDatabase:
+          name: vitaplus-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: vitaplus-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: vitaplus-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: vitaplus-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: vitaplus-db
+          property: password
+
+databases:
+  - name: vitaplus-db
+    plan: free
+    region: frankfurt
+    databaseName: vitaplus
+    user: vitaplus

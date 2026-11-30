@@ -1,0 +1,63 @@
+package de.vitaplus.kommunikation;
+
+import java.util.regex.Pattern;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+
+import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.gemeinsam.Ids;
+import de.vitaplus.gemeinsam.Zeit;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
+
+/** Legt Nachrichten im Postfach ab – mit Benachrichtigung und, bei wichtigen Nachrichten, Hinweis-E-Mail ohne Inhalt. */
+@Service
+public class Postfach {
+
+    private static final Pattern HINWEISWUERDIG = Pattern.compile("^(Rückfrage|Entscheidung|Bescheid|Zahlungsavis|AW:|Widerspruchsbescheid)");
+
+    private final JdbcClient jdbc;
+    private final Zeit zeit;
+    private final JsonMapper json;
+    private final Benachrichtigungen benachrichtigungen;
+    private final Versand versand;
+
+    public Postfach(JdbcClient jdbc, Zeit zeit, JsonMapper json, Benachrichtigungen benachrichtigungen, Versand versand) {
+        this.jdbc = jdbc;
+        this.zeit = zeit;
+        this.json = json;
+        this.benachrichtigungen = benachrichtigungen;
+        this.versand = versand;
+    }
+
+    public void nachricht(Benutzer empfaenger, String betreff, String text, String kategorie, String absender, boolean wichtig) {
+        String id = Ids.neu("n");
+        String datum = zeit.jetztIso();
+        ObjectNode n = json.createObjectNode();
+        n.put("id", id);
+        n.put("benutzerId", empfaenger.id);
+        n.put("ordner", "EINGANG");
+        n.put("betreff", betreff);
+        n.put("text", text);
+        n.put("absender", absender);
+        n.put("empfaenger", empfaenger.vollerName());
+        n.put("datum", datum);
+        n.put("gelesen", false);
+        n.put("kategorie", kategorie);
+        n.putArray("anhaenge");
+        n.put("wichtig", wichtig);
+        jdbc.sql("insert into nachricht (id, benutzer_id, datum, daten) values (?, ?, ?, cast(? as jsonb))")
+                .params(id, empfaenger.id, datum, json.writeValueAsString(n)).update();
+
+        benachrichtigungen.benachrichtigen(empfaenger, "BONUS".equals(kategorie) ? "BONUS" : "NACHRICHT", "Neue Nachricht", betreff, "/postfach/" + id);
+        var emailErlaubt = empfaenger.profil.path("kommunikation").path("email");
+        boolean hinweis = wichtig || HINWEISWUERDIG.matcher(betreff).find();
+        if (hinweis && empfaenger.istVersicherter() && !(emailErlaubt.isBoolean() && !emailErlaubt.booleanValue())) {
+            versand.versenden(Versand.Kanal.EMAIL, empfaenger.email, "Neue Nachricht in Ihrer Online-Geschäftsstelle",
+                    "Guten Tag " + empfaenger.vollerName() + ",\n\nin Ihrem Postfach der VitaPlus Online-Geschäftsstelle liegt eine neue Nachricht für Sie: „"
+                            + betreff + "“.\n\nAus Datenschutzgründen versenden wir die Inhalte nicht per E-Mail. Bitte melden Sie sich an, um die Nachricht zu lesen.\n\nIhre VitaPlus",
+                    new Versand.Link("Zum Postfach", "/postfach/" + id), empfaenger.id, false);
+        }
+    }
+}

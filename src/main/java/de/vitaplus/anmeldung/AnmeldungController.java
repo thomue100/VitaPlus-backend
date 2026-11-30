@@ -1,0 +1,113 @@
+package de.vitaplus.anmeldung;
+
+import java.util.Map;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import de.vitaplus.anmeldung.AnmeldungService.Anmeldeergebnis;
+import de.vitaplus.anmeldung.PasswortService.Vergessenergebnis;
+import de.vitaplus.anmeldung.RegistrierungService.Registrierungsergebnis;
+import de.vitaplus.gemeinsam.Eingabe;
+import de.vitaplus.zugang.Anfragekontext;
+import de.vitaplus.zugang.Zugang.Oeffentlich;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/** Bereich „Anmeldung &amp; Registrierung“ des API-Vertrags. */
+@RestController
+@RequestMapping("/api")
+public class AnmeldungController {
+
+    private static final Map<String, Boolean> OK = Map.of("ok", true);
+
+    private final AnmeldungService anmeldung;
+    private final RegistrierungService registrierung;
+    private final PasswortService passwort;
+
+    public AnmeldungController(AnmeldungService anmeldung, RegistrierungService registrierung, PasswortService passwort) {
+        this.anmeldung = anmeldung;
+        this.registrierung = registrierung;
+        this.passwort = passwort;
+    }
+
+    @Oeffentlich
+    @PostMapping("/auth/login")
+    public Anmeldeergebnis login(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return anmeldung.login(Eingabe.von(body), k.geraet());
+    }
+
+    @Oeffentlich
+    @PostMapping("/auth/zwei-faktor")
+    public Anmeldeergebnis zweiFaktor(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return anmeldung.zweiFaktor(Eingabe.von(body), k.geraet());
+    }
+
+    @Oeffentlich
+    @PostMapping("/auth/extern")
+    public Anmeldeergebnis extern(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return anmeldung.extern(Eingabe.von(body), k.geraet());
+    }
+
+    @Oeffentlich
+    @PostMapping("/auth/zwei-faktor/erneut")
+    public Map<String, Boolean> codeErneutSenden(@RequestBody(required = false) JsonNode body) {
+        anmeldung.codeErneutSenden(Eingabe.von(body));
+        return Map.of("gesendet", true);
+    }
+
+    @Oeffentlich
+    @PostMapping("/auth/logout")
+    public Map<String, Boolean> logout(Anfragekontext k) {
+        anmeldung.logout(k);
+        return OK;
+    }
+
+    @GetMapping("/auth/ich")
+    public ObjectNode ich(Anfragekontext k) {
+        return k.angemeldet().alsAntwort();
+    }
+
+    @Oeffentlich
+    @PostMapping("/registrierung/pruefen")
+    public Map<String, Object> registrierungPruefen(@RequestBody(required = false) JsonNode body) {
+        return registrierung.pruefen(Eingabe.von(body));
+    }
+
+    @Oeffentlich
+    @PostMapping("/registrierung")
+    public Registrierungsergebnis registrieren(@RequestBody(required = false) JsonNode body) {
+        return registrierung.registrieren(Eingabe.von(body));
+    }
+
+    @Oeffentlich
+    @PostMapping("/registrierung/aktivieren")
+    public Map<String, Boolean> aktivieren(@RequestBody(required = false) JsonNode body) {
+        registrierung.aktivieren(Eingabe.von(body));
+        return OK;
+    }
+
+    @Oeffentlich
+    @PostMapping("/passwort/vergessen")
+    public Vergessenergebnis passwortVergessen(@RequestBody(required = false) JsonNode body) {
+        return passwort.vergessen(Eingabe.von(body));
+    }
+
+    @Oeffentlich
+    @GetMapping("/passwort/token")
+    public Map<String, Boolean> passwortTokenPruefen(@RequestParam(required = false) String token) {
+        passwort.tokenPruefen(token);
+        return Map.of("gueltig", true);
+    }
+
+    @Oeffentlich
+    @PostMapping("/passwort/neu")
+    public Map<String, Boolean> passwortZuruecksetzen(@RequestBody(required = false) JsonNode body) {
+        passwort.zuruecksetzen(Eingabe.von(body));
+        return OK;
+    }
+}

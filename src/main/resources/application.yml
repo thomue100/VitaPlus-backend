@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: vitaplus-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:vitaplus}
+    username: ${DB_USER:vitaplus}
+    password: ${DB_PASSWORD:vitaplus}
+    hikari:
+      maximum-pool-size: ${DB_POOL:5}
+  servlet:
+    multipart:
+      # Die fachliche Grenze (5 MB) prüft der Upload selbst, damit die Meldung den Dateinamen nennen kann
+      max-file-size: 10MB
+      max-request-size: 11MB
+  jackson:
+    default-property-inclusion: non_null
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+vitaplus:
+  # Kommagetrennt, z. B. "https://vitaplus.vercel.app,http://localhost:4200"
+  erlaubte-urspruenge: ${ERLAUBTE_URSPRUENGE:http://localhost:4200}
+  # Liefert Aktivierungscodes und Rücksetz-Links in der Antwort mit (wie die Simulation in der Entwicklungsumgebung)
+  demo: ${VITAPLUS_DEMO:true}
+  zeitzone: Europe/Berlin
+  sitzung-minuten: 15
+  max-login-fehlversuche: 3

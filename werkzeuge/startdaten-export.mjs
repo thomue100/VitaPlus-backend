@@ -1,0 +1,34 @@
+// Übernimmt die Startdaten aus dem Simulations-Backend des Frontends, damit Benutzer-IDs, Testzugänge und
+// Stammdaten in beiden Backends übereinstimmen (Voraussetzung für den Mischbetrieb).
+//
+//   1. Frontend im Simulationsmodus öffnen, Testdaten zurücksetzen (Demo-Bereich → „Neu aufsetzen“)
+//   2. In der Browser-Konsole: copy(localStorage.getItem('vp_db'))  und in eine Datei speichern, z. B. store.json
+//   3. node werkzeuge/startdaten-export.mjs store.json
+//
+// Übernommen werden nur die Bereiche, die das Java-Backend schon selbst bedient.
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const quelle = process.argv[2];
+if (!quelle) {
+  console.error('Aufruf: node werkzeuge/startdaten-export.mjs <store.json>');
+  process.exit(1);
+}
+const store = JSON.parse(readFileSync(quelle, 'utf8'));
+const ziel = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main', 'resources', 'startdaten', 'startdaten.json');
+
+const startdaten = {
+  quelle: `Simulations-Backend, Datenstand ${store.version}`,
+  system: { wartungsmodus: false, wartungstext: store.system.wartungstext, version: store.system.version, stoerung: false },
+  benutzer: store.benutzer,
+  stammdaten: store.stammdaten,
+  epa: store.epa,
+  vollmachten: store.vollmachten,
+  familie: store.familie,
+  vorgaenge: store.vorgaenge,
+  nachrichten: store.nachrichten,
+};
+writeFileSync(ziel, JSON.stringify(startdaten, null, 2) + '\n');
+console.log(`${ziel}: ${startdaten.benutzer.length} Benutzer, ${startdaten.familie.length} Familienmitglieder, ${startdaten.vorgaenge.length} Vorgänge, ${startdaten.nachrichten.length} Nachrichten`);

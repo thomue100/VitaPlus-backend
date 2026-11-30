@@ -1,0 +1,118 @@
+package de.vitaplus;
+
+import java.io.ByteArrayOutputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+import de.vitaplus.startdaten.StartdatenLader;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Startet die Anwendung gegen ein PostgreSQL im Container und spricht sie über echtes HTTP an.
+ * Vor jedem Test wird der Datenbestand auf die Startdaten zurückgesetzt.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "vitaplus.erlaubte-urspruenge=http://localhost:4200, https://vitaplus.example")
+public abstract class TestBasis {
+
+    @ServiceConnection
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
+
+    static {
+        POSTGRES.start();
+    }
+
+    protected static final String ANNA = "anna.schmidt@example.de";
+    protected static final String ANNA_PW = "VitaPlus2026!";
+
+    @Value("${local.server.port}")
+    int port;
+
+    @Autowired
+    protected JsonMapper json;
+
+    @Autowired
+    protected JdbcClient jdbc;
+
+    @Autowired
+    StartdatenLader startdaten;
+
+    protected final HttpClient http = HttpClient.newHttpClient();
+
+    public record Antwort(int status, HttpResponse<byte[]> roh, JsonNode body) {
+        public String text(String feld) {
+            return body.path(feld).asString();
+        }
+
+        public String kopf(String name) {
+            return roh.headers().firstValue(name).orElse(null);
+        }
+    }
+
+    @BeforeEach
+    void datenZuruecksetzen() throws Exception {
+        startdaten.neuAufsetzen();
+    }
+
+    protected URI uri(String pfad) {
+        return URI.create("http://localhost:" + port + pfad);
+    }
+
+    protected Antwort senden(HttpRequest.Builder anfrage, String token) throws Exception {
+        anfrage.header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36");
+        if (token != null) anfrage.header("Authorization", "Bearer " + token);
+        HttpResponse<byte[]> r = http.send(anfrage.build(), HttpResponse.BodyHandlers.ofByteArray());
+        String typ = r.headers().firstValue("Content-Type").orElse("");
+        JsonNode body = typ.contains("json") && r.body().length > 0 ? json.readTree(r.body()) : json.createObjectNode();
+        return new Antwort(r.statusCode(), r, body);
+    }
+
+    protected Antwort post(String pfad, Object body, String token) throws Exception {
+        String inhalt = body == null ? "" : json.writeValueAsString(body);
+        return senden(HttpRequest.newBuilder(uri(pfad)).header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(inhalt)), token);
+    }
+
+    protected Antwort post(String pfad, Object body) throws Exception {
+        return post(pfad, body, null);
+    }
+
+    protected Antwort get(String pfad, String token) throws Exception {
+        return senden(HttpRequest.newBuilder(uri(pfad)).GET(), token);
+    }
+
+    protected Antwort hochladen(String name, String typ, byte[] inhalt, String token) throws Exception {
+        String grenze = "----vp" + UUID.randomUUID();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        String kopf = "--" + grenze + "\r\nContent-Disposition: form-data; name=\"datei\"; filename=\"" + name + "\"\r\n"
+                + (typ != null ? "Content-Type: " + typ + "\r\n" : "") + "\r\n";
+        out.write(kopf.getBytes(StandardCharsets.UTF_8));
+        out.write(inhalt);
+        out.write(("\r\n--" + grenze + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        return senden(HttpRequest.newBuilder(uri("/api/dateien")).header("Content-Type", "multipart/form-data; boundary=" + grenze)
+                .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray())), token);
+    }
+
+    /** Anmeldung ohne zweiten Faktor; liefert das Sitzungstoken. */
+    protected String anmelden(String kennung, String passwort) throws Exception {
+        Antwort a = post("/api/auth/login", Map.of("kennung", kennung, "passwort", passwort));
+        if (a.status() != 201 || a.body().path("zweiFaktorErforderlich").asBoolean()) {
+            throw new AssertionError("Anmeldung fehlgeschlagen: " + a.status() + " " + a.body());
+        }
+        return a.text("token");
+    }
+}

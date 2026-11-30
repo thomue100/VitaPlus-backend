@@ -1,0 +1,1659 @@
+{
+  "quelle": "Simulations-Backend, Datenstand 6",
+  "system": {
+    "wartungsmodus": false,
+    "wartungstext": "Die Online-Geschäftsstelle wird gerade gewartet. Bitte versuchen Sie es später erneut.",
+    "version": "4.12.0",
+    "stoerung": false
+  },
+  "benutzer": [
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": true,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [
+        "Firefox auf Windows"
+      ],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": true,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 1,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": false,
+      "zweiFaktorCode": "482913",
+      "id": "u1",
+      "rolle": "VERSICHERTER",
+      "email": "anna.schmidt@example.de",
+      "passwort": "VitaPlus2026!",
+      "versichertennummer": "A123456789",
+      "anrede": "FRAU",
+      "vorname": "Anna",
+      "nachname": "Schmidt",
+      "geburtsdatum": "1986-05-17",
+      "telefon": "030 1234567",
+      "mobil": "0171 2345678",
+      "adresse": {
+        "strasse": "Lindenallee",
+        "hausnummer": "12a",
+        "plz": "10405",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "bank": {
+        "kontoinhaber": "Anna Schmidt",
+        "iban": "DE46100500001234567890",
+        "bic": "BELADEBEXXX",
+        "bankname": "Berliner Sparkasse",
+        "sepaMandat": true
+      },
+      "tarif": "KOMFORT",
+      "beschaeftigung": "ANGESTELLT",
+      "arbeitgeber": "Nordlicht Logistik GmbH",
+      "bruttoMonat": 4250,
+      "mitgliedSeit": "2009-01-01",
+      "letzterLogin": "2026-11-20T18:42:00",
+      "familienstand": "VERHEIRATET",
+      "staatsangehoerigkeit": "deutsch",
+      "geburtsort": "Potsdam",
+      "geburtsname": "Krause",
+      "steuerId": "46158037216",
+      "bonusTeilnahmeSeit": "2019-01-01",
+      "kundenberaterId": "s1",
+      "versicherungsart": "PFLICHT",
+      "passwortGeaendertAm": "2026-02-01"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": true,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": true,
+      "zweiFaktorCode": "246810",
+      "id": "u2",
+      "rolle": "VERSICHERTER",
+      "email": "max.mustermann@example.de",
+      "passwort": "Sicher#2026",
+      "versichertennummer": "B987654321",
+      "anrede": "HERR",
+      "vorname": "Max",
+      "nachname": "Mustermann",
+      "geburtsdatum": "2003-02-08",
+      "mobil": "0152 9876543",
+      "adresse": {
+        "strasse": "Studentenweg",
+        "hausnummer": "3",
+        "plz": "04109",
+        "ort": "Leipzig",
+        "land": "Deutschland"
+      },
+      "tarif": "BASIS",
+      "beschaeftigung": "STUDENT",
+      "bruttoMonat": 450,
+      "mitgliedSeit": "2021-10-01",
+      "familienstand": "LEDIG",
+      "staatsangehoerigkeit": "deutsch",
+      "geburtsort": "Halle (Saale)",
+      "bonusTeilnahmeSeit": "2024-03-01",
+      "versicherungsart": "STUDENT",
+      "kundenberaterId": "s3"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": true,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": false,
+        "post": true,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "GROSS",
+      "kinderAnzahl": 2,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": false,
+      "zweiFaktorCode": "975310",
+      "id": "u3",
+      "rolle": "VERSICHERTER",
+      "email": "erika.weber@example.de",
+      "passwort": "Erika!Weber1",
+      "versichertennummer": "C246813579",
+      "anrede": "FRAU",
+      "titel": "Dr.",
+      "vorname": "Erika",
+      "nachname": "Weber",
+      "geburtsdatum": "1955-11-30",
+      "telefon": "089 445566",
+      "adresse": {
+        "strasse": "Leopoldstraße",
+        "hausnummer": "201",
+        "plz": "80804",
+        "ort": "München",
+        "land": "Deutschland"
+      },
+      "bank": {
+        "kontoinhaber": "Dr. Erika Weber",
+        "iban": "DE70700202704455667788",
+        "bic": "HYVEDEMMXXX",
+        "bankname": "UniCredit Bank",
+        "sepaMandat": false
+      },
+      "tarif": "PREMIUM",
+      "beschaeftigung": "RENTNER",
+      "bruttoMonat": 1980,
+      "mitgliedSeit": "1978-04-01",
+      "familienstand": "VERWITWET",
+      "staatsangehoerigkeit": "österreichisch",
+      "geburtsort": "Salzburg",
+      "geburtsname": "Huber",
+      "steuerId": "57182930451",
+      "bonusTeilnahmeSeit": "2016-01-01",
+      "versicherungsart": "KVDR",
+      "kundenberaterId": "s4"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 3,
+      "gesperrt": true,
+      "zweiFaktorAktiv": false,
+      "zweiFaktorCode": "112233",
+      "id": "u4",
+      "rolle": "VERSICHERTER",
+      "email": "jonas.klein@example.de",
+      "passwort": "Jonas#Klein9",
+      "versichertennummer": "D135792468",
+      "anrede": "HERR",
+      "vorname": "Jonas",
+      "nachname": "Klein",
+      "geburtsdatum": "1979-07-21",
+      "adresse": {
+        "strasse": "Zeil",
+        "hausnummer": "5",
+        "plz": "60313",
+        "ort": "Frankfurt am Main",
+        "land": "Deutschland"
+      },
+      "bank": {
+        "kontoinhaber": "Jonas Klein",
+        "iban": "DE96500105175432112345",
+        "sepaMandat": true
+      },
+      "tarif": "KOMFORT",
+      "beschaeftigung": "SELBSTSTAENDIG",
+      "bruttoMonat": 3600,
+      "mitgliedSeit": "2015-07-01",
+      "familienstand": "GESCHIEDEN",
+      "staatsangehoerigkeit": "deutsch",
+      "geburtsort": "Offenbach",
+      "steuerId": "38201475638",
+      "versicherungsart": "FREIWILLIG",
+      "kundenberaterId": "s3"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": true,
+      "zweiFaktorCode": "135790",
+      "id": "s1",
+      "rolle": "SACHBEARBEITER",
+      "email": "sabine.mueller@vitaplus.de",
+      "passwort": "Sachbearbeitung1!",
+      "anrede": "FRAU",
+      "vorname": "Sabine",
+      "nachname": "Müller",
+      "geburtsdatum": "1990-03-03",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2018-01-01",
+      "freigabeLimit": 1000,
+      "team": "Leistungen"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": true,
+      "zweiFaktorCode": "864200",
+      "id": "s2",
+      "rolle": "SACHBEARBEITER",
+      "email": "kai.brandt@vitaplus.de",
+      "passwort": "Teamleitung1!",
+      "anrede": "HERR",
+      "vorname": "Kai",
+      "nachname": "Brandt",
+      "geburtsdatum": "1981-08-14",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2012-01-01",
+      "freigabeLimit": 999999,
+      "teamleitung": true,
+      "team": "Leistungen"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": false,
+      "zweiFaktorCode": "314159",
+      "id": "u5",
+      "rolle": "VERSICHERTER",
+      "email": "paul.weber@example.de",
+      "passwort": "Paul#Weber90",
+      "versichertennummer": "H192837465",
+      "anrede": "HERR",
+      "vorname": "Paul",
+      "nachname": "Weber",
+      "geburtsdatum": "1990-01-15",
+      "mobil": "0160 5551234",
+      "adresse": {
+        "strasse": "Belgradstraße",
+        "hausnummer": "7",
+        "plz": "80796",
+        "ort": "München",
+        "land": "Deutschland"
+      },
+      "bank": {
+        "kontoinhaber": "Paul Weber",
+        "iban": "DE83200400000987654321",
+        "bic": "COBADEHHXXX",
+        "bankname": "Commerzbank Hamburg",
+        "sepaMandat": false
+      },
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "arbeitgeber": "Isar Software AG",
+      "bruttoMonat": 5100,
+      "mitgliedSeit": "2014-10-01",
+      "versicherungsart": "PFLICHT",
+      "familienstand": "LEDIG",
+      "staatsangehoerigkeit": "deutsch",
+      "kundenberaterId": "s4"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": true,
+      "zweiFaktorCode": "246802",
+      "id": "s3",
+      "rolle": "SACHBEARBEITER",
+      "email": "nicole.hartmann@vitaplus.de",
+      "passwort": "Mitgliedschaft1!",
+      "anrede": "FRAU",
+      "vorname": "Nicole",
+      "nachname": "Hartmann",
+      "geburtsdatum": "1987-06-22",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2014-01-01",
+      "freigabeLimit": 2500,
+      "team": "Mitgliedschaft & Beiträge"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": true,
+      "zweiFaktorCode": "135791",
+      "id": "s4",
+      "rolle": "SACHBEARBEITER",
+      "email": "oemer.arslan@vitaplus.de",
+      "passwort": "Pflegekasse1!",
+      "anrede": "HERR",
+      "vorname": "Ömer",
+      "nachname": "Arslan",
+      "geburtsdatum": "1992-12-09",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2019-01-01",
+      "freigabeLimit": 5000,
+      "team": "Pflegekasse"
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "zweiFaktorAktiv": true,
+      "zweiFaktorCode": "102938",
+      "id": "a1",
+      "rolle": "ADMIN",
+      "email": "admin@vitaplus.de",
+      "passwort": "Administration1!",
+      "anrede": "DIVERS",
+      "vorname": "System",
+      "nachname": "Administration",
+      "geburtsdatum": "1980-01-01",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2010-01-01"
+    }
+  ],
+  "stammdaten": [
+    {
+      "versichertennummer": "E111222333",
+      "vorname": "Laura",
+      "nachname": "Becker",
+      "geburtsdatum": "1995-04-12",
+      "tarif": "KOMFORT",
+      "beschaeftigung": "ANGESTELLT",
+      "adresse": {
+        "strasse": "Ottenser Hauptstraße",
+        "hausnummer": "44",
+        "plz": "22765",
+        "ort": "Hamburg",
+        "land": "Deutschland"
+      },
+      "registriert": false
+    },
+    {
+      "versichertennummer": "F444555666",
+      "vorname": "Felix",
+      "nachname": "Wagner",
+      "geburtsdatum": "2001-09-30",
+      "tarif": "BASIS",
+      "beschaeftigung": "STUDENT",
+      "adresse": {
+        "strasse": "Zülpicher Straße",
+        "hausnummer": "9",
+        "plz": "50674",
+        "ort": "Köln",
+        "land": "Deutschland"
+      },
+      "registriert": false
+    },
+    {
+      "versichertennummer": "G777888999",
+      "vorname": "Mehmet",
+      "nachname": "Yılmaz",
+      "geburtsdatum": "1988-12-01",
+      "tarif": "PREMIUM",
+      "beschaeftigung": "SELBSTSTAENDIG",
+      "adresse": {
+        "strasse": "Karl-Marx-Straße",
+        "hausnummer": "150",
+        "plz": "12043",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "registriert": false
+    },
+    {
+      "versichertennummer": "A123456789",
+      "vorname": "Anna",
+      "nachname": "Schmidt",
+      "geburtsdatum": "1986-05-17",
+      "tarif": "KOMFORT",
+      "beschaeftigung": "ANGESTELLT",
+      "adresse": {
+        "strasse": "Lindenallee",
+        "hausnummer": "12a",
+        "plz": "10405",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "registriert": true
+    }
+  ],
+  "epa": [
+    {
+      "benutzerId": "u1",
+      "status": "AKTIV",
+      "appGekoppelt": true,
+      "gesundheitsId": "AKTIV",
+      "widerspruchMedikation": false,
+      "widerspruchForschung": true,
+      "berechtigungen": [
+        {
+          "id": "e1",
+          "einrichtung": "Praxis Dr. med. Julia Hoffmann, Berlin",
+          "art": "Hausarztpraxis",
+          "bis": "2027-01-28",
+          "quelle": "EGK",
+          "aktiv": true
+        },
+        {
+          "id": "e2",
+          "einrichtung": "Apotheke am Markt, Berlin",
+          "art": "Apotheke",
+          "bis": "2026-11-30",
+          "quelle": "EGK",
+          "aktiv": true
+        },
+        {
+          "id": "e3",
+          "einrichtung": "Zahnarztpraxis Dr. Lange, Berlin",
+          "art": "Zahnarztpraxis",
+          "bis": "2026-03-31",
+          "quelle": "EGK",
+          "aktiv": false
+        }
+      ],
+      "zugriffe": [
+        {
+          "zeitpunkt": "2026-10-29T09:14:00",
+          "einrichtung": "Praxis Dr. med. Julia Hoffmann, Berlin",
+          "aktion": "Dokument eingestellt: Arztbrief"
+        },
+        {
+          "zeitpunkt": "2026-11-21T16:02:00",
+          "einrichtung": "Apotheke am Markt, Berlin",
+          "aktion": "Medikationsliste gelesen"
+        }
+      ]
+    },
+    {
+      "benutzerId": "u2",
+      "status": "AKTIV",
+      "appGekoppelt": false,
+      "gesundheitsId": "KEINE",
+      "widerspruchMedikation": false,
+      "widerspruchForschung": false,
+      "berechtigungen": [],
+      "zugriffe": []
+    },
+    {
+      "benutzerId": "u3",
+      "status": "WIDERSPROCHEN",
+      "appGekoppelt": false,
+      "gesundheitsId": "KEINE",
+      "widerspruchMedikation": true,
+      "widerspruchForschung": true,
+      "berechtigungen": [],
+      "zugriffe": []
+    },
+    {
+      "benutzerId": "u4",
+      "status": "AKTIV",
+      "appGekoppelt": false,
+      "gesundheitsId": "KEINE",
+      "widerspruchMedikation": false,
+      "widerspruchForschung": false,
+      "berechtigungen": [],
+      "zugriffe": []
+    },
+    {
+      "benutzerId": "u5",
+      "status": "AKTIV",
+      "appGekoppelt": false,
+      "gesundheitsId": "AKTIV",
+      "widerspruchMedikation": false,
+      "widerspruchForschung": false,
+      "berechtigungen": [],
+      "zugriffe": []
+    }
+  ],
+  "vollmachten": [
+    {
+      "id": "vm1",
+      "benutzerId": "u3",
+      "vorname": "Paul",
+      "nachname": "Weber",
+      "geburtsdatum": "1990-01-15",
+      "email": "paul.weber@example.de",
+      "beziehung": "Sohn",
+      "umfang": [
+        "POSTFACH",
+        "ANTRAEGE",
+        "PFLEGE",
+        "AUSKUNFT"
+      ],
+      "gueltigAb": "2025-08-01",
+      "onlineZugriff": true,
+      "status": "AKTIV",
+      "erteiltAm": "2025-07-28",
+      "art": "VORSORGEVOLLMACHT"
+    }
+  ],
+  "familie": [
+    {
+      "id": "f1",
+      "hauptversicherterId": "u1",
+      "vorname": "Thomas",
+      "nachname": "Schmidt",
+      "geburtsdatum": "1984-09-02",
+      "geschlecht": "M",
+      "beziehung": "EHEPARTNER",
+      "versichertennummer": "A123456790",
+      "status": "AKTIV",
+      "einkommenMonat": 0,
+      "inAusbildung": false,
+      "anderweitigVersichert": false,
+      "beantragtAm": "2012-06-01"
+    },
+    {
+      "id": "f2",
+      "hauptversicherterId": "u1",
+      "vorname": "Lena",
+      "nachname": "Schmidt",
+      "geburtsdatum": "2018-03-11",
+      "geschlecht": "W",
+      "beziehung": "KIND",
+      "versichertennummer": "A123456791",
+      "status": "AKTIV",
+      "einkommenMonat": 0,
+      "inAusbildung": false,
+      "anderweitigVersichert": false,
+      "beantragtAm": "2018-03-20"
+    },
+    {
+      "id": "f3",
+      "hauptversicherterId": "u3",
+      "vorname": "Paul",
+      "nachname": "Weber",
+      "geburtsdatum": "1990-01-15",
+      "geschlecht": "M",
+      "beziehung": "KIND",
+      "versichertennummer": "C246813580",
+      "status": "BEENDET",
+      "einkommenMonat": 0,
+      "inAusbildung": false,
+      "anderweitigVersichert": true,
+      "beantragtAm": "1990-02-01"
+    }
+  ],
+  "vorgaenge": [
+    {
+      "id": "v1",
+      "vorgangsnummer": "VP-2026-001031",
+      "benutzerId": "u1",
+      "typ": "KOSTENERSTATTUNG",
+      "titel": "Professionelle Zahnreinigung",
+      "status": "AUSGEZAHLT",
+      "erstelltAm": "2026-03-10T09:12:00",
+      "geaendertAm": "2026-03-14T11:00:00",
+      "betragBeantragt": 95,
+      "betragErstattet": 76,
+      "daten": {
+        "leistung": "PZR",
+        "rechnungsdatum": "2026-03-02",
+        "leistungserbringer": "Zahnarztpraxis Dr. Lange",
+        "patient": "Anna Schmidt",
+        "rechnungsnummer": "R-2026-0412"
+      },
+      "anhaenge": [
+        {
+          "id": "d1",
+          "name": "Rechnung_PZR.pdf",
+          "groesseBytes": 182044,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-03-10T09:11:00"
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "2026-03-10T09:12:00",
+          "status": "EINGEREICHT",
+          "text": "Antrag online eingereicht",
+          "von": "Anna Schmidt"
+        },
+        {
+          "zeitpunkt": "2026-03-12T14:30:00",
+          "status": "GENEHMIGT",
+          "text": "Erstattung über 76,00 € genehmigt",
+          "von": "Sabine Müller"
+        },
+        {
+          "zeitpunkt": "2026-03-14T11:00:00",
+          "status": "AUSGEZAHLT",
+          "text": "Betrag überwiesen",
+          "von": "System"
+        }
+      ],
+      "zustaendig": "Leistungen"
+    },
+    {
+      "id": "v2",
+      "vorgangsnummer": "VP-2026-001108",
+      "benutzerId": "u1",
+      "typ": "ARBEITSUNFAEHIGKEIT",
+      "titel": "Arbeitsunfähigkeit 05.10.–09.10.2026",
+      "status": "GENEHMIGT",
+      "erstelltAm": "2026-10-05T16:40:00",
+      "geaendertAm": "2026-10-06T08:15:00",
+      "daten": {
+        "von": "2026-10-05",
+        "bis": "2026-10-09",
+        "arzt": "Dr. med. Julia Hoffmann",
+        "erstbescheinigung": true,
+        "unfall": false,
+        "arbeitgeber": "Nordlicht Logistik GmbH"
+      },
+      "anhaenge": [],
+      "historie": [
+        {
+          "zeitpunkt": "2026-10-05T16:40:00",
+          "status": "EINGEREICHT",
+          "text": "Krankmeldung erfasst",
+          "von": "Anna Schmidt"
+        },
+        {
+          "zeitpunkt": "2026-10-06T08:15:00",
+          "status": "GENEHMIGT",
+          "text": "Arbeitsunfähigkeit registriert, Arbeitgeber informiert",
+          "von": "System"
+        }
+      ],
+      "zustaendig": "Leistungen"
+    },
+    {
+      "id": "v3",
+      "vorgangsnummer": "VP-2026-001187",
+      "benutzerId": "u1",
+      "typ": "KOSTENERSTATTUNG",
+      "titel": "Osteopathie",
+      "status": "IN_BEARBEITUNG",
+      "erstelltAm": "2026-11-18T20:05:00",
+      "geaendertAm": "2026-11-19T09:00:00",
+      "betragBeantragt": 180,
+      "daten": {
+        "leistung": "OSTEO",
+        "rechnungsdatum": "2026-11-11",
+        "leistungserbringer": "Praxis für Osteopathie Vogel",
+        "patient": "Anna Schmidt",
+        "rechnungsnummer": "2026-883",
+        "sitzungen": 2
+      },
+      "anhaenge": [
+        {
+          "id": "d2",
+          "name": "Rechnung_Osteopathie.pdf",
+          "groesseBytes": 99012,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-18T20:03:00"
+        },
+        {
+          "id": "d3",
+          "name": "Verordnung.jpg",
+          "groesseBytes": 1402331,
+          "mimeType": "image/jpeg",
+          "hochgeladenAm": "2026-11-18T20:04:00"
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "2026-11-18T20:05:00",
+          "status": "EINGEREICHT",
+          "text": "Antrag online eingereicht",
+          "von": "Anna Schmidt"
+        },
+        {
+          "zeitpunkt": "2026-11-19T09:00:00",
+          "status": "IN_BEARBEITUNG",
+          "text": "Vorgang übernommen",
+          "von": "Sabine Müller"
+        }
+      ],
+      "bearbeiterId": "s1",
+      "zustaendig": "Leistungen"
+    },
+    {
+      "id": "v4",
+      "vorgangsnummer": "VP-2026-001193",
+      "benutzerId": "u2",
+      "typ": "KOSTENERSTATTUNG",
+      "titel": "Reiseschutzimpfung",
+      "status": "RUECKFRAGE",
+      "erstelltAm": "2026-11-02T12:00:00",
+      "geaendertAm": "2026-11-04T10:20:00",
+      "betragBeantragt": 120,
+      "daten": {
+        "leistung": "REISEIMPF",
+        "rechnungsdatum": "2026-10-28",
+        "leistungserbringer": "Tropeninstitut Leipzig",
+        "patient": "Max Mustermann",
+        "rechnungsnummer": "TI-55102",
+        "reiseziel": "Thailand",
+        "erinnert": true
+      },
+      "anhaenge": [
+        {
+          "id": "d4",
+          "name": "foto_rechnung.png",
+          "groesseBytes": 2310442,
+          "mimeType": "image/png",
+          "hochgeladenAm": "2026-11-02T11:58:00"
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "2026-11-02T12:00:00",
+          "status": "EINGEREICHT",
+          "text": "Antrag online eingereicht",
+          "von": "Max Mustermann"
+        },
+        {
+          "zeitpunkt": "2026-11-04T10:20:00",
+          "status": "RUECKFRAGE",
+          "text": "Rückfrage an Versicherten gestellt",
+          "von": "Sabine Müller"
+        }
+      ],
+      "bearbeiterId": "s1",
+      "rueckfrage": "Auf der eingereichten Rechnung ist der Impfstoff nicht erkennbar. Bitte reichen Sie zusätzlich eine Kopie Ihres Impfausweises ein.",
+      "zustaendig": "Leistungen",
+      "rueckfrageFrist": "2026-11-18"
+    },
+    {
+      "id": "v5",
+      "vorgangsnummer": "VP-2026-001201",
+      "benutzerId": "u3",
+      "typ": "ZAHNERSATZ",
+      "titel": "Zahnersatz – Heil- und Kostenplan",
+      "status": "EINGEREICHT",
+      "erstelltAm": "2026-11-20T10:44:00",
+      "geaendertAm": "2026-11-20T10:44:00",
+      "betragBeantragt": 1850,
+      "daten": {
+        "zahnarzt": "Dr. med. dent. Stefan Krüger",
+        "bonusheftJahre": 10,
+        "regelversorgung": 1850,
+        "geplanterBeginn": "2027-01-11",
+        "festzuschussProzent": 75
+      },
+      "anhaenge": [
+        {
+          "id": "d5",
+          "name": "HKP_Weber.pdf",
+          "groesseBytes": 311200,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-20T10:43:00"
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "2026-11-20T10:44:00",
+          "status": "EINGEREICHT",
+          "text": "Antrag online eingereicht",
+          "von": "Dr. Erika Weber"
+        }
+      ],
+      "zustaendig": "Leistungen"
+    },
+    {
+      "id": "v6",
+      "vorgangsnummer": "VP-2025-000874",
+      "benutzerId": "u1",
+      "typ": "BONUS_AUSZAHLUNG",
+      "titel": "Bonusauszahlung 2025",
+      "status": "AUSGEZAHLT",
+      "erstelltAm": "2025-12-28T19:00:00",
+      "geaendertAm": "2026-01-05T09:00:00",
+      "betragBeantragt": 70,
+      "betragErstattet": 70,
+      "daten": {
+        "punkte": 700,
+        "jahr": 2025,
+        "art": "AUSZAHLUNG"
+      },
+      "anhaenge": [],
+      "historie": [
+        {
+          "zeitpunkt": "2025-12-28T19:00:00",
+          "status": "EINGEREICHT",
+          "text": "Auszahlung von 700 Punkten beantragt",
+          "von": "Anna Schmidt"
+        },
+        {
+          "zeitpunkt": "2026-01-05T09:00:00",
+          "status": "AUSGEZAHLT",
+          "text": "70,00 € überwiesen",
+          "von": "System"
+        }
+      ],
+      "zustaendig": "Leistungen"
+    },
+    {
+      "id": "v0kg",
+      "vorgangsnummer": "VP-2025-000112",
+      "benutzerId": "u1",
+      "typ": "ARBEITSUNFAEHIGKEIT",
+      "titel": "Arbeitsunfähigkeit 06.01.–14.03.2025",
+      "status": "GENEHMIGT",
+      "erstelltAm": "2025-01-06T11:00:00",
+      "geaendertAm": "2025-03-18T09:00:00",
+      "daten": {
+        "von": "2025-01-06",
+        "bis": "2025-03-14",
+        "arzt": "Dr. med. Julia Hoffmann",
+        "erstbescheinigung": true,
+        "tage": 68,
+        "kettenTage": 68,
+        "krankengeld": true,
+        "arbeitgeber": "Nordlicht Logistik GmbH"
+      },
+      "anhaenge": [],
+      "historie": [
+        {
+          "zeitpunkt": "2025-01-06T11:00:00",
+          "status": "EINGEREICHT",
+          "text": "Krankmeldung erfasst",
+          "von": "Anna Schmidt"
+        },
+        {
+          "zeitpunkt": "2025-01-07T08:00:00",
+          "status": "GENEHMIGT",
+          "text": "Arbeitsunfähigkeit registriert, Arbeitgeber informiert",
+          "von": "System"
+        },
+        {
+          "zeitpunkt": "2025-02-17T08:00:00",
+          "status": "GENEHMIGT",
+          "text": "Krankengeldzahlung ab 17.02.2025 aufgenommen",
+          "von": "System"
+        }
+      ],
+      "zustaendig": "Krankengeld-Team"
+    },
+    {
+      "id": "v7",
+      "vorgangsnummer": "VP-2026-001176",
+      "benutzerId": "u2",
+      "typ": "KOSTENERSTATTUNG",
+      "titel": "Naturheilverfahren / Homöopathie",
+      "status": "ABGELEHNT",
+      "erstelltAm": "2026-11-06T13:00:00",
+      "geaendertAm": "2026-11-10T15:40:00",
+      "bescheidAm": "2026-11-10",
+      "betragBeantragt": 85,
+      "daten": {
+        "leistung": "NATUR",
+        "rechnungsdatum": "2026-10-30",
+        "leistungserbringer": "Heilpraxis Sonnenblume",
+        "patient": "Max Mustermann",
+        "rechnungsnummer": "HP-2210"
+      },
+      "anhaenge": [
+        {
+          "id": "d7",
+          "name": "Rechnung_HP.pdf",
+          "groesseBytes": 120333,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-06T12:59:00"
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "2026-11-06T13:00:00",
+          "status": "EINGEREICHT",
+          "text": "Antrag online eingereicht (Papiereingang digitalisiert)",
+          "von": "Posteingang"
+        },
+        {
+          "zeitpunkt": "2026-11-10T15:40:00",
+          "status": "ABGELEHNT",
+          "text": "Antrag abgelehnt",
+          "von": "Sabine Müller"
+        }
+      ],
+      "ablehnungsgrund": "Leistungen von Heilpraktikern sind im Tarif VitaPlus Basis nicht erstattungsfähig.",
+      "zustaendig": "Leistungen",
+      "bearbeiterId": "s1"
+    },
+    {
+      "id": "v8",
+      "vorgangsnummer": "VP-2026-001150",
+      "benutzerId": "u1",
+      "typ": "FAMILIE_FRAGEBOGEN",
+      "titel": "Bestandsprüfung Familienversicherung 2026",
+      "status": "RUECKFRAGE",
+      "erstelltAm": "2026-10-20T07:00:00",
+      "geaendertAm": "2026-10-20T07:00:00",
+      "rueckfrageFrist": "2026-12-15",
+      "rueckfrage": "Bitte bestätigen Sie die aktuellen Einkommensverhältnisse Ihrer familienversicherten Angehörigen.",
+      "daten": {
+        "jahr": 2026
+      },
+      "anhaenge": [],
+      "historie": [
+        {
+          "zeitpunkt": "2026-10-20T07:00:00",
+          "status": "RUECKFRAGE",
+          "text": "Fragebogen zur Familienversicherung versendet",
+          "von": "System"
+        }
+      ],
+      "zustaendig": "Mitgliedschaft & Beiträge"
+    },
+    {
+      "id": "v20",
+      "vorgangsnummer": "VP-2026-001190",
+      "benutzerId": "u1",
+      "typ": "KOSTENERSTATTUNG",
+      "titel": "Brille / Kontaktlinsen",
+      "status": "AUSGEZAHLT",
+      "erstelltAm": "2026-11-18T10:15:00",
+      "geaendertAm": "2026-11-22T06:30:00",
+      "betragBeantragt": 389,
+      "betragErstattet": 120,
+      "bescheidAm": "2026-11-21",
+      "zustaendig": "Leistungen",
+      "bearbeiterId": "s1",
+      "daten": {
+        "leistung": "SEHHILFE",
+        "rechnungsdatum": "2026-11-10",
+        "rechnungsnummer": "OP-55120",
+        "leistungserbringer": "Optik Sehwerk Berlin",
+        "patient": "Anna Schmidt",
+        "voraussichtlich": 120
+      },
+      "anhaenge": [
+        {
+          "id": "a20",
+          "name": "Rechnung_Optik_Sehwerk.pdf",
+          "groesseBytes": 182400,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-18T10:15:00"
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "2026-11-18T10:15:00",
+          "status": "EINGEREICHT",
+          "text": "Antrag online eingereicht",
+          "von": "Anna Schmidt"
+        },
+        {
+          "zeitpunkt": "2026-11-19T08:40:00",
+          "status": "IN_BEARBEITUNG",
+          "text": "Vorgang übernommen",
+          "von": "Sabine Müller"
+        },
+        {
+          "zeitpunkt": "2026-11-21T14:05:00",
+          "status": "TEILWEISE_GENEHMIGT",
+          "text": "Teilweise genehmigt: 120,00 € – Höchstbetrag für Sehhilfen im Tarif erreicht",
+          "von": "Sabine Müller"
+        },
+        {
+          "zeitpunkt": "2026-11-22T06:30:00",
+          "status": "AUSGEZAHLT",
+          "text": "120,00 € überwiesen auf DE89 **** **** 3000",
+          "von": "System"
+        }
+      ]
+    },
+    {
+      "id": "v21",
+      "vorgangsnummer": "VP-2026-001041",
+      "benutzerId": "u5",
+      "typ": "KOSTENERSTATTUNG",
+      "titel": "Professionelle Zahnreinigung",
+      "status": "AUSGEZAHLT",
+      "erstelltAm": "2026-09-27T10:15:00",
+      "geaendertAm": "2026-10-03T10:15:00",
+      "betragBeantragt": 110,
+      "betragErstattet": 40,
+      "bescheidAm": "2026-10-01",
+      "zustaendig": "Leistungen",
+      "daten": {
+        "leistung": "PZR",
+        "rechnungsdatum": "2026-09-21",
+        "rechnungsnummer": "ZM-20931",
+        "leistungserbringer": "Zahnarztpraxis Dr. Maier",
+        "patient": "Paul Weber",
+        "voraussichtlich": 40
+      },
+      "anhaenge": [
+        {
+          "id": "a21",
+          "name": "Rechnung_Zahnreinigung.pdf",
+          "groesseBytes": 98000,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-09-27T10:15:00"
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "2026-09-27T10:15:00",
+          "status": "EINGEREICHT",
+          "text": "Antrag online eingereicht",
+          "von": "Paul Weber"
+        },
+        {
+          "zeitpunkt": "2026-10-01T10:15:00",
+          "status": "GENEHMIGT",
+          "text": "Automatisch genehmigt: 40,00 €",
+          "von": "System"
+        },
+        {
+          "zeitpunkt": "2026-10-03T10:15:00",
+          "status": "AUSGEZAHLT",
+          "text": "40,00 € überwiesen",
+          "von": "Zahllauf"
+        }
+      ]
+    },
+    {
+      "id": "v22",
+      "vorgangsnummer": "VP-2026-001122",
+      "benutzerId": "u5",
+      "typ": "ARBEITSUNFAEHIGKEIT",
+      "titel": "Arbeitsunfähigkeit 13.10.–17.10.2026",
+      "status": "GENEHMIGT",
+      "erstelltAm": "2026-10-13T09:12:00",
+      "geaendertAm": "2026-10-13T09:12:00",
+      "zustaendig": "Leistungen",
+      "daten": {
+        "von": "2026-10-13",
+        "bis": "2026-10-17",
+        "arzt": "Dr. med. Felix Huber",
+        "erstbescheinigung": true,
+        "arbeitgeber": "Isar Software AG",
+        "tage": 5,
+        "kettenTage": 5,
+        "verspaetet": false,
+        "krankengeld": false
+      },
+      "anhaenge": [],
+      "historie": [
+        {
+          "zeitpunkt": "2026-10-13T09:12:00",
+          "status": "EINGEREICHT",
+          "text": "Elektronische AU von Dr. med. Felix Huber übermittelt",
+          "von": "eAU-Verfahren"
+        },
+        {
+          "zeitpunkt": "2026-10-13T09:12:00",
+          "status": "GENEHMIGT",
+          "text": "Arbeitsunfähigkeit registriert, Arbeitgeber informiert",
+          "von": "System"
+        }
+      ]
+    },
+    {
+      "id": "v23",
+      "vorgangsnummer": "VP-2026-001184",
+      "benutzerId": "u5",
+      "typ": "KOSTENERSTATTUNG",
+      "titel": "Osteopathie",
+      "status": "ABGELEHNT",
+      "erstelltAm": "2026-11-24T10:15:00",
+      "geaendertAm": "2026-11-26T11:30:00",
+      "betragBeantragt": 85,
+      "bescheidAm": "2026-11-26",
+      "zustaendig": "Leistungen",
+      "bearbeiterId": "s1",
+      "ablehnungsgrund": "Osteopathische Behandlungen sind im Tarif VitaPlus Basis nicht enthalten. Eine Erstattung ist ab dem Tarif Komfort möglich.",
+      "daten": {
+        "leistung": "OSTEO",
+        "rechnungsdatum": "2026-11-15",
+        "rechnungsnummer": "OS-1188",
+        "leistungserbringer": "Osteopathie am Englischen Garten",
+        "patient": "Paul Weber",
+        "voraussichtlich": 0
+      },
+      "anhaenge": [
+        {
+          "id": "a23",
+          "name": "Rechnung_Osteopathie.pdf",
+          "groesseBytes": 76000,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-24T10:15:00"
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "2026-11-24T10:15:00",
+          "status": "EINGEREICHT",
+          "text": "Antrag online eingereicht",
+          "von": "Paul Weber"
+        },
+        {
+          "zeitpunkt": "2026-11-26T11:30:00",
+          "status": "ABGELEHNT",
+          "text": "Antrag abgelehnt",
+          "von": "Sabine Müller"
+        }
+      ]
+    }
+  ],
+  "nachrichten": [
+    {
+      "id": "n1",
+      "benutzerId": "u1",
+      "ordner": "EINGANG",
+      "betreff": "Ihre Kostenerstattung wurde ausgezahlt",
+      "absender": "VitaPlus Leistungsabteilung",
+      "empfaenger": "Anna Schmidt",
+      "text": "Sehr geehrte Frau Schmidt,\n\nfür Ihre Rechnung vom 02.03.2026 (Professionelle Zahnreinigung) haben wir 76,00 € erstattet. Der Betrag wurde auf Ihr Konto DE46 **** **** **** **7890 überwiesen.\n\nMit freundlichen Grüßen\nIhre VitaPlus",
+      "datum": "2026-03-14T11:00:00",
+      "gelesen": true,
+      "kategorie": "LEISTUNG",
+      "anhaenge": [],
+      "vorgangId": "v1",
+      "wichtig": false
+    },
+    {
+      "id": "n2",
+      "benutzerId": "u1",
+      "ordner": "EINGANG",
+      "betreff": "Neuer Zusatzbeitrag ab 01.01.2027",
+      "absender": "VitaPlus Mitgliederservice",
+      "empfaenger": "Anna Schmidt",
+      "text": "Sehr geehrte Frau Schmidt,\n\nder Verwaltungsrat der VitaPlus hat beschlossen, den Zusatzbeitrag zum 01.01.2027 stabil bei 2,49 % zu halten. Für Sie ändert sich damit nichts.\n\nIhr Sonderkündigungsrecht bleibt davon unberührt.\n\nMit freundlichen Grüßen\nIhre VitaPlus",
+      "datum": "2026-11-15T08:00:00",
+      "gelesen": false,
+      "kategorie": "BEITRAG",
+      "anhaenge": [
+        {
+          "id": "d6",
+          "name": "Beitragsinformation_2027.pdf",
+          "groesseBytes": 88211,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-15T08:00:00"
+        }
+      ],
+      "wichtig": true
+    },
+    {
+      "id": "n3",
+      "benutzerId": "u1",
+      "ordner": "EINGANG",
+      "betreff": "Noch 2 Bonusmaßnahmen bis zum Jahresende",
+      "absender": "VitaPlus Bonusprogramm",
+      "empfaenger": "Anna Schmidt",
+      "text": "Hallo Frau Schmidt,\n\nSie haben in diesem Jahr bereits fleißig Punkte gesammelt. Denken Sie daran: Maßnahmen aus 2026 können Sie noch bis zum 31.03.2027 einreichen.\n\nIhr VitaPlus Bonusteam",
+      "datum": "2026-11-22T10:30:00",
+      "gelesen": false,
+      "kategorie": "BONUS",
+      "anhaenge": [],
+      "wichtig": false
+    },
+    {
+      "id": "n4",
+      "benutzerId": "u1",
+      "ordner": "GESENDET",
+      "betreff": "Frage zur Familienversicherung meines Mannes",
+      "absender": "Anna Schmidt",
+      "empfaenger": "VitaPlus Kundenservice",
+      "text": "Guten Tag,\n\nmein Mann beginnt im Januar eine selbstständige Tätigkeit. Bleibt er familienversichert?\n\nViele Grüße\nAnna Schmidt",
+      "datum": "2026-11-10T21:14:00",
+      "gelesen": true,
+      "kategorie": "MITGLIEDSCHAFT",
+      "anhaenge": [],
+      "wichtig": false,
+      "beantwortetAm": "2026-11-10T21:14:00"
+    },
+    {
+      "id": "n5",
+      "benutzerId": "u1",
+      "ordner": "EINGANG",
+      "betreff": "AW: Frage zur Familienversicherung meines Mannes",
+      "absender": "VitaPlus Kundenservice",
+      "empfaenger": "Anna Schmidt",
+      "text": "Sehr geehrte Frau Schmidt,\n\neine hauptberufliche Selbstständigkeit schließt die Familienversicherung aus. Bitte melden Sie uns die Aufnahme der Tätigkeit, damit wir Ihren Mann zur freiwilligen Mitgliedschaft beraten können. Gern vereinbaren wir dafür einen Beratungstermin.\n\nMit freundlichen Grüßen\nSabine Müller",
+      "datum": "2026-11-12T09:05:00",
+      "gelesen": true,
+      "kategorie": "MITGLIEDSCHAFT",
+      "anhaenge": [],
+      "antwortAufId": "n4",
+      "wichtig": false
+    },
+    {
+      "id": "n6",
+      "benutzerId": "u2",
+      "ordner": "EINGANG",
+      "betreff": "Rückfrage zu Ihrem Antrag VP-2026-001193",
+      "absender": "VitaPlus Leistungsabteilung",
+      "empfaenger": "Max Mustermann",
+      "text": "Sehr geehrter Herr Mustermann,\n\nauf der eingereichten Rechnung ist der Impfstoff nicht erkennbar. Bitte reichen Sie zusätzlich eine Kopie Ihres Impfausweises ein. Sie können das Dokument direkt in Ihrem Vorgang hochladen.\n\nMit freundlichen Grüßen\nSabine Müller",
+      "datum": "2026-11-04T10:20:00",
+      "gelesen": false,
+      "kategorie": "LEISTUNG",
+      "anhaenge": [],
+      "vorgangId": "v4",
+      "wichtig": true
+    },
+    {
+      "id": "n7",
+      "benutzerId": "u3",
+      "ordner": "EINGANG",
+      "betreff": "Willkommen in der Online-Geschäftsstelle",
+      "absender": "VitaPlus",
+      "empfaenger": "Dr. Erika Weber",
+      "text": "Sehr geehrte Frau Dr. Weber,\n\nschön, dass Sie unsere Online-Geschäftsstelle nutzen. Hier erledigen Sie viele Anliegen rund um die Uhr.\n\nIhre VitaPlus",
+      "datum": "2026-01-08T12:00:00",
+      "gelesen": true,
+      "kategorie": "SYSTEM",
+      "anhaenge": [],
+      "wichtig": false
+    },
+    {
+      "id": "n8",
+      "benutzerId": "u2",
+      "ordner": "EINGANG",
+      "betreff": "Bescheid zu Ihrem Antrag VP-2026-001176",
+      "absender": "VitaPlus Leistungsabteilung",
+      "empfaenger": "Max Mustermann",
+      "text": "Sehr geehrter Herr Mustermann,\n\nleider können wir Ihrem Antrag „Naturheilverfahren / Homöopathie“ nicht entsprechen.\n\nBegründung: Leistungen von Heilpraktikern sind im Tarif VitaPlus Basis nicht erstattungsfähig.\n\nGegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen.\n\nMit freundlichen Grüßen\nSabine Müller",
+      "datum": "2026-11-10T15:40:00",
+      "gelesen": true,
+      "kategorie": "LEISTUNG",
+      "anhaenge": [
+        {
+          "id": "d8",
+          "name": "Bescheid_VP-2026-001176.pdf",
+          "groesseBytes": 64000,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-10T15:40:00"
+        }
+      ],
+      "vorgangId": "v7",
+      "wichtig": true
+    },
+    {
+      "id": "n20",
+      "benutzerId": "u1",
+      "ordner": "EINGANG",
+      "betreff": "Entscheidung zu Ihrem Antrag VP-2026-001190",
+      "absender": "VitaPlus Leistungen",
+      "empfaenger": "Anna Schmidt",
+      "datum": "2026-11-21T14:05:00",
+      "gelesen": false,
+      "text": "Sehr geehrte Frau Schmidt,\n\nwir haben Ihren Antrag „Brille / Kontaktlinsen“ geprüft. Wir übernehmen 120,00 € von 389,00 €.\n\nBegründung: Für Sehhilfen erstatten wir im Tarif VitaPlus Komfort höchstens 120,00 € in zwei Jahren. Dieser Höchstbetrag ist erreicht.\n\nGegen diese Entscheidung können Sie innerhalb eines Monats Widerspruch einlegen – direkt online in Ihrem Vorgang.\n\nMit freundlichen Grüßen\nSabine Müller\nTeam Leistungen",
+      "kategorie": "LEISTUNG",
+      "anhaenge": [
+        {
+          "id": "bsv20",
+          "name": "Bescheid_VP-2026-001190.pdf",
+          "groesseBytes": 48000,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-21T14:05:00"
+        }
+      ],
+      "vorgangId": "v20",
+      "wichtig": false
+    },
+    {
+      "id": "n21",
+      "benutzerId": "u5",
+      "ordner": "EINGANG",
+      "betreff": "Bescheid zu VP-2026-001184",
+      "absender": "VitaPlus Leistungen",
+      "empfaenger": "Paul Weber",
+      "datum": "2026-11-26T11:30:00",
+      "gelesen": false,
+      "text": "Sehr geehrter Herr Weber,\n\nleider können wir Ihrem Antrag „Osteopathie“ nicht entsprechen.\n\nBegründung: Osteopathische Behandlungen sind im Tarif VitaPlus Basis nicht enthalten. Eine Erstattung ist ab dem Tarif Komfort möglich.\n\nGegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen – direkt online in Ihrem Vorgang.\n\nMit freundlichen Grüßen\nSabine Müller\nTeam Leistungen",
+      "kategorie": "LEISTUNG",
+      "anhaenge": [
+        {
+          "id": "bsv23",
+          "name": "Bescheid_VP-2026-001184.pdf",
+          "groesseBytes": 52000,
+          "mimeType": "application/pdf",
+          "hochgeladenAm": "2026-11-26T11:30:00"
+        }
+      ],
+      "vorgangId": "v23",
+      "wichtig": true
+    },
+    {
+      "id": "n22",
+      "benutzerId": "u5",
+      "ordner": "EINGANG",
+      "betreff": "Ihre Erstattung VP-2026-001041 wurde ausgezahlt",
+      "absender": "VitaPlus Zahlungsverkehr",
+      "empfaenger": "Paul Weber",
+      "datum": "2026-10-03T10:15:00",
+      "gelesen": true,
+      "text": "Sehr geehrter Herr Weber,\n\nwir haben 40,00 € auf Ihr Konto DE83 •••• 4321 überwiesen.\nVerwendungszweck: VP-2026-001041 Professionelle Zahnreinigung\n\nIhre VitaPlus",
+      "kategorie": "LEISTUNG",
+      "anhaenge": [],
+      "vorgangId": "v21",
+      "wichtig": false
+    },
+    {
+      "id": "n23",
+      "benutzerId": "u5",
+      "ordner": "EINGANG",
+      "betreff": "Willkommen beim Bonusprogramm",
+      "absender": "VitaPlus Bonusprogramm",
+      "empfaenger": "Paul Weber",
+      "datum": "2026-08-02T10:15:00",
+      "gelesen": true,
+      "text": "Sehr geehrter Herr Weber,\n\nschön, dass Sie beim Bonusprogramm „VitaPlus aktiv“ mitmachen. Reichen Sie Ihre Nachweise einfach online ein.\n\nIhre VitaPlus",
+      "kategorie": "BONUS",
+      "anhaenge": [],
+      "wichtig": false
+    }
+  ]
+}

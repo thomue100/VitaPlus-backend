@@ -1,0 +1,15 @@
+# Lokale Entwicklung: docker compose up -d   (danach mvn spring-boot:run)
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: vitaplus
+      POSTGRES_USER: vitaplus
+      POSTGRES_PASSWORD: vitaplus
+    ports:
+      - "5432:5432"
+    volumes:
+      - vitaplus-daten:/var/lib/postgresql/data
+
+volumes:
+  vitaplus-daten:

@@ -1,0 +1,85 @@
+package de.vitaplus.zugang;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+import de.vitaplus.gemeinsam.Zeit;
+
+@Repository
+public class SitzungRepository {
+
+    private final JdbcClient jdbc;
+    private final Zeit zeit;
+
+    public SitzungRepository(JdbcClient jdbc, Zeit zeit) {
+        this.jdbc = jdbc;
+        this.zeit = zeit;
+    }
+
+    public Sitzung erstellen(String benutzerId, boolean vorlaeufig, int minuten, String geraet) {
+        Instant jetzt = zeit.jetzt();
+        Sitzung s = new Sitzung();
+        s.token = UUID.randomUUID().toString();
+        s.benutzerId = benutzerId;
+        s.ablauf = jetzt.plus(Duration.ofMinutes(minuten));
+        s.vorlaeufig = vorlaeufig;
+        s.geraet = geraet;
+        s.erstellt = jetzt;
+        s.letzteAktivitaet = jetzt;
+        jdbc.sql("delete from sitzung where ablauf < ?").param(Timestamp.from(jetzt)).update();
+        jdbc.sql("""
+                        insert into sitzung (token, benutzer_id, ablauf, vorlaeufig, code_fehlversuche, geraet, erstellt, letzte_aktivitaet)
+                        values (?, ?, ?, ?, 0, ?, ?, ?)""")
+                .params(s.token, s.benutzerId, Timestamp.from(s.ablauf), s.vorlaeufig, s.geraet, Timestamp.from(s.erstellt),
+                        Timestamp.from(s.letzteAktivitaet))
+                .update();
+        return s;
+    }
+
+    /** Gültige (nicht abgelaufene) Sitzung zum Token. */
+    public Optional<Sitzung> finden(String token) {
+        if (token == null || token.isBlank()) return Optional.empty();
+        return jdbc.sql("select * from sitzung where token = ? and ablauf > ?").params(token, Timestamp.from(zeit.jetzt()))
+                .query(this::zeile).optional();
+    }
+
+    public void aktualisieren(Sitzung s) {
+        jdbc.sql("update sitzung set ablauf = ?, code_fehlversuche = ?, letzte_aktivitaet = ? where token = ?")
+                .params(Timestamp.from(s.ablauf), s.codeFehlversuche, Timestamp.from(s.letzteAktivitaet), s.token).update();
+    }
+
+    public void verlaengern(Sitzung s, int minuten) {
+        s.ablauf = zeit.jetzt().plus(Duration.ofMinutes(minuten));
+        s.letzteAktivitaet = zeit.jetzt();
+        aktualisieren(s);
+    }
+
+    public void entfernen(String token) {
+        jdbc.sql("delete from sitzung where token = ?").param(token).update();
+    }
+
+    public void alleEntfernenFuer(String benutzerId) {
+        jdbc.sql("delete from sitzung where benutzer_id = ?").param(benutzerId).update();
+    }
+
+    private Sitzung zeile(ResultSet rs, int nr) throws SQLException {
+        Sitzung s = new Sitzung();
+        s.token = rs.getString("token");
+        s.benutzerId = rs.getString("benutzer_id");
+        s.ablauf = rs.getTimestamp("ablauf").toInstant();
+        s.vorlaeufig = rs.getBoolean("vorlaeufig");
+        s.codeFehlversuche = rs.getInt("code_fehlversuche");
+        s.geraet = rs.getString("geraet");
+        s.erstellt = rs.getTimestamp("erstellt").toInstant();
+        s.letzteAktivitaet = rs.getTimestamp("letzte_aktivitaet").toInstant();
+        return s;
+    }
+}

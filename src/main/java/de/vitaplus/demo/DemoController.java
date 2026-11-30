@@ -1,0 +1,124 @@
+package de.vitaplus.demo;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.gemeinsam.ApiFehler;
+import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
+import de.vitaplus.gemeinsam.Zeit;
+import de.vitaplus.kommunikation.Protokoll;
+import de.vitaplus.zugang.Anfragekontext;
+import de.vitaplus.zugang.Zugang.Oeffentlich;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Werkzeuge der Demo- und Testumgebung (nicht Teil des Produktivbetriebs): simulierter Postausgang und Störung der
+ * Antragsannahme. Nur verfügbar, wenn {@code vitaplus.demo} eingeschaltet ist.
+ */
+@RestController
+@RequestMapping("/api/demo")
+public class DemoController {
+
+    public record AusgehendeNachricht(String id, String kanal, String an, String betreff, String text, String zeitpunkt, JsonNode link,
+                                      boolean gelesen, String empfaengerId, Boolean ohneAnmeldung) {
+    }
+
+    public record Status(boolean stoerung, int inVerarbeitung, int auszahlungOffen, boolean angemeldet, String rolle) {
+    }
+
+    private final JdbcClient jdbc;
+    private final JsonMapper json;
+    private final Zeit zeit;
+    private final Protokoll protokoll;
+    private final VitaPlusEigenschaften eigenschaften;
+
+    public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften) {
+        this.jdbc = jdbc;
+        this.json = json;
+        this.zeit = zeit;
+        this.protokoll = protokoll;
+        this.eigenschaften = eigenschaften;
+    }
+
+    /**
+     * Zeigt nur, was bei der Person ankäme, die gerade am Gerät ist: angemeldet nur die eigenen Nachrichten,
+     * ohne Anmeldung (auch während der Code-Abfrage) nur Nachrichten aus Abläufen vor oder ohne Konto –
+     * Anmeldecodes der letzten 10 Minuten, alles andere aus der letzten Stunde.
+     */
+    @Oeffentlich
+    @GetMapping("/postausgang")
+    public List<AusgehendeNachricht> postausgang(Anfragekontext k) {
+        demoPruefen();
+        return sichtbar(k, 40);
+    }
+
+    @Oeffentlich
+    @PostMapping("/postausgang/gelesen")
+    @Transactional
+    public Map<String, Boolean> gelesen(Anfragekontext k) {
+        demoPruefen();
+        List<String> ids = sichtbar(k, Integer.MAX_VALUE).stream().map(AusgehendeNachricht::id).toList();
+        if (!ids.isEmpty()) jdbc.sql("update ausgehende_nachricht set gelesen = true where id in (:ids)").param("ids", ids).update();
+        return Map.of("ok", true);
+    }
+
+    @Oeffentlich
+    @GetMapping("/status")
+    public Status status(Anfragekontext k) {
+        demoPruefen();
+        boolean stoerung = jdbc.sql("select stoerung from systemzustand where id = 1").query(Boolean.class).optional().orElse(false);
+        // Vorgänge und ihre Hintergrundverarbeitung liegen noch in der Simulation
+        return new Status(stoerung, 0, 0, k.benutzer().isPresent(), k.benutzer().map(b -> b.rolle).orElse(null));
+    }
+
+    @Oeffentlich
+    @PostMapping("/stoerung")
+    @Transactional
+    public Status stoerung(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        demoPruefen();
+        boolean aktiv = body != null && body.path("aktiv").asBoolean(false);
+        jdbc.sql("update systemzustand set stoerung = ? where id = 1").param(aktiv).update();
+        protokoll.eintragen(null, null, "STOERUNG", aktiv ? "Störung der Antragsannahme simuliert (Demo)" : "Störungssimulation beendet (Demo)",
+                null, Protokoll.Stufe.WARNUNG);
+        return status(k);
+    }
+
+    private List<AusgehendeNachricht> sichtbar(Anfragekontext k, int max) {
+        var basis = "select * from ausgehende_nachricht where ";
+        var sortierung = " order by erstellt desc, id desc limit " + max;
+        if (k.benutzer().isPresent()) {
+            Benutzer b = k.benutzer().get();
+            return jdbc.sql(basis + "empfaenger_id = ?" + sortierung).param(b.id).query(this::zeile).list();
+        }
+        var jetzt = zeit.jetzt();
+        return jdbc.sql(basis + "(empfaenger_id is null or ohne_anmeldung) and erstellt >= case when kanal = 'SMS' then cast(? as timestamptz) else cast(? as timestamptz) end" + sortierung)
+                .params(Timestamp.from(jetzt.minus(Duration.ofMinutes(10))), Timestamp.from(jetzt.minus(Duration.ofMinutes(60))))
+                .query(this::zeile).list();
+    }
+
+    private AusgehendeNachricht zeile(ResultSet rs, int nr) throws SQLException {
+        String link = rs.getString("link");
+        boolean ohneAnmeldung = rs.getBoolean("ohne_anmeldung");
+        return new AusgehendeNachricht(rs.getString("id"), rs.getString("kanal"), rs.getString("an"), rs.getString("betreff"), rs.getString("text"),
+                rs.getString("zeitpunkt"), link == null ? null : json.readTree(link), rs.getBoolean("gelesen"), rs.getString("empfaenger_id"),
+                ohneAnmeldung ? Boolean.TRUE : null);
+    }
+
+    private void demoPruefen() {
+        if (!eigenschaften.demo()) throw new ApiFehler(404, "Die angeforderte Ressource wurde nicht gefunden.");
+    }
+}

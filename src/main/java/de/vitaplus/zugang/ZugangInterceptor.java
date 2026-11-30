@@ -1,0 +1,68 @@
+package de.vitaplus.zugang;
+
+import java.util.Optional;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.cors.CorsUtils;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.benutzer.BenutzerRepository;
+import de.vitaplus.gemeinsam.ApiFehler;
+import de.vitaplus.gemeinsam.Geraet;
+import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+/**
+ * Prüft Sitzung, Rolle, Wartungsmodus und Störung – in derselben Reihenfolge wie das Simulations-Backend.
+ */
+@Component
+public class ZugangInterceptor implements HandlerInterceptor {
+
+    private static final String STOERUNG = "Ihr Anliegen konnte gerade nicht übermittelt werden, weil ein Dienst vorübergehend nicht"
+            + " erreichbar ist. Ihre Eingaben bleiben erhalten – bitte versuchen Sie es in einigen Minuten erneut.";
+
+    private final SitzungRepository sitzungen;
+    private final BenutzerRepository benutzer;
+    private final Systemzustand system;
+    private final VitaPlusEigenschaften eigenschaften;
+
+    public ZugangInterceptor(SitzungRepository sitzungen, BenutzerRepository benutzer, Systemzustand system, VitaPlusEigenschaften eigenschaften) {
+        this.sitzungen = sitzungen;
+        this.benutzer = benutzer;
+        this.system = system;
+        this.eigenschaften = eigenschaften;
+    }
+
+    @Override
+    public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
+        if (!(handler instanceof HandlerMethod methode) || CorsUtils.isPreFlightRequest(req)) return true;
+        String kopf = req.getHeader("Authorization");
+        String token = kopf != null && kopf.startsWith("Bearer ") ? kopf.substring(7).trim() : null;
+        String geraet = Geraet.beschreibung(req.getHeader("User-Agent"));
+        Optional<Sitzung> sitzung = sitzungen.finden(token);
+        Optional<Benutzer> angemeldet;
+
+        if (methode.hasMethodAnnotation(Zugang.Oeffentlich.class)) {
+            angemeldet = sitzung.filter(s -> !s.vorlaeufig).flatMap(s -> benutzer.nachId(s.benutzerId)).filter(b -> !b.gesperrt);
+        } else {
+            Sitzung s = sitzung.filter(x -> !x.vorlaeufig).orElseThrow(() -> new ApiFehler(401,
+                    "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN"));
+            Benutzer b = benutzer.nachId(s.benutzerId).filter(x -> !x.gesperrt)
+                    .orElseThrow(() -> new ApiFehler(401, "Ihr Zugang ist nicht mehr gültig.", null, "SITZUNG_ABGELAUFEN"));
+            Zugang.NurRolle rolle = methode.getMethodAnnotation(Zugang.NurRolle.class);
+            if (rolle != null && !rolle.value().equals(b.rolle)) throw new ApiFehler(403, "Keine Berechtigung für diese Funktion.");
+            Systemzustand.Zustand z = system.lesen();
+            if (z.wartungsmodus() && b.istVersicherter()) throw new ApiFehler(503, z.wartungstext(), null, "WARTUNG");
+            if (!methode.hasMethodAnnotation(Zugang.Hintergrund.class)) sitzungen.verlaengern(s, eigenschaften.sitzungMinuten());
+            angemeldet = Optional.of(b);
+        }
+        if (methode.hasMethodAnnotation(Zugang.StoerungBetroffen.class) && system.lesen().stoerung()) {
+            throw new ApiFehler(503, STOERUNG, null, "DIENST_NICHT_ERREICHBAR");
+        }
+        req.setAttribute(Anfragekontext.ATTRIBUT, new Anfragekontext(token, angemeldet, geraet));
+        return true;
+    }
+}
