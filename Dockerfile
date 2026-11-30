@@ -1,5 +1,5 @@
 # Laufzeit-Image für das Native Image, das GitHub Actions baut (siehe .github/workflows/auslieferung.yml):
-#   mvn -Pnative -DskipTests package  →  target/vitaplus-backend
+#   mvn -Pnative -DskipTests native:compile  →  target/vitaplus-backend
 # Basis wie der Build-Runner (ubuntu-24.04), damit die glibc-Version passt.
 FROM ubuntu:24.04
 RUN useradd --system --uid 10001 vitaplus

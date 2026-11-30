@@ -102,7 +102,7 @@ seinen Bestand.
 `.github/workflows/auslieferung.yml` läuft bei jedem Push auf `main`:
 
 1. Tests auf der JVM (Testcontainers).
-2. GraalVM Native Image bauen: `mvn -Pnative -DskipTests package` → `target/vitaplus-backend`.
+2. GraalVM Native Image bauen: `mvn -Pnative -DskipTests native:compile` → `target/vitaplus-backend`.
 3. Das Native Image gegen ein PostgreSQL im Workflow starten und mit `werkzeuge/startpruefung.sh` typische Anfragen
    prüfen (Reflection, Ressourcen und Migrationen fallen im Native Image erst zur Laufzeit auf).
 4. Image nach `ghcr.io/<besitzer>/vitaplus-backend` (`latest` und Commit-Kürzel) veröffentlichen.

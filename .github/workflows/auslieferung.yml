@@ -42,7 +42,7 @@ jobs:
         run: mvn -B test
 
       - name: Native Image bauen
-        run: mvn -B -Pnative -DskipTests package
+        run: mvn -B -Pnative -DskipTests native:compile
 
       - name: Native Image starten und prüfen
         env:
