@@ -14,7 +14,11 @@ Es löst das Simulations-Backend des Frontends Bereich für Bereich ab. Grundlag
 | Vorgänge, Anträge, Formulare | `/api/vorgaenge/**`, `/api/antraege/**`, `/api/formulare/**`, `/api/oeffentlich/formulare/**`, `/api/erstattung/**`, `/api/arbeitsunfaehigkeit` (20) | umgesetzt (Phase 3) |
 | Postfach & Benachrichtigungen | `/api/nachrichten/**`, `/api/benachrichtigungen/**`, `/api/takt` (11) | umgesetzt (Phase 4) |
 | Sachbearbeitung | `/api/sb/**` (11) | umgesetzt (Phase 4) |
-| alle übrigen (94) | | Simulation im Frontend |
+| Persönliche Daten & Konto | `/api/profil/**`, `/api/bank/**`, `/api/konto/**`, `/api/einwilligungen/**`, `/api/datenschutz/**`, `/api/vollmachten/**`, `/api/epa` (36) | umgesetzt (Phase 5) |
+| Versicherung | `/api/familie/**`, `/api/karten/**`, `/api/dokumente/**`, `/api/versicherung`, `/api/beitraege`, `/api/krankengeld`, `/api/zuzahlungen`, `/api/leistungsdaten`, `/api/pflege/**`, `/api/digital` (23) | umgesetzt (Phase 5) |
+| Gesundheit | `/api/bonus/**`, `/api/termine/**`, `/api/kurse/**`, `/api/ziele/**`, `/api/challenges/**`, `/api/vorsorge`, `/api/aerzte/**` (27) | umgesetzt (Phase 5) |
+| Inhalte, Service & Administration | `/api/inhalte/**`, `/api/suche`, `/api/leistungsfinder`, `/api/kontakt`, `/api/chat/**`, `/api/feedback`, `/api/analyse`, `/api/fehler`, `/api/admin/**` (30) | umgesetzt (Phase 5) |
+| Testdaten zurücksetzen | `/api/demo/zuruecksetzen` (1) | folgt mit den Mandanten je Tester (Phase 6) |
 
 ## Lokal starten
 
@@ -35,8 +39,15 @@ Frontend dazu im Mischbetrieb (`public/konfiguration.json` im Frontend):
     "modus": "mischbetrieb",
     "basisUrl": "http://localhost:8080",
     "echteRouten": ["/api/auth/**", "/api/registrierung/**", "/api/passwort/**", "/api/dateien/**", "/api/vorgaenge/**",
-      "/api/antraege/**", "/api/formulare/**", "/api/oeffentlich/formulare/**", "/api/erstattung/**", "/api/arbeitsunfaehigkeit",
-      "/api/nachrichten/**", "/api/benachrichtigungen/**", "/api/takt", "/api/sb/**", "/api/demo/szenario", "/api/demo/status"]
+      "/api/antraege/**", "/api/formulare/**", "/api/oeffentlich/**", "/api/erstattung/**",
+      "/api/arbeitsunfaehigkeit", "/api/nachrichten/**", "/api/benachrichtigungen/**", "/api/takt", "/api/sb/**",
+      "/api/demo/szenario", "/api/demo/status", "/api/profil/**", "/api/bank/**", "/api/konto/**",
+      "/api/einwilligungen/**", "/api/datenschutz/**", "/api/vollmachten/**", "/api/epa", "/api/familie/**",
+      "/api/karten/**", "/api/dokumente/**", "/api/versicherung", "/api/beitraege", "/api/krankengeld",
+      "/api/zuzahlungen", "/api/leistungsdaten", "/api/pflege/**", "/api/digital", "/api/bonus/**",
+      "/api/termine/**", "/api/kurse/**", "/api/ziele/**", "/api/challenges/**", "/api/vorsorge", "/api/aerzte/**",
+      "/api/inhalte/**", "/api/suche", "/api/leistungsfinder", "/api/kontakt", "/api/chat/**", "/api/feedback",
+      "/api/analyse", "/api/fehler", "/api/admin/**"]
   },
   "demo": true
 }
@@ -88,13 +99,21 @@ Nach dem Anlegen per Blueprint `ERLAUBTE_URSPRUENGE` setzen und im Frontend `bas
     ├── familie        Familienversicherte (Auswahl in Anträgen)
     ├── bearbeitung    Entscheidungen, Hintergrundverarbeitung (Dunkelverarbeitung, Zahllauf, Antworten), Sachbearbeitung
     ├── demo           Postausgang, Störung, Zeitraffer, Testszenarien
+    ├── konto          Persönliche Daten, Sicherheit, Einstellungen, Einwilligungen, Datenexport, Vollmachten, ePA
+    ├── versicherung   Familie, Gesundheitskarten, Dokumente, Versicherung, Beiträge, Zuzahlungen, Krankengeld, Pflege
+    ├── gesundheit     Bonusprogramm, Termine, Kurse, Ziele & Challenges, Vorsorge, Arztsuche
+    ├── betrieb        Inhalte (FAQ, Glossar, Meldungen), Suche, Chat-Assistent, Feedback, Monitoring, Administration
     ├── kommunikation  Protokoll, Benachrichtigungen, Postfach, Versand (Postausgang)
     └── startdaten     Startdaten aus der Simulation
 
 - Fehler kommen wie in der Simulation als `application/problem+json` mit `code`, `feld` und `details`.
 - Fehlversuche, Sperren und Protokolleinträge bleiben auch bei einer Fehlerantwort gespeichert (kein Rollback bei `ApiFehler`).
-- Profilangaben, die noch kein umgestellter Bereich braucht (Adresse, Bank, Einstellungen …), liegen im JSON-Feld
-  `benutzer.profil`. Sie bekommen eigene Spalten, sobald der Bereich „Persönliche Daten“ umgestellt wird.
+- Profilangaben (Adresse, Bank, Einstellungen …) liegen im JSON-Feld `benutzer.profil`, in derselben Form wie in der Simulation.
+- Feste Kataloge (Arztsuche, Gesundheitskurse, Leistungen A–Z) kommen aus dem Frontend: `node werkzeuge/kataloge-export.mjs`.
+- Monitoring misst die letzten 800 Anfragen im Speicher; das Fehlerprotokoll (Backend-Fehler und gemeldete Frontend-Fehler)
+  liegt in der Datenbank (`fehlereintrag`, höchstens 300 Einträge).
+- In JSON-Antworten fallen leere Eigenschaften von Java-Objekten weg (wie `undefined` in der Simulation); ausdrückliche
+  `null`-Werte in Maps bleiben erhalten.
 - Vorgänge sind JSON-Dokumente in derselben Form wie im API-Vertrag (`vorgang.daten`); Status, Typ und Zeitpunkte stehen
   zusätzlich in Spalten. Vorgangsnummern kommen aus der Sequenz `vorgangsnummer_seq` (ab 2000, hinter den Startdaten).
 - Der Formularkatalog (`src/main/resources/formulare/formularkatalog.json`) ist eine Kopie von `docs/api/formularkatalog.json`
@@ -117,23 +136,11 @@ Nach dem Anlegen per Blueprint `ERLAUBTE_URSPRUENGE` setzen und im Frontend `bas
 
 ## Grenzen im Mischbetrieb
 
-Empfohlene `echteRouten` für den aktuellen Stand (alle Prüfskripte laufen damit ohne Befund):
+Das Java-Backend bedient alle Endpunkte des API-Vertrags außer `/api/demo/zuruecksetzen`. Die Konfiguration oben schickt alle
+Bereiche an das Java-Backend. Bewusst nicht enthalten sind Postausgang, Störung und Zeitraffer der Demo-Werkzeuge (wirken so auf
+beide Backends) und „Testdaten zurücksetzen“ (nur Simulation). `"/api/**"` würde auch diese an das Java-Backend schicken.
 
-    /api/auth/**, /api/registrierung/**, /api/passwort/**, /api/dateien/**, /api/vorgaenge/**, /api/antraege/**,
-    /api/formulare/**, /api/oeffentlich/formulare/**, /api/erstattung/**, /api/arbeitsunfaehigkeit,
-    /api/nachrichten/**, /api/benachrichtigungen/**, /api/takt, /api/sb/**, /api/demo/szenario, /api/demo/status
-
-- Demo-Werkzeuge gelten im Mischbetrieb für beide Backends: Das Frontend führt die Postausgänge zusammen und schaltet
-  Störung und Zeitraffer in beiden. Dafür ist kein Eintrag in `echteRouten` nötig.
-- „Testdaten zurücksetzen“ wirkt nur auf die Simulation. Zurücksetzen im Java-Backend kommt mit den Mandanten je Tester;
-  ohne sie würde ein Aufruf den gemeinsamen Bestand aller löschen.
 - Anders als die Simulation (je Browser ein eigener Bestand) teilen sich alle Tester den Bestand des Java-Backends, bis die
-  Mandanten je Tester kommen.
-- Vorgänge aus noch simulierten Bereichen (Familienversicherung, Ersatzkarte, Bonusauszahlung, Namensänderung …) entstehen
-  in der Simulation und erscheinen erst nach deren Umstellung (Phase 5) in „Meine Vorgänge“ und in der Sachbearbeitung.
-- Pflegeakte, Beitragskonto, Zuzahlungen, Karten und Profil liegen in beiden Backends; Änderungen in einem Backend sieht
-  das andere nicht, bis der jeweilige Bereich umgestellt ist.
-- Die Simulation kennt nur ihre eigenen Benutzer. Wer sich im Java-Backend neu registriert, kann simulierte Bereiche
-  erst nutzen, wenn auch diese umgestellt sind.
-- Die Sitzung im Java-Backend verlängert sich nur bei Aufrufen an das Java-Backend; mit `/api/takt` geschieht das nicht
-  (Hintergrundabfrage), aber jede Seite mit Vorgängen oder Postfach verlängert sie.
+  Mandanten je Tester kommen (Phase 6). Bis dahin setzt nur ein Neuaufsetzen der Datenbank die Testdaten zurück.
+- Die Startdaten sind ein fester Stand der Simulation (Datenstand 6). Relative Termine darin (z. B. Fristen, Beratungstermine)
+  altern deshalb mit der Zeit; `werkzeuge/startdaten-export.mjs` holt einen neuen Stand.

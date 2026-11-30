@@ -13,16 +13,18 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Feste Kataloge aus der Simulation (Arztsuche, Gesundheitskurse); Quelle: {@code werkzeuge/kataloge-export.mjs}. */
+/** Feste Kataloge aus der Simulation (Arztsuche, Gesundheitskurse, Leistungen A–Z); Quelle: {@code werkzeuge/kataloge-export.mjs}. */
 @Component
 public class Kataloge {
 
     private final List<ObjectNode> aerzte;
     private final List<ObjectNode> kurse;
+    private final List<ObjectNode> leistungen;
 
     public Kataloge(JsonMapper json) {
         this.aerzte = lesen(json, "kataloge/aerzte.json");
         this.kurse = lesen(json, "kataloge/kurse.json");
+        this.leistungen = lesen(json, "kataloge/leistungen.json");
     }
 
     private static List<ObjectNode> lesen(JsonMapper json, String pfad) {
@@ -41,5 +43,10 @@ public class Kataloge {
 
     public List<ObjectNode> kurse() {
         return kurse;
+    }
+
+    /** Leistungen A–Z mit Anspruch je Tarif, Suchbegriffen und Lebenslagen. */
+    public List<ObjectNode> leistungen() {
+        return leistungen;
     }
 }

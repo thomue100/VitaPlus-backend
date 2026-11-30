@@ -30,6 +30,12 @@ public class ProblemAntworten {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProblemAntworten.class);
 
+    private final de.vitaplus.betrieb.Betriebsdaten betrieb;
+
+    public ProblemAntworten(de.vitaplus.betrieb.Betriebsdaten betrieb) {
+        this.betrieb = betrieb;
+    }
+
     private static final Map<Integer, String> TITEL = Map.ofEntries(
             Map.entry(400, "Ungültige Anfrage"), Map.entry(401, "Nicht angemeldet"), Map.entry(403, "Keine Berechtigung"),
             Map.entry(404, "Nicht gefunden"), Map.entry(409, "Konflikt"), Map.entry(410, "Nicht mehr verfügbar"),
@@ -83,6 +89,10 @@ public class ProblemAntworten {
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> intern(Exception e, HttpServletRequest req) {
         LOG.error("Interner Fehler bei {} {}", req.getMethod(), req.getRequestURI(), e);
+        java.io.StringWriter stack = new java.io.StringWriter();
+        e.printStackTrace(new java.io.PrintWriter(stack));
+        betrieb.fehler("BACKEND", String.valueOf(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()), stack.toString(),
+                req.getMethod() + " " + req.getRequestURI());
         return antwort(req, 500, "Es ist ein technischer Fehler aufgetreten. Bitte versuchen Sie es später erneut.", null, null, null);
     }
 }

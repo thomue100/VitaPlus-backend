@@ -3290,5 +3290,355 @@
       "A1002",
       "A1015"
     ]
-  }
+  },
+  "inhalte": {
+    "faq": [
+      {
+        "kategorie": "Online-Geschäftsstelle",
+        "frage": "Wie registriere ich mich für die Online-Geschäftsstelle?",
+        "antwort": "Sie benötigen Ihre Versichertennummer (auf Ihrer Gesundheitskarte) und Ihr Geburtsdatum. Anschließend bestätigen Sie Ihre Identität per Online-Ausweis, GesundheitsID oder Aktivierungscode per Post.",
+        "id": "faq1",
+        "sichtbar": true,
+        "reihenfolge": 1,
+        "hilfreich": 0,
+        "nichtHilfreich": 0
+      },
+      {
+        "kategorie": "Online-Geschäftsstelle",
+        "frage": "Mein Zugang ist gesperrt. Was kann ich tun?",
+        "antwort": "Nach drei falschen Passworteingaben wird Ihr Zugang aus Sicherheitsgründen gesperrt. Über „Passwort vergessen“ setzen Sie Ihr Passwort zurück und entsperren damit gleichzeitig Ihren Zugang.",
+        "id": "faq2",
+        "sichtbar": true,
+        "reihenfolge": 2,
+        "hilfreich": 7,
+        "nichtHilfreich": 1
+      },
+      {
+        "kategorie": "Online-Geschäftsstelle",
+        "frage": "Warum werde ich automatisch abgemeldet?",
+        "antwort": "Zum Schutz Ihrer Sozialdaten beenden wir die Sitzung nach 15 Minuten ohne Aktivität.",
+        "id": "faq3",
+        "sichtbar": true,
+        "reihenfolge": 3,
+        "hilfreich": 14,
+        "nichtHilfreich": 2
+      },
+      {
+        "kategorie": "Gesundheitskarte",
+        "frage": "Ich habe meine Gesundheitskarte verloren.",
+        "antwort": "Sperren Sie die Karte unter „Gesundheitskarte“ und bestellen Sie eine Ersatzkarte. Bis zum Eintreffen können Sie eine Ersatzbescheinigung für Ihre Arztpraxis anfordern.",
+        "id": "faq4",
+        "sichtbar": true,
+        "reihenfolge": 4,
+        "hilfreich": 21,
+        "nichtHilfreich": 3
+      },
+      {
+        "kategorie": "Gesundheitskarte",
+        "frage": "Brauche ich ein Foto für die Gesundheitskarte?",
+        "antwort": "Ab dem 15. Lebensjahr ist ein Lichtbild erforderlich. Laden Sie ein aktuelles, biometrietaugliches Foto als JPG oder PNG hoch.",
+        "id": "faq5",
+        "sichtbar": true,
+        "reihenfolge": 5,
+        "hilfreich": 5,
+        "nichtHilfreich": 0
+      },
+      {
+        "kategorie": "Leistungen",
+        "frage": "Welche Rechnungen kann ich zur Erstattung einreichen?",
+        "antwort": "Je nach Tarif erstatten wir u. a. professionelle Zahnreinigung, Osteopathie, Reiseschutzimpfungen und Naturheilverfahren. Den voraussichtlichen Erstattungsbetrag sehen Sie bereits bei der Eingabe.",
+        "id": "faq6",
+        "sichtbar": true,
+        "reihenfolge": 6,
+        "hilfreich": 12,
+        "nichtHilfreich": 1
+      },
+      {
+        "kategorie": "Leistungen",
+        "frage": "Wie lange darf eine Rechnung alt sein?",
+        "antwort": "Rechnungen können bis zu 12 Monate nach Rechnungsdatum eingereicht werden.",
+        "id": "faq7",
+        "sichtbar": true,
+        "reihenfolge": 7,
+        "hilfreich": 19,
+        "nichtHilfreich": 2
+      },
+      {
+        "kategorie": "Leistungen",
+        "frage": "Ab wann bekomme ich Krankengeld?",
+        "antwort": "In der Regel zahlt Ihr Arbeitgeber 6 Wochen Ihr Gehalt weiter. Danach erhalten Sie Krankengeld von der VitaPlus – höchstens 78 Wochen innerhalb von drei Jahren für dieselbe Erkrankung.",
+        "id": "faq8",
+        "sichtbar": true,
+        "reihenfolge": 8,
+        "hilfreich": 3,
+        "nichtHilfreich": 3
+      },
+      {
+        "kategorie": "Leistungen",
+        "frage": "Wie beantrage ich eine Befreiung von Zuzahlungen?",
+        "antwort": "Sobald Ihre Zuzahlungen 2 % (bei chronischer Erkrankung 1 %) Ihrer jährlichen Bruttoeinnahmen zum Lebensunterhalt überschreiten, können Sie die Befreiung online beantragen. Unser Rechner zeigt Ihnen Ihre persönliche Belastungsgrenze.",
+        "id": "faq9",
+        "sichtbar": true,
+        "reihenfolge": 9,
+        "hilfreich": 10,
+        "nichtHilfreich": 0
+      },
+      {
+        "kategorie": "Familie",
+        "frage": "Wer kann familienversichert werden?",
+        "antwort": "Ehe- und Lebenspartner sowie Kinder, wenn sie nicht selbst versichert sind und ihr Einkommen die Einkommensgrenze nicht übersteigt. Kinder sind bis 18, ohne Erwerbstätigkeit bis 23 und während einer Ausbildung bis 25 Jahre mitversichert.",
+        "id": "faq10",
+        "sichtbar": true,
+        "reihenfolge": 10,
+        "hilfreich": 17,
+        "nichtHilfreich": 1
+      },
+      {
+        "kategorie": "Familie",
+        "frage": "Wie melde ich mein Neugeborenes an?",
+        "antwort": "Nutzen Sie den Antrag „Geburt melden“. Die Familienversicherung beginnt mit dem Tag der Geburt.",
+        "id": "faq11",
+        "sichtbar": true,
+        "reihenfolge": 11,
+        "hilfreich": 1,
+        "nichtHilfreich": 2
+      },
+      {
+        "kategorie": "Beiträge",
+        "frage": "Wie hoch ist der Zusatzbeitrag der VitaPlus?",
+        "antwort": "Der Zusatzbeitrag beträgt 2,49 % und wird bei Beschäftigten je zur Hälfte von Arbeitgeber und Mitglied getragen.",
+        "id": "faq12",
+        "sichtbar": true,
+        "reihenfolge": 12,
+        "hilfreich": 8,
+        "nichtHilfreich": 3
+      },
+      {
+        "kategorie": "Beiträge",
+        "frage": "Ich kann meine Beiträge nicht zahlen. Was nun?",
+        "antwort": "Sprechen Sie uns frühzeitig an. Sie können online eine Ratenzahlung oder Stundung beantragen.",
+        "id": "faq13",
+        "sichtbar": true,
+        "reihenfolge": 13,
+        "hilfreich": 15,
+        "nichtHilfreich": 0
+      },
+      {
+        "kategorie": "Bonus",
+        "frage": "Bis wann kann ich Bonusmaßnahmen einreichen?",
+        "antwort": "Maßnahmen eines Jahres können bis zum 31. März des Folgejahres eingereicht werden. Die Prämie für das laufende Jahr fordern Sie ab 1. November an.",
+        "id": "faq14",
+        "sichtbar": true,
+        "reihenfolge": 14,
+        "hilfreich": 22,
+        "nichtHilfreich": 1
+      },
+      {
+        "kategorie": "Bonus",
+        "frage": "Wie viel ist ein Bonuspunkt wert?",
+        "antwort": "Ein Punkt entspricht 10 Cent. Wählen Sie statt der Auszahlung das Gesundheitsbudget, erhalten Sie 20 % mehr.",
+        "id": "faq15",
+        "sichtbar": true,
+        "reihenfolge": 15,
+        "hilfreich": 6,
+        "nichtHilfreich": 2
+      },
+      {
+        "kategorie": "Digitale Gesundheit",
+        "frage": "Was ist die elektronische Patientenakte (ePA)?",
+        "antwort": "Die ePA speichert Ihre medizinischen Unterlagen digital. Sie entscheiden, wer darauf zugreifen darf, und können der Nutzung jederzeit widersprechen.",
+        "id": "faq16",
+        "sichtbar": true,
+        "reihenfolge": 16,
+        "hilfreich": 13,
+        "nichtHilfreich": 3
+      },
+      {
+        "kategorie": "Digitale Gesundheit",
+        "frage": "Wie bekomme ich eine DiGA?",
+        "antwort": "Mit einem Rezept Ihrer Ärztin oder Ihres Arztes oder per Antrag mit Nachweis der Diagnose. Nach der Genehmigung erhalten Sie einen Freischaltcode.",
+        "id": "faq17",
+        "sichtbar": true,
+        "reihenfolge": 17,
+        "hilfreich": 20,
+        "nichtHilfreich": 0
+      },
+      {
+        "kategorie": "Pflege",
+        "frage": "Wie beantrage ich einen Pflegegrad?",
+        "antwort": "Stellen Sie den Antrag online – auch für Angehörige mit Vollmacht. Anschließend vereinbart der Medizinische Dienst einen Begutachtungstermin.",
+        "id": "faq18",
+        "sichtbar": true,
+        "reihenfolge": 18,
+        "hilfreich": 4,
+        "nichtHilfreich": 1
+      },
+      {
+        "kategorie": "Datenschutz",
+        "frage": "Wie erhalte ich eine Auskunft über meine gespeicherten Daten?",
+        "antwort": "Im Datenschutz-Center können Sie eine Auskunft nach Art. 15 DSGVO beantragen und eine Kopie Ihrer Daten herunterladen.",
+        "id": "faq19",
+        "sichtbar": true,
+        "reihenfolge": 19,
+        "hilfreich": 11,
+        "nichtHilfreich": 2
+      },
+      {
+        "kategorie": "Datenschutz",
+        "frage": "Wer darf meine Daten sehen?",
+        "antwort": "Nur Mitarbeitende, die Ihr Anliegen bearbeiten. Jeder Zugriff wird protokolliert und ist für Sie im Sicherheitsprotokoll einsehbar.",
+        "id": "faq20",
+        "sichtbar": true,
+        "reihenfolge": 20,
+        "hilfreich": 18,
+        "nichtHilfreich": 3
+      }
+    ],
+    "meldungen": [
+      {
+        "id": "m1",
+        "titel": "Wartungsarbeiten",
+        "text": "Am Sonntag, 06.12.2026, ist die Online-Geschäftsstelle zwischen 02:00 und 06:00 Uhr nicht erreichbar.",
+        "typ": "WARNUNG",
+        "aktivVon": "2026-11-25",
+        "aktivBis": "2026-12-06",
+        "zielgruppe": "ALLE"
+      },
+      {
+        "id": "m2",
+        "titel": "Zusatzbeitrag 2027 bleibt stabil",
+        "text": "Der Zusatzbeitrag der VitaPlus bleibt 2027 bei 2,49 %.",
+        "typ": "INFO",
+        "aktivVon": "2026-11-01",
+        "aktivBis": "2027-01-31",
+        "zielgruppe": "VERSICHERTE"
+      }
+    ],
+    "glossar": [
+      {
+        "begriff": "AU-Bescheinigung",
+        "erklaerung": "Ärztliche Bescheinigung über eine Arbeitsunfähigkeit. Wird heute meist elektronisch (eAU) an die Krankenkasse übermittelt."
+      },
+      {
+        "begriff": "Beitragsbemessungsgrenze",
+        "erklaerung": "Einkommensgrenze, bis zu der Beiträge berechnet werden. Einkommen darüber ist beitragsfrei."
+      },
+      {
+        "begriff": "Belastungsgrenze",
+        "erklaerung": "Höchstbetrag an Zuzahlungen pro Jahr: 2 % der Bruttoeinnahmen, für chronisch Kranke 1 %."
+      },
+      {
+        "begriff": "DiGA",
+        "erklaerung": "Digitale Gesundheitsanwendung – eine „App auf Rezept“, die vom BfArM geprüft wurde."
+      },
+      {
+        "begriff": "DMP",
+        "erklaerung": "Disease-Management-Programm: strukturiertes Behandlungsprogramm für chronisch Kranke."
+      },
+      {
+        "begriff": "eGK",
+        "erklaerung": "Elektronische Gesundheitskarte – Ihr Versicherungsnachweis in der Arztpraxis."
+      },
+      {
+        "begriff": "ePA",
+        "erklaerung": "Elektronische Patientenakte – digitale Sammlung Ihrer Gesundheitsdaten."
+      },
+      {
+        "begriff": "Entlastungsbetrag",
+        "erklaerung": "Leistung der Pflegeversicherung von 131 € monatlich für anerkannte Angebote zur Unterstützung im Alltag."
+      },
+      {
+        "begriff": "E-Rezept",
+        "erklaerung": "Elektronische Verordnung, die mit der Gesundheitskarte oder App in der Apotheke eingelöst wird."
+      },
+      {
+        "begriff": "Familienversicherung",
+        "erklaerung": "Beitragsfreie Mitversicherung von Ehepartnern und Kindern ohne eigenes ausreichendes Einkommen."
+      },
+      {
+        "begriff": "Festzuschuss",
+        "erklaerung": "Fester Betrag, den die Krankenkasse für Zahnersatz zahlt. Er erhöht sich mit lückenlos geführtem Bonusheft."
+      },
+      {
+        "begriff": "GesundheitsID",
+        "erklaerung": "Digitale Identität für Anwendungen im Gesundheitswesen, z. B. die ePA-App."
+      },
+      {
+        "begriff": "Heil- und Kostenplan",
+        "erklaerung": "Behandlungsplan Ihrer Zahnarztpraxis, der vor Beginn von der Krankenkasse genehmigt werden muss."
+      },
+      {
+        "begriff": "Krankengeld",
+        "erklaerung": "Lohnersatzleistung bei Arbeitsunfähigkeit nach Ende der Entgeltfortzahlung."
+      },
+      {
+        "begriff": "KVdR",
+        "erklaerung": "Krankenversicherung der Rentner – Pflichtversicherung für Rentnerinnen und Rentner mit ausreichender Vorversicherungszeit."
+      },
+      {
+        "begriff": "Medizinischer Dienst",
+        "erklaerung": "Unabhängiger Gutachterdienst, der z. B. die Pflegebedürftigkeit begutachtet."
+      },
+      {
+        "begriff": "Pflegegrad",
+        "erklaerung": "Einstufung der Pflegebedürftigkeit von 1 bis 5. Er bestimmt die Höhe der Pflegeleistungen."
+      },
+      {
+        "begriff": "Satzungsleistung",
+        "erklaerung": "Zusätzliche Leistung, die eine Krankenkasse in ihrer Satzung freiwillig anbietet."
+      },
+      {
+        "begriff": "Säumniszuschlag",
+        "erklaerung": "Zuschlag von 1 % pro angefangenem Monat auf rückständige Beiträge (abgerundet auf volle 50 €)."
+      },
+      {
+        "begriff": "Verhinderungspflege",
+        "erklaerung": "Ersatzpflege, wenn die Pflegeperson z. B. wegen Urlaub oder Krankheit verhindert ist."
+      },
+      {
+        "begriff": "Versicherungspflichtgrenze",
+        "erklaerung": "Jahresentgelt, ab dem Beschäftigte sich freiwillig gesetzlich oder privat versichern können."
+      },
+      {
+        "begriff": "Widerspruch",
+        "erklaerung": "Rechtsbehelf gegen einen Bescheid. Die Frist beträgt einen Monat nach Bekanntgabe."
+      },
+      {
+        "begriff": "Zusatzbeitrag",
+        "erklaerung": "Kassenindividueller Beitragsanteil zusätzlich zum allgemeinen Beitragssatz von 14,6 %."
+      },
+      {
+        "begriff": "Zuzahlung",
+        "erklaerung": "Gesetzlicher Eigenanteil, z. B. 10 % des Arzneimittelpreises, mindestens 5 €, höchstens 10 €."
+      }
+    ]
+  },
+  "feedback": [
+    {
+      "id": "fb1",
+      "zeitpunkt": "2026-11-02T10:00:00",
+      "bewertung": 4,
+      "text": "Erstattung ging schnell.",
+      "seite": "/erstattung",
+      "art": "SERVICE",
+      "benutzerId": "u1"
+    },
+    {
+      "id": "fb2",
+      "zeitpunkt": "2026-11-12T21:30:00",
+      "bewertung": 2,
+      "text": "Upload vom Handy hat beim ersten Mal nicht geklappt.",
+      "seite": "/vorgaenge",
+      "art": "SERVICE",
+      "benutzerId": "u2"
+    },
+    {
+      "id": "fb3",
+      "zeitpunkt": "2026-11-18T14:00:00",
+      "bewertung": 3,
+      "text": "Kontrast der grauen Hinweistexte ist zu schwach.",
+      "seite": "/start",
+      "art": "BARRIERE"
+    }
+  ]
 }

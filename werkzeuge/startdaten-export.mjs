@@ -47,6 +47,8 @@ const startdaten = {
   gesundheitsziele: store.gesundheitsziele,
   challengeTeilnahmen: store.challengeTeilnahmen,
   arztFavoriten: store.arztFavoriten,
+  inhalte: store.inhalte,
+  feedback: store.feedback,
 };
 writeFileSync(ziel, JSON.stringify(startdaten, null, 2) + '\n');
 console.log(`${ziel}: ${startdaten.benutzer.length} Benutzer, ${startdaten.familie.length} Familienmitglieder, ${startdaten.vorgaenge.length} Vorgänge, ${startdaten.nachrichten.length} Nachrichten`);

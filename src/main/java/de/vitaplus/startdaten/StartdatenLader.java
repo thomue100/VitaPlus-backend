@@ -36,7 +36,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -83,7 +83,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit");
+    private static final List<String> BEREICHE = List.of("benutzer", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte");
 
     private void bereichLaden(JsonNode s, String bereich) {
         switch (bereich) {
@@ -92,6 +92,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);
             case "gesundheit" -> gesundheitLaden(s);
+            case "inhalte" -> inhalteLaden(s);
             case "versicherung" -> {
                 dokumenteLaden(s, "leistungsdaten", "leistungsdatum");
                 dokumenteLaden(s, "arbeitgebermeldungen", "arbeitgebermeldung");
@@ -190,6 +191,24 @@ public class StartdatenLader implements ApplicationRunner {
             for (JsonNode a : e.getValue()) {
                 jdbc.sql("insert into arztfavorit (benutzer_id, arzt_id, position) values (?, ?, ?) on conflict do nothing").params(e.getKey(), a.asString(), i++).update();
             }
+        }
+    }
+
+    /** Hilfe-Inhalte (FAQ, Glossar, Meldungen) und Feedback. */
+    private void inhalteLaden(JsonNode s) {
+        JsonNode i = s.path("inhalte");
+        for (JsonNode f : i.path("faq")) {
+            jdbc.sql("insert into faq (id, daten) values (?, cast(? as jsonb)) on conflict do nothing").params(f.path("id").asString(), json.writeValueAsString(f)).update();
+        }
+        for (JsonNode g : i.path("glossar")) {
+            jdbc.sql("insert into glossar (begriff, erklaerung) values (?, ?) on conflict do nothing")
+                    .params(g.path("begriff").asString(), g.path("erklaerung").asString()).update();
+        }
+        for (JsonNode m : i.path("meldungen")) {
+            jdbc.sql("insert into meldung (id, daten) values (?, cast(? as jsonb)) on conflict do nothing").params(m.path("id").asString(), json.writeValueAsString(m)).update();
+        }
+        for (JsonNode f : s.path("feedback")) {
+            jdbc.sql("insert into feedback (id, daten) values (?, cast(? as jsonb)) on conflict do nothing").params(f.path("id").asString(), json.writeValueAsString(f)).update();
         }
     }
 

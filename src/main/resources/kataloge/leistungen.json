@@ -1,0 +1,585 @@
+[
+  {
+    "code": "PZR",
+    "titel": "Professionelle Zahnreinigung",
+    "bereich": "SATZUNG",
+    "kurz": "Zuschuss zur Zahnreinigung beim Zahnarzt",
+    "text": "Die VitaPlus beteiligt sich je nach Tarif an den Kosten für bis zu zwei professionelle Zahnreinigungen pro Jahr.",
+    "anspruch": {
+      "BASIS": "50 %, max. 40 € pro Jahr",
+      "KOMFORT": "80 %, max. 80 € pro Jahr",
+      "PREMIUM": "100 %, max. 120 € pro Jahr"
+    },
+    "route": "/erstattung",
+    "suchbegriffe": [
+      "zahnreinigung",
+      "pzr",
+      "prophylaxe"
+    ],
+    "lebenslagen": [
+      "GESUND"
+    ]
+  },
+  {
+    "code": "OSTEO",
+    "titel": "Osteopathie",
+    "bereich": "SATZUNG",
+    "kurz": "Zuschuss zu osteopathischen Behandlungen",
+    "text": "Bei ärztlicher Verordnung erstatten wir einen Teil der Kosten für bis zu sechs Sitzungen pro Jahr bei qualifizierten Osteopathen.",
+    "anspruch": {
+      "BASIS": "nicht enthalten",
+      "KOMFORT": "80 %, max. 240 € pro Jahr",
+      "PREMIUM": "90 %, max. 360 € pro Jahr"
+    },
+    "route": "/erstattung",
+    "suchbegriffe": [
+      "osteopath",
+      "rücken",
+      "manuelle therapie"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "REISEIMPF",
+    "titel": "Reiseschutzimpfungen",
+    "bereich": "SATZUNG",
+    "kurz": "Impfungen für private Auslandsreisen",
+    "text": "Wir übernehmen die Kosten für von der STIKO empfohlene Reiseimpfungen und Malariaprophylaxe.",
+    "anspruch": {
+      "BASIS": "bis 150 € pro Jahr",
+      "KOMFORT": "bis 250 € pro Jahr",
+      "PREMIUM": "bis 400 € pro Jahr"
+    },
+    "route": "/erstattung",
+    "suchbegriffe": [
+      "impfung",
+      "reise",
+      "malaria",
+      "gelbfieber"
+    ],
+    "lebenslagen": [
+      "AUSLAND"
+    ]
+  },
+  {
+    "code": "NATUR",
+    "titel": "Naturheilverfahren und Homöopathie",
+    "bereich": "SATZUNG",
+    "kurz": "Zuschuss zu alternativen Heilmethoden bei Ärzten",
+    "text": "Behandlungen durch Ärztinnen und Ärzte mit Zusatzbezeichnung Naturheilverfahren oder Homöopathie. Leistungen von Heilpraktikern sind ausgeschlossen.",
+    "anspruch": {
+      "BASIS": "nicht enthalten",
+      "KOMFORT": "50 %, max. 200 € pro Jahr",
+      "PREMIUM": "80 %, max. 300 € pro Jahr"
+    },
+    "route": "/erstattung",
+    "suchbegriffe": [
+      "homöopathie",
+      "akupunktur",
+      "naturheilkunde"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "SEHHILFE",
+    "titel": "Brillen und Kontaktlinsen",
+    "bereich": "SATZUNG",
+    "kurz": "Zuschuss für Sehhilfen für Erwachsene",
+    "text": "Gesetzlich gibt es für Erwachsene nur in Ausnahmefällen Zuschüsse. Im Premium-Tarif erstatten wir bis zu 150 € alle zwei Jahre.",
+    "anspruch": {
+      "PREMIUM": "100 %, max. 150 € alle 2 Jahre"
+    },
+    "route": "/erstattung",
+    "suchbegriffe": [
+      "brille",
+      "kontaktlinsen",
+      "optiker"
+    ],
+    "lebenslagen": []
+  },
+  {
+    "code": "KRANKENGELD",
+    "titel": "Krankengeld",
+    "bereich": "GELD",
+    "kurz": "Lohnersatz bei längerer Krankheit",
+    "text": "Nach der Entgeltfortzahlung (in der Regel 6 Wochen) zahlen wir 70 % des Bruttoentgelts, höchstens 90 % des Nettoentgelts – bis zu 78 Wochen.",
+    "route": "/krankengeld",
+    "suchbegriffe": [
+      "krankengeld",
+      "lohnfortzahlung",
+      "arbeitsunfähig"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "KINDERKRANKENGELD",
+    "titel": "Kinderkrankengeld",
+    "bereich": "FAMILIE",
+    "kurz": "Wenn Ihr Kind krank ist",
+    "text": "Für die Betreuung eines kranken Kindes unter 12 Jahren erhalten Sie bis zu 15 Arbeitstage pro Kind und Jahr (Alleinerziehende 30 Tage).",
+    "formular": "KINDERKRANKENGELD",
+    "suchbegriffe": [
+      "kind krank",
+      "betreuung"
+    ],
+    "lebenslagen": [
+      "FAMILIE"
+    ]
+  },
+  {
+    "code": "MUTTERSCHAFT",
+    "titel": "Mutterschaftsgeld",
+    "bereich": "FAMILIE",
+    "kurz": "Finanzielle Absicherung im Mutterschutz",
+    "text": "In den 6 Wochen vor und 8 Wochen nach der Geburt (bei Mehrlingen/Frühgeburten 12 Wochen) zahlen wir bis zu 13 € pro Kalendertag.",
+    "formular": "MUTTERSCHAFTSGELD",
+    "suchbegriffe": [
+      "mutterschutz",
+      "schwanger"
+    ],
+    "lebenslagen": [
+      "FAMILIE"
+    ]
+  },
+  {
+    "code": "SCHWANGERSCHAFT",
+    "titel": "Leistungen in der Schwangerschaft",
+    "bereich": "FAMILIE",
+    "kurz": "Vorsorge, Hebamme, Geburtsvorbereitung",
+    "text": "Vorsorgeuntersuchungen, Hebammenhilfe, Geburtsvorbereitungskurse und Rückbildungsgymnastik. Im Komfort- und Premium-Tarif zusätzlich Zuschuss zur Rufbereitschaft der Hebamme.",
+    "anspruch": {
+      "KOMFORT": "Rufbereitschaft bis 250 €",
+      "PREMIUM": "Rufbereitschaft bis 400 €"
+    },
+    "suchbegriffe": [
+      "hebamme",
+      "geburtsvorbereitung",
+      "baby"
+    ],
+    "lebenslagen": [
+      "FAMILIE"
+    ]
+  },
+  {
+    "code": "HAUSHALTSHILFE",
+    "titel": "Haushaltshilfe",
+    "bereich": "FAMILIE",
+    "kurz": "Unterstützung, wenn Sie den Haushalt nicht führen können",
+    "text": "Bei Krankenhausaufenthalt oder schwerer Krankheit, wenn ein Kind unter 12 Jahren im Haushalt lebt.",
+    "formular": "HAUSHALTSHILFE",
+    "suchbegriffe": [
+      "haushalt"
+    ],
+    "lebenslagen": [
+      "KRANK",
+      "FAMILIE"
+    ]
+  },
+  {
+    "code": "ZAHNERSATZ",
+    "titel": "Zahnersatz",
+    "bereich": "ZAHN",
+    "kurz": "Festzuschüsse für Kronen, Brücken und Prothesen",
+    "text": "Wir zahlen 60 % der Regelversorgung, mit 5 Jahren Bonusheft 70 %, mit 10 Jahren 75 %. Bei geringem Einkommen bis zu 100 % (Härtefall). Der Heil- und Kostenplan muss vor Behandlungsbeginn genehmigt werden.",
+    "formular": "ZAHNERSATZ",
+    "suchbegriffe": [
+      "krone",
+      "implantat",
+      "brücke",
+      "festzuschuss"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "KFO",
+    "titel": "Kieferorthopädie",
+    "bereich": "ZAHN",
+    "kurz": "Zahnspangen für Kinder und Jugendliche",
+    "text": "Für Versicherte unter 18 Jahren ab KIG-Grad 3. Wir übernehmen 80 % (ab dem 2. Kind 90 %), den Eigenanteil erstatten wir nach erfolgreichem Abschluss.",
+    "formular": "KIEFERORTHOPAEDIE",
+    "suchbegriffe": [
+      "zahnspange",
+      "kig"
+    ],
+    "lebenslagen": [
+      "FAMILIE"
+    ]
+  },
+  {
+    "code": "CHECKUP",
+    "titel": "Gesundheits-Check-up",
+    "bereich": "VORSORGE",
+    "kurz": "Vorsorgeuntersuchung beim Hausarzt",
+    "text": "Einmalig zwischen 18 und 34 Jahren, ab 35 alle drei Jahre. Bringt 300 Bonuspunkte.",
+    "route": "/vorsorge",
+    "suchbegriffe": [
+      "vorsorge",
+      "gesundheitscheck"
+    ],
+    "lebenslagen": [
+      "GESUND"
+    ]
+  },
+  {
+    "code": "KREBSVORSORGE",
+    "titel": "Krebsfrüherkennung",
+    "bereich": "VORSORGE",
+    "kurz": "Früherkennung nach Alter und Geschlecht",
+    "text": "Hautkrebs-Screening ab 35, Darmkrebs-Früherkennung ab 50, Mammographie zwischen 50 und 75, Prostata ab 45 und weitere Untersuchungen.",
+    "route": "/vorsorge",
+    "suchbegriffe": [
+      "krebs",
+      "screening",
+      "mammographie"
+    ],
+    "lebenslagen": [
+      "GESUND"
+    ]
+  },
+  {
+    "code": "IMPFUNGEN",
+    "titel": "Schutzimpfungen",
+    "bereich": "VORSORGE",
+    "kurz": "Alle von der STIKO empfohlenen Impfungen",
+    "text": "Standard- und Indikationsimpfungen nach Empfehlung der Ständigen Impfkommission sind für Sie kostenfrei.",
+    "suchbegriffe": [
+      "impfung",
+      "grippe",
+      "tetanus"
+    ],
+    "lebenslagen": [
+      "GESUND"
+    ]
+  },
+  {
+    "code": "KURSE",
+    "titel": "Gesundheitskurse",
+    "bereich": "VORSORGE",
+    "kurz": "Zuschuss zu zertifizierten Präventionskursen",
+    "text": "Für zwei zertifizierte Kurse pro Jahr erstatten wir 80 %, maximal 75 € pro Kurs. Online-Kurse der VitaPlus Akademie sind kostenlos.",
+    "route": "/kurse",
+    "suchbegriffe": [
+      "yoga",
+      "rückenkurs",
+      "entspannung"
+    ],
+    "lebenslagen": [
+      "GESUND"
+    ]
+  },
+  {
+    "code": "BONUS",
+    "titel": "Bonusprogramm",
+    "bereich": "VORSORGE",
+    "kurz": "Punkte für gesundes Verhalten sammeln",
+    "text": "Sammeln Sie Punkte für Vorsorge, Sport und Impfungen. Ab 500 Punkten erhalten Sie eine Prämie – als Gesundheitsbudget sogar 20 % mehr.",
+    "route": "/bonus",
+    "suchbegriffe": [
+      "bonus",
+      "prämie",
+      "punkte"
+    ],
+    "lebenslagen": [
+      "GESUND"
+    ]
+  },
+  {
+    "code": "REHA",
+    "titel": "Rehabilitation und Kuren",
+    "bereich": "BEHANDLUNG",
+    "kurz": "Ambulante und stationäre Reha, Mutter-Kind-Kuren",
+    "text": "Für Erwerbstätige ist meist die Rentenversicherung zuständig – wir leiten Ihren Antrag dann weiter.",
+    "formular": "REHA",
+    "suchbegriffe": [
+      "kur",
+      "reha"
+    ],
+    "lebenslagen": [
+      "KRANK",
+      "FAMILIE"
+    ]
+  },
+  {
+    "code": "HILFSMITTEL",
+    "titel": "Hilfsmittel",
+    "bereich": "BEHANDLUNG",
+    "kurz": "Rollatoren, Hörgeräte, Einlagen und mehr",
+    "text": "Mit ärztlicher Verordnung über unsere Vertragspartner. Zuzahlung 10 %, mindestens 5 €, höchstens 10 €.",
+    "formular": "HILFSMITTEL",
+    "suchbegriffe": [
+      "rollator",
+      "hörgerät"
+    ],
+    "lebenslagen": [
+      "KRANK",
+      "PFLEGE"
+    ]
+  },
+  {
+    "code": "FAHRKOSTEN",
+    "titel": "Fahrkosten",
+    "bereich": "BEHANDLUNG",
+    "kurz": "Fahrten zu bestimmten Behandlungen",
+    "text": "Zu stationären Behandlungen, Dialyse, Chemo- und Strahlentherapie sowie mit Merkzeichen aG, Bl oder H. Andere Fahrten nur nach vorheriger Genehmigung.",
+    "formular": "FAHRKOSTEN",
+    "suchbegriffe": [
+      "taxi",
+      "fahrt"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "PSYCHO",
+    "titel": "Psychotherapie",
+    "bereich": "BEHANDLUNG",
+    "kurz": "Sprechstunde, Akutbehandlung und Therapie",
+    "text": "Termine vermittelt die Terminservicestelle unter 116117. Ist kein Platz verfügbar, ist eine Kostenerstattung für Privatpraxen möglich.",
+    "formular": "PSYCHOTHERAPIE",
+    "suchbegriffe": [
+      "therapie",
+      "depression",
+      "psychotherapeut"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "ZUZAHLUNG",
+    "titel": "Zuzahlungen und Befreiung",
+    "bereich": "GELD",
+    "kurz": "Gesetzliche Eigenanteile und Belastungsgrenze",
+    "text": "Zuzahlungen sind auf 2 % der jährlichen Bruttoeinnahmen begrenzt, für chronisch Kranke auf 1 %.",
+    "route": "/zuzahlungen",
+    "suchbegriffe": [
+      "zuzahlung",
+      "befreiung",
+      "rezeptgebühr"
+    ],
+    "lebenslagen": [
+      "GELD"
+    ]
+  },
+  {
+    "code": "DIGA",
+    "titel": "Digitale Gesundheitsanwendungen",
+    "bereich": "DIGITAL",
+    "kurz": "Apps auf Rezept",
+    "text": "Vom BfArM geprüfte Apps, z. B. bei Schlafstörungen, Tinnitus oder Rückenschmerzen.",
+    "route": "/digital",
+    "suchbegriffe": [
+      "app",
+      "diga"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "EPA",
+    "titel": "Elektronische Patientenakte",
+    "bereich": "DIGITAL",
+    "kurz": "Ihre Gesundheitsdaten an einem Ort",
+    "text": "Befunde, Arztbriefe und Ihre Medikationsliste. Sie entscheiden, wer zugreifen darf.",
+    "route": "/epa",
+    "suchbegriffe": [
+      "epa",
+      "patientenakte"
+    ],
+    "lebenslagen": []
+  },
+  {
+    "code": "EREZEPT",
+    "titel": "E-Rezept",
+    "bereich": "DIGITAL",
+    "kurz": "Rezepte digital einlösen",
+    "text": "Lösen Sie E-Rezepte mit Ihrer Gesundheitskarte, der E-Rezept-App oder der ePA-App in jeder Apotheke ein.",
+    "route": "/digital",
+    "suchbegriffe": [
+      "rezept",
+      "apotheke"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "EAU",
+    "titel": "Elektronische Arbeitsunfähigkeitsbescheinigung",
+    "bereich": "DIGITAL",
+    "kurz": "Krankmeldung ohne Papier",
+    "text": "Ihre Arztpraxis übermittelt die AU-Bescheinigung elektronisch an uns. Ihr Arbeitgeber ruft sie bei uns ab.",
+    "route": "/krankmeldung",
+    "suchbegriffe": [
+      "eau",
+      "krankmeldung",
+      "gelber schein"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "DMP",
+    "titel": "Programme für chronisch Kranke",
+    "bereich": "BEHANDLUNG",
+    "kurz": "Strukturierte Behandlung bei Diabetes, Asthma, COPD u. a.",
+    "text": "Teilnehmende profitieren von abgestimmter Versorgung und Schulungen.",
+    "formular": "DMP",
+    "suchbegriffe": [
+      "chroniker",
+      "diabetes",
+      "asthma"
+    ],
+    "lebenslagen": [
+      "KRANK"
+    ]
+  },
+  {
+    "code": "PFLEGEGELD",
+    "titel": "Pflegegeld",
+    "bereich": "PFLEGE",
+    "kurz": "Wenn Angehörige pflegen",
+    "text": "Pflegegrad 2: 347 €, Pflegegrad 3: 599 €, Pflegegrad 4: 800 €, Pflegegrad 5: 990 € monatlich.",
+    "route": "/pflege",
+    "suchbegriffe": [
+      "pflegegeld",
+      "angehörige pflegen"
+    ],
+    "lebenslagen": [
+      "PFLEGE"
+    ]
+  },
+  {
+    "code": "PFLEGESACH",
+    "titel": "Pflegesachleistungen",
+    "bereich": "PFLEGE",
+    "kurz": "Pflege durch einen ambulanten Pflegedienst",
+    "text": "Pflegegrad 2: bis 796 €, Pflegegrad 3: bis 1.497 €, Pflegegrad 4: bis 1.859 €, Pflegegrad 5: bis 2.299 € monatlich.",
+    "route": "/pflege",
+    "suchbegriffe": [
+      "pflegedienst"
+    ],
+    "lebenslagen": [
+      "PFLEGE"
+    ]
+  },
+  {
+    "code": "TAGESPFLEGE",
+    "titel": "Tages- und Nachtpflege",
+    "bereich": "PFLEGE",
+    "kurz": "Teilstationäre Pflege",
+    "text": "Zusätzlich zu Pflegegeld oder Sachleistung in gleicher Höhe wie die Sachleistung. Fahrtkosten zur Einrichtung sind enthalten.",
+    "suchbegriffe": [
+      "tagespflege",
+      "nachtpflege"
+    ],
+    "lebenslagen": [
+      "PFLEGE"
+    ]
+  },
+  {
+    "code": "ENTLASTUNG",
+    "titel": "Entlastungsbetrag",
+    "bereich": "PFLEGE",
+    "kurz": "131 € monatlich für Alltagshilfen",
+    "text": "Für anerkannte Angebote zur Unterstützung im Alltag. Nicht genutzte Beträge können bis zum 30. Juni des Folgejahres verwendet werden.",
+    "formular": "ENTLASTUNGSBETRAG",
+    "suchbegriffe": [
+      "entlastung"
+    ],
+    "lebenslagen": [
+      "PFLEGE"
+    ]
+  },
+  {
+    "code": "VERHINDERUNG",
+    "titel": "Verhinderungs- und Kurzzeitpflege",
+    "bereich": "PFLEGE",
+    "kurz": "Gemeinsamer Jahresbetrag von 3.539 €",
+    "text": "Wenn die Pflegeperson verhindert ist oder vorübergehend stationäre Pflege nötig ist – jeweils bis zu 8 Wochen pro Jahr.",
+    "formular": "VERHINDERUNGSPFLEGE",
+    "suchbegriffe": [
+      "urlaub",
+      "ersatzpflege"
+    ],
+    "lebenslagen": [
+      "PFLEGE"
+    ]
+  },
+  {
+    "code": "WOHNUMFELD",
+    "titel": "Wohnumfeldverbesserung",
+    "bereich": "PFLEGE",
+    "kurz": "Bis 4.180 € für Umbauten",
+    "text": "Zuschuss für Maßnahmen wie bodengleiche Duschen oder Treppenlifte – vor Beginn beantragen.",
+    "formular": "WOHNUMFELD",
+    "suchbegriffe": [
+      "umbau",
+      "treppenlift"
+    ],
+    "lebenslagen": [
+      "PFLEGE"
+    ]
+  },
+  {
+    "code": "PFLEGEBERATUNG",
+    "titel": "Pflegeberatung und Pflegekurse",
+    "bereich": "PFLEGE",
+    "kurz": "Kostenlose Beratung und Schulungen",
+    "text": "Unsere Pflegeberaterinnen und -berater kommen auf Wunsch zu Ihnen nach Hause. Pflegekurse für Angehörige sind kostenfrei.",
+    "route": "/termine",
+    "suchbegriffe": [
+      "pflegeberatung",
+      "pflegekurs"
+    ],
+    "lebenslagen": [
+      "PFLEGE"
+    ]
+  },
+  {
+    "code": "AUSLAND",
+    "titel": "Krankenversicherung im Ausland",
+    "bereich": "GELD",
+    "kurz": "Schutz auf Reisen und bei Auslandsaufenthalten",
+    "text": "In EU, EWR und Schweiz gilt die Europäische Krankenversicherungskarte auf der Rückseite Ihrer Gesundheitskarte. Außerhalb empfehlen wir eine private Auslandsreise-Krankenversicherung.",
+    "formular": "AUSLAND",
+    "suchbegriffe": [
+      "urlaub",
+      "ehic",
+      "reise"
+    ],
+    "lebenslagen": [
+      "AUSLAND"
+    ]
+  },
+  {
+    "code": "SPORTMED",
+    "titel": "Sportmedizinische Untersuchung",
+    "bereich": "SATZUNG",
+    "kurz": "Check vor dem Sport",
+    "text": "Einmal pro Jahr beteiligen wir uns an einer sportmedizinischen Untersuchung.",
+    "anspruch": {
+      "KOMFORT": "80 %, max. 100 €",
+      "PREMIUM": "100 %, max. 150 €"
+    },
+    "route": "/erstattung",
+    "suchbegriffe": [
+      "sportmedizin",
+      "leistungsdiagnostik"
+    ],
+    "lebenslagen": [
+      "GESUND"
+    ]
+  }
+]
