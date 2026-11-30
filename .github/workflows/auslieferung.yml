@@ -1,0 +1,87 @@
+name: Auslieferung
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  native-image:
+    runs-on: ubuntu-24.04
+    env:
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: vitaplus
+          POSTGRES_USER: vitaplus
+          POSTGRES_PASSWORD: vitaplus
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vitaplus"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm-community
+          cache: maven
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Tests (JVM, Testcontainers)
+        run: mvn -B test
+
+      - name: Native Image bauen
+        run: mvn -B -Pnative -DskipTests package
+
+      - name: Native Image starten und prüfen
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/vitaplus
+          DB_USER: vitaplus
+          DB_PASSWORD: vitaplus
+        run: |
+          ./target/vitaplus-backend -Xmx256m > start.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/actuator/health > /dev/null && break
+            sleep 1
+          done
+          grep -m1 "Started" start.log || true
+          werkzeuge/startpruefung.sh http://localhost:8080 || { cat start.log; exit 1; }
+
+      - name: Bei ghcr.io anmelden
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Image bauen und veröffentlichen
+        id: image
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/vitaplus-backend"
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            -t "$IMAGE:latest" -t "$IMAGE:${GITHUB_SHA::7}" .
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:${GITHUB_SHA::7}"
+          DIGEST="$(docker inspect --format='{{index .RepoDigests 0}}' "$IMAGE:latest")"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Veröffentlicht: $DIGEST"
+
+      - name: Auf Render ausliefern
+        if: env.RENDER_DEPLOY_HOOK != ''
+        run: |
+          BILD="$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "${{ steps.image.outputs.digest }}")"
+          curl -fsS -X POST "${RENDER_DEPLOY_HOOK}&imgURL=${BILD}" > /dev/null
+          echo "Deploy auf Render ausgelöst."

@@ -52,6 +52,8 @@ public abstract class TestBasis {
     StartdatenLader startdaten;
 
     protected final HttpClient http = HttpClient.newHttpClient();
+    /** Kennung des Testbestands (Header X-VP-Sandbox), null = gemeinsamer Bestand */
+    protected String sandbox;
 
     public record Antwort(int status, HttpResponse<byte[]> roh, JsonNode body) {
         public String text(String feld) {
@@ -75,6 +77,7 @@ public abstract class TestBasis {
     protected Antwort senden(HttpRequest.Builder anfrage, String token) throws Exception {
         anfrage.header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0 Safari/537.36");
         if (token != null) anfrage.header("Authorization", "Bearer " + token);
+        if (sandbox != null) anfrage.header("X-VP-Sandbox", sandbox);
         HttpResponse<byte[]> r = http.send(anfrage.build(), HttpResponse.BodyHandlers.ofByteArray());
         String typ = r.headers().firstValue("Content-Type").orElse("");
         JsonNode body = typ.contains("json") && r.body().length > 0 ? json.readTree(r.body()) : json.createObjectNode();

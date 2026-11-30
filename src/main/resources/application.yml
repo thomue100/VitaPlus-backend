@@ -2,11 +2,17 @@ spring:
   application:
     name: vitaplus-backend
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:vitaplus}
+    # Neon: die direkte Verbindung verwenden (Host ohne „-pooler“), denn jeder Testbestand setzt den search_path
+    # seiner Verbindung, und das verträgt sich nicht mit einem Transaktions-Pooler.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/vitaplus}
     username: ${DB_USER:vitaplus}
     password: ${DB_PASSWORD:vitaplus}
     hikari:
       maximum-pool-size: ${DB_POOL:5}
+      minimum-idle: 1
+      # Neon schläft nach einigen Minuten ohne Verbindung; ruhende Verbindungen nicht dauerhaft offenhalten
+      idle-timeout: 120000
+      max-lifetime: 600000
   servlet:
     multipart:
       # Die fachliche Grenze (5 MB) prüft der Upload selbst, damit die Meldung den Dateinamen nennen kann

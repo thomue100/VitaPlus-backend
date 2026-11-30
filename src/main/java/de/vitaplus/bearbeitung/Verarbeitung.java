@@ -94,7 +94,8 @@ public class Verarbeitung {
     private final Postfach postfach;
     private final Formularkatalog katalog;
     private final TransactionTemplate eigeneTransaktion;
-    private final AtomicLong zuletzt = new AtomicLong();
+    /** Letzter Durchlauf je Mandant (Schema). */
+    private final java.util.Map<String, AtomicLong> zuletzt = new java.util.concurrent.ConcurrentHashMap<>();
 
     public Verarbeitung(JdbcClient jdbc, JsonMapper json, Zeit zeit, VorgangRepository repo, Vorgaenge vorgaenge, Entscheidungen entscheidungen,
                         BenutzerRepository benutzer, NachrichtRepository nachrichten, Postfach postfach, Formularkatalog katalog,
@@ -116,11 +117,12 @@ public class Verarbeitung {
     /** Bei eingehenden Anfragen: Fälliges nachholen (höchstens alle zwei Sekunden, nie gleichzeitig). Fehler brechen die Anfrage nicht ab. */
     public void nachholen() {
         long jetzt = System.currentTimeMillis();
-        long vorher = zuletzt.get();
-        if (jetzt - vorher < NACHHOLEN_ABSTAND || !zuletzt.compareAndSet(vorher, jetzt)) return;
+        AtomicLong letzter = zuletzt.computeIfAbsent(de.vitaplus.mandant.Mandant.aktuellesSchema(), s -> new AtomicLong());
+        long vorher = letzter.get();
+        if (jetzt - vorher < NACHHOLEN_ABSTAND || !letzter.compareAndSet(vorher, jetzt)) return;
         try {
             eigeneTransaktion.executeWithoutResult(s -> {
-                if (Boolean.TRUE.equals(jdbc.sql("select pg_try_advisory_xact_lock(?)").param(SPERRE).query(Boolean.class).single())) durchlauf();
+                if (Boolean.TRUE.equals(jdbc.sql("select pg_try_advisory_xact_lock(?, hashtext(current_schema()))").param((int) SPERRE).query(Boolean.class).single())) durchlauf();
             });
         } catch (RuntimeException e) {
             LOG.warn("Hintergrundverarbeitung fehlgeschlagen", e);
@@ -136,7 +138,7 @@ public class Verarbeitung {
     /** Zeitraffer der Demo: lässt die Verarbeitung so laufen, als wäre viermal eine Stunde vergangen. Liefert die Zahl der Schritte mit Statuswechsel. */
     public int zeitraffer() {
         Integer schritte = eigeneTransaktion.execute(s -> {
-            jdbc.sql("select 1 from (select pg_advisory_xact_lock(?)) s").param(SPERRE).query(Integer.class).single();
+            jdbc.sql("select 1 from (select pg_advisory_xact_lock(?, hashtext(current_schema()))) s").param((int) SPERRE).query(Integer.class).single();
             long stunde = 3600 * 1000L;
             int n = 0;
             for (int i = 0; i < 4; i++) {

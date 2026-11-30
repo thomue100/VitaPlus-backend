@@ -1,0 +1,141 @@
+package de.vitaplus.mandant;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+
+import javax.sql.DataSource;
+
+import org.flywaydb.core.Flyway;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+
+import de.vitaplus.startdaten.StartdatenLader;
+
+/**
+ * Legt Mandanten bei der ersten Anfrage an (Schema, Migrationen, Startdaten), hält ihre letzte Nutzung fest und löscht
+ * Mandanten nach 14 Tagen ohne Nutzung. Aufgeräumt wird ohne Timer bei eingehenden Anfragen (höchstens stündlich).
+ */
+@Service
+public class MandantVerwaltung {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MandantVerwaltung.class);
+    private static final Duration AUFBEWAHRUNG = Duration.ofDays(14);
+    private static final long NUTZUNG_MERKEN_MS = 10 * 60 * 1000L;
+    private static final long AUFRAEUMEN_MS = 60 * 60 * 1000L;
+
+    private final DataSource roh;
+    private final JdbcClient jdbc;
+    private final StartdatenLader startdaten;
+    /** Mandanten, die seit dem Start bereits geprüft und migriert sind, mit dem Zeitpunkt der zuletzt gemerkten Nutzung. */
+    private final Map<String, Long> bereit = new ConcurrentHashMap<>();
+    private final AtomicLong zuletztAufgeraeumt = new AtomicLong();
+
+    private final Flyway vorlage;
+
+    public MandantVerwaltung(DataSource dataSource, JdbcClient jdbc, StartdatenLader startdaten, Flyway flyway) {
+        // Übernimmt die Einstellungen der Anwendung, im Native Image auch den Zugriff auf die Migrationsdateien
+        this.vorlage = flyway;
+        this.roh = dataSource instanceof MandantDataSource m ? m.getTargetDataSource() : dataSource;
+        this.jdbc = jdbc;
+        this.startdaten = startdaten;
+        Mandant.mit(Mandant.STANDARD, () -> jdbc.sql("""
+                create table if not exists public.mandant (
+                    kennung   text primary key,
+                    angelegt  timestamptz not null default now(),
+                    zuletzt   timestamptz not null default now()
+                )""").update());
+    }
+
+    /** Sorgt dafür, dass der Bestand des Mandanten existiert und aktuell ist; liefert den Schemanamen. */
+    public String sicherstellen(String kennung) {
+        String schema = Mandant.schema(kennung);
+        long jetzt = System.currentTimeMillis();
+        Long gemerkt = bereit.get(kennung);
+        if (gemerkt == null) {
+            einrichten(kennung, schema);
+            bereit.put(kennung, jetzt);
+        } else if (jetzt - gemerkt > NUTZUNG_MERKEN_MS) {
+            bereit.put(kennung, jetzt);
+            Mandant.mit(Mandant.STANDARD, () -> jdbc.sql("update public.mandant set zuletzt = now() where kennung = ?").param(kennung).update());
+        }
+        aufraeumenWennFaellig();
+        return schema;
+    }
+
+    /** Schema anlegen bzw. migrieren und fehlende Startdaten laden – unter einer Sperre, damit parallele Erstaufrufe nicht doppelt arbeiten. */
+    private void einrichten(String kennung, String schema) {
+        try (Connection c = roh.getConnection()) {
+            try (PreparedStatement sperre = c.prepareStatement("select pg_advisory_lock(hashtext(?))")) {
+                sperre.setString(1, schema);
+                sperre.execute();
+            }
+            try {
+                Flyway.configure().configuration(vorlage.getConfiguration()).dataSource(roh).schemas(schema).defaultSchema(schema).load().migrate();
+                Mandant.mit(schema, () -> {
+                    try {
+                        startdaten.einrichten();
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                });
+                try (PreparedStatement p = c.prepareStatement("""
+                        insert into public.mandant (kennung) values (?) on conflict (kennung) do update set zuletzt = now()""")) {
+                    p.setString(1, kennung);
+                    p.executeUpdate();
+                }
+            } finally {
+                try (PreparedStatement frei = c.prepareStatement("select pg_advisory_unlock(hashtext(?))")) {
+                    frei.setString(1, schema);
+                    frei.execute();
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Mandant " + kennung + " konnte nicht eingerichtet werden", e);
+        }
+    }
+
+    /** Bestand eines Mandanten löschen („Testdaten zurücksetzen“: das Frontend wechselt danach auf eine neue Kennung). */
+    public void entfernen(String kennung) {
+        String schema = Mandant.schema(kennung);
+        bereit.remove(kennung);
+        try (Connection c = roh.getConnection(); Statement s = c.createStatement()) {
+            s.execute("drop schema if exists " + schema + " cascade");
+            try (PreparedStatement p = c.prepareStatement("delete from public.mandant where kennung = ?")) {
+                p.setString(1, kennung);
+                p.executeUpdate();
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Mandant " + kennung + " konnte nicht gelöscht werden", e);
+        }
+        LOG.info("Mandant {} gelöscht", kennung);
+    }
+
+    private void aufraeumenWennFaellig() {
+        long jetzt = System.currentTimeMillis();
+        long vorher = zuletztAufgeraeumt.get();
+        if (jetzt - vorher < AUFRAEUMEN_MS || !zuletztAufgeraeumt.compareAndSet(vorher, jetzt)) return;
+        try {
+            List<String> alt = Mandant.mit(Mandant.STANDARD, () -> jdbc.sql("select kennung from public.mandant where zuletzt < ?")
+                    .param(Timestamp.from(Instant.now().minus(AUFBEWAHRUNG))).query(String.class).list());
+            for (String k : alt) {
+                if (Mandant.gueltig(k)) entfernen(k);
+            }
+            if (!alt.isEmpty()) LOG.info("{} Mandanten nach {} Tagen ohne Nutzung gelöscht", alt.size(), AUFBEWAHRUNG.toDays());
+        } catch (RuntimeException e) {
+            LOG.warn("Aufräumen der Mandanten fehlgeschlagen", e);
+        }
+    }
+}

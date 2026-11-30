@@ -2,16 +2,19 @@ package de.vitaplus.betrieb;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import de.vitaplus.gemeinsam.Zeit;
+import de.vitaplus.mandant.Mandant;
 
 /**
  * Messpunkte für das Monitoring (Laufzeit und Status je Endpunkt, im Speicher wie in der Simulation die letzten 800)
- * und das Fehlerprotokoll (Backend-Fehler und gemeldete Fehler des Frontends, dauerhaft in der Datenbank).
+ * je Testbestand und das Fehlerprotokoll (Backend-Fehler und gemeldete Fehler des Frontends, dauerhaft in der Datenbank).
  */
 @Component
 public class Betriebsdaten {
@@ -22,7 +25,15 @@ public class Betriebsdaten {
     private static final int MAX_MESSPUNKTE = 800;
     private static final int MAX_FEHLER = 300;
 
-    private final ArrayDeque<Messpunkt> messpunkte = new ArrayDeque<>();
+    private static final int MAX_BESTAENDE = 50;
+
+    /** Messpunkte je Testbestand (Schema); die am längsten nicht genutzten Bestände fallen zuerst heraus. */
+    private final Map<String, ArrayDeque<Messpunkt>> messpunkte = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, ArrayDeque<Messpunkt>> aeltester) {
+            return size() > MAX_BESTAENDE;
+        }
+    };
     private final JdbcClient jdbc;
     private final Zeit zeit;
 
@@ -32,12 +43,14 @@ public class Betriebsdaten {
     }
 
     public synchronized void messen(Messpunkt m) {
-        messpunkte.addLast(m);
-        while (messpunkte.size() > MAX_MESSPUNKTE) messpunkte.removeFirst();
+        ArrayDeque<Messpunkt> l = messpunkte.computeIfAbsent(Mandant.aktuellesSchema(), x -> new ArrayDeque<>());
+        l.addLast(m);
+        while (l.size() > MAX_MESSPUNKTE) l.removeFirst();
     }
 
     public synchronized List<Messpunkt> messpunkte() {
-        return new ArrayList<>(messpunkte);
+        ArrayDeque<Messpunkt> l = messpunkte.get(Mandant.aktuellesSchema());
+        return l == null ? List.of() : new ArrayList<>(l);
     }
 
     /** Fehler festhalten; hält höchstens die letzten 300 Einträge. Darf selbst nie scheitern. */

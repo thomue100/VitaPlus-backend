@@ -44,6 +44,7 @@ public class StartdatenLader implements ApplicationRunner {
     private final JsonMapper json;
     private final BenutzerRepository benutzer;
     private final PasswordEncoder passwoerter;
+    private final java.util.Map<String, String> hashes = new java.util.concurrent.ConcurrentHashMap<>();
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter) {
         this.jdbc = jdbc;
@@ -55,6 +56,12 @@ public class StartdatenLader implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws IOException {
+        einrichten();
+    }
+
+    /** Lädt alle Bereiche der Startdaten, die im aktuellen Schema noch fehlen (neuer Mandant oder neue Bereiche nach einem Update). */
+    @Transactional
+    public void einrichten() throws IOException {
         List<String> geladen = jdbc.sql("select bereich from startdaten_bereich").query(String.class).list();
         JsonNode s = null;
         for (String bereich : BEREICHE) {
@@ -244,7 +251,8 @@ public class StartdatenLader implements ApplicationRunner {
         b.id = o.path("id").asString();
         b.rolle = o.path("rolle").asString();
         b.email = o.path("email").asString();
-        b.passwortHash = passwoerter.encode(o.path("passwort").asString());
+        // Gleiche Testpasswörter in jedem Mandanten: Hash nur einmal je Passwort berechnen
+        b.passwortHash = hashes.computeIfAbsent(o.path("passwort").asString(), passwoerter::encode);
         b.versichertennummer = o.hasNonNull("versichertennummer") ? o.path("versichertennummer").asString() : null;
         b.vorname = o.path("vorname").asString();
         b.nachname = o.path("nachname").asString();

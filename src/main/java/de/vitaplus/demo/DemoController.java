@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,6 +23,8 @@ import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.kommunikation.Protokoll;
+import de.vitaplus.mandant.Mandant;
+import de.vitaplus.mandant.MandantVerwaltung;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
 import tools.jackson.databind.JsonNode;
@@ -49,9 +52,10 @@ public class DemoController {
     private final VitaPlusEigenschaften eigenschaften;
     private final Verarbeitung verarbeitung;
     private final DemoSzenarien szenarien;
+    private final MandantVerwaltung mandanten;
 
     public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften, Verarbeitung verarbeitung,
-                          DemoSzenarien szenarien) {
+                          DemoSzenarien szenarien, MandantVerwaltung mandanten) {
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -59,6 +63,22 @@ public class DemoController {
         this.eigenschaften = eigenschaften;
         this.verarbeitung = verarbeitung;
         this.szenarien = szenarien;
+        this.mandanten = mandanten;
+    }
+
+    /**
+     * Testdaten zurücksetzen: löscht den eigenen Testbestand; die nächste Anfrage legt ihn mit den Startdaten neu an.
+     * Der gemeinsame Bestand (ohne {@code X-VP-Sandbox}) lässt sich nicht zurücksetzen, weil er allen gehört.
+     */
+    @Oeffentlich
+    @PostMapping("/zuruecksetzen")
+    public Map<String, Object> zuruecksetzen(@RequestHeader(name = Mandant.HEADER, required = false) String kennung) {
+        demoPruefen();
+        if (!Mandant.istSandbox() || !Mandant.gueltig(kennung)) {
+            throw new ApiFehler(409, "Zurücksetzen ist nur für einen eigenen Testbestand möglich.", null, "KEIN_TESTBESTAND");
+        }
+        mandanten.entfernen(kennung);
+        return Map.of("ok", true);
     }
 
     /** Zeitraffer: lässt die Hintergrundverarbeitung so laufen, als wäre viermal eine Stunde vergangen. */

@@ -1,17 +1,10 @@
-# Bau
-FROM maven:3.9-eclipse-temurin-25 AS bau
-WORKDIR /bau
-COPY pom.xml .
-RUN mvn -B -q dependency:go-offline
-COPY src src
-RUN mvn -B -q -DskipTests package
-
-# Laufzeit (Render Free: 512 MB Arbeitsspeicher)
-FROM eclipse-temurin:25-jre
+# Laufzeit-Image für das Native Image, das GitHub Actions baut (siehe .github/workflows/auslieferung.yml):
+#   mvn -Pnative -DskipTests package  →  target/vitaplus-backend
+# Basis wie der Build-Runner (ubuntu-24.04), damit die glibc-Version passt.
+FROM ubuntu:24.04
 RUN useradd --system --uid 10001 vitaplus
-WORKDIR /app
-COPY --from=bau /bau/target/vitaplus-backend.jar app.jar
+COPY target/vitaplus-backend /app/vitaplus-backend
 USER vitaplus
-ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k"
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+# Render Free: 512 MB Arbeitsspeicher für den ganzen Container
+ENTRYPOINT ["/app/vitaplus-backend", "-Xmx256m", "-Xss512k"]

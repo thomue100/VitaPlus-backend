@@ -82,6 +82,19 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
+      <!-- GraalVM Native Image: mvn -Pnative -DskipTests package (Profil aus spring-boot-starter-parent) -->
+      <plugin>
+        <groupId>org.graalvm.buildtools</groupId>
+        <artifactId>native-maven-plugin</artifactId>
+        <configuration>
+          <imageName>vitaplus-backend</imageName>
+          <buildArgs>
+            <buildArg>--gc=serial</buildArg>
+            <buildArg>-march=compatibility</buildArg>
+            <buildArg>-H:+ReportExceptionStackTraces</buildArg>
+          </buildArgs>
+        </configuration>
+      </plugin>
     </plugins>
   </build>
 </project>

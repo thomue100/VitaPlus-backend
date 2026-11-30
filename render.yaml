@@ -1,41 +1,24 @@
-# Render-Blueprint: Web Service (Docker) und PostgreSQL in Frankfurt, beide im Free-Tarif.
-# Den Dienstnamen beim Einrichten festlegen; „vitaplus-backend“ ist ein Platzhalter.
+# Render-Blueprint: Web Service aus dem Image auf ghcr.io (gebaut von GitHub Actions), Region Frankfurt, Free-Tarif.
+# Die Datenbank liegt bei Neon (Free). Den Dienstnamen beim Einrichten festlegen; „vitaplus-backend“ ist ein Platzhalter.
 services:
   - type: web
     name: vitaplus-backend
-    runtime: docker
+    runtime: image
+    image:
+      url: ghcr.io/thomue100/vitaplus-backend:latest
     plan: free
     region: frankfurt
     healthCheckPath: /actuator/health
     envVars:
+      # Neon, direkte Verbindung (Host ohne „-pooler“), z. B. jdbc:postgresql://ep-….eu-central-1.aws.neon.tech/neondb?sslmode=require
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # z. B. https://<projekt>.vercel.app,http://localhost:4200
       - key: ERLAUBTE_URSPRUENGE
-        sync: false # z. B. https://<projekt>.vercel.app,http://localhost:4200
+        sync: false
       - key: VITAPLUS_DEMO
         value: "true"
-      - key: DB_HOST
-        fromDatabase:
-          name: vitaplus-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: vitaplus-db
-          property: port
-      - key: DB_NAME
-        fromDatabase:
-          name: vitaplus-db
-          property: database
-      - key: DB_USER
-        fromDatabase:
-          name: vitaplus-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: vitaplus-db
-          property: password
-
-databases:
-  - name: vitaplus-db
-    plan: free
-    region: frankfurt
-    databaseName: vitaplus
-    user: vitaplus
