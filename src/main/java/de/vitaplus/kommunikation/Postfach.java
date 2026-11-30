@@ -19,17 +19,25 @@ public class Postfach {
     private static final Pattern HINWEISWUERDIG = Pattern.compile("^(Rückfrage|Entscheidung|Bescheid|Zahlungsavis|AW:|Widerspruchsbescheid)");
 
     /** Angaben einer Nachricht über Betreff und Text hinaus; {@code null} heißt „wie üblich“. */
-    public record Optionen(String kategorie, String absender, String vorgangId, Boolean wichtig, Boolean gelesen, ArrayNode anhaenge) {
+    public record Optionen(String kategorie, String absender, String vorgangId, Boolean wichtig, Boolean gelesen, ArrayNode anhaenge, String antwortAufId) {
         public static Optionen von(String kategorie, String absender) {
-            return new Optionen(kategorie, absender, null, null, null, null);
+            return new Optionen(kategorie, absender, null, null, null, null, null);
         }
 
         public Optionen zumVorgang(String id) {
-            return new Optionen(kategorie, absender, id, wichtig, gelesen, anhaenge);
+            return new Optionen(kategorie, absender, id, wichtig, gelesen, anhaenge, antwortAufId);
         }
 
         public Optionen alsWichtig() {
-            return new Optionen(kategorie, absender, vorgangId, true, gelesen, anhaenge);
+            return new Optionen(kategorie, absender, vorgangId, true, gelesen, anhaenge, antwortAufId);
+        }
+
+        public Optionen mitAnhaengen(ArrayNode a) {
+            return new Optionen(kategorie, absender, vorgangId, wichtig, gelesen, a, antwortAufId);
+        }
+
+        public Optionen alsAntwortAuf(String id) {
+            return new Optionen(kategorie, absender, vorgangId, wichtig, gelesen, anhaenge, id);
         }
     }
 
@@ -48,7 +56,7 @@ public class Postfach {
     }
 
     public void nachricht(Benutzer empfaenger, String betreff, String text, String kategorie, String absender, boolean wichtig) {
-        nachricht(empfaenger, betreff, text, new Optionen(kategorie, absender, null, wichtig, null, null));
+        nachricht(empfaenger, betreff, text, new Optionen(kategorie, absender, null, wichtig, null, null, null));
     }
 
     public ObjectNode nachricht(Benutzer empfaenger, String betreff, String text, Optionen o) {
@@ -70,6 +78,7 @@ public class Postfach {
         n.put("kategorie", kategorie);
         n.set("anhaenge", anhaenge);
         n.put("wichtig", wichtig);
+        if (o.antwortAufId() != null) n.put("antwortAufId", o.antwortAufId());
         if (o.vorgangId() != null) n.put("vorgangId", o.vorgangId());
         jdbc.sql("insert into nachricht (id, benutzer_id, datum, daten) values (?, ?, ?, cast(? as jsonb))")
                 .params(id, empfaenger.id, datum, json.writeValueAsString(n)).update();

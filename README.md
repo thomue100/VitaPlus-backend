@@ -10,9 +10,11 @@ Es löst das Simulations-Backend des Frontends Bereich für Bereich ab. Grundlag
 | --- | --- | --- |
 | Anmeldung & Registrierung | `/api/auth/**`, `/api/registrierung/**`, `/api/passwort/**` (12) | umgesetzt |
 | Dateien | `/api/dateien/**` (3) | umgesetzt |
-| Demo-Werkzeuge | `/api/demo/postausgang`, `/api/demo/postausgang/gelesen`, `/api/demo/status`, `/api/demo/stoerung` (4) | umgesetzt, nur mit `VITAPLUS_DEMO=true` |
-| Vorgänge, Anträge, Formulare | `/api/vorgaenge/**`, `/api/antraege/**`, `/api/formulare/**`, `/api/oeffentlich/formulare/**`, `/api/erstattung/**`, `/api/arbeitsunfaehigkeit` (20) | umgesetzt (Phase 3), Bearbeitung folgt mit Phase 4 |
-| alle übrigen (118) | | Simulation im Frontend |
+| Demo-Werkzeuge | `/api/demo/postausgang`, `/api/demo/postausgang/gelesen`, `/api/demo/status`, `/api/demo/stoerung`, `/api/demo/zeitraffer`, `/api/demo/szenario` (6) | umgesetzt, nur mit `VITAPLUS_DEMO=true` |
+| Vorgänge, Anträge, Formulare | `/api/vorgaenge/**`, `/api/antraege/**`, `/api/formulare/**`, `/api/oeffentlich/formulare/**`, `/api/erstattung/**`, `/api/arbeitsunfaehigkeit` (20) | umgesetzt (Phase 3) |
+| Postfach & Benachrichtigungen | `/api/nachrichten/**`, `/api/benachrichtigungen/**`, `/api/takt` (11) | umgesetzt (Phase 4) |
+| Sachbearbeitung | `/api/sb/**` (11) | umgesetzt (Phase 4) |
+| alle übrigen (94) | | Simulation im Frontend |
 
 ## Lokal starten
 
@@ -32,13 +34,15 @@ Frontend dazu im Mischbetrieb (`public/konfiguration.json` im Frontend):
   "backend": {
     "modus": "mischbetrieb",
     "basisUrl": "http://localhost:8080",
-    "echteRouten": ["/api/auth/**", "/api/registrierung/**", "/api/passwort/**"]
+    "echteRouten": ["/api/auth/**", "/api/registrierung/**", "/api/passwort/**", "/api/dateien/**", "/api/vorgaenge/**",
+      "/api/antraege/**", "/api/formulare/**", "/api/oeffentlich/formulare/**", "/api/erstattung/**", "/api/arbeitsunfaehigkeit",
+      "/api/nachrichten/**", "/api/benachrichtigungen/**", "/api/takt", "/api/sb/**", "/api/demo/szenario", "/api/demo/status"]
   },
   "demo": true
 }
 ```
 
-`/api/dateien/**` erst dazunehmen, wenn auch Vorgänge, Postfach und Dokumente umgestellt sind (siehe „Grenzen im Mischbetrieb“).
+Das sind alle Bereiche, die das Java-Backend schon bedient (siehe „Grenzen im Mischbetrieb“).
 
 ## Tests
 
@@ -82,6 +86,8 @@ Nach dem Anlegen per Blueprint `ERLAUBTE_URSPRUENGE` setzen und im Frontend `bas
     ├── formulare      Formularkatalog, JSON Schema und UI Schema für JSON Forms, formale Prüfung
     ├── antraege       Anträge mit fachlichen Regeln je Formular, Kostenerstattung, Krankmeldung
     ├── familie        Familienversicherte (Auswahl in Anträgen)
+    ├── bearbeitung    Entscheidungen, Hintergrundverarbeitung (Dunkelverarbeitung, Zahllauf, Antworten), Sachbearbeitung
+    ├── demo           Postausgang, Störung, Zeitraffer, Testszenarien
     ├── kommunikation  Protokoll, Benachrichtigungen, Postfach, Versand (Postausgang)
     └── startdaten     Startdaten aus der Simulation
 
@@ -95,6 +101,11 @@ Nach dem Anlegen per Blueprint `ERLAUBTE_URSPRUENGE` setzen und im Frontend `bas
   aus dem Frontend-Repo; nach Änderungen dort `npm run api:vertrag` ausführen und die Datei hierher kopieren.
 - Pflegeakte, Beitragskonto und Zuzahlungen liegen schon als Startdaten vor, weil Antragsregeln sie lesen
   (Pflegegrad, offene Beiträge, Belastungsgrenze). Ihre eigenen Bereiche folgen in Phase 5.
+- Hintergrundverarbeitung ohne Dauer-Timer: Bei eingehenden Anfragen (höchstens alle 2 Sekunden, unter einer
+  PostgreSQL-Advisory-Sperre) werden fällige Entscheidungen, Zuweisungen, Rückfragen, Zahlläufe, Antworten des
+  Service-Teams und Fristerinnerungen nachgeholt – mit denselben Wartezeiten wie die Simulation (z. B. Dunkelentscheidung
+  nach 45 Sekunden). So können Render und die Datenbank schlafen.
+- Startdaten werden je Bereich geladen (`startdaten_bereich`); fehlt einer in einer bestehenden Datenbank, ergänzt ihn der Start.
 - Versand (E-Mail, SMS, Brief) landet im Postausgang (`ausgehende_nachricht`); ein echtes Gateway kommt später dorthin.
 
 ## Startdaten aktualisieren
@@ -106,24 +117,23 @@ Nach dem Anlegen per Blueprint `ERLAUBTE_URSPRUENGE` setzen und im Frontend `bas
 
 ## Grenzen im Mischbetrieb
 
-- Vorgänge im Java-Backend werden noch nicht weiterbearbeitet: Dunkelverarbeitung, Sachbearbeitung, Zahlläufe und
-  Antworten des Service-Teams kommen mit Phase 4. Bis dahin bleiben neue Anträge „Eingereicht“, und die Sachbearbeitung im
-  Frontend sieht nur die Vorgänge der Simulation. `/api/vorgaenge/**` und die übrigen Routen der Phase 3 deshalb
-  erst zusammen mit Phase 4 im Mischbetrieb einschalten.
-- Testszenarien und Zeitraffer der Demo-Werkzeuge legen Vorgänge in der Simulation an.
-- Anders als die Simulation (je Browser ein eigener Bestand) teilen sich alle Tester den Bestand des Java-Backends, bis die
-  Mandanten je Tester kommen. Offene Anträge eines Prüflaufs (z. B. ein Rückruf) wirken sich auf den nächsten aus.
+Empfohlene `echteRouten` für den aktuellen Stand (alle Prüfskripte laufen damit ohne Befund):
 
-- Dateien gehören fachlich zu den Bereichen, die sie verwenden: Die Simulation prüft Anhänge von Anträgen und Nachrichten
-  in ihrem eigenen Bestand und listet unter „Von mir hochgeladen“ nur ihre eigenen Uploads. `/api/dateien/**` deshalb
-  zusammen mit Vorgängen, Postfach und Dokumenten umstellen.
-- Demo-Werkzeuge gelten im Mischbetrieb für beide Backends: Das Frontend führt die Postausgänge zusammen (SMS-Codes,
-  Aktivierungs- und Rücksetz-Mails des Java-Backends erscheinen neben denen der Simulation) und schaltet die Störung
-  in beiden. Dafür ist kein Eintrag in `echteRouten` nötig.
-- „Testdaten zurücksetzen“, Zeitraffer und Testszenarien wirken nur auf die Simulation. Zurücksetzen im Java-Backend
-  kommt mit den Mandanten je Tester; ohne sie würde ein Aufruf den gemeinsamen Bestand aller löschen.
+    /api/auth/**, /api/registrierung/**, /api/passwort/**, /api/dateien/**, /api/vorgaenge/**, /api/antraege/**,
+    /api/formulare/**, /api/oeffentlich/formulare/**, /api/erstattung/**, /api/arbeitsunfaehigkeit,
+    /api/nachrichten/**, /api/benachrichtigungen/**, /api/takt, /api/sb/**, /api/demo/szenario, /api/demo/status
+
+- Demo-Werkzeuge gelten im Mischbetrieb für beide Backends: Das Frontend führt die Postausgänge zusammen und schaltet
+  Störung und Zeitraffer in beiden. Dafür ist kein Eintrag in `echteRouten` nötig.
+- „Testdaten zurücksetzen“ wirkt nur auf die Simulation. Zurücksetzen im Java-Backend kommt mit den Mandanten je Tester;
+  ohne sie würde ein Aufruf den gemeinsamen Bestand aller löschen.
+- Anders als die Simulation (je Browser ein eigener Bestand) teilen sich alle Tester den Bestand des Java-Backends, bis die
+  Mandanten je Tester kommen.
+- Vorgänge aus noch simulierten Bereichen (Familienversicherung, Ersatzkarte, Bonusauszahlung, Namensänderung …) entstehen
+  in der Simulation und erscheinen erst nach deren Umstellung (Phase 5) in „Meine Vorgänge“ und in der Sachbearbeitung.
+- Pflegeakte, Beitragskonto, Zuzahlungen, Karten und Profil liegen in beiden Backends; Änderungen in einem Backend sieht
+  das andere nicht, bis der jeweilige Bereich umgestellt ist.
 - Die Simulation kennt nur ihre eigenen Benutzer. Wer sich im Java-Backend neu registriert, kann simulierte Bereiche
   erst nutzen, wenn auch diese umgestellt sind.
-- Die Sitzung im Java-Backend verlängert sich nur bei Aufrufen an das Java-Backend. Nach 15 Minuten nur in simulierten
-  Bereichen lehnt es z. B. Uploads mit 401 ab.
-- Postausgang, Benachrichtigungen und Postfach des Java-Backends zeigt das Frontend erst an, wenn diese Bereiche umgestellt sind.
+- Die Sitzung im Java-Backend verlängert sich nur bei Aufrufen an das Java-Backend; mit `/api/takt` geschieht das nicht
+  (Hintergrundabfrage), aber jede Seite mit Vorgängen oder Postfach verlängert sie.

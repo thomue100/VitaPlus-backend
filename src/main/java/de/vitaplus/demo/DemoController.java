@@ -15,7 +15,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import de.vitaplus.bearbeitung.Verarbeitung;
 import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
 import de.vitaplus.gemeinsam.Zeit;
@@ -45,13 +47,37 @@ public class DemoController {
     private final Zeit zeit;
     private final Protokoll protokoll;
     private final VitaPlusEigenschaften eigenschaften;
+    private final Verarbeitung verarbeitung;
+    private final DemoSzenarien szenarien;
 
-    public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften) {
+    public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften, Verarbeitung verarbeitung,
+                          DemoSzenarien szenarien) {
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
         this.protokoll = protokoll;
         this.eigenschaften = eigenschaften;
+        this.verarbeitung = verarbeitung;
+        this.szenarien = szenarien;
+    }
+
+    /** Zeitraffer: lässt die Hintergrundverarbeitung so laufen, als wäre viermal eine Stunde vergangen. */
+    @Oeffentlich
+    @PostMapping("/zeitraffer")
+    public Map<String, Object> zeitraffer() {
+        demoPruefen();
+        return Map.of("ok", true, "schritte", verarbeitung.zeitraffer());
+    }
+
+    /** Bereitet für die angemeldete versicherte Person einen typischen Testfall vor. */
+    @Oeffentlich
+    @PostMapping("/szenario")
+    public Map<String, Object> szenario(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        demoPruefen();
+        Benutzer b = k.benutzer().filter(Benutzer::istVersicherter)
+                .orElseThrow(() -> new ApiFehler(401, "Bitte melden Sie sich zuerst als Versicherte/r an."));
+        String code = body == null || body.path("code").isMissingNode() || body.path("code").isNull() ? "" : JsWerte.text(body.path("code"));
+        return szenarien.vorbereiten(b, code);
     }
 
     /**
@@ -81,8 +107,8 @@ public class DemoController {
     public Status status(Anfragekontext k) {
         demoPruefen();
         boolean stoerung = jdbc.sql("select stoerung from systemzustand where id = 1").query(Boolean.class).optional().orElse(false);
-        // Vorgänge und ihre Hintergrundverarbeitung liegen noch in der Simulation
-        return new Status(stoerung, 0, 0, k.benutzer().isPresent(), k.benutzer().map(b -> b.rolle).orElse(null));
+        return new Status(stoerung, (int) verarbeitung.inVerarbeitungAnzahl(), (int) verarbeitung.auszahlungOffenAnzahl(), k.benutzer().isPresent(),
+                k.benutzer().map(b -> b.rolle).orElse(null));
     }
 
     @Oeffentlich

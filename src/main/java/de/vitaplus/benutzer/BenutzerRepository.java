@@ -32,6 +32,10 @@ public class BenutzerRepository {
     }
 
     /** Anmeldung mit E-Mail-Adresse oder Versichertennummer (ohne Beachtung der Groß-/Kleinschreibung). */
+    public java.util.List<Benutzer> mitRolle(String rolle) {
+        return jdbc.sql("select " + SPALTEN + " from benutzer where rolle = ? order by id").param(rolle).query(this::zeile).list();
+    }
+
     public Optional<Benutzer> nachKennung(String kennung) {
         String k = kennung == null ? "" : kennung.trim().toLowerCase();
         return jdbc.sql("select " + SPALTEN + " from benutzer where lower(email) = :k or lower(versichertennummer) = :k order by id limit 1")

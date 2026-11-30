@@ -7,6 +7,7 @@ import org.springframework.web.cors.CorsUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
+import de.vitaplus.bearbeitung.Verarbeitung;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -16,7 +17,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Prüft Sitzung, Rolle, Wartungsmodus und Störung – in derselben Reihenfolge wie das Simulations-Backend.
+ * Prüft Sitzung, Rolle, Wartungsmodus und Störung – in derselben Reihenfolge wie das Simulations-Backend – und holt danach
+ * die fällige Hintergrundverarbeitung nach.
  */
 @Component
 public class ZugangInterceptor implements HandlerInterceptor {
@@ -28,12 +30,15 @@ public class ZugangInterceptor implements HandlerInterceptor {
     private final BenutzerRepository benutzer;
     private final Systemzustand system;
     private final VitaPlusEigenschaften eigenschaften;
+    private final Verarbeitung verarbeitung;
 
-    public ZugangInterceptor(SitzungRepository sitzungen, BenutzerRepository benutzer, Systemzustand system, VitaPlusEigenschaften eigenschaften) {
+    public ZugangInterceptor(SitzungRepository sitzungen, BenutzerRepository benutzer, Systemzustand system, VitaPlusEigenschaften eigenschaften,
+                             Verarbeitung verarbeitung) {
         this.sitzungen = sitzungen;
         this.benutzer = benutzer;
         this.system = system;
         this.eigenschaften = eigenschaften;
+        this.verarbeitung = verarbeitung;
     }
 
     @Override
@@ -62,6 +67,8 @@ public class ZugangInterceptor implements HandlerInterceptor {
         if (methode.hasMethodAnnotation(Zugang.StoerungBetroffen.class) && system.lesen().stoerung()) {
             throw new ApiFehler(503, STOERUNG, null, "DIENST_NICHT_ERREICHBAR");
         }
+        // Keine Dauer-Timer: Fälliges (Entscheidungen, Zahlläufe, Antworten) bei eingehenden Anfragen nachholen
+        verarbeitung.nachholen();
         req.setAttribute(Anfragekontext.ATTRIBUT, new Anfragekontext(token, angemeldet, geraet));
         return true;
     }

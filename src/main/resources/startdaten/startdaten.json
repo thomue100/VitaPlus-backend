@@ -2344,5 +2344,124 @@
       "leistungserbringer": "Stern-Apotheke"
     }
   ],
-  "dokumente": []
+  "dokumente": [],
+  "benachrichtigungen": [
+    {
+      "id": "bn1",
+      "benutzerId": "u1",
+      "zeitpunkt": "2026-11-22T10:30:00",
+      "kategorie": "BONUS",
+      "titel": "Neue Nachricht vom Bonusprogramm",
+      "text": "Noch 2 Bonusmaßnahmen bis zum Jahresende",
+      "link": "/postfach",
+      "gelesen": false
+    },
+    {
+      "id": "bn2",
+      "benutzerId": "u1",
+      "zeitpunkt": "2026-11-19T09:00:00",
+      "kategorie": "STATUS",
+      "titel": "Vorgang VP-2026-001187",
+      "text": "Status geändert: In Bearbeitung",
+      "link": "/vorgaenge/v3",
+      "gelesen": true
+    },
+    {
+      "id": "bn3",
+      "benutzerId": "u1",
+      "zeitpunkt": "2026-11-15T08:00:00",
+      "kategorie": "DOKUMENT",
+      "titel": "Neues Dokument",
+      "text": "Beitragsinformation 2027 ist in Ihrem Postfach",
+      "link": "/postfach",
+      "gelesen": false
+    },
+    {
+      "id": "bn4",
+      "benutzerId": "u2",
+      "zeitpunkt": "2026-11-04T10:20:00",
+      "kategorie": "FRIST",
+      "titel": "Bitte reichen Sie Unterlagen nach",
+      "text": "Rückfrage zu VP-2026-001193 – Frist 18.11.2026",
+      "link": "/vorgaenge/v4",
+      "gelesen": false
+    },
+    {
+      "id": "bnv4e",
+      "benutzerId": "u2",
+      "zeitpunkt": "2026-11-30T12:32:21",
+      "kategorie": "FRIST",
+      "titel": "Frist abgelaufen",
+      "text": "Die Frist für Ihre Unterlagen zu VP-2026-001193 ist abgelaufen. Bitte reichen Sie diese umgehend nach.",
+      "link": "/vorgaenge/v4",
+      "gelesen": false
+    }
+  ],
+  "karten": [
+    {
+      "id": "k1",
+      "benutzerId": "u1",
+      "inhaber": "Anna Schmidt",
+      "kartennummer": "80276 00123 45678 9",
+      "gueltigBis": "2029-12-31",
+      "status": "AKTIV",
+      "fotoVorhanden": true
+    },
+    {
+      "id": "k2",
+      "benutzerId": "u1",
+      "familienmitgliedId": "f1",
+      "inhaber": "Thomas Schmidt",
+      "kartennummer": "80276 00123 45679 0",
+      "gueltigBis": "2029-12-31",
+      "status": "AKTIV",
+      "fotoVorhanden": true
+    },
+    {
+      "id": "k3",
+      "benutzerId": "u1",
+      "familienmitgliedId": "f2",
+      "inhaber": "Lena Schmidt",
+      "kartennummer": "80276 00123 45680 1",
+      "gueltigBis": "2028-03-31",
+      "status": "AKTIV",
+      "fotoVorhanden": false
+    },
+    {
+      "id": "k4",
+      "benutzerId": "u2",
+      "inhaber": "Max Mustermann",
+      "kartennummer": "80276 00987 65432 1",
+      "gueltigBis": "2027-03-31",
+      "status": "AKTIV",
+      "fotoVorhanden": true
+    },
+    {
+      "id": "k5",
+      "benutzerId": "u3",
+      "inhaber": "Dr. Erika Weber",
+      "kartennummer": "80276 00246 81357 9",
+      "gueltigBis": "2026-10-31",
+      "status": "ABGELAUFEN",
+      "fotoVorhanden": false
+    },
+    {
+      "id": "k6",
+      "benutzerId": "u4",
+      "inhaber": "Jonas Klein",
+      "kartennummer": "80276 00135 79246 8",
+      "gueltigBis": "2028-06-30",
+      "status": "AKTIV",
+      "fotoVorhanden": true
+    },
+    {
+      "id": "k7",
+      "benutzerId": "u5",
+      "inhaber": "Paul Weber",
+      "kartennummer": "80276 00192 83746 5",
+      "gueltigBis": "2030-09-30",
+      "status": "AKTIV",
+      "fotoVorhanden": true
+    }
+  ]
 }

@@ -36,7 +36,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -55,12 +55,13 @@ public class StartdatenLader implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws IOException {
-        if (jdbc.sql("select count(*) from systemzustand").query(Long.class).single() == 0) {
-            laden();
-        } else if (jdbc.sql("select count(*) from vorgang").query(Long.class).single() == 0) {
-            // Bestand aus der Zeit vor der Umstellung der Vorgänge: neue Bereiche aus den Startdaten ergänzen
-            vorgaengeLaden(lesen());
-            LOG.info("Startdaten ergänzt: Familie, Vorgänge und Nachrichten");
+        List<String> geladen = jdbc.sql("select bereich from startdaten_bereich").query(String.class).list();
+        JsonNode s = null;
+        for (String bereich : BEREICHE) {
+            if (geladen.contains(bereich)) continue;
+            if (s == null) s = lesen();
+            bereichLaden(s, bereich);
+            LOG.info("Startdaten geladen: {} ({})", bereich, s.path("quelle").asString(""));
         }
     }
 
@@ -68,7 +69,8 @@ public class StartdatenLader implements ApplicationRunner {
     @Transactional
     public void neuAufsetzen() throws IOException {
         jdbc.sql("truncate table " + String.join(", ", TABELLEN)).update();
-        laden();
+        JsonNode s = lesen();
+        for (String bereich : BEREICHE) bereichLaden(s, bereich);
     }
 
     private JsonNode lesen() throws IOException {
@@ -77,8 +79,23 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
-    private void laden() throws IOException {
-        JsonNode s = lesen();
+    /**
+     * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
+     * Datenbank, wird er beim Start ergänzt.
+     */
+    private static final List<String> BEREICHE = List.of("benutzer", "vorgaenge", "benachrichtigungen");
+
+    private void bereichLaden(JsonNode s, String bereich) {
+        switch (bereich) {
+            case "benutzer" -> benutzerLaden(s);
+            case "vorgaenge" -> vorgaengeLaden(s);
+            case "benachrichtigungen" -> benachrichtigungenLaden(s);
+            default -> throw new IllegalArgumentException(bereich);
+        }
+        jdbc.sql("insert into startdaten_bereich (bereich) values (?) on conflict do nothing").param(bereich).update();
+    }
+
+    private void benutzerLaden(JsonNode s) {
         JsonNode sys = s.path("system");
         jdbc.sql("insert into systemzustand (id, wartungsmodus, wartungstext, version, stoerung) values (1, ?, ?, ?, ?)")
                 .params(sys.path("wartungsmodus").asBoolean(), sys.path("wartungstext").asString(), sys.path("version").asString(),
@@ -101,8 +118,6 @@ public class StartdatenLader implements ApplicationRunner {
                             v.path("onlineZugriff").asBoolean(), json.writeValueAsString(v))
                     .update();
         }
-        vorgaengeLaden(s);
-        LOG.info("Startdaten geladen: {} Benutzer ({})", s.path("benutzer").size(), s.path("quelle").asString(""));
     }
 
     /** Familie, Vorgänge und Postfach – die Grundlage des Bereichs Vorgänge, Anträge und Formulare. */
@@ -114,7 +129,7 @@ public class StartdatenLader implements ApplicationRunner {
         for (JsonNode v : s.path("vorgaenge")) {
             jdbc.sql("""
                             insert into vorgang (id, vorgangsnummer, benutzer_id, typ, status, erstellt_am, geaendert_am, daten)
-                            values (?, ?, ?, ?, ?, ?, ?, cast(? as jsonb))""")
+                            values (?, ?, ?, ?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing""")
                     .params(v.path("id").asString(), v.path("vorgangsnummer").asString(), v.path("benutzerId").asString(), v.path("typ").asString(),
                             v.path("status").asString(), v.path("erstelltAm").asString(), v.path("geaendertAm").asString(), json.writeValueAsString(v))
                     .update();
@@ -127,6 +142,25 @@ public class StartdatenLader implements ApplicationRunner {
         dokumenteLaden(s, "beitragskonto", "beitragsbuchung");
         dokumenteLaden(s, "zuzahlungen", "zuzahlung");
         dokumenteLaden(s, "dokumente", "dokument");
+    }
+
+    /** Glocke und Gesundheitskarten. */
+    private void benachrichtigungenLaden(JsonNode s) {
+        for (JsonNode n : s.path("benachrichtigungen")) {
+            jdbc.sql("""
+                            insert into benachrichtigung (id, benutzer_id, zeitpunkt, kategorie, titel, text, link, gelesen)
+                            values (?, ?, ?, ?, ?, ?, ?, ?) on conflict do nothing""")
+                    .params(n.path("id").asString(), n.path("benutzerId").asString(), n.path("zeitpunkt").asString(), n.path("kategorie").asString(),
+                            n.path("titel").asString(), n.path("text").asString(), n.hasNonNull("link") ? n.path("link").asString() : null,
+                            n.path("gelesen").asBoolean())
+                    .update();
+        }
+        for (JsonNode k : s.path("karten")) {
+            jdbc.sql("insert into gesundheitskarte (id, benutzer_id, familienmitglied_id, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(k.path("id").asString(), k.path("benutzerId").asString(),
+                            k.hasNonNull("familienmitgliedId") ? k.path("familienmitgliedId").asString() : null, json.writeValueAsString(k))
+                    .update();
+        }
     }
 
     /** Einträge mit id und benutzerId als JSON-Dokument in eine Tabelle (id, benutzer_id, daten). */

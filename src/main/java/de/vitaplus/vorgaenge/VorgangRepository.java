@@ -38,6 +38,16 @@ public class VorgangRepository {
                 .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
     }
 
+    /** Alle eingereichten Vorgänge (ohne Entwürfe) – für die Sachbearbeitung. */
+    public List<ObjectNode> eingereichte() {
+        return jdbc.sql("select daten from vorgang where status <> 'ENTWURF' order by erstellt_am")
+                .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
+    }
+
+    public Optional<ObjectNode> finden(String id) {
+        return jdbc.sql("select daten from vorgang where id = ?").param(id).query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional();
+    }
+
     public Optional<ObjectNode> eigener(String id, String benutzerId) {
         return jdbc.sql("select daten from vorgang where id = ? and benutzer_id = ?").params(id, benutzerId)
                 .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional();

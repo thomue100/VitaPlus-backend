@@ -29,6 +29,14 @@ public class FamilieRepository {
         return alle(hauptversicherterId).stream().filter(f -> "AKTIV".equals(f.path("status").asString())).toList();
     }
 
+    public java.util.Optional<ObjectNode> finden(String id) {
+        return jdbc.sql("select daten from familienmitglied where id = ?").param(id).query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional();
+    }
+
+    public void speichern(ObjectNode f) {
+        jdbc.sql("update familienmitglied set daten = cast(? as jsonb) where id = ?").params(json.writeValueAsString(f), f.path("id").asString()).update();
+    }
+
     public void anlegen(ObjectNode f) {
         jdbc.sql("insert into familienmitglied (id, hauptversicherter_id, daten) values (?, ?, cast(? as jsonb))")
                 .params(f.path("id").asString(), f.path("hauptversicherterId").asString(), json.writeValueAsString(f)).update();

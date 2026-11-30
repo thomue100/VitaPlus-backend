@@ -33,6 +33,8 @@ const startdaten = {
   beitragskonto: store.beitragskonto,
   zuzahlungen: store.zuzahlungen,
   dokumente: store.dokumente,
+  benachrichtigungen: store.benachrichtigungen,
+  karten: store.karten,
 };
 writeFileSync(ziel, JSON.stringify(startdaten, null, 2) + '\n');
 console.log(`${ziel}: ${startdaten.benutzer.length} Benutzer, ${startdaten.familie.length} Familienmitglieder, ${startdaten.vorgaenge.length} Vorgänge, ${startdaten.nachrichten.length} Nachrichten`);

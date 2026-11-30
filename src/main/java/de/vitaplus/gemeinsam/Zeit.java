@@ -35,6 +35,17 @@ public class Zeit {
         return LocalDateTime.now(uhr);
     }
 
+    /** Zeitpunkt einer lokalen ISO-Zeit (mit oder ohne Uhrzeit) in Millisekunden seit 1970. */
+    public long millis(String lokal) {
+        String t = lokal.length() == 10 ? lokal + "T00:00:00" : lokal.substring(0, Math.min(19, lokal.length()));
+        return LocalDateTime.parse(t).atZone(uhr.getZone()).toInstant().toEpochMilli();
+    }
+
+    /** Lokale ISO-Zeit zu Millisekunden seit 1970. */
+    public String lokal(long millis) {
+        return LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), uhr.getZone()).format(LOKAL);
+    }
+
     public LocalDate heute() {
         return LocalDate.now(uhr);
     }
