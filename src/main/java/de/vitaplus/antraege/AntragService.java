@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
+import de.vitaplus.familie.Grenzwerte;
 import de.vitaplus.formulare.Formularkatalog;
 import de.vitaplus.formulare.Formularpruefung;
 import de.vitaplus.formulare.Formularpruefung.FeldFehler;
@@ -571,7 +572,7 @@ public class AntragService {
                 if (k.datum("beginn").isBefore(k.heute.minusDays(42))) {
                     throw fehler("Der Beginn liegt mehr als 6 Wochen zurück. Bitte wenden Sie sich an Ihren Arbeitgeber, der uns die Anmeldung übermittelt.", "beginn");
                 }
-                if (k.n("brutto") * 12 > Fachwerte.VERSICHERUNGSPFLICHTGRENZE_JAHR) {
+                if (k.n("brutto") * 12 > Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze()) {
                     r.hinweise.add("Ihr Entgelt liegt über der Versicherungspflichtgrenze. Sie werden freiwilliges Mitglied – wir beraten Sie gern.");
                 }
                 if (k.ist("art", "MINIJOB")) {
@@ -590,7 +591,7 @@ public class AntragService {
                 if (k.ist("ereignis", "ENDE") && !selbst) throw fehler("Für Sie ist keine Selbstständigkeit gespeichert.", "ereignis");
                 if (k.ist("ereignis", "BEGINN") && selbst) throw fehler("Sie sind bereits als selbstständig gespeichert.", "ereignis");
                 if (k.ist("ereignis", "BEGINN") && k.ist("hauptberuflich", "JA")) {
-                    double beitrag = Berechnungen.beitrag("SELBSTSTAENDIG", k.n("einkommen"), kinderAnzahl(k), k.alter(), k.ist("krankengeld", "JA")).summeVersicherter();
+                    double beitrag = Berechnungen.beitrag("SELBSTSTAENDIG", k.n("einkommen"), kinderAnzahl(k), k.alter(), k.ist("krankengeld", "JA"), zeit.heute()).summeVersicherter();
                     r.daten = objekt().put("voraussichtlicherBeitrag", beitrag);
                     r.hinweise.add("Ihr voraussichtlicher Monatsbeitrag: " + euro(beitrag) + ".");
                 }
@@ -619,8 +620,8 @@ public class AntragService {
             }
             case "KUENDIGUNG" -> kuendigung(k, r);
             case "EINKOMMEN" -> {
-                double neu = Berechnungen.beitrag(k.beschaeftigung(), k.n("einkommen"), kinderAnzahl(k), k.alter(), true).summeVersicherter();
-                double alt = Berechnungen.beitrag(k.beschaeftigung(), bruttoMonat(k), kinderAnzahl(k), k.alter(), true).summeVersicherter();
+                double neu = Berechnungen.beitrag(k.beschaeftigung(), k.n("einkommen"), kinderAnzahl(k), k.alter(), true, zeit.heute()).summeVersicherter();
+                double alt = Berechnungen.beitrag(k.beschaeftigung(), bruttoMonat(k), kinderAnzahl(k), k.alter(), true, zeit.heute()).summeVersicherter();
                 r.daten = objekt().put("beitragAlt", alt).put("beitragNeu", neu);
                 r.hinweise.add("Ihr Beitrag ändert sich voraussichtlich von " + euro(alt) + " auf " + euro(neu) + " monatlich.");
             }
@@ -669,7 +670,7 @@ public class AntragService {
                 }
                 if (k.ist("anderesElternteilVersicherung", "PKV") && k.wahr("verheiratet")) {
                     double ek = k.n("einkommenAnderesElternteil");
-                    if (ek * 12 > Fachwerte.VERSICHERUNGSPFLICHTGRENZE_JAHR && ek > bruttoMonat(k)) {
+                    if (ek * 12 > Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze() && ek > bruttoMonat(k)) {
                         throw fehler("Ihr Kind kann nicht familienversichert werden, weil der privat versicherte Elternteil mehr verdient und über der Versicherungspflichtgrenze liegt. Bitte versichern Sie Ihr Kind privat.");
                     }
                 }
@@ -695,7 +696,7 @@ public class AntragService {
             }
             case "FAMILIE_FRAGEBOGEN" -> {
                 ObjectNode f = k.angehoeriger(k.s("angehoeriger")).orElseThrow(() -> fehler("Bitte wählen Sie eine familienversicherte Person.", "angehoeriger", 400));
-                double grenze = k.ist("status", "MINIJOB") ? Fachwerte.FAMILIEN_EINKOMMENSGRENZE_MINIJOB : Fachwerte.FAMILIEN_EINKOMMENSGRENZE;
+                double grenze = k.ist("status", "MINIJOB") ? Grenzwerte.fuer(zeit.heute()).minijob() : Grenzwerte.fuer(zeit.heute()).gesamteinkommen();
                 boolean ende = k.n("einkommen") > grenze || k.ist("status", "BESCHAEFTIGT") || k.ist("status", "SELBSTSTAENDIG") || k.wahr("anderweitigVersichert");
                 if (!k.trocken) {
                     repo.vonBenutzerUndTyp(k.b.id, "FAMILIE_FRAGEBOGEN").stream().filter(v -> "RUECKFRAGE".equals(v.path("status").asString())).findFirst()
@@ -837,7 +838,7 @@ public class AntragService {
         LocalDate bindungEnde = Datum.plusMonate(Datum.parse(k.p("mitgliedSeit")), Fachwerte.BINDUNGSFRIST_MONATE);
         if (k.ist("grund", "PKV")) {
             boolean versicherungsfrei = "SELBSTSTAENDIG".equals(k.beschaeftigung())
-                    || ("ANGESTELLT".equals(k.beschaeftigung()) && bruttoMonat(k) * 12 > Fachwerte.VERSICHERUNGSPFLICHTGRENZE_JAHR);
+                    || ("ANGESTELLT".equals(k.beschaeftigung()) && bruttoMonat(k) * 12 > Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze());
             if (!versicherungsfrei) throw fehler("Sie sind versicherungspflichtig. Ein Wechsel in die private Krankenversicherung ist nicht möglich.", "grund");
             if (bindungEnde.isAfter(k.heute)) {
                 throw fehler("Sie sind bis " + Datum.format(bindungEnde) + " an die VitaPlus gebunden (Bindungsfrist " + Fachwerte.BINDUNGSFRIST_MONATE + " Monate).", "grund");
@@ -1041,7 +1042,7 @@ public class AntragService {
                 }
             }
         }
-        if (k.ist("status", "ANGESTELLT") && k.n("brutto") * 12 > Fachwerte.VERSICHERUNGSPFLICHTGRENZE_JAHR) {
+        if (k.ist("status", "ANGESTELLT") && k.n("brutto") * 12 > Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze()) {
             hinweise.add("Ihr Einkommen liegt über der Versicherungspflichtgrenze – Sie werden als freiwilliges Mitglied versichert.");
         }
         if (k.ist("status", "STUDENT") && alter >= 30) hinweise.add("Ab 30 Jahren ist eine studentische Versicherung nur in Ausnahmefällen möglich.");

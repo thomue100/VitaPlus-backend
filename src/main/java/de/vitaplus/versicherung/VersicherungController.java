@@ -138,7 +138,7 @@ public class VersicherungController {
         Benutzer b = k.angemeldet();
         String beschaeftigung = String.valueOf(b.profilText("beschaeftigung"));
         Berechnungen.Beitrag aktuell = Berechnungen.beitrag(beschaeftigung, b.profil.path("bruttoMonat").asDouble(0), b.profil.path("kinderAnzahl").asInt(0),
-                Datum.alterAm(b.geburtsdatum.toString(), zeit.heute()), true);
+                Datum.alterAm(b.geburtsdatum.toString(), zeit.heute()), true, zeit.heute());
         Map<Integer, Double> zusatz = Map.of(2022, 1.3, 2023, 1.6, 2024, 1.7, 2025, 2.29, 2026, 2.49);
         List<Map<String, Object>> entwicklung = new ArrayList<>();
         for (int j = 2022; j <= 2026; j++) {

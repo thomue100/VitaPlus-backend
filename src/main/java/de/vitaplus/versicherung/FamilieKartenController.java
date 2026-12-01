@@ -143,7 +143,7 @@ public class FamilieKartenController {
         double e = JsWerte.zahl(d.path("einkommenMonat"));
         double einkommen = Double.isNaN(e) ? 0 : e;
         boolean minijob = JsWerte.wahr(d.path("minijob"));
-        double grenze = minijob ? Fachwerte.FAMILIEN_EINKOMMENSGRENZE_MINIJOB : Fachwerte.FAMILIEN_EINKOMMENSGRENZE;
+        double grenze = minijob ? de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).minijob() : de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).gesamteinkommen();
         if (einkommen > grenze) {
             throw new ApiFehler(422, "Das regelmäßige monatliche Gesamteinkommen darf " + JsWerte.zahlText(grenze) + " € nicht überschreiten.", "einkommenMonat", "EINKOMMEN");
         }

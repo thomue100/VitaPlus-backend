@@ -145,7 +145,7 @@ public class DokumentController {
                 }
                 if (jahr < Integer.parseInt(b.profilText("mitgliedSeit").substring(0, 4))) throw new ApiFehler(400, "In diesem Jahr bestand noch keine Mitgliedschaft.", "jahr");
                 Berechnungen.Beitrag e = Berechnungen.beitrag(String.valueOf(b.profilText("beschaeftigung")), b.profil.path("bruttoMonat").asDouble(0),
-                        b.profil.path("kinderAnzahl").asInt(0), Datum.alterAm(b.geburtsdatum.toString(), heute), true);
+                        b.profil.path("kinderAnzahl").asInt(0), Datum.alterAm(b.geburtsdatum.toString(), heute), true, heute);
                 String j = JsWerte.zahlText(jahr);
                 titel = "Beitragsbescheinigung " + j;
                 zeilen.addAll(List.of("Im Kalenderjahr " + j + " wurden folgende Beiträge gezahlt:", "",

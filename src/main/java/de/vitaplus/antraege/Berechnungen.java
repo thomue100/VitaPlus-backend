@@ -21,17 +21,18 @@ public final class Berechnungen {
                           double summeArbeitgeber, double summeGesamt, List<String> hinweise, Boolean versicherungsfrei) {
     }
 
-    public static Beitrag beitrag(String beschaeftigung, double bruttoMonat, int kinder, int alter, boolean krankengeldanspruch) {
+    public static Beitrag beitrag(String beschaeftigung, double bruttoMonat, int kinder, int alter, boolean krankengeldanspruch, java.time.LocalDate stichtag) {
         List<String> hinweise = new ArrayList<>();
+        de.vitaplus.familie.Grenzwerte.Jahreswerte gw = de.vitaplus.familie.Grenzwerte.fuer(stichtag);
         double ag = PFLEGE_SATZ / 2;
         double an = PFLEGE_SATZ / 2;
         if (kinder == 0 && alter >= 23) an += PFLEGE_KINDERLOS_ZUSCHLAG;
         if (kinder >= 2) an -= (Math.min(kinder, PFLEGE_ABSCHLAG_MAX_KINDER) - 1) * PFLEGE_ABSCHLAG_PRO_KIND;
         double pvSatz = r2(an);
 
-        if ("MINIJOB".equals(beschaeftigung) || ("ANGESTELLT".equals(beschaeftigung) && bruttoMonat <= MINIJOB_GRENZE)) {
+        if ("MINIJOB".equals(beschaeftigung) || ("ANGESTELLT".equals(beschaeftigung) && bruttoMonat <= gw.minijob())) {
             return new Beitrag(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                    List.of("Bis 603,00 € monatlich handelt es sich um einen Minijob. Es fallen für Sie keine eigenen Beiträge an."), true);
+                    List.of("Bis " + de.vitaplus.gemeinsam.JsWerte.zahlText(gw.minijob()) + " € monatlich handelt es sich um einen Minijob. Es fallen für Sie keine eigenen Beiträge an."), true);
         }
         if ("STUDENT".equals(beschaeftigung)) {
             double kv = STUDENT_BEITRAG_KV;
@@ -45,7 +46,7 @@ public final class Berechnungen {
         if (bruttoMonat > BEMESSUNGSGRENZE_MONAT) {
             hinweise.add("Ihr Einkommen liegt über der Beitragsbemessungsgrenze. Der Beitrag wird aus der Bemessungsgrenze berechnet.");
         }
-        if ("ANGESTELLT".equals(beschaeftigung) && bruttoMonat * 12 > VERSICHERUNGSPFLICHTGRENZE_JAHR) {
+        if ("ANGESTELLT".equals(beschaeftigung) && bruttoMonat * 12 > gw.jahresarbeitsentgeltgrenze()) {
             hinweise.add("Ihr Jahreseinkommen überschreitet die Versicherungspflichtgrenze. Sie sind freiwillig versichert.");
         }
         if ("SELBSTSTAENDIG".equals(beschaeftigung)) {

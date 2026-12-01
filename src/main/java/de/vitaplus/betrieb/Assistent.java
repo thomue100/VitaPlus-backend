@@ -236,8 +236,10 @@ public class Assistent {
         }));
         l.add(new Thema("FAMILIE", List.of("familienversicherung", "familienversichert", "mitversichern", "mitversichert", "kind anmelden", "ehepartner", "ehefrau", "ehemann"),
                 new Link("Familie", "/familie"),
-                "Unter „Familie“ klicken Sie auf „Angehörige anmelden“, geben die Daten ein und bestätigen, dass Ihr Angehöriger nicht anderweitig versichert ist und höchstens 565 € im Monat verdient.",
-                z -> Teil.text("Ehe- und Lebenspartner sowie Kinder sind beitragsfrei mitversichert, wenn sie höchstens 565 € im Monat verdienen (Minijob 603 €) und nicht selbst versichert sind. Kinder bis 18, in Ausbildung bis 25 Jahre.")
+                "Unter „Familie“ klicken Sie auf „Angehörige anmelden“, geben die Daten ein und bestätigen, dass Ihr Angehöriger nicht anderweitig versichert ist und die Einkommensgrenze einhält.",
+                z -> Teil.text("Ehe- und Lebenspartner sowie Kinder sind beitragsfrei mitversichert, wenn sie höchstens " + JsWerte.zahlText(de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).gesamteinkommen())
+                        + " € im Monat verdienen (Minijob " + JsWerte.zahlText(de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).minijob())
+                        + " €) und nicht selbst versichert sind. Kinder bis 18, nicht erwerbstätig bis 23, in Ausbildung bis 25 Jahre.")
                         .links(new Link("Angehörige anmelden", ziel(z, "/familie")))));
         l.add(new Thema("GEBURT", List.of("baby", "geburt", "schwanger", "entbindung", "mutterschaftsgeld", "neugeboren"), new Link("Geburt melden", "/antraege/neu/GEBURT"), null,
                 z -> z.hat("schwanger|mutterschaft")

@@ -163,6 +163,21 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | oemer.arslan@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2T3FNVSXEMBR` |
 | admin@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2QLENVUW4MBR` |
 
+## Grenzwerte und Familienversicherung
+
+Die jährlich festgelegten Grenzwerte stehen an einer Stelle: `familie/Grenzwerte.java`. Erfasst sind das Gesamteinkommen (ein Siebtel der Bezugsgröße), die Geringfügigkeitsgrenze und die Jahresarbeitsentgeltgrenze.
+- Maßgeblich ist das Kalenderjahr des Stichtags, z. B. des Beginns der Familienversicherung.
+- Die Werte für 2027 sind als vorläufig gekennzeichnet.
+- Für spätere Jahre gelten die Werte des letzten Tabellenjahres.
+- Das Frontend hat für die Simulation dieselbe Tabelle (`core/grenzwerte.ts`).
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/grenzwerte` | Tabelle aller Jahre, ohne Anmeldung |
+| `POST /api/familie/vorpruefung` | Vorprüfung einer Person nach § 10 SGB V (Versicherte): Einstufung `MOEGLICH`, `PRUEFUNG` oder `NICHT_MOEGLICH` mit Gründen und Feldbezug, Beginn, voraussichtliches Ende, Gesamteinkommen und benötigte Nachweise |
+
+Die Regeln stehen in `familie/Familienregeln.java`. Sie arbeiten ohne Datenbank: Vorhandene Angehörige und das Einkommen des Mitglieds kommen über den Kontext aus `FamilienversicherungController`.
+
 ## E-Mail-Versand
 
 E-Mails (Passwort zurücksetzen, Willkommen, Eingangsbestätigung, Entscheidung, Mitgliedsbestätigung, Hinweis auf neue

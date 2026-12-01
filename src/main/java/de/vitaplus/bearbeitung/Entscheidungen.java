@@ -335,7 +335,7 @@ public class Entscheidungen {
                     vers.profil.set("arbeitgeber", d.path("arbeitgeber"));
                     vers.profil.put("bruttoMonat", brutto);
                     vers.profil.put("beschaeftigung", "ANGESTELLT");
-                    vers.profil.put("versicherungsart", brutto * 12 > 77400 ? "FREIWILLIG" : "PFLICHT");
+                    vers.profil.put("versicherungsart", brutto * 12 > de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze() ? "FREIWILLIG" : "PFLICHT");
                     benutzer.speichern(vers);
                 }
                 return Folge.KEINE;
