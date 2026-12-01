@@ -242,17 +242,27 @@ public class Entscheidungen {
                 .params(a.path("id").asString(), a.path("benutzerId").asString(), json.writeValueAsString(a)).update();
     }
 
+    /** Angemeldete Personen eines Vorgangs: alle Personen eines Antrags bzw. die eine Person einer Geburtsmeldung */
+    private List<ObjectNode> angemeldete(ObjectNode v) {
+        JsonNode d = v.path("daten");
+        List<String> ids = new java.util.ArrayList<>();
+        if (d.path("personen").isArray()) for (JsonNode p : d.path("personen")) ids.add(p.path("familienmitgliedId").asString(""));
+        else ids.add(d.path("familienmitgliedId").asString(""));
+        return ids.stream().map(familie::finden).flatMap(Optional::stream).toList();
+    }
+
     private void familienmitgliedAktivieren(ObjectNode v, Benutzer vers) {
-        Optional<ObjectNode> fo = familie.finden(v.path("daten").path("familienmitgliedId").asString(""));
-        if (fo.isEmpty()) return;
-        ObjectNode f = fo.get();
+        for (ObjectNode f : angemeldete(v)) if (!"AKTIV".equals(f.path("status").asString())) personAktivieren(f, vers);
+    }
+
+    private void personAktivieren(ObjectNode f, Benutzer vers) {
         f.put("status", "AKTIV");
         String basis = vers.versichertennummer != null ? vers.versichertennummer : "X000000000";
         long anzahl = familie.alle(vers.id).stream().filter(x -> JsWerte.wahr(x.path("versichertennummer"))).count();
         String nr = basis.charAt(0) + String.format("%09d", Long.parseLong(basis.substring(1)) + anzahl + 1);
         f.put("versichertennummer", nr);
         familie.speichern(f);
-        if ("KIND".equals(f.path("beziehung").asString()) && Datum.alterAm(f.path("geburtsdatum").asString(), zeit.heute()) < 25) {
+        if (!List.of("EHEPARTNER", "LEBENSPARTNER").contains(f.path("beziehung").asString()) && Datum.alterAm(f.path("geburtsdatum").asString(), zeit.heute()) < 25) {
             long kinder = familie.alle(vers.id).stream().filter(x -> !List.of("EHEPARTNER", "LEBENSPARTNER").contains(x.path("beziehung").asString())
                     && "AKTIV".equals(x.path("status").asString())).count();
             vers.profil.put("kinderAnzahl", Math.max(vers.profil.path("kinderAnzahl").asInt(0), kinder));
@@ -564,7 +574,7 @@ public class Entscheidungen {
     private void folgenAblehnung(ObjectNode v) {
         String typ = v.path("typ").asString();
         if ("FAMILIENVERSICHERUNG".equals(typ) || "GEBURT".equals(typ)) {
-            familie.finden(v.path("daten").path("familienmitgliedId").asString("")).ifPresent(f -> {
+            angemeldete(v).forEach(f -> {
                 f.put("status", "ABGELEHNT");
                 familie.speichern(f);
             });

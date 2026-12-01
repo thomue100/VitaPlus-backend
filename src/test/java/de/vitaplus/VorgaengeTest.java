@@ -44,7 +44,7 @@ class VorgaengeTest extends TestBasis {
     void formulare() throws Exception {
         String anna = anmelden(ANNA, ANNA_PW);
         JsonNode liste = get("/api/formulare", anna).body();
-        assertThat(liste.size()).isEqualTo(51);
+        assertThat(liste.size()).isEqualTo(52);
         assertThat(finde(liste, "code", "STEUERBESCHEID").path("verfuegbar").asBoolean()).isFalse();
 
         JsonNode def = get("/api/formulare/HEILMITTEL/definition", anna).body();

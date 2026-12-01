@@ -36,10 +36,15 @@ class VersicherungTest extends TestBasis {
                 .text("code")).isEqualTo("ALTERSGRENZE");
         assertThat(post("/api/familie", Map.of("vorname", "Lea", "nachname", "Schmidt", "geburtsdatum", "1980-01-01", "beziehung", "EHEPARTNER", "geschlecht", "W"),
                 anna).status()).isEqualTo(409);
-        Antwort a = post("/api/familie", Map.of("vorname", "Lea", "nachname", "Schmidt", "geburtsdatum", LocalDate.now().minusYears(3).toString(),
-                "beziehung", "KIND", "geschlecht", "W"), anna);
-        assertThat(a.status()).isEqualTo(201);
-        assertThat(a.body().path("familienmitglied").path("status").asString()).isEqualTo("BEANTRAGT");
+        // Anmeldung über den Antrag mit Geburtsurkunde: Bearbeitung ohne Rückfrage
+        String urkunde = hochladen("Geburtsurkunde.pdf", "application/pdf", "%PDF-1.4\n%Urkunde\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII), anna).text("id");
+        Map<String, Object> neu = Map.of("beziehung", "KIND", "vorname", "Lea", "nachname", "Schmidt", "geburtsdatum", LocalDate.now().minusYears(3).toString(),
+                "geschlecht", "W", "beginn", LocalDate.now().toString(), "wohnsitzDeutschland", "JA", "vorversicherung", "KEINE",
+                "andererElternteil", Map.of("versicherung", "KEINE"));
+        Antwort a = post("/api/antraege", Map.of("typ", "FAMILIENVERSICHERUNG", "daten", Map.of("personen", java.util.List.of(neu)),
+                "anhaenge", java.util.List.of(Map.of("id", urkunde, "feld", "nachweisGeburt"))), anna);
+        assertThat(a.status()).as(a.body().toString()).isEqualTo(201);
+        assertThat(get("/api/familie", anna).body().toString()).contains("BEANTRAGT");
 
         zeitraffer();
         JsonNode lea = null;

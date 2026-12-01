@@ -18,6 +18,7 @@ import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
 import de.vitaplus.familie.Familienangaben;
+import de.vitaplus.familie.Familienantrag;
 import de.vitaplus.familie.Familienkontext;
 import de.vitaplus.familie.Familienregeln;
 import de.vitaplus.familie.Grenzwerte;
@@ -242,16 +243,16 @@ public class AntragService {
             e.daten = rohDaten;
             return e;
         }
-        ObjectNode mitDateien = rohDaten.deepCopy();
-        mitDateien.set("anhaenge", anhaenge);
+        ObjectNode mitDateien = dateienJeFeld(def, rohDaten, anhaenge);
         JsonNode formularKontext = familienkontext.formular(b);
         List<FeldFehler> feldFehler = Formularpruefung.pruefeFormular(def, mitDateien, null, zeit.heute(), formularKontext);
         if (!feldFehler.isEmpty()) throw new ApiFehler(400, feldFehler.getFirst().meldung(), feldFehler.getFirst().feld(), "VALIDIERUNG", feldFehler);
         if (def.hasNonNull("einwilligung") && !JsWerte.wahr(rohDaten.path("einwilligung"))) {
             throw new ApiFehler(400, "Bitte bestätigen Sie die Erklärung.", "einwilligung");
         }
-        JsonNode dateiFeld = Formularkatalog.alleFelder(def).stream().filter(f -> "datei".equals(f.path("typ").asString())).findFirst().orElse(null);
-        ArrayNode geprueft = vorgaenge.anhaengePruefen(anhaenge, false, dateiFeld != null && dateiFeld.has("maxDateien") ? dateiFeld.path("maxDateien").asInt() : 5);
+        int maxDateien = Formularkatalog.alleFelder(def).stream().filter(f -> "datei".equals(f.path("typ").asString()))
+                .mapToInt(f -> f.path("maxDateien").asInt(5)).sum();
+        ArrayNode geprueft = vorgaenge.anhaengePruefen(anhaenge, false, Math.max(maxDateien, 5));
         anhaenge.removeAll();
         anhaenge.addAll(geprueft);
         Kontext k = new Kontext(b, Formularpruefung.bereinige(def, rohDaten, objekt(), zeit.heute(), formularKontext), def, familie.aktive(b.id), trocken);
@@ -703,6 +704,18 @@ public class AntragService {
                 r.folgeStatus = "GENEHMIGT";
                 r.folgeText = "Familienstand gespeichert";
             }
+            case "FAMILIENVERSICHERUNG" -> {
+                Familienantrag.Pruefung p = Familienantrag.pruefen(k.d, familienkontext.regeln(k.b, null), familienkontext.laufend(k.b, null));
+                // Beim Absenden sind Verstöße Fehler mit Feldbezug; in der Vorabprüfung erscheinen sie als Hinweis in der Übersicht
+                if (!p.fehler().isEmpty() && !k.trocken) {
+                    throw new ApiFehler(422, p.fehler().getFirst().meldung(), p.fehler().getFirst().feld(), "FAMILIENVERSICHERUNG", p.fehler());
+                }
+                p.fehler().forEach(x -> r.hinweise.add(x.meldung()));
+                r.hinweise.addAll(p.hinweise());
+                r.titel = "Familienversicherung für " + String.join(", ", p.personen().stream().map(Familienantrag.PersonErgebnis::vorname).filter(x -> !x.isEmpty()).toList());
+                r.daten = objekt();
+                r.daten.set("vorpruefung", Familienantrag.vorpruefung(p));
+            }
             case "FAMILIE_FRAGEBOGEN" -> {
                 ObjectNode f = k.angehoeriger(k.s("angehoeriger")).orElseThrow(() -> fehler("Bitte wählen Sie eine familienversicherte Person.", "angehoeriger", 400));
                 Familienregeln.Ergebnis pruefung = Familienregeln.pruefen(Familienangaben.ausFragebogen(f, k.d, k.heute),
@@ -881,6 +894,21 @@ public class AntragService {
                 .put("widerspruchsfristTage", Fachwerte.WIDERSPRUCHSFRIST_TAGE);
     }
 
+    /**
+     * Formulardaten mit den Dateien je Dateifeld: Anhänge tragen das Feld, zu dem sie hochgeladen wurden; Anhänge ohne
+     * Zuordnung gehören zum ersten Dateifeld (bisher immer „anhaenge“).
+     */
+    private ObjectNode dateienJeFeld(JsonNode def, ObjectNode daten, ArrayNode anhaenge) {
+        ObjectNode mitDateien = daten.deepCopy();
+        List<String> felder = Formularkatalog.alleFelder(def).stream().filter(f -> "datei".equals(f.path("typ").asString())).map(f -> f.path("name").asString()).toList();
+        String erstes = felder.isEmpty() ? "anhaenge" : felder.getFirst();
+        for (String feld : felder.isEmpty() ? List.of("anhaenge") : felder) {
+            ArrayNode liste = mitDateien.putArray(feld);
+            for (JsonNode a : anhaenge) if (a.path("feld").asString(erstes).equals(feld)) liste.add(a);
+        }
+        return mitDateien;
+    }
+
     // ------------------------------------------------------------------ Einreichen
 
     private void nachEinreichen(Benutzer b, ObjectNode v, JsonNode def, Ergebnis e) {
@@ -905,6 +933,19 @@ public class AntragService {
             f.put("vorgangId", v.path("id").asString());
             familie.anlegen(f);
             daten.put("familienmitgliedId", f.path("id").asString());
+        }
+        if ("FAMILIENVERSICHERUNG".equals(typ) && daten.path("personen").isArray()) {
+            for (int i = 0; i < daten.path("personen").size(); i++) {
+                ObjectNode p = (ObjectNode) daten.path("personen").get(i);
+                ObjectNode f = Familienantrag.mitglied(p, daten.path("vorpruefung").path(i));
+                f.put("id", Ids.neu("f"));
+                f.put("hauptversicherterId", b.id);
+                f.put("status", "BEANTRAGT");
+                f.put("beantragtAm", zeit.heute().toString());
+                f.put("vorgangId", v.path("id").asString());
+                familie.anlegen(f);
+                p.put("familienmitgliedId", f.path("id").asString());
+            }
         }
         if ("FAMILIENSTAND".equals(typ)) {
             b.profil.set("familienstand", daten.path("familienstand"));

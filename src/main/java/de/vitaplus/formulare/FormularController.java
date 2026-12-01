@@ -237,7 +237,8 @@ public class FormularController {
         ObjectNode ohneDateien = json.createObjectNode();
         daten.properties().forEach(e -> {
             if (dateiFelder.contains(e.getKey())) {
-                if (e.getValue().isArray()) anhaenge.addAll((ArrayNode) e.getValue().deepCopy());
+                // Zuordnung zum Dateifeld bleibt erhalten (mehrere Nachweisfelder je Formular)
+                if (e.getValue().isArray()) for (JsonNode a : e.getValue()) if (a.isObject()) anhaenge.add(((ObjectNode) a.deepCopy()).put("feld", e.getKey()));
             } else {
                 ohneDateien.set(e.getKey(), e.getValue());
             }

@@ -7,6 +7,8 @@ import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import tools.jackson.databind.JsonNode;
+
 class FamilienversicherungTest extends TestBasis {
 
     private static final byte[] PDF = "%PDF-1.4\n%Geburtsurkunde\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
@@ -88,5 +90,59 @@ class FamilienversicherungTest extends TestBasis {
         kind.put("ausbildungEnde", beginn.plusMonths(8).toString());
         Antwort studium = post("/api/oeffentlich/formulare/MITGLIEDSANTRAG", Map.of("daten", daten));
         assertThat(studium.status()).isEqualTo(201);
+    }
+
+    @Test
+    @DisplayName("Anmeldung zur Familienversicherung: Regeln je Person, Fehlerpfad im Listeneintrag, Vorabprüfung, Angehörige beantragt, Abgleich")
+    void anmeldung() throws Exception {
+        String max = anmelden("max.mustermann@example.de", "Sicher#2026");
+        String beginn = java.time.LocalDate.now().withDayOfMonth(1).plusMonths(1).toString();
+        java.util.function.Function<Double, Map<String, Object>> daten = minijob -> {
+            Map<String, Object> partnerin = new java.util.HashMap<>(Map.of("beziehung", "EHEPARTNER", "vorname", "Eva", "nachname", "Mustermann",
+                    "geburtsdatum", "1985-03-04", "geschlecht", "W", "beginn", beginn, "wohnsitzDeutschland", "JA", "vorversicherung", "KEINE"));
+            partnerin.put("einkommen", Map.of("minijob", minijob));
+            Map<String, Object> kind = new java.util.HashMap<>(Map.of("beziehung", "KIND", "vorname", "Tom", "nachname", "Mustermann",
+                    "geburtsdatum", java.time.LocalDate.now().minusYears(10).toString(), "geschlecht", "M", "beginn", beginn, "wohnsitzDeutschland", "JA", "vorversicherung", "KEINE"));
+            kind.put("andererElternteil", Map.of("verheiratetMitMitglied", true, "versicherung", "KEINE", "einkommenMonat", minijob));
+            return Map.of("personen", java.util.List.of(partnerin, kind));
+        };
+        java.util.function.Supplier<java.util.List<Map<String, String>>> belege = () -> {
+            try {
+                return java.util.List.of(Map.of("id", hochladen("Geburtsurkunde.pdf", "application/pdf", PDF, max).text("id"), "feld", "nachweisGeburt"),
+                        Map.of("id", hochladen("Heiratsurkunde.pdf", "application/pdf", PDF, max).text("id"), "feld", "nachweisHeirat"));
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        };
+        // Vorabprüfung des letzten Schritts: Verstoß als Hinweis, damit die Übersicht ihn zeigen kann
+        java.util.List<Map<String, String>> probeBelege = belege.get();
+        Map<String, Object> probeDaten = new java.util.HashMap<>(daten.apply(5000.0));
+        probeDaten.put("nachweisGeburt", java.util.List.of(probeBelege.get(0)));
+        probeDaten.put("nachweisHeirat", java.util.List.of(probeBelege.get(1)));
+        JsonNode probe = post("/api/formulare/FAMILIENVERSICHERUNG/pruefung", Map.of("daten", probeDaten), max).body();
+        assertThat(probe.path("gueltig").asBoolean()).as(probe.toString()).isTrue();
+        assertThat(probe.path("hinweise").toString()).contains("Eva: Ein Minijob liegt nur bis");
+
+        Antwort zuHoch = post("/api/antraege", Map.of("typ", "FAMILIENVERSICHERUNG", "daten", daten.apply(5000.0), "anhaenge", belege.get()), max);
+        assertThat(zuHoch.status()).as(zuHoch.body().toString()).isEqualTo(422);
+        assertThat(zuHoch.text("feld")).isEqualTo("personen[0].einkommen.minijob");
+
+        Antwort ok = post("/api/antraege", Map.of("typ", "FAMILIENVERSICHERUNG", "daten", daten.apply(400.0), "anhaenge", belege.get()), max);
+        assertThat(ok.status()).isEqualTo(201);
+        JsonNode familie = get("/api/familie", max).body();
+        assertThat(familie.toString()).contains("\"vorname\":\"Eva\"", "\"vorname\":\"Tom\"", "BEANTRAGT");
+        JsonNode vorgang = get("/api/vorgaenge/" + ok.text("id"), max).body();
+        assertThat(vorgang.path("daten").path("vorpruefung").get(0).path("einstufung").asString()).isEqualTo("MOEGLICH");
+        assertThat(vorgang.path("daten").path("personen").get(1).path("familienmitgliedId").asString()).startsWith("f");
+
+        // Partnerin bereits angemeldet: Option entfällt (Kontext)
+        Antwort nochmal = post("/api/antraege", Map.of("typ", "FAMILIENVERSICHERUNG", "daten", daten.apply(400.0), "anhaenge", belege.get()), max);
+        assertThat(nochmal.status()).isEqualTo(400);
+        assertThat(nochmal.text("feld")).isEqualTo("personen[0].beziehung");
+        // Kind bereits angemeldet: Abgleich mit gespeicherten Angehörigen
+        Map<String, Object> nurKind = Map.of("personen", java.util.List.of(((java.util.List<?>) daten.apply(400.0).get("personen")).get(1)));
+        Antwort kindNochmal = post("/api/antraege", Map.of("typ", "FAMILIENVERSICHERUNG", "daten", nurKind, "anhaenge", java.util.List.of(belege.get().get(0))), max);
+        assertThat(kindNochmal.status()).as(kindNochmal.body().toString()).isEqualTo(422);
+        assertThat(kindNochmal.body().path("details").toString()).contains("personen[0].vorname", "bereits");
     }
 }

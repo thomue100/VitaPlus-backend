@@ -4317,6 +4317,1465 @@
       ]
     },
     {
+      "code": "FAMILIENVERSICHERUNG",
+      "titel": "Angehörige zur Familienversicherung anmelden",
+      "kurz": "Familienversicherung",
+      "kategorie": "FAMILIE",
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "bearbeitungTage": 14,
+      "entwurfErlaubt": true,
+      "suchbegriffe": [
+        "familienversicherung",
+        "mitversichern",
+        "angehörige anmelden",
+        "ehepartner",
+        "kind anmelden",
+        "stiefkind",
+        "enkel",
+        "pflegekind"
+      ],
+      "lebenslagen": [
+        "FAMILIE"
+      ],
+      "hinweis": "Ehe- und Lebenspartner sowie Kinder sind bei Ihnen beitragsfrei kranken- und pflegeversichert, wenn sie kein eigenes Einkommen über der Grenze haben und nicht selbst versichert sind.",
+      "berechnet": [
+        {
+          "name": "_nGeburt",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "feld": "beziehung",
+            "in": [
+              "KIND",
+              "STIEFKIND",
+              "ENKELKIND",
+              "PFLEGEKIND",
+              "ADOPTIONSPFLEGE"
+            ]
+          }
+        },
+        {
+          "name": "_nHeirat",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "feld": "beziehung",
+            "gleich": "EHEPARTNER"
+          }
+        },
+        {
+          "name": "_nPartnerschaft",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "feld": "beziehung",
+            "gleich": "LEBENSPARTNER"
+          }
+        },
+        {
+          "name": "_nSchule",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "alle": [
+              {
+                "feld": "_alter",
+                "mindestens": 18
+              },
+              {
+                "feld": "taetigkeit",
+                "in": [
+                  "SCHULE",
+                  "AUSBILDUNG",
+                  "STUDIUM",
+                  "FREIWILLIGES_JAHR"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "_nDienst",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "feld": "dienste",
+            "gesetzt": true
+          }
+        },
+        {
+          "name": "_nBehinderung",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "feld": "behinderung",
+            "gleich": true
+          }
+        },
+        {
+          "name": "_nEinkommen",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "eine": [
+              {
+                "feld": "_einkommen",
+                "groesser": 0
+              },
+              {
+                "feld": "einkommen.abfindung",
+                "groesser": 0
+              }
+            ]
+          }
+        },
+        {
+          "name": "_nVorversicherung",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "feld": "vorversicherung",
+            "in": [
+              "GESETZLICH",
+              "PRIVAT",
+              "FAMILIENVERSICHERT"
+            ]
+          }
+        },
+        {
+          "name": "_nMelde",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "alle": [
+              {
+                "feld": "beziehung",
+                "in": [
+                  "STIEFKIND",
+                  "ENKELKIND"
+                ]
+              },
+              {
+                "feld": "imHaushalt",
+                "gleich": true
+              }
+            ]
+          }
+        },
+        {
+          "name": "_nPflege",
+          "art": "anzahl",
+          "liste": "personen",
+          "bedingung": {
+            "feld": "beziehung",
+            "in": [
+              "PFLEGEKIND",
+              "ADOPTIONSPFLEGE"
+            ]
+          }
+        }
+      ],
+      "schritte": [
+        {
+          "titel": "Ihre Angaben",
+          "beschreibung": "Sie melden Angehörige zu Ihrer eigenen Mitgliedschaft an.",
+          "felder": [
+            {
+              "name": "info_selbst",
+              "label": "Sie sind selbst familienversichert. Angehörige kann nur anmelden, wer selbst Mitglied ist – bitte wenden Sie sich an uns.",
+              "typ": "info",
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_kontext.mitgliedFamilienversichert",
+                "gleich": true
+              }
+            },
+            {
+              "name": "mitgliedEinkommen",
+              "label": "Ihr regelmäßiges monatliches Gesamteinkommen",
+              "typ": "betrag",
+              "pflicht": true,
+              "min": 0,
+              "max": 100000,
+              "sichtbarWenn": {
+                "feld": "_kontext.mitgliedEinkommenMonat",
+                "hoechstens": 0
+              },
+              "hilfe": "Wir benötigen es, um das Einkommen eines nicht gesetzlich versicherten Elternteils zu vergleichen."
+            },
+            {
+              "name": "info_partner",
+              "label": "Ein Ehe- bzw. Lebenspartner ist bei Ihnen bereits familienversichert oder angemeldet. Sie können deshalb nur Kinder anmelden.",
+              "typ": "info",
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_kontext.partnerVorhanden",
+                "gleich": true
+              }
+            }
+          ]
+        },
+        {
+          "titel": "Angehörige",
+          "beschreibung": "Erfassen Sie jede Person einzeln. Die Fragen richten sich nach der Beziehung und dem Alter zum Beginn.",
+          "felder": [
+            {
+              "name": "personen",
+              "label": "Anzumeldende Personen",
+              "typ": "liste",
+              "pflicht": true,
+              "minEintraege": 1,
+              "maxEintraege": 6,
+              "eintragBezeichnung": "Person",
+              "breit": true,
+              "berechnet": [
+                {
+                  "name": "_alter",
+                  "art": "alter",
+                  "geburtsdatum": "geburtsdatum",
+                  "stichtag": "beginn"
+                },
+                {
+                  "name": "_einkommen",
+                  "art": "summe",
+                  "teile": [
+                    {
+                      "feld": "einkommen.arbeitsentgelt"
+                    },
+                    {
+                      "feld": "einkommen.einmalzahlungenJahr",
+                      "faktor": 0.08333333333333333
+                    },
+                    {
+                      "feld": "einkommen.minijob"
+                    },
+                    {
+                      "feld": "einkommen.gewinnJahr",
+                      "faktor": 0.08333333333333333
+                    },
+                    {
+                      "feld": "einkommen.vermietungJahr",
+                      "faktor": 0.08333333333333333
+                    },
+                    {
+                      "feld": "einkommen.kapitalertraegeJahr",
+                      "abzug": 1000,
+                      "faktor": 0.08333333333333333
+                    },
+                    {
+                      "feld": "einkommen.rente"
+                    }
+                  ]
+                },
+                {
+                  "name": "_grenze",
+                  "art": "grenzwert",
+                  "wert": "gesamteinkommen",
+                  "stichtag": "beginn"
+                },
+                {
+                  "name": "_grenzeMinijob",
+                  "art": "grenzwert",
+                  "wert": "minijob",
+                  "stichtag": "beginn"
+                }
+              ],
+              "unterfelder": [
+                {
+                  "name": "beziehung",
+                  "label": "Beziehung zu Ihnen",
+                  "typ": "auswahl",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "EHEPARTNER",
+                      "text": "Ehepartner/in",
+                      "sichtbarWenn": {
+                        "nicht": {
+                          "feld": "_kontext.partnerVorhanden",
+                          "gleich": true
+                        }
+                      }
+                    },
+                    {
+                      "wert": "LEBENSPARTNER",
+                      "text": "Eingetragene/r Lebenspartner/in",
+                      "sichtbarWenn": {
+                        "nicht": {
+                          "feld": "_kontext.partnerVorhanden",
+                          "gleich": true
+                        }
+                      }
+                    },
+                    {
+                      "wert": "KIND",
+                      "text": "Kind"
+                    },
+                    {
+                      "wert": "STIEFKIND",
+                      "text": "Stiefkind (auch Kind des Lebenspartners)"
+                    },
+                    {
+                      "wert": "ENKELKIND",
+                      "text": "Enkelkind"
+                    },
+                    {
+                      "wert": "PFLEGEKIND",
+                      "text": "Pflegekind"
+                    },
+                    {
+                      "wert": "ADOPTIONSPFLEGE",
+                      "text": "Kind in Adoptionspflege"
+                    }
+                  ]
+                },
+                {
+                  "name": "vorname",
+                  "label": "Vorname",
+                  "typ": "text",
+                  "pflicht": true,
+                  "maxLaenge": 120
+                },
+                {
+                  "name": "nachname",
+                  "label": "Nachname",
+                  "typ": "text",
+                  "pflicht": true,
+                  "maxLaenge": 120
+                },
+                {
+                  "name": "geburtsdatum",
+                  "label": "Geburtsdatum",
+                  "typ": "datum",
+                  "pflicht": true,
+                  "nichtZukunft": true
+                },
+                {
+                  "name": "geschlecht",
+                  "label": "Geschlecht",
+                  "typ": "auswahl",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "W",
+                      "text": "weiblich"
+                    },
+                    {
+                      "wert": "M",
+                      "text": "männlich"
+                    },
+                    {
+                      "wert": "D",
+                      "text": "divers"
+                    }
+                  ]
+                },
+                {
+                  "name": "beginn",
+                  "label": "Gewünschter Beginn der Familienversicherung",
+                  "typ": "datum",
+                  "pflicht": true,
+                  "maxTageVoraus": 183,
+                  "hilfe": "Frühestens ab dem Tag, an dem alle Voraussetzungen erfüllt sind – nach einer Vorversicherung nahtlos, bei Neugeborenen ab Geburt."
+                },
+                {
+                  "name": "wohnsitzDeutschland",
+                  "label": "Wohnt die Person in Deutschland oder hält sie sich gewöhnlich hier auf?",
+                  "typ": "radio",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "JA",
+                      "text": "Ja"
+                    },
+                    {
+                      "wert": "NEIN",
+                      "text": "Nein"
+                    }
+                  ]
+                },
+                {
+                  "name": "imHaushalt",
+                  "label": "Die Person lebt in meinem Haushalt",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "in": [
+                      "STIEFKIND",
+                      "ENKELKIND"
+                    ]
+                  }
+                },
+                {
+                  "name": "ueberwiegendUnterhalten",
+                  "label": "Ich unterhalte die Person überwiegend",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "in": [
+                      "STIEFKIND",
+                      "ENKELKIND"
+                    ]
+                  }
+                },
+                {
+                  "name": "elternteilFamilienversichert",
+                  "label": "Der Elternteil des Enkelkindes (mein Kind) ist bei mir familienversichert",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "gleich": "ENKELKIND"
+                  }
+                },
+                {
+                  "name": "pflegeLangfristig",
+                  "label": "Das Kind lebt auf Dauer wie ein eigenes Kind in meinem Haushalt (Pflegeverhältnis über das Jugendamt)",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "gleich": "PFLEGEKIND"
+                  }
+                },
+                {
+                  "name": "pflegeBerufsmaessig",
+                  "label": "Die Pflege ist berufsmäßig (z. B. Erziehungsstelle gegen Entgelt)",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "gleich": "PFLEGEKIND"
+                  }
+                },
+                {
+                  "name": "adoptionAufnahmedatum",
+                  "label": "Aufnahme in meinen Haushalt am",
+                  "typ": "datum",
+                  "pflicht": true,
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "gleich": "ADOPTIONSPFLEGE"
+                  }
+                },
+                {
+                  "name": "adoptionEinwilligung",
+                  "label": "Die leiblichen Eltern haben in die Adoption eingewilligt",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "gleich": "ADOPTIONSPFLEGE"
+                  }
+                },
+                {
+                  "name": "taetigkeit",
+                  "label": "Was macht die Person zum Beginn?",
+                  "typ": "radio",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "SCHULE",
+                      "text": "Schule"
+                    },
+                    {
+                      "wert": "AUSBILDUNG",
+                      "text": "Berufsausbildung"
+                    },
+                    {
+                      "wert": "STUDIUM",
+                      "text": "Studium"
+                    },
+                    {
+                      "wert": "FREIWILLIGES_JAHR",
+                      "text": "Freiwilliges soziales oder ökologisches Jahr"
+                    },
+                    {
+                      "wert": "NICHT_ERWERBSTAETIG",
+                      "text": "Nicht erwerbstätig (auch mit Minijob)"
+                    },
+                    {
+                      "wert": "ERWERBSTAETIG",
+                      "text": "Erwerbstätig"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "alle": [
+                      {
+                        "feld": "beziehung",
+                        "in": [
+                          "KIND",
+                          "STIEFKIND",
+                          "ENKELKIND",
+                          "PFLEGEKIND",
+                          "ADOPTIONSPFLEGE"
+                        ]
+                      },
+                      {
+                        "feld": "_alter",
+                        "mindestens": 18
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "ausbildungEnde",
+                  "label": "Voraussichtliches Ende (bei Studium: Ende des Semesters mit dem Abschluss)",
+                  "typ": "datum",
+                  "pflicht": true,
+                  "nichtVergangenheit": true,
+                  "sichtbarWenn": {
+                    "alle": [
+                      {
+                        "feld": "_alter",
+                        "mindestens": 18
+                      },
+                      {
+                        "feld": "taetigkeit",
+                        "in": [
+                          "SCHULE",
+                          "AUSBILDUNG",
+                          "STUDIUM",
+                          "FREIWILLIGES_JAHR"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "dienste",
+                  "label": "Wehrdienst, Freiwilligendienst oder Entwicklungsdienst",
+                  "typ": "liste",
+                  "maxEintraege": 3,
+                  "eintragBezeichnung": "Dienst",
+                  "breit": true,
+                  "hilfe": "Ein solcher Dienst verlängert die Familienversicherung über den 25. Geburtstag hinaus, höchstens um zwölf Monate.",
+                  "sichtbarWenn": {
+                    "alle": [
+                      {
+                        "feld": "_alter",
+                        "mindestens": 24
+                      },
+                      {
+                        "feld": "taetigkeit",
+                        "in": [
+                          "SCHULE",
+                          "AUSBILDUNG",
+                          "STUDIUM",
+                          "FREIWILLIGES_JAHR"
+                        ]
+                      }
+                    ]
+                  },
+                  "unterfelder": [
+                    {
+                      "name": "art",
+                      "label": "Art des Dienstes",
+                      "typ": "auswahl",
+                      "pflicht": true,
+                      "optionen": [
+                        {
+                          "wert": "WEHRDIENST",
+                          "text": "Wehrdienst"
+                        },
+                        {
+                          "wert": "FREIWILLIGENDIENST",
+                          "text": "Bundesfreiwilligendienst / anerkannter Freiwilligendienst"
+                        },
+                        {
+                          "wert": "ENTWICKLUNGSDIENST",
+                          "text": "Entwicklungsdienst"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "von",
+                      "label": "Von",
+                      "typ": "datum",
+                      "pflicht": true,
+                      "nichtZukunft": true
+                    },
+                    {
+                      "name": "bis",
+                      "label": "Bis",
+                      "typ": "datum",
+                      "pflicht": true,
+                      "nichtZukunft": true
+                    }
+                  ]
+                },
+                {
+                  "name": "behinderung",
+                  "label": "Die Person hat eine Behinderung",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "in": [
+                      "KIND",
+                      "STIEFKIND",
+                      "ENKELKIND",
+                      "PFLEGEKIND",
+                      "ADOPTIONSPFLEGE"
+                    ]
+                  }
+                },
+                {
+                  "name": "behinderungSeit",
+                  "label": "Behinderung besteht seit",
+                  "typ": "datum",
+                  "pflicht": true,
+                  "nichtZukunft": true,
+                  "sichtbarWenn": {
+                    "feld": "behinderung",
+                    "gleich": true
+                  }
+                },
+                {
+                  "name": "behinderungFeststellung",
+                  "label": "Wie wurde die Behinderung festgestellt?",
+                  "typ": "auswahl",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "SCHWERBEHINDERTENAUSWEIS",
+                      "text": "Schwerbehindertenausweis"
+                    },
+                    {
+                      "wert": "BESCHEID",
+                      "text": "Bescheid des Versorgungsamts"
+                    },
+                    {
+                      "wert": "GUTACHTEN",
+                      "text": "Ärztliches Gutachten"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "feld": "behinderung",
+                    "gleich": true
+                  }
+                },
+                {
+                  "name": "selbstUnterhalt",
+                  "label": "Kann sich die Person mit eigenen Mitteln selbst unterhalten?",
+                  "typ": "radio",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "NEIN",
+                      "text": "Nein"
+                    },
+                    {
+                      "wert": "JA",
+                      "text": "Ja"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "feld": "behinderung",
+                    "gleich": true
+                  }
+                },
+                {
+                  "name": "vorversicherung",
+                  "label": "Wie ist bzw. war die Person bisher versichert?",
+                  "typ": "radio",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "GESETZLICH",
+                      "text": "Selbst gesetzlich versichert"
+                    },
+                    {
+                      "wert": "PRIVAT",
+                      "text": "Privat versichert"
+                    },
+                    {
+                      "wert": "FAMILIENVERSICHERT",
+                      "text": "Familienversichert bei einer anderen Krankenkasse"
+                    },
+                    {
+                      "wert": "KEINE",
+                      "text": "Nicht versichert / Neugeborenes"
+                    }
+                  ]
+                },
+                {
+                  "name": "vorversicherungKasse",
+                  "label": "Bisherige Krankenkasse",
+                  "typ": "auswahl",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "AOK Baden-Württemberg",
+                      "text": "AOK Baden-Württemberg"
+                    },
+                    {
+                      "wert": "AOK Bayern",
+                      "text": "AOK Bayern"
+                    },
+                    {
+                      "wert": "AOK Bremen/Bremerhaven",
+                      "text": "AOK Bremen/Bremerhaven"
+                    },
+                    {
+                      "wert": "AOK Hessen",
+                      "text": "AOK Hessen"
+                    },
+                    {
+                      "wert": "AOK Niedersachsen",
+                      "text": "AOK Niedersachsen"
+                    },
+                    {
+                      "wert": "AOK Nordost",
+                      "text": "AOK Nordost"
+                    },
+                    {
+                      "wert": "AOK NordWest",
+                      "text": "AOK NordWest"
+                    },
+                    {
+                      "wert": "AOK PLUS",
+                      "text": "AOK PLUS"
+                    },
+                    {
+                      "wert": "AOK Rheinland/Hamburg",
+                      "text": "AOK Rheinland/Hamburg"
+                    },
+                    {
+                      "wert": "AOK Rheinland-Pfalz/Saarland",
+                      "text": "AOK Rheinland-Pfalz/Saarland"
+                    },
+                    {
+                      "wert": "AOK Sachsen-Anhalt",
+                      "text": "AOK Sachsen-Anhalt"
+                    },
+                    {
+                      "wert": "Audi BKK",
+                      "text": "Audi BKK"
+                    },
+                    {
+                      "wert": "BARMER",
+                      "text": "BARMER"
+                    },
+                    {
+                      "wert": "BIG direkt gesund",
+                      "text": "BIG direkt gesund"
+                    },
+                    {
+                      "wert": "BKK firmus",
+                      "text": "BKK firmus"
+                    },
+                    {
+                      "wert": "BKK Mobil Oil",
+                      "text": "BKK Mobil Oil"
+                    },
+                    {
+                      "wert": "DAK-Gesundheit",
+                      "text": "DAK-Gesundheit"
+                    },
+                    {
+                      "wert": "Handelskrankenkasse (hkk)",
+                      "text": "Handelskrankenkasse (hkk)"
+                    },
+                    {
+                      "wert": "HEK – Hanseatische Krankenkasse",
+                      "text": "HEK – Hanseatische Krankenkasse"
+                    },
+                    {
+                      "wert": "IKK classic",
+                      "text": "IKK classic"
+                    },
+                    {
+                      "wert": "IKK gesund plus",
+                      "text": "IKK gesund plus"
+                    },
+                    {
+                      "wert": "IKK – Die Innovationskasse",
+                      "text": "IKK – Die Innovationskasse"
+                    },
+                    {
+                      "wert": "IKK Südwest",
+                      "text": "IKK Südwest"
+                    },
+                    {
+                      "wert": "KKH Kaufmännische Krankenkasse",
+                      "text": "KKH Kaufmännische Krankenkasse"
+                    },
+                    {
+                      "wert": "KNAPPSCHAFT",
+                      "text": "KNAPPSCHAFT"
+                    },
+                    {
+                      "wert": "mhplus Krankenkasse",
+                      "text": "mhplus Krankenkasse"
+                    },
+                    {
+                      "wert": "Mobil Krankenkasse",
+                      "text": "Mobil Krankenkasse"
+                    },
+                    {
+                      "wert": "pronova BKK",
+                      "text": "pronova BKK"
+                    },
+                    {
+                      "wert": "SBK Siemens-Betriebskrankenkasse",
+                      "text": "SBK Siemens-Betriebskrankenkasse"
+                    },
+                    {
+                      "wert": "SVLFG Landwirtschaftliche Krankenkasse",
+                      "text": "SVLFG Landwirtschaftliche Krankenkasse"
+                    },
+                    {
+                      "wert": "Techniker Krankenkasse",
+                      "text": "Techniker Krankenkasse"
+                    },
+                    {
+                      "wert": "VIACTIV Krankenkasse",
+                      "text": "VIACTIV Krankenkasse"
+                    },
+                    {
+                      "wert": "andere Betriebskrankenkasse (BKK)",
+                      "text": "andere Betriebskrankenkasse (BKK)"
+                    },
+                    {
+                      "wert": "andere gesetzliche Krankenkasse",
+                      "text": "andere gesetzliche Krankenkasse"
+                    },
+                    {
+                      "wert": "private Krankenversicherung",
+                      "text": "private Krankenversicherung"
+                    },
+                    {
+                      "wert": "Krankenversicherung im Ausland",
+                      "text": "Krankenversicherung im Ausland"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "feld": "vorversicherung",
+                    "in": [
+                      "GESETZLICH",
+                      "FAMILIENVERSICHERT"
+                    ]
+                  }
+                },
+                {
+                  "name": "vorversicherungEnde",
+                  "label": "Die bisherige Versicherung endet bzw. endete am",
+                  "typ": "datum",
+                  "pflicht": true,
+                  "sichtbarWenn": {
+                    "feld": "vorversicherung",
+                    "in": [
+                      "GESETZLICH",
+                      "PRIVAT",
+                      "FAMILIENVERSICHERT"
+                    ]
+                  },
+                  "hilfe": "Die Familienversicherung schließt nahtlos am Folgetag an."
+                },
+                {
+                  "name": "versicherungsfreiOderBefreit",
+                  "label": "Die Person ist versicherungsfrei (z. B. Beamtin/Beamter) oder von der Versicherungspflicht befreit",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "eine": [
+                      {
+                        "feld": "beziehung",
+                        "in": [
+                          "EHEPARTNER",
+                          "LEBENSPARTNER"
+                        ]
+                      },
+                      {
+                        "feld": "_alter",
+                        "mindestens": 16
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "mutterschutzOderElternzeit",
+                  "label": "Die Person ist derzeit in Mutterschutz oder Elternzeit",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "in": [
+                      "EHEPARTNER",
+                      "LEBENSPARTNER"
+                    ]
+                  }
+                },
+                {
+                  "name": "selbststaendig",
+                  "label": "Die Person ist selbstständig tätig",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "eine": [
+                      {
+                        "feld": "beziehung",
+                        "in": [
+                          "EHEPARTNER",
+                          "LEBENSPARTNER"
+                        ]
+                      },
+                      {
+                        "feld": "_alter",
+                        "mindestens": 15
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "wochenstunden",
+                  "label": "Wochenstunden der Selbstständigkeit",
+                  "typ": "zahl",
+                  "pflicht": true,
+                  "min": 0,
+                  "max": 80,
+                  "sichtbarWenn": {
+                    "feld": "selbststaendig",
+                    "gleich": true
+                  }
+                },
+                {
+                  "name": "beschaeftigte",
+                  "label": "Anzahl mehr als geringfügig beschäftigter Arbeitskräfte",
+                  "typ": "zahl",
+                  "pflicht": true,
+                  "min": 0,
+                  "max": 500,
+                  "sichtbarWenn": {
+                    "feld": "selbststaendig",
+                    "gleich": true
+                  }
+                },
+                {
+                  "name": "einkommen",
+                  "label": "Regelmäßiges Einkommen (Beträge in Euro, leer lassen, wenn nicht vorhanden)",
+                  "typ": "gruppe",
+                  "sichtbarWenn": {
+                    "eine": [
+                      {
+                        "feld": "beziehung",
+                        "in": [
+                          "EHEPARTNER",
+                          "LEBENSPARTNER"
+                        ]
+                      },
+                      {
+                        "feld": "_alter",
+                        "mindestens": 13
+                      }
+                    ]
+                  },
+                  "hilfe": "Maßgeblich ist das regelmäßige Gesamteinkommen im Sinne des Einkommensteuerrechts.",
+                  "unterfelder": [
+                    {
+                      "name": "arbeitsentgelt",
+                      "label": "Arbeitsentgelt je Monat (ohne Minijob)",
+                      "typ": "betrag",
+                      "pflicht": false,
+                      "min": 0,
+                      "max": 100000
+                    },
+                    {
+                      "name": "einmalzahlungenJahr",
+                      "label": "Erwartete Einmalzahlungen im Jahr (z. B. Weihnachtsgeld)",
+                      "typ": "betrag",
+                      "pflicht": false,
+                      "min": 0,
+                      "max": 100000
+                    },
+                    {
+                      "name": "minijob",
+                      "label": "Minijob je Monat",
+                      "typ": "betrag",
+                      "pflicht": false,
+                      "min": 0,
+                      "max": 100000
+                    },
+                    {
+                      "name": "gewinnJahr",
+                      "label": "Gewinn aus Selbstständigkeit im Jahr",
+                      "typ": "betrag",
+                      "pflicht": false,
+                      "min": 0,
+                      "max": 100000,
+                      "sichtbarWenn": {
+                        "feld": "selbststaendig",
+                        "gleich": true
+                      }
+                    },
+                    {
+                      "name": "vermietungJahr",
+                      "label": "Einkünfte aus Vermietung im Jahr",
+                      "typ": "betrag",
+                      "pflicht": false,
+                      "min": 0,
+                      "max": 100000
+                    },
+                    {
+                      "name": "kapitalertraegeJahr",
+                      "label": "Kapitalerträge im Jahr",
+                      "typ": "betrag",
+                      "pflicht": false,
+                      "min": 0,
+                      "max": 100000
+                    },
+                    {
+                      "name": "rente",
+                      "label": "Rente je Monat (Zahlbetrag)",
+                      "typ": "betrag",
+                      "pflicht": false,
+                      "min": 0,
+                      "max": 100000
+                    },
+                    {
+                      "name": "abfindung",
+                      "label": "Abfindung (einmalig)",
+                      "typ": "betrag",
+                      "pflicht": false,
+                      "min": 0,
+                      "max": 100000
+                    },
+                    {
+                      "name": "abfindungLetztesEntgelt",
+                      "label": "Letztes monatliches Arbeitsentgelt",
+                      "typ": "betrag",
+                      "pflicht": true,
+                      "min": 0.01,
+                      "max": 100000,
+                      "sichtbarWenn": {
+                        "feld": "einkommen.abfindung",
+                        "groesser": 0
+                      }
+                    },
+                    {
+                      "name": "abfindungBeschaeftigungsende",
+                      "label": "Ende der Beschäftigung",
+                      "typ": "datum",
+                      "pflicht": true,
+                      "sichtbarWenn": {
+                        "feld": "einkommen.abfindung",
+                        "groesser": 0
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "einkommenSumme",
+                  "label": "Regelmäßiges Gesamteinkommen je Monat (ohne Abfindung)",
+                  "typ": "anzeige",
+                  "quelle": "_einkommen",
+                  "format": "betrag",
+                  "sichtbarWenn": {
+                    "eine": [
+                      {
+                        "feld": "beziehung",
+                        "in": [
+                          "EHEPARTNER",
+                          "LEBENSPARTNER"
+                        ]
+                      },
+                      {
+                        "feld": "_alter",
+                        "mindestens": 13
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "einkommenGrenze",
+                  "label": "Grenze im Jahr des Beginns",
+                  "typ": "anzeige",
+                  "quelle": "_grenze",
+                  "format": "betrag",
+                  "hilfe": "Bei einem Minijob gilt für das gesamte Einkommen die Minijob-Grenze.",
+                  "sichtbarWenn": {
+                    "eine": [
+                      {
+                        "feld": "beziehung",
+                        "in": [
+                          "EHEPARTNER",
+                          "LEBENSPARTNER"
+                        ]
+                      },
+                      {
+                        "feld": "_alter",
+                        "mindestens": 13
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "andererElternteil",
+                  "label": "Anderer Elternteil des Kindes",
+                  "typ": "gruppe",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "in": [
+                      "KIND",
+                      "STIEFKIND",
+                      "ADOPTIONSPFLEGE"
+                    ]
+                  },
+                  "unterfelder": [
+                    {
+                      "name": "verheiratetMitMitglied",
+                      "label": "Ich bin mit dem anderen Elternteil verheiratet bzw. verpartnert",
+                      "typ": "checkbox"
+                    },
+                    {
+                      "name": "versicherung",
+                      "label": "Wie ist der andere Elternteil versichert?",
+                      "typ": "radio",
+                      "pflicht": true,
+                      "optionen": [
+                        {
+                          "wert": "GESETZLICH",
+                          "text": "Gesetzlich (Mitglied einer Krankenkasse)"
+                        },
+                        {
+                          "wert": "PRIVAT",
+                          "text": "Privat"
+                        },
+                        {
+                          "wert": "KEINE",
+                          "text": "Nicht versichert / unbekannt"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "kasse",
+                      "label": "Krankenkasse des anderen Elternteils",
+                      "typ": "auswahl",
+                      "pflicht": true,
+                      "optionen": [
+                        {
+                          "wert": "AOK Baden-Württemberg",
+                          "text": "AOK Baden-Württemberg"
+                        },
+                        {
+                          "wert": "AOK Bayern",
+                          "text": "AOK Bayern"
+                        },
+                        {
+                          "wert": "AOK Bremen/Bremerhaven",
+                          "text": "AOK Bremen/Bremerhaven"
+                        },
+                        {
+                          "wert": "AOK Hessen",
+                          "text": "AOK Hessen"
+                        },
+                        {
+                          "wert": "AOK Niedersachsen",
+                          "text": "AOK Niedersachsen"
+                        },
+                        {
+                          "wert": "AOK Nordost",
+                          "text": "AOK Nordost"
+                        },
+                        {
+                          "wert": "AOK NordWest",
+                          "text": "AOK NordWest"
+                        },
+                        {
+                          "wert": "AOK PLUS",
+                          "text": "AOK PLUS"
+                        },
+                        {
+                          "wert": "AOK Rheinland/Hamburg",
+                          "text": "AOK Rheinland/Hamburg"
+                        },
+                        {
+                          "wert": "AOK Rheinland-Pfalz/Saarland",
+                          "text": "AOK Rheinland-Pfalz/Saarland"
+                        },
+                        {
+                          "wert": "AOK Sachsen-Anhalt",
+                          "text": "AOK Sachsen-Anhalt"
+                        },
+                        {
+                          "wert": "Audi BKK",
+                          "text": "Audi BKK"
+                        },
+                        {
+                          "wert": "BARMER",
+                          "text": "BARMER"
+                        },
+                        {
+                          "wert": "BIG direkt gesund",
+                          "text": "BIG direkt gesund"
+                        },
+                        {
+                          "wert": "BKK firmus",
+                          "text": "BKK firmus"
+                        },
+                        {
+                          "wert": "BKK Mobil Oil",
+                          "text": "BKK Mobil Oil"
+                        },
+                        {
+                          "wert": "DAK-Gesundheit",
+                          "text": "DAK-Gesundheit"
+                        },
+                        {
+                          "wert": "Handelskrankenkasse (hkk)",
+                          "text": "Handelskrankenkasse (hkk)"
+                        },
+                        {
+                          "wert": "HEK – Hanseatische Krankenkasse",
+                          "text": "HEK – Hanseatische Krankenkasse"
+                        },
+                        {
+                          "wert": "IKK classic",
+                          "text": "IKK classic"
+                        },
+                        {
+                          "wert": "IKK gesund plus",
+                          "text": "IKK gesund plus"
+                        },
+                        {
+                          "wert": "IKK – Die Innovationskasse",
+                          "text": "IKK – Die Innovationskasse"
+                        },
+                        {
+                          "wert": "IKK Südwest",
+                          "text": "IKK Südwest"
+                        },
+                        {
+                          "wert": "KKH Kaufmännische Krankenkasse",
+                          "text": "KKH Kaufmännische Krankenkasse"
+                        },
+                        {
+                          "wert": "KNAPPSCHAFT",
+                          "text": "KNAPPSCHAFT"
+                        },
+                        {
+                          "wert": "mhplus Krankenkasse",
+                          "text": "mhplus Krankenkasse"
+                        },
+                        {
+                          "wert": "Mobil Krankenkasse",
+                          "text": "Mobil Krankenkasse"
+                        },
+                        {
+                          "wert": "pronova BKK",
+                          "text": "pronova BKK"
+                        },
+                        {
+                          "wert": "SBK Siemens-Betriebskrankenkasse",
+                          "text": "SBK Siemens-Betriebskrankenkasse"
+                        },
+                        {
+                          "wert": "SVLFG Landwirtschaftliche Krankenkasse",
+                          "text": "SVLFG Landwirtschaftliche Krankenkasse"
+                        },
+                        {
+                          "wert": "Techniker Krankenkasse",
+                          "text": "Techniker Krankenkasse"
+                        },
+                        {
+                          "wert": "VIACTIV Krankenkasse",
+                          "text": "VIACTIV Krankenkasse"
+                        },
+                        {
+                          "wert": "andere Betriebskrankenkasse (BKK)",
+                          "text": "andere Betriebskrankenkasse (BKK)"
+                        },
+                        {
+                          "wert": "andere gesetzliche Krankenkasse",
+                          "text": "andere gesetzliche Krankenkasse"
+                        },
+                        {
+                          "wert": "private Krankenversicherung",
+                          "text": "private Krankenversicherung"
+                        },
+                        {
+                          "wert": "Krankenversicherung im Ausland",
+                          "text": "Krankenversicherung im Ausland"
+                        }
+                      ],
+                      "sichtbarWenn": {
+                        "feld": "andererElternteil.versicherung",
+                        "gleich": "GESETZLICH"
+                      }
+                    },
+                    {
+                      "name": "wahl",
+                      "label": "Über wen soll das Kind familienversichert sein?",
+                      "typ": "radio",
+                      "pflicht": true,
+                      "optionen": [
+                        {
+                          "wert": "MITGLIED",
+                          "text": "Über mich bei der VitaPlus"
+                        },
+                        {
+                          "wert": "ANDERER",
+                          "text": "Über den anderen Elternteil"
+                        }
+                      ],
+                      "sichtbarWenn": {
+                        "feld": "andererElternteil.versicherung",
+                        "gleich": "GESETZLICH"
+                      }
+                    },
+                    {
+                      "name": "einkommenMonat",
+                      "label": "Regelmäßiges monatliches Gesamteinkommen des anderen Elternteils",
+                      "typ": "betrag",
+                      "pflicht": true,
+                      "min": 0,
+                      "max": 100000,
+                      "sichtbarWenn": {
+                        "alle": [
+                          {
+                            "feld": "andererElternteil.verheiratetMitMitglied",
+                            "gleich": true
+                          },
+                          {
+                            "feld": "andererElternteil.versicherung",
+                            "in": [
+                              "PRIVAT",
+                              "KEINE"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": "Nachweise",
+          "beschreibung": "Bitte laden Sie nur die Nachweise hoch, die nach Ihren Angaben nötig sind.",
+          "felder": [
+            {
+              "name": "nachweisGeburt",
+              "label": "Geburtsurkunde(n) der Kinder",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nGeburt",
+                "groesser": 0
+              }
+            },
+            {
+              "name": "nachweisHeirat",
+              "label": "Heiratsurkunde",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nHeirat",
+                "groesser": 0
+              }
+            },
+            {
+              "name": "nachweisPartnerschaft",
+              "label": "Lebenspartnerschaftsurkunde",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nPartnerschaft",
+                "groesser": 0
+              }
+            },
+            {
+              "name": "nachweisSchule",
+              "label": "Schul-, Ausbildungs- oder Studienbescheinigung",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nSchule",
+                "groesser": 0
+              }
+            },
+            {
+              "name": "nachweisDienst",
+              "label": "Dienstzeitbescheinigung",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nDienst",
+                "groesser": 0
+              }
+            },
+            {
+              "name": "nachweisBehinderung",
+              "label": "Nachweis der Behinderung",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nBehinderung",
+                "groesser": 0
+              }
+            },
+            {
+              "name": "nachweisEinkommen",
+              "label": "Einkommensnachweis",
+              "typ": "datei",
+              "pflicht": false,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nEinkommen",
+                "groesser": 0
+              },
+              "hilfe": "Sie können ihn auch später nachreichen."
+            },
+            {
+              "name": "nachweisVorversicherung",
+              "label": "Nachweis über das Ende der bisherigen Versicherung",
+              "typ": "datei",
+              "pflicht": false,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nVorversicherung",
+                "groesser": 0
+              },
+              "hilfe": "Zum Beispiel die Kündigungsbestätigung. Sie können ihn auch später nachreichen."
+            },
+            {
+              "name": "nachweisMelde",
+              "label": "Meldebescheinigung (Haushaltsaufnahme)",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nMelde",
+                "groesser": 0
+              }
+            },
+            {
+              "name": "nachweisPflege",
+              "label": "Nachweis des Pflege- bzw. Adoptionspflegeverhältnisses",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 5,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_nPflege",
+                "groesser": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "GEBURT",
       "titel": "Geburt melden und Kind anmelden",
       "kurz": "Geburt",
