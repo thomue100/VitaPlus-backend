@@ -17,6 +17,9 @@ import org.springframework.stereotype.Service;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
+import de.vitaplus.familie.Familienangaben;
+import de.vitaplus.familie.Familienkontext;
+import de.vitaplus.familie.Familienregeln;
 import de.vitaplus.familie.Grenzwerte;
 import de.vitaplus.formulare.Formularkatalog;
 import de.vitaplus.formulare.Formularpruefung;
@@ -71,9 +74,12 @@ public class AntragService {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final Familienkontext familienkontext;
 
     public AntragService(Formularkatalog katalog, VorgangRepository repo, Vorgaenge vorgaenge, FamilieRepository familie, BenutzerRepository benutzer,
-                         Bestaende bestaende, Postfach postfach, Protokoll protokoll, Versand versand, JdbcClient jdbc, JsonMapper json, Zeit zeit) {
+                         Bestaende bestaende, Postfach postfach, Protokoll protokoll, Versand versand, JdbcClient jdbc, JsonMapper json, Zeit zeit,
+                         Familienkontext familienkontext) {
+        this.familienkontext = familienkontext;
         this.katalog = katalog;
         this.repo = repo;
         this.vorgaenge = vorgaenge;
@@ -238,7 +244,8 @@ public class AntragService {
         }
         ObjectNode mitDateien = rohDaten.deepCopy();
         mitDateien.set("anhaenge", anhaenge);
-        List<FeldFehler> feldFehler = Formularpruefung.pruefeFormular(def, mitDateien, null, zeit.heute());
+        JsonNode formularKontext = familienkontext.formular(b);
+        List<FeldFehler> feldFehler = Formularpruefung.pruefeFormular(def, mitDateien, null, zeit.heute(), formularKontext);
         if (!feldFehler.isEmpty()) throw new ApiFehler(400, feldFehler.getFirst().meldung(), feldFehler.getFirst().feld(), "VALIDIERUNG", feldFehler);
         if (def.hasNonNull("einwilligung") && !JsWerte.wahr(rohDaten.path("einwilligung"))) {
             throw new ApiFehler(400, "Bitte bestätigen Sie die Erklärung.", "einwilligung");
@@ -247,7 +254,7 @@ public class AntragService {
         ArrayNode geprueft = vorgaenge.anhaengePruefen(anhaenge, false, dateiFeld != null && dateiFeld.has("maxDateien") ? dateiFeld.path("maxDateien").asInt() : 5);
         anhaenge.removeAll();
         anhaenge.addAll(geprueft);
-        Kontext k = new Kontext(b, Formularpruefung.bereinige(def, rohDaten, objekt()), def, familie.aktive(b.id), trocken);
+        Kontext k = new Kontext(b, Formularpruefung.bereinige(def, rohDaten, objekt(), zeit.heute(), formularKontext), def, familie.aktive(b.id), trocken);
         referenzenPruefen(k);
         if (ANTRAG_TYPEN.contains(code)) return antragValidieren(k, code);
 
@@ -668,12 +675,14 @@ public class AntragService {
                         && JsWerte.gleich(f.path("geburtsdatum"), k.w("geburtsdatum")))) {
                     throw fehler("Dieses Kind ist bereits angemeldet.", "vorname", 409);
                 }
-                if (k.ist("anderesElternteilVersicherung", "PKV") && k.wahr("verheiratet")) {
-                    double ek = k.n("einkommenAnderesElternteil");
-                    if (ek * 12 > Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze() && ek > bruttoMonat(k)) {
-                        throw fehler("Ihr Kind kann nicht familienversichert werden, weil der privat versicherte Elternteil mehr verdient und über der Versicherungspflichtgrenze liegt. Bitte versichern Sie Ihr Kind privat.");
-                    }
-                }
+                // Dieselben Regeln wie bei der Anmeldung zur Familienversicherung (Einkommen des anderen Elternteils, Wahlrecht)
+                Familienregeln.Kontext rk = familienkontext.regeln(k.b, null);
+                double eigenes = bruttoMonat(k) > 0 ? bruttoMonat(k) : k.n("eigenesEinkommen");
+                Familienregeln.Ergebnis e = Familienregeln.pruefen(Familienangaben.ausGeburt(k.d),
+                        new Familienregeln.Kontext(rk.heute(), Double.isNaN(eigenes) ? 0 : eigenes, rk.mitgliedFamilienversichert(), rk.partnerVorhanden()));
+                Optional<Familienregeln.Grund> nicht = e.gruende().stream().filter(g -> g.art() == Familienregeln.Einstufung.NICHT_MOEGLICH).findFirst();
+                if (nicht.isPresent()) throw fehler(nicht.get().text(), Familienangaben.geburtFeld(nicht.get()));
+                e.gruende().forEach(g -> r.hinweise.add(g.text()));
                 r.titel = "Geburt von " + k.s("vorname") + " " + k.s("nachname");
             }
             case "ELTERNZEIT" -> {
@@ -696,8 +705,9 @@ public class AntragService {
             }
             case "FAMILIE_FRAGEBOGEN" -> {
                 ObjectNode f = k.angehoeriger(k.s("angehoeriger")).orElseThrow(() -> fehler("Bitte wählen Sie eine familienversicherte Person.", "angehoeriger", 400));
-                double grenze = k.ist("status", "MINIJOB") ? Grenzwerte.fuer(zeit.heute()).minijob() : Grenzwerte.fuer(zeit.heute()).gesamteinkommen();
-                boolean ende = k.n("einkommen") > grenze || k.ist("status", "BESCHAEFTIGT") || k.ist("status", "SELBSTSTAENDIG") || k.wahr("anderweitigVersichert");
+                Familienregeln.Ergebnis pruefung = Familienregeln.pruefen(Familienangaben.ausFragebogen(f, k.d, k.heute),
+                        familienkontext.regeln(k.b, f.path("id").asString()));
+                boolean ende = pruefung.einstufung() == Familienregeln.Einstufung.NICHT_MOEGLICH;
                 if (!k.trocken) {
                     repo.vonBenutzerUndTyp(k.b.id, "FAMILIE_FRAGEBOGEN").stream().filter(v -> "RUECKFRAGE".equals(v.path("status").asString())).findFirst()
                             .ifPresent(offen -> {
@@ -707,7 +717,10 @@ public class AntragService {
                 }
                 r.titel = "Fragebogen Familienversicherung – " + f.path("vorname").asString() + " " + f.path("nachname").asString();
                 r.daten = objekt().put("familienmitgliedId", f.path("id").asString()).put("voraussetzungEntfallen", ende);
-                if (ende) r.hinweise.add("Nach Ihren Angaben sind die Voraussetzungen der Familienversicherung möglicherweise entfallen. Wir prüfen das und melden uns.");
+                if (ende) {
+                    r.hinweise.add("Nach Ihren Angaben sind die Voraussetzungen der Familienversicherung möglicherweise entfallen. Wir prüfen das und melden uns.");
+                    pruefung.gruende().stream().filter(g -> g.art() == Familienregeln.Einstufung.NICHT_MOEGLICH).forEach(g -> r.hinweise.add(g.text()));
+                }
             }
             case "TODESFALL" -> {
                 Optional<Benutzer> v = k.wahr("versichertennummer") ? benutzer.nachVersichertennummer(k.s("versichertennummer")) : Optional.empty();
@@ -1055,16 +1068,24 @@ public class AntragService {
             long partner = 0;
             for (JsonNode f : fam) if (List.of("EHEPARTNER", "LEBENSPARTNER").contains(f.path("beziehung").asString(""))) partner++;
             if (partner > 1) throw fehler("Es kann nur ein Ehe- oder Lebenspartner mitversichert werden.", "familie");
-            for (JsonNode f : fam) {
-                if (!JsWerte.wahr(f.path("geburtsdatum"))) continue;
-                int fa = Datum.alterAm(f.path("geburtsdatum").asString(), heute);
-                boolean kind = KIND_BEZIEHUNGEN.contains(f.path("beziehung").asString(""));
+            // Jede Person nach den Regeln der Familienversicherung, Alter zum Beginn der Mitgliedschaft
+            double brutto = k.n("brutto");
+            Familienregeln.Kontext rk = new Familienregeln.Kontext(heute, Double.isNaN(brutto) ? 0 : brutto, false, false);
+            List<FeldFehler> details = new ArrayList<>();
+            for (int i = 0; i < fam.size(); i++) {
+                JsonNode f = fam.get(i);
+                if (!JsWerte.wahr(f.path("geburtsdatum")) || !JsWerte.wahr(f.path("beziehung"))) continue;
                 String vorname = JsWerte.text(f.path("vorname"));
-                if (kind && fa >= 25) {
-                    throw fehler(vorname + " ist " + fa + " Jahre alt. Kinder ab 25 Jahren können nur bei einer Behinderung mitversichert werden – bitte sprechen Sie uns an.", "familie");
+                Familienregeln.Ergebnis e = Familienregeln.pruefen(Familienangaben.ausMitgliedsantrag(f, k.wahr("beginn") ? k.s("beginn") : null, heute), rk);
+                for (Familienregeln.Grund g : e.gruende()) {
+                    if (g.art() == Familienregeln.Einstufung.NICHT_MOEGLICH) details.add(new FeldFehler("familie[" + i + "]." + Familienangaben.mitgliedsantragFeld(g), vorname + ": " + g.text()));
+                    else hinweise.add(vorname + ": " + g.text());
                 }
-                if (kind && fa >= 18) hinweise.add("Für " + vorname + " benötigen wir eine Schul- oder Ausbildungsbescheinigung. Wir melden uns dazu.");
+                if (e.einstufung() != Familienregeln.Einstufung.NICHT_MOEGLICH && e.nachweise().contains("SCHULBESCHEINIGUNG")) {
+                    hinweise.add("Für " + vorname + " benötigen wir eine Schul- oder Ausbildungsbescheinigung. Wir melden uns dazu.");
+                }
             }
+            if (!details.isEmpty()) throw new ApiFehler(422, details.getFirst().meldung(), details.getFirst().feld(), "FAMILIENVERSICHERUNG", details);
         }
         if (k.wahr("iban") && !k.wahr("kontoinhaber")) throw fehler("Bitte geben Sie den Kontoinhaber an.", "kontoinhaber");
         return hinweise;
@@ -1103,7 +1124,7 @@ public class AntragService {
         if (def.hasNonNull("einwilligung") && !JsWerte.wahr(d.path("einwilligung"))) throw new ApiFehler(400, "Bitte bestätigen Sie die Erklärung.", "einwilligung");
         ArrayNode geprueft = vorgaenge.anhaengePruefen(anhaenge, false, 5);
         List<String> hinweise = new ArrayList<>();
-        ObjectNode daten = Formularpruefung.bereinige(def, d, objekt());
+        ObjectNode daten = Formularpruefung.bereinige(def, d, objekt(), zeit.heute(), null);
         Kontextlos k = new Kontextlos(d);
         String titel = def.path("kurz").asString();
         if ("MITGLIEDSANTRAG".equals(code)) {

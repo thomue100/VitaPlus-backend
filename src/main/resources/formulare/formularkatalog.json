@@ -2319,6 +2319,20 @@
       "kategorie": "MITGLIEDSCHAFT",
       "zustaendig": "Mitgliedschaft & Beiträge",
       "bearbeitungTage": 3,
+      "berechnet": [
+        {
+          "name": "_partnerAnzahl",
+          "art": "anzahl",
+          "liste": "familie",
+          "bedingung": {
+            "feld": "beziehung",
+            "in": [
+              "EHEPARTNER",
+              "LEBENSPARTNER"
+            ]
+          }
+        }
+      ],
       "entwurfErlaubt": false,
       "oeffentlich": true,
       "suchbegriffe": [
@@ -3199,6 +3213,14 @@
                 "feld": "familieMitversichern",
                 "gleich": true
               },
+              "berechnet": [
+                {
+                  "name": "_alter",
+                  "art": "alter",
+                  "geburtsdatum": "geburtsdatum",
+                  "stichtag": "/beginn"
+                }
+              ],
               "unterfelder": [
                 {
                   "name": "vorname",
@@ -3246,10 +3268,132 @@
                     {
                       "wert": "ENKELKIND",
                       "text": "Enkelkind"
+                    },
+                    {
+                      "wert": "PFLEGEKIND",
+                      "text": "Pflegekind"
                     }
                   ]
+                },
+                {
+                  "name": "imHaushalt",
+                  "label": "Lebt in meinem Haushalt",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "in": [
+                      "STIEFKIND",
+                      "ENKELKIND"
+                    ]
+                  }
+                },
+                {
+                  "name": "taetigkeit",
+                  "label": "Was macht die Person derzeit?",
+                  "typ": "radio",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "SCHULE",
+                      "text": "Schule"
+                    },
+                    {
+                      "wert": "AUSBILDUNG",
+                      "text": "Berufsausbildung"
+                    },
+                    {
+                      "wert": "STUDIUM",
+                      "text": "Studium"
+                    },
+                    {
+                      "wert": "FREIWILLIGES_JAHR",
+                      "text": "FSJ / FÖJ"
+                    },
+                    {
+                      "wert": "NICHT_ERWERBSTAETIG",
+                      "text": "Nicht erwerbstätig (auch mit Minijob)"
+                    },
+                    {
+                      "wert": "ERWERBSTAETIG",
+                      "text": "Erwerbstätig"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "alle": [
+                      {
+                        "nicht": {
+                          "feld": "beziehung",
+                          "in": [
+                            "EHEPARTNER",
+                            "LEBENSPARTNER"
+                          ]
+                        }
+                      },
+                      {
+                        "feld": "_alter",
+                        "mindestens": 18
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "ausbildungEnde",
+                  "label": "Voraussichtliches Ende",
+                  "typ": "datum",
+                  "pflicht": true,
+                  "nichtVergangenheit": true,
+                  "sichtbarWenn": {
+                    "alle": [
+                      {
+                        "feld": "_alter",
+                        "mindestens": 18
+                      },
+                      {
+                        "feld": "taetigkeit",
+                        "in": [
+                          "SCHULE",
+                          "AUSBILDUNG",
+                          "STUDIUM",
+                          "FREIWILLIGES_JAHR"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "name": "einkommenMonat",
+                  "label": "Regelmäßiges monatliches Gesamteinkommen",
+                  "typ": "betrag",
+                  "pflicht": false,
+                  "min": 0,
+                  "max": 100000,
+                  "pflichtWenn": {
+                    "eine": [
+                      {
+                        "feld": "beziehung",
+                        "in": [
+                          "EHEPARTNER",
+                          "LEBENSPARTNER"
+                        ]
+                      },
+                      {
+                        "feld": "_alter",
+                        "mindestens": 18
+                      }
+                    ]
+                  }
                 }
               ]
+            },
+            {
+              "name": "info_partner",
+              "label": "Mitversichert werden kann nur ein Ehe- oder Lebenspartner. Bitte prüfen Sie Ihre Angaben.",
+              "typ": "info",
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "_partnerAnzahl",
+                "groesser": 1
+              }
             }
           ]
         },
@@ -4179,6 +4323,14 @@
       "kategorie": "FAMILIE",
       "zustaendig": "Mitgliedschaft & Beiträge",
       "bearbeitungTage": 3,
+      "berechnet": [
+        {
+          "name": "_jaegMonat",
+          "art": "grenzwert",
+          "wert": "jahresarbeitsentgeltgrenzeMonat",
+          "stichtag": "geburtsdatum"
+        }
+      ],
       "entwurfErlaubt": false,
       "suchbegriffe": [
         "baby",
@@ -4269,24 +4421,100 @@
               ]
             },
             {
-              "name": "einkommenAnderesElternteil",
-              "label": "Monatliches Bruttoeinkommen des anderen Elternteils",
-              "typ": "betrag",
+              "name": "versicherungUeber",
+              "label": "Über wen soll Ihr Kind familienversichert sein?",
+              "typ": "radio",
               "pflicht": true,
-              "min": 0,
-              "max": 100000,
+              "optionen": [
+                {
+                  "wert": "MITGLIED",
+                  "text": "Über mich"
+                },
+                {
+                  "wert": "ANDERER",
+                  "text": "Über den anderen Elternteil"
+                }
+              ],
+              "sichtbarWenn": {
+                "feld": "anderesElternteilVersicherung",
+                "in": [
+                  "VITAPLUS",
+                  "GKV"
+                ]
+              },
+              "hilfe": "Sind beide Eltern gesetzlich versichert, entscheiden Sie, über wen Ihr Kind mitversichert ist."
+            },
+            {
+              "name": "verheiratet",
+              "label": "Wir sind verheiratet bzw. verpartnert",
+              "typ": "checkbox",
               "sichtbarWenn": {
                 "feld": "anderesElternteilVersicherung",
                 "gleich": "PKV"
               }
             },
             {
-              "name": "verheiratet",
-              "label": "Wir sind verheiratet",
-              "typ": "checkbox",
+              "name": "einkommenAnderesElternteil",
+              "label": "Regelmäßiges monatliches Gesamteinkommen des anderen Elternteils",
+              "typ": "betrag",
+              "pflicht": true,
+              "min": 0,
+              "max": 100000,
               "sichtbarWenn": {
-                "feld": "anderesElternteilVersicherung",
-                "gleich": "PKV"
+                "alle": [
+                  {
+                    "feld": "anderesElternteilVersicherung",
+                    "gleich": "PKV"
+                  },
+                  {
+                    "feld": "verheiratet",
+                    "gleich": true
+                  }
+                ]
+              }
+            },
+            {
+              "name": "grenzeAnzeige",
+              "label": "Maßgebliche Grenze im Geburtsjahr (ein Zwölftel der Jahresarbeitsentgeltgrenze)",
+              "typ": "anzeige",
+              "quelle": "_jaegMonat",
+              "format": "betrag",
+              "sichtbarWenn": {
+                "alle": [
+                  {
+                    "feld": "anderesElternteilVersicherung",
+                    "gleich": "PKV"
+                  },
+                  {
+                    "feld": "verheiratet",
+                    "gleich": true
+                  }
+                ]
+              },
+              "hilfe": "Verdient der privat versicherte Elternteil regelmäßig mehr und auch mehr als Sie, kann Ihr Kind nicht familienversichert werden."
+            },
+            {
+              "name": "eigenesEinkommen",
+              "label": "Ihr regelmäßiges monatliches Gesamteinkommen",
+              "typ": "betrag",
+              "pflicht": true,
+              "min": 0,
+              "max": 100000,
+              "sichtbarWenn": {
+                "alle": [
+                  {
+                    "feld": "anderesElternteilVersicherung",
+                    "gleich": "PKV"
+                  },
+                  {
+                    "feld": "verheiratet",
+                    "gleich": true
+                  },
+                  {
+                    "feld": "_kontext.mitgliedEinkommenMonat",
+                    "hoechstens": 0
+                  }
+                ]
               }
             },
             {
@@ -4487,14 +4715,6 @@
               "hilfe": "Füllen Sie den Fragebogen für jede Person einzeln aus."
             },
             {
-              "name": "einkommen",
-              "label": "Regelmäßiges monatliches Gesamteinkommen",
-              "typ": "betrag",
-              "pflicht": true,
-              "min": 0,
-              "max": 100000
-            },
-            {
               "name": "status",
               "label": "Aktueller Status",
               "typ": "radio",
@@ -4521,6 +4741,51 @@
                   "text": "Selbstständig"
                 }
               ]
+            },
+            {
+              "name": "ausbildungEnde",
+              "label": "Voraussichtliches Ende der Ausbildung bzw. des Studiums",
+              "typ": "datum",
+              "pflicht": true,
+              "sichtbarWenn": {
+                "feld": "status",
+                "gleich": "AUSBILDUNG"
+              },
+              "nichtVergangenheit": true
+            },
+            {
+              "name": "wochenstunden",
+              "label": "Wochenstunden der Selbstständigkeit",
+              "typ": "zahl",
+              "pflicht": true,
+              "min": 0,
+              "max": 80,
+              "sichtbarWenn": {
+                "feld": "status",
+                "gleich": "SELBSTSTAENDIG"
+              }
+            },
+            {
+              "name": "einkommen",
+              "label": "Regelmäßiges monatliches Gesamteinkommen",
+              "typ": "betrag",
+              "pflicht": true,
+              "min": 0,
+              "max": 100000,
+              "pflichtWenn": {
+                "feld": "status",
+                "in": [
+                  "MINIJOB",
+                  "BESCHAEFTIGT",
+                  "SELBSTSTAENDIG"
+                ]
+              },
+              "hilfe": "Bei Minijob, Beschäftigung oder Selbstständigkeit ist die Angabe Pflicht."
+            },
+            {
+              "name": "wohnsitzAusland",
+              "label": "Die Person ist ins Ausland gezogen",
+              "typ": "checkbox"
             },
             {
               "name": "anderweitigVersichert",

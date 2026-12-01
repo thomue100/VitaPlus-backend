@@ -1,6 +1,5 @@
 package de.vitaplus.familie;
 
-import java.util.List;
 import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,12 +23,12 @@ import tools.jackson.databind.node.ObjectNode;
 @RequestMapping("/api")
 public class FamilienversicherungController {
 
-    private final FamilieRepository familie;
+    private final Familienkontext familienkontext;
     private final JsonMapper json;
     private final Zeit zeit;
 
-    public FamilienversicherungController(FamilieRepository familie, JsonMapper json, Zeit zeit) {
-        this.familie = familie;
+    public FamilienversicherungController(Familienkontext familienkontext, JsonMapper json, Zeit zeit) {
+        this.familienkontext = familienkontext;
         this.json = json;
         this.zeit = zeit;
     }
@@ -49,21 +48,11 @@ public class FamilienversicherungController {
         return o;
     }
 
-    /** Rahmen der Prüfung aus Konto und gespeicherten Angehörigen. */
-    public Familienregeln.Kontext kontext(Benutzer b, String ohneId) {
-        List<ObjectNode> laufend = familie.alle(b.id).stream()
-                .filter(f -> !List.of("ABGELEHNT", "BEENDET").contains(f.path("status").asString()))
-                .filter(f -> ohneId == null || !ohneId.equals(f.path("id").asString())).toList();
-        boolean partner = laufend.stream().anyMatch(f -> Familienregeln.PARTNER.contains(f.path("beziehung").asString()));
-        return new Familienregeln.Kontext(zeit.heute(), b.profil.path("bruttoMonat").asDouble(0),
-                "FAMILIENVERSICHERT".equals(b.profilText("versicherungsart")), partner);
-    }
-
     @NurRolle("VERSICHERTER")
     @PostMapping("/familie/vorpruefung")
     public Map<String, Object> vorpruefung(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
         Benutzer b = k.angemeldet();
         JsonNode person = body == null ? json.createObjectNode() : body;
-        return Map.of("ergebnis", Familienregeln.pruefen(person, kontext(b, null)).alsJson(json));
+        return Map.of("ergebnis", Familienregeln.pruefen(person, familienkontext.regeln(b, null)).alsJson(json));
     }
 }

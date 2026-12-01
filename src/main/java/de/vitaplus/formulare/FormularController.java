@@ -50,9 +50,11 @@ public class FormularController {
     private final VorgangRepository vorgaenge;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final de.vitaplus.familie.Familienkontext familienkontext;
 
     public FormularController(Formularkatalog katalog, AntragService antraege, FamilieRepository familie, VorgangRepository vorgaenge, JsonMapper json,
-                              Zeit zeit) {
+                              Zeit zeit, de.vitaplus.familie.Familienkontext familienkontext) {
+        this.familienkontext = familienkontext;
         this.katalog = katalog;
         this.antraege = antraege;
         this.familie = familie;
@@ -158,7 +160,7 @@ public class FormularController {
                 .map(v -> new VorgangOption(v.path("id").asString(), v.path("vorgangsnummer").asString() + " – " + v.path("titel").asString(),
                         v.path("status").asString(), v.path("typ").asString(), Vorgaenge.widerspruchsfaehig(v)))
                 .toList();
-        return new Auswahlkontext(personen, angehoerige, eigene);
+        return new Auswahlkontext(personen, angehoerige, eigene, familienkontext.formular(b));
     }
 
     /** Angaben aus dem Versichertenkonto, mit denen Formulare vorbelegt bzw. Anträge gekennzeichnet werden. */
@@ -213,7 +215,8 @@ public class FormularController {
         double gewuenscht = s == null || s.isNull() ? letzter : JsWerte.zahl(s);
         int schritt = Double.isNaN(gewuenscht) ? letzter : (int) Math.min(gewuenscht, letzter);
         List<FeldFehler> fehler = new ArrayList<>();
-        for (int i = 0; i <= schritt; i++) fehler.addAll(Formularpruefung.pruefeFormular(def, daten, i, zeit.heute()));
+        JsonNode kontext = b == null ? null : familienkontext.formular(b);
+        for (int i = 0; i <= schritt; i++) fehler.addAll(Formularpruefung.pruefeFormular(def, daten, i, zeit.heute(), kontext));
         if (!fehler.isEmpty()) return antwort(false, fehler, List.of(), null);
         if (schritt < letzter) {
             // Fachliche Regeln, die sich nur auf bereits erfasste Angaben beziehen, schon jetzt melden
