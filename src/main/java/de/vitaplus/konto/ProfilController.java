@@ -17,6 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import de.vitaplus.anmeldung.Pruefregeln;
+import de.vitaplus.anmeldung.ZweiterFaktor;
+import de.vitaplus.kommunikation.Protokoll;
+import de.vitaplus.zugang.Zugang.Begrenzt;
+import de.vitaplus.zugang.Zugang.ZweiFaktorEinrichtung;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
@@ -61,10 +65,14 @@ public class ProfilController {
     private final VitaPlusEigenschaften eigenschaften;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final ZweiterFaktor zweiterFaktor;
+    private final Protokoll protokoll;
 
     public ProfilController(BenutzerRepository benutzer, SitzungRepository sitzungen, FamilieRepository familie, VorgangRepository vorgaengeRepo,
                             Vorgaenge vorgaenge, Postfach postfach, Versand versand, PasswordEncoder passwoerter, VitaPlusEigenschaften eigenschaften,
-                            JsonMapper json, Zeit zeit) {
+                            JsonMapper json, Zeit zeit, ZweiterFaktor zweiterFaktor, Protokoll protokoll) {
+        this.zweiterFaktor = zweiterFaktor;
+        this.protokoll = protokoll;
         this.benutzer = benutzer;
         this.sitzungen = sitzungen;
         this.familie = familie;
@@ -92,6 +100,7 @@ public class ProfilController {
     /** Eigene Stammdaten ohne Passwort und Sicherheitscodes; die IBAN zusätzlich maskiert. */
     static ObjectNode profil(Benutzer b) {
         ObjectNode o = b.alsAntwort();
+        if (b.zweiFaktorAktiv) o.put("wiederherstellungscodesUebrig", b.wiederherstellungscodes.size());
         if (o.path("bank").isObject()) ((ObjectNode) o.path("bank")).put("ibanMaskiert", maskiereIban(o.path("bank").path("iban").asString("")));
         return o;
     }
@@ -192,9 +201,6 @@ public class ProfilController {
         String telefon = d.s("telefon"), mobil = d.s("mobil");
         if (!telefonGueltig(telefon)) throw new ApiFehler(400, "Bitte prüfen Sie die Telefonnummer.", "telefon");
         if (!telefonGueltig(mobil)) throw new ApiFehler(400, "Bitte prüfen Sie die Mobilnummer.", "mobil");
-        if (b.zweiFaktorAktiv && mobil == null) {
-            throw new ApiFehler(409, "Die Mobilnummer wird für die Zwei-Faktor-Anmeldung benötigt und kann nicht entfernt werden.", "mobil");
-        }
         if (telefon != null) b.profil.put("telefon", telefon);
         else b.profil.remove("telefon");
         if (mobil != null) b.profil.put("mobil", mobil);
@@ -313,32 +319,66 @@ public class ProfilController {
         return Map.of("ok", true, "neuAnmelden", true);
     }
 
+    // ------------------------------------------------------------------ Anmeldung mit Authenticator-App
+
+    /** Einrichtung starten: neuer Schlüssel samt QR-Adresse; aktiv erst, wenn ein Code ihn bestätigt. */
+    @ZweiFaktorEinrichtung
+    @Begrenzt(anzahl = 10)
+    @PostMapping("/profil/zwei-faktor/einrichten")
+    @Transactional
+    public ZweiterFaktor.Einrichtung zweiFaktorEinrichten(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        Benutzer b = k.angemeldet();
+        passwortPruefen(b, e(body).w("passwort"), "passwort", "Das Passwort ist nicht korrekt.");
+        ZweiterFaktor.Einrichtung einrichtung = zweiterFaktor.beginnen(b);
+        benutzer.speichern(b);
+        return einrichtung;
+    }
+
+    /** Einrichtung mit dem ersten Code bestätigen; die Wiederherstellungscodes gibt es nur in dieser Antwort. */
+    @ZweiFaktorEinrichtung
+    @Begrenzt(anzahl = 10)
+    @PostMapping("/profil/zwei-faktor/bestaetigen")
+    @Transactional
+    public Map<String, Object> zweiFaktorBestaetigen(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        Benutzer b = k.angemeldet();
+        boolean neu = !ZweiterFaktor.aktiv(b);
+        List<String> codes = zweiterFaktor.bestaetigen(b, e(body).s("code"));
+        benutzer.speichern(b);
+        protokoll.eintragen(b.id, b.id, "ZWEI_FAKTOR_EINGERICHTET", neu ? "Anmeldung mit Authenticator-App eingerichtet" : "Authenticator-App neu eingerichtet",
+                k.geraet(), Protokoll.Stufe.WARNUNG);
+        postfach.nachricht(b, "Anmeldung mit Authenticator-App eingerichtet", NachrichtController.anrede(b)
+                        + ",\n\nab sofort geben Sie bei der Anmeldung zusätzlich den Code aus Ihrer Authenticator-App ein. Bewahren Sie Ihre "
+                        + "Wiederherstellungscodes sicher auf. Falls Sie das nicht waren, wenden Sie sich bitte umgehend an uns.\n\nIhre VitaPlus",
+                Postfach.Optionen.von("SYSTEM", "VitaPlus Sicherheit"));
+        return Map.of("benutzer", profil(b), "wiederherstellungscodes", codes);
+    }
+
+    /** Neue Wiederherstellungscodes (die alten werden ungültig). */
+    @ZweiFaktorEinrichtung
+    @PostMapping("/profil/zwei-faktor/wiederherstellungscodes")
+    @Transactional
+    public Map<String, Object> wiederherstellungscodes(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        Benutzer b = k.angemeldet();
+        passwortPruefen(b, e(body).w("passwort"), "passwort", "Das Passwort ist nicht korrekt.");
+        if (!ZweiterFaktor.aktiv(b)) throw new ApiFehler(409, "Bitte richten Sie zuerst die Authenticator-App ein.");
+        List<String> codes = zweiterFaktor.neueWiederherstellungscodes(b);
+        benutzer.speichern(b);
+        protokoll.eintragen(b.id, b.id, "WIEDERHERSTELLUNGSCODES_ERNEUERT", "Neue Wiederherstellungscodes erzeugt", k.geraet(), Protokoll.Stufe.INFO);
+        return Map.of("benutzer", profil(b), "wiederherstellungscodes", codes);
+    }
+
+    /** Ausschalten (nur Versicherte); eingerichtet wird über {@code /profil/zwei-faktor/einrichten}. */
     @PutMapping("/profil/zwei-faktor")
     @Transactional
-    public Object zweiFaktor(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+    public ObjectNode zweiFaktor(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
         Benutzer b = k.angemeldet();
         Eingaben d = e(body);
         passwortPruefen(b, d.w("passwort"), "passwort", "Das Passwort ist nicht korrekt.");
-        if (d.wahr("aktiv")) {
-            String mobil = b.profilText("mobil");
-            if (mobil == null || mobil.isEmpty()) throw new ApiFehler(409, "Bitte hinterlegen Sie zuerst eine Mobilnummer.");
-            if (!d.wahr("code")) {
-                b.zweiFaktorCode = String.valueOf(Ids.zahl(100000, 999999));
-                benutzer.speichern(b);
-                versand.versenden(Versand.Kanal.SMS, mobil, "VitaPlus Bestätigungscode",
-                        "Ihr Code zur Aktivierung der Zwei-Faktor-Anmeldung: " + b.zweiFaktorCode, null, b.id, false);
-                java.util.HashMap<String, Object> m = new java.util.LinkedHashMap<>();
-                m.put("codeGesendet", true);
-                if (eigenschaften.demo()) m.put("entwicklerCode", b.zweiFaktorCode);
-                return m;
-            }
-            if (!JsWerte.text(d.w("code")).strip().equals(b.zweiFaktorCode)) throw new ApiFehler(400, "Der Bestätigungscode ist nicht korrekt.", "code");
-            b.zweiFaktorAktiv = true;
-        } else {
-            if ("SACHBEARBEITER".equals(b.rolle)) throw new ApiFehler(403, "Für Mitarbeitende ist die Zwei-Faktor-Anmeldung verpflichtend.");
-            b.zweiFaktorAktiv = false;
-        }
+        if (d.wahr("aktiv")) throw new ApiFehler(400, "Bitte richten Sie die Authenticator-App über „Einrichten“ ein.", null, "EINRICHTEN");
+        if (!b.istVersicherter()) throw new ApiFehler(403, "Für Mitarbeitende ist die Zwei-Faktor-Anmeldung verpflichtend.");
+        zweiterFaktor.entfernen(b);
         benutzer.speichern(b);
+        protokoll.eintragen(b.id, b.id, "ZWEI_FAKTOR_ENTFERNT", "Anmeldung mit Authenticator-App ausgeschaltet", k.geraet(), Protokoll.Stufe.WARNUNG);
         return profil(b);
     }
 

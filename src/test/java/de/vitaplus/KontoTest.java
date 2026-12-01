@@ -43,15 +43,15 @@ class KontoTest extends TestBasis {
     }
 
     @Test
-    @DisplayName("Passwort ändern beendet alle Sitzungen; Zwei-Faktor einschalten mit SMS-Code")
+    @DisplayName("Passwort ändern beendet alle Sitzungen; Authenticator-App ein- und ausschalten")
     void sicherheit() throws Exception {
         String anna = anmelden(ANNA, ANNA_PW);
-        Antwort code = put("/api/profil/zwei-faktor", Map.of("aktiv", true, "passwort", ANNA_PW), anna);
-        assertThat(code.body().path("codeGesendet").asBoolean()).isTrue();
-        String c = code.text("entwicklerCode");
-        assertThat(put("/api/profil/zwei-faktor", Map.of("aktiv", true, "passwort", ANNA_PW, "code", "000000"), anna).text("feld")).isEqualTo("code");
-        assertThat(put("/api/profil/zwei-faktor", Map.of("aktiv", true, "passwort", ANNA_PW, "code", c), anna).body().path("zweiFaktorAktiv").asBoolean()).isTrue();
-        put("/api/profil/zwei-faktor", Map.of("aktiv", false, "passwort", ANNA_PW), anna);
+        String schluessel = post("/api/profil/zwei-faktor/einrichten", Map.of("passwort", ANNA_PW), anna).text("schluessel");
+        assertThat(post("/api/profil/zwei-faktor/bestaetigen", Map.of("code", "000000"), anna).text("feld")).isEqualTo("code");
+        Antwort aktiv = post("/api/profil/zwei-faktor/bestaetigen", Map.of("code", code("u1", ZweiFaktorTest.base32(schluessel))), anna);
+        assertThat(aktiv.body().path("benutzer").path("zweiFaktorAktiv").asBoolean()).isTrue();
+        assertThat(put("/api/profil/zwei-faktor", Map.of("aktiv", false, "passwort", "falsch"), anna).status()).isEqualTo(403);
+        assertThat(put("/api/profil/zwei-faktor", Map.of("aktiv", false, "passwort", ANNA_PW), anna).body().path("zweiFaktorAktiv").asBoolean()).isFalse();
 
         JsonNode sitzungen = get("/api/konto/sitzungen", anna).body();
         assertThat(sitzungen.get(0).path("aktuell").asBoolean()).isTrue();

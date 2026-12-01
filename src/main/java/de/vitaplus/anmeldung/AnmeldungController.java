@@ -16,6 +16,7 @@ import de.vitaplus.gemeinsam.Eingabe;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.Begrenzt;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
+import de.vitaplus.zugang.Zugang.ZweiFaktorEinrichtung;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
@@ -58,20 +59,13 @@ public class AnmeldungController {
     }
 
     @Oeffentlich
-    @Begrenzt(anzahl = 5)
-    @PostMapping("/auth/zwei-faktor/erneut")
-    public Map<String, Boolean> codeErneutSenden(@RequestBody(required = false) JsonNode body) {
-        anmeldung.codeErneutSenden(Eingabe.von(body));
-        return Map.of("gesendet", true);
-    }
-
-    @Oeffentlich
     @PostMapping("/auth/logout")
     public Map<String, Boolean> logout(Anfragekontext k) {
         anmeldung.logout(k);
         return OK;
     }
 
+    @ZweiFaktorEinrichtung
     @GetMapping("/auth/ich")
     public ObjectNode ich(Anfragekontext k) {
         return k.angemeldet().alsAntwort();

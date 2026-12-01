@@ -130,8 +130,6 @@ public class AdminController {
         b.vorname = JsWerte.text(d.path("vorname"));
         b.nachname = JsWerte.text(d.path("nachname"));
         b.geburtsdatum = LocalDate.of(1990, 1, 1);
-        b.zweiFaktorAktiv = true;
-        b.zweiFaktorCode = String.valueOf(Ids.zahl(100000, 999999));
         ObjectNode p = Profilvorgaben.standard(json);
         p.put("anrede", JsWerte.wahr(d.path("anrede")) ? JsWerte.text(d.path("anrede")) : "DIVERS");
         p.putObject("adresse").put("strasse", "Hauptverwaltung").put("hausnummer", "1").put("plz", "10117").put("ort", "Berlin").put("land", "Deutschland");
@@ -148,7 +146,6 @@ public class AdminController {
                 k.geraet(), Protokoll.Stufe.WARNUNG);
         ObjectNode o = b.alsAntwort();
         o.put("startpasswort", start);
-        o.put("zweiFaktorCode", b.zweiFaktorCode);
         return o;
     }
 

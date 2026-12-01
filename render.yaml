@@ -22,6 +22,9 @@ services:
         sync: false
       - key: VITAPLUS_DEMO
         value: "true"
+      # Verschlüsselt die Schlüssel der Authenticator-App (openssl rand -base64 32); einmal setzen, nicht mehr ändern
+      - key: TOTP_SCHLUESSEL
+        sync: false
       # Echter E-Mail-Versand über Brevo (optional, siehe README „E-Mail-Versand“)
       - key: BREVO_API_KEY
         sync: false

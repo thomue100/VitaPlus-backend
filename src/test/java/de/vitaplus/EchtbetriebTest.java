@@ -3,8 +3,6 @@ package de.vitaplus;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,6 +16,8 @@ class EchtbetriebTest extends TestBasis {
     static void echtbetrieb(DynamicPropertyRegistry r) {
         r.add("vitaplus.demo", () -> "false");
         r.add("vitaplus.drosselung", () -> "true");
+        // Im Echtbetrieb Pflicht (ohne startet das Backend nicht, siehe ZweiFaktorTest)
+        r.add("vitaplus.totp-schluessel", () -> "q2V3cVhsZDJvT0Z0d1JmTkxQa0Z2SmJtVnFhUW5EcXc=");
     }
 
     @Test
@@ -30,16 +30,12 @@ class EchtbetriebTest extends TestBasis {
     }
 
     @Test
-    @DisplayName("Jede Anmeldung bekommt einen neuen, zufälligen SMS-Code")
-    void zufaelligerSmsCode() throws Exception {
-        String t = post("/api/auth/login", Map.of("kennung", "max.mustermann@example.de", "passwort", "Sicher#2026")).text("token");
-        String sms = jdbc.sql("select text from ausgehende_nachricht where kanal = 'SMS' and empfaenger_id = 'u2' order by erstellt desc limit 1")
-                .query(String.class).single();
-        Matcher m = Pattern.compile("lautet (\\d{6})").matcher(sms);
-        assertThat(m.find()).isTrue();
-        assertThat(m.group(1)).isNotEqualTo("246810");
-        assertThat(post("/api/auth/zwei-faktor", Map.of("token", t, "code", "246810")).status()).isEqualTo(400);
-        assertThat(post("/api/auth/zwei-faktor", Map.of("token", t, "code", m.group(1))).status()).isEqualTo(201);
+    @DisplayName("Anmeldung mit Authenticator-App: kein SMS-Versand, Code mit eigenem Schlüssel verschlüsselt gespeichert")
+    void authenticatorApp() throws Exception {
+        assertThat(anmelden("max.mustermann@example.de", "Sicher#2026")).isNotBlank();
+        assertThat(jdbc.sql("select count(*) from ausgehende_nachricht where kanal = 'SMS'").query(Long.class).single()).isZero();
+        assertThat(jdbc.sql("select totp_geheimnis from benutzer where id = 'u2'").query(String.class).single()).startsWith("v1:")
+                .doesNotContain("VitaPlusDemo");
     }
 
     @Test

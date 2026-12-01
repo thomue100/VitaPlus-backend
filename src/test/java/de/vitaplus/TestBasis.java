@@ -25,7 +25,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Startet die Anwendung gegen ein PostgreSQL im Container und spricht sie über echtes HTTP an.
  * Vor jedem Test wird der Datenbestand auf die Startdaten zurückgesetzt. Die Tests laufen im Demo-Betrieb (feste
- * SMS-Codes der Testzugänge, Demo-Werkzeuge) und ohne Drosselung, weil sie viele Anmeldungen von einer Adresse schicken;
+ * Schlüssel der Authenticator-App für die Testzugänge, Demo-Werkzeuge) und ohne Drosselung, weil sie viele Anmeldungen von einer Adresse schicken;
  * den Echtbetrieb und die Drosselung prüft {@link EchtbetriebTest}.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -134,12 +134,42 @@ public abstract class TestBasis {
                 .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray())), token);
     }
 
-    /** Anmeldung ohne zweiten Faktor; liefert das Sitzungstoken. */
+    /** Anmeldung; bei eingerichteter Authenticator-App mit dem passenden Code. Liefert das Sitzungstoken. */
     protected String anmelden(String kennung, String passwort) throws Exception {
         Antwort a = post("/api/auth/login", Map.of("kennung", kennung, "passwort", passwort));
+        if (a.status() == 201 && a.body().path("zweiFaktorErforderlich").asBoolean()) {
+            String id = benutzerId(kennung);
+            a = post("/api/auth/zwei-faktor", Map.of("token", a.text("token"), "code", code(id, demoSchluessel(id))));
+        }
         if (a.status() != 201 || a.body().path("zweiFaktorErforderlich").asBoolean()) {
             throw new AssertionError("Anmeldung fehlgeschlagen: " + a.status() + " " + a.body());
         }
         return a.text("token");
+    }
+
+    protected String benutzerId(String kennung) {
+        return jdbc.sql("select id from benutzer where lower(email) = lower(?) or lower(versichertennummer) = lower(?)").params(kennung, kennung)
+                .query(String.class).single();
+    }
+
+    /** Schlüssel der Authenticator-App eines Testzugangs (siehe {@code StartdatenLader.DEMO_TOTP}). */
+    protected static byte[] demoSchluessel(String benutzerId) {
+        String s = de.vitaplus.startdaten.StartdatenLader.DEMO_TOTP.get(benutzerId);
+        if (s == null) throw new AssertionError("Kein Demo-Schlüssel für " + benutzerId);
+        return s.getBytes(StandardCharsets.US_ASCII);
+    }
+
+    /**
+     * Ein Code, den das Backend jetzt annimmt: Jeder Code gilt nur einmal, deshalb das nächste noch nicht verwendete
+     * 30-Sekunden-Fenster (eins vor bis eins nach dem aktuellen; danach wird gewartet).
+     */
+    protected String code(String benutzerId, byte[] schluessel) throws InterruptedException {
+        long letzter = jdbc.sql("select totp_letzter_schritt from benutzer where id = ?").param(benutzerId).query(Long.class).single();
+        while (true) {
+            long jetzt = de.vitaplus.anmeldung.Totp.schritt(System.currentTimeMillis());
+            long s = Math.max(letzter + 1, jetzt - 1);
+            if (s <= jetzt + 1) return de.vitaplus.anmeldung.Totp.code(schluessel, s);
+            Thread.sleep(1000);
+        }
     }
 }

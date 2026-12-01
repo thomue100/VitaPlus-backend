@@ -89,8 +89,7 @@ class VersicherungTest extends TestBasis {
         assertThat(b.path("kontostand").isNull()).isTrue();
         assertThat(b.path("arbeitgebermeldungen").size()).isPositive();
 
-        String vorlaeufig = post("/api/auth/login", Map.of("kennung", "max.mustermann@example.de", "passwort", "Sicher#2026")).text("token");
-        String max = post("/api/auth/zwei-faktor", Map.of("token", vorlaeufig, "code", "246810")).text("token");
+        String max = anmelden("max.mustermann@example.de", "Sicher#2026");
         JsonNode student = get("/api/beitraege", max).body();
         assertThat(student.path("selbstzahler").asBoolean()).isTrue();
         assertThat(student.path("kontostand").has("mahnstufe")).isTrue();

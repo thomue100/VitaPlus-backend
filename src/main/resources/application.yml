@@ -45,6 +45,9 @@ vitaplus:
   # Demo- und Testbetrieb: Demo-Werkzeuge, Testbestände je Tester, simulierte GesundheitsID/Online-Ausweis,
   # Aktivierungscodes und Rücksetz-Links in der Antwort. Aus Sicherheitsgründen standardmäßig aus.
   demo: ${VITAPLUS_DEMO:false}
+  # Schlüssel (Base64, 32 Byte) zum Verschlüsseln der Authenticator-App-Schlüssel in der Datenbank, z. B. aus
+  # "openssl rand -base64 32". Im Echtbetrieb Pflicht; im Demo-Betrieb ohne Angabe ein öffentlicher Entwicklungswert.
+  totp-schluessel: ${TOTP_SCHLUESSEL:}
   # Anfragen je Client-Adresse begrenzen (Anmeldung, Registrierung, Uploads, Kontaktwege)
   drosselung: ${VITAPLUS_DROSSELUNG:true}
   # Header mit der echten Client-Adresse, den der vorgeschaltete Proxy setzt und Clients nicht fälschen können,

@@ -79,23 +79,22 @@ class AnmeldungTest extends TestBasis {
     }
 
     @Test
-    @DisplayName("Zweiter Faktor: falscher Code, dann richtiger Code")
+    @DisplayName("Zweiter Faktor: Code aus der Authenticator-App, kein SMS-Versand")
     void zweiFaktor() throws Exception {
         Antwort erst = post("/api/auth/login", Map.of("kennung", "max.mustermann@example.de", "passwort", "Sicher#2026"));
         assertThat(erst.body().path("zweiFaktorErforderlich").asBoolean()).isTrue();
-        assertThat(erst.text("ziel")).isEqualTo("0152 ••• 543");
+        assertThat(erst.text("verfahren")).isEqualTo("AUTHENTICATOR_APP");
         assertThat(erst.body().has("benutzer")).isFalse();
         String vorlaeufig = erst.text("token");
 
         assertThat(get("/api/auth/ich", vorlaeufig).status()).isEqualTo(401);
-        assertThat(jdbc.sql("select count(*) from ausgehende_nachricht where kanal = 'SMS' and empfaenger_id = 'u2' and text like '%246810%'")
-                .query(Long.class).single()).isEqualTo(1);
+        assertThat(jdbc.sql("select count(*) from ausgehende_nachricht where kanal = 'SMS' and empfaenger_id = 'u2'").query(Long.class).single()).isZero();
 
         Antwort falsch = post("/api/auth/zwei-faktor", Map.of("token", vorlaeufig, "code", "000000"));
         assertThat(falsch.status()).isEqualTo(400);
         assertThat(falsch.text("feld")).isEqualTo("code");
 
-        Antwort richtig = post("/api/auth/zwei-faktor", Map.of("token", vorlaeufig, "code", 246810));
+        Antwort richtig = post("/api/auth/zwei-faktor", Map.of("token", vorlaeufig, "code", code("u2", demoSchluessel("u2"))));
         assertThat(richtig.status()).isEqualTo(201);
         assertThat(richtig.body().path("benutzer").path("id").asString()).isEqualTo("u2");
         assertThat(get("/api/auth/ich", richtig.text("token")).status()).isEqualTo(200);
@@ -111,7 +110,7 @@ class AnmeldungTest extends TestBasis {
         Antwort dritter = post("/api/auth/zwei-faktor", Map.of("token", t, "code", "3"));
         assertThat(dritter.status()).isEqualTo(401);
         assertThat(dritter.text("code")).isEqualTo("SITZUNG_ABGELAUFEN");
-        assertThat(post("/api/auth/zwei-faktor", Map.of("token", t, "code", "135790")).status()).isEqualTo(401);
+        assertThat(post("/api/auth/zwei-faktor", Map.of("token", t, "code", code("s1", demoSchluessel("s1")))).status()).isEqualTo(401);
     }
 
     @Test

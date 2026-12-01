@@ -13,8 +13,7 @@ import tools.jackson.databind.JsonNode;
 class BetriebTest extends TestBasis {
 
     private String admin() throws Exception {
-        String vorlaeufig = post("/api/auth/login", Map.of("kennung", "admin@vitaplus.de", "passwort", "Administration1!")).text("token");
-        return post("/api/auth/zwei-faktor", Map.of("token", vorlaeufig, "code", "102938")).text("token");
+        return anmelden("admin@vitaplus.de", "Administration1!");
     }
 
     @Test
@@ -104,8 +103,17 @@ class BetriebTest extends TestBasis {
                 "team", "Leistungen", "freigabeLimit", 2000), admin);
         assertThat(neu.status()).isEqualTo(201);
         assertThat(neu.text("startpasswort")).startsWith("Start-");
-        String vorlaeufig = post("/api/auth/login", Map.of("kennung", "tina.test@vitaplus.de", "passwort", neu.text("startpasswort"))).text("token");
-        assertThat(post("/api/auth/zwei-faktor", Map.of("token", vorlaeufig, "code", neu.text("zweiFaktorCode"))).status()).isEqualTo(201);
+        assertThat(neu.body().has("zweiFaktorCode")).isFalse();
+        // Erste Anmeldung nur mit Passwort – bis zur Einrichtung der Authenticator-App ist nur die Einrichtung erreichbar
+        String tina = anmelden("tina.test@vitaplus.de", neu.text("startpasswort"));
+        Antwort gesperrt = get("/api/sb/vorgaenge", tina);
+        assertThat(gesperrt.status()).isEqualTo(403);
+        assertThat(gesperrt.text("code")).isEqualTo("ZWEI_FAKTOR_EINRICHTEN");
+        assertThat(get("/api/auth/ich", tina).status()).isEqualTo(200);
+        String schluessel = post("/api/profil/zwei-faktor/einrichten", Map.of("passwort", neu.text("startpasswort")), tina).text("schluessel");
+        byte[] roh = ZweiFaktorTest.base32(schluessel);
+        assertThat(post("/api/profil/zwei-faktor/bestaetigen", Map.of("code", code(neu.text("id"), roh)), tina).status()).isEqualTo(201);
+        assertThat(get("/api/sb/vorgaenge", tina).status()).isEqualTo(200);
         assertThat(put("/api/admin/mitarbeitende/" + neu.text("id"), Map.of("gesperrt", true), admin).body().path("gesperrt").asBoolean()).isTrue();
         assertThat(put("/api/admin/mitarbeitende/a1", Map.of("rolle", "SACHBEARBEITER"), admin).status()).isEqualTo(409);
 

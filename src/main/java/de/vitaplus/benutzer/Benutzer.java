@@ -26,8 +26,18 @@ public class Benutzer {
     public String konto = "AKTIV";
     public boolean gesperrt;
     public int fehlversuche;
+    /** Anmeldung mit Authenticator-App eingerichtet (dann ist {@link #totpGeheimnis} gesetzt). */
     public boolean zweiFaktorAktiv;
-    public String zweiFaktorCode;
+    /** Nicht mehr verwendet (früher SMS-Code); Spalte bleibt für alte Bestände. */
+    public String zweiFaktorCode = "";
+    /** Schlüssel der Authenticator-App, verschlüsselt (siehe {@code Geheimnisse}). */
+    public String totpGeheimnis;
+    /** Schlüssel während der Einrichtung, bis ein Code ihn bestätigt. */
+    public String totpAusstehend;
+    /** Zuletzt angenommenes 30-Sekunden-Fenster: jeder Code gilt nur einmal. */
+    public long totpLetzterSchritt;
+    /** SHA-256-Hashes der noch nicht verbrauchten Wiederherstellungscodes. */
+    public List<String> wiederherstellungscodes = new ArrayList<>();
     public String aktivierungscode;
     public String letzterLogin;
     public String passwortGeaendertAm;

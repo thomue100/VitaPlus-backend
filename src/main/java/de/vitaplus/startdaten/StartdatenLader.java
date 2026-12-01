@@ -45,8 +45,18 @@ public class StartdatenLader implements ApplicationRunner {
     private final BenutzerRepository benutzer;
     private final PasswordEncoder passwoerter;
     private final java.util.Map<String, String> hashes = new java.util.concurrent.ConcurrentHashMap<>();
+    private final de.vitaplus.anmeldung.Geheimnisse geheimnisse;
 
-    public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter) {
+    /**
+     * Schlüssel der Authenticator-App für die Testzugänge mit Zwei-Faktor-Anmeldung. Sie sind öffentlich (README), damit
+     * Testende und Testwerkzeuge die Codes berechnen können – es sind erfundene Konten.
+     */
+    public static final java.util.Map<String, String> DEMO_TOTP = java.util.Map.of("u2", "VitaPlusDemo-Max-001", "s1", "VitaPlusDemo-Sabine1",
+            "s2", "VitaPlusDemo-Kai-001", "s3", "VitaPlusDemo-Nicole1", "s4", "VitaPlusDemo-Oemer01", "a1", "VitaPlusDemo-Admin01");
+
+    public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
+                           de.vitaplus.anmeldung.Geheimnisse geheimnisse) {
+        this.geheimnisse = geheimnisse;
         this.jdbc = jdbc;
         this.json = json;
         this.benutzer = benutzer;
@@ -260,8 +270,9 @@ public class StartdatenLader implements ApplicationRunner {
         b.konto = o.path("konto").asString("AKTIV");
         b.gesperrt = o.path("gesperrt").asBoolean();
         b.fehlversuche = o.path("fehlversuche").asInt();
-        b.zweiFaktorAktiv = o.path("zweiFaktorAktiv").asBoolean();
-        b.zweiFaktorCode = o.path("zweiFaktorCode").asString("000000");
+        String totp = DEMO_TOTP.get(b.id);
+        b.zweiFaktorAktiv = totp != null;
+        if (totp != null) b.totpGeheimnis = geheimnisse.verschluesseln(totp.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
         b.aktivierungscode = o.hasNonNull("aktivierungscode") ? o.path("aktivierungscode").asString() : null;
         b.letzterLogin = o.hasNonNull("letzterLogin") ? o.path("letzterLogin").asString() : null;
         b.passwortGeaendertAm = o.hasNonNull("passwortGeaendertAm") ? o.path("passwortGeaendertAm").asString() : null;

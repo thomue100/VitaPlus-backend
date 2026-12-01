@@ -18,8 +18,7 @@ class BearbeitungTest extends TestBasis {
     private static final byte[] PDF = "%PDF-1.4\n%Beleg\n".getBytes(StandardCharsets.US_ASCII);
 
     private String sabine() throws Exception {
-        String vorlaeufig = post("/api/auth/login", Map.of("kennung", "sabine.mueller@vitaplus.de", "passwort", "Sachbearbeitung1!")).text("token");
-        return post("/api/auth/zwei-faktor", Map.of("token", vorlaeufig, "code", "135790")).text("token");
+        return anmelden("sabine.mueller@vitaplus.de", "Sachbearbeitung1!");
     }
 
     private JsonNode postfach(String token) throws Exception {

@@ -47,6 +47,8 @@ public class MandantVerwaltung {
     private final StartdatenLader startdaten;
     /** Mandanten, die seit dem Start bereits geprüft und migriert sind, mit dem Zeitpunkt der zuletzt gemerkten Nutzung. */
     private final Map<String, Long> bereit = new ConcurrentHashMap<>();
+    /** Je Kennung ein Sperrobjekt, solange ihr Bestand eingerichtet wird. */
+    private final Map<String, Object> sperren = new ConcurrentHashMap<>();
     private final AtomicLong zuletztAufgeraeumt = new AtomicLong();
 
     private final Flyway vorlage;
@@ -83,13 +85,20 @@ public class MandantVerwaltung {
         long jetzt = System.currentTimeMillis();
         Long gemerkt = bereit.get(kennung);
         if (gemerkt == null) {
-            if (!vorhanden(kennung)) {
-                aufraeumenWennFaellig();
-                drosselung.pruefen("Testbestand", adresse, NEUE_JE_ADRESSE_UND_STUNDE, 3600);
-                neuenZulassen();
+            // Das Frontend schickt beim ersten Laden mehrere Anfragen gleichzeitig. Sie warten hier aufeinander, ohne eine
+            // Datenbankverbindung zu halten – sonst belegen die Wartenden den Pool, und die Migration des ersten bekommt keine.
+            synchronized (sperren.computeIfAbsent(kennung, k -> new Object())) {
+                if (bereit.get(kennung) == null) {
+                    if (!vorhanden(kennung)) {
+                        aufraeumenWennFaellig();
+                        drosselung.pruefen("Testbestand", adresse, NEUE_JE_ADRESSE_UND_STUNDE, 3600);
+                        neuenZulassen();
+                    }
+                    einrichten(kennung, schema);
+                    bereit.put(kennung, jetzt);
+                }
             }
-            einrichten(kennung, schema);
-            bereit.put(kennung, jetzt);
+            sperren.remove(kennung);
         } else if (jetzt - gemerkt > NUTZUNG_MERKEN_MS) {
             bereit.put(kennung, jetzt);
             Mandant.mit(Mandant.STANDARD, () -> jdbc.sql("update public.mandant set zuletzt = now() where kennung = ?").param(kennung).update());

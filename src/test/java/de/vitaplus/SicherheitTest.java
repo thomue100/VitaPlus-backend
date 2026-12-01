@@ -27,7 +27,7 @@ class SicherheitTest extends TestBasis {
     }
 
     @Test
-    @DisplayName("SMS-Code: erneutes Anmelden setzt die Fehlversuche nicht zurück, nach drei verbrauchten Abfragen ist der Zugang gesperrt")
+    @DisplayName("Code der Authenticator-App: erneutes Anmelden setzt die Fehlversuche nicht zurück, nach drei verbrauchten Abfragen ist der Zugang gesperrt")
     void zweiFaktorNichtDurchprobierbar() throws Exception {
         for (int runde = 1; runde <= 3; runde++) {
             String t = post("/api/auth/login", Map.of("kennung", MAX, "passwort", MAX_PW)).text("token");
@@ -41,11 +41,11 @@ class SicherheitTest extends TestBasis {
     }
 
     @Test
-    @DisplayName("Erfolgreiche Anmeldung mit SMS-Code setzt die Fehlversuche zurück")
+    @DisplayName("Erfolgreiche Anmeldung mit Code setzt die Fehlversuche zurück")
     void zweiFaktorErfolgSetztZurueck() throws Exception {
         post("/api/auth/login", Map.of("kennung", MAX, "passwort", "falsch"));
         String t = post("/api/auth/login", Map.of("kennung", MAX, "passwort", MAX_PW)).text("token");
-        assertThat(post("/api/auth/zwei-faktor", Map.of("token", t, "code", "246810")).status()).isEqualTo(201);
+        assertThat(post("/api/auth/zwei-faktor", Map.of("token", t, "code", code("u2", demoSchluessel("u2")))).status()).isEqualTo(201);
         assertThat(jdbc.sql("select fehlversuche from benutzer where id = 'u2'").query(Integer.class).single()).isZero();
     }
 

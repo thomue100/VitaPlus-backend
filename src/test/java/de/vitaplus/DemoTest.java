@@ -18,7 +18,7 @@ class DemoTest extends TestBasis {
     @Test
     @DisplayName("Gemeinsamer Bestand: kein anonymer Postausgang, keine Störung und kein Zeitraffer für alle")
     void gemeinsamerBestand() throws Exception {
-        post("/api/auth/login", Map.of("kennung", "max.mustermann@example.de", "passwort", "Sicher#2026"));
+        post("/api/passwort/vergessen", Map.of("email", ANNA, "geburtsdatum", "1986-05-17"));
         assertThat(get("/api/demo/postausgang", null).body().size()).isZero();
         assertThat(post("/api/demo/stoerung", Map.of("aktiv", true)).text("code")).isEqualTo("KEIN_TESTBESTAND");
         assertThat(post("/api/demo/zeitraffer", null).text("code")).isEqualTo("KEIN_TESTBESTAND");
@@ -26,25 +26,23 @@ class DemoTest extends TestBasis {
     }
 
     @Test
-    @DisplayName("Postausgang: Anmeldecode ohne Anmeldung sichtbar, danach nur noch für die eigene Person")
+    @DisplayName("Postausgang: E-Mails aus Abläufen ohne Anmeldung im eigenen Testbestand sichtbar, sonst nur für die eigene Person")
     void postausgang() throws Exception {
         sandbox = eigenerBestand();
-        Antwort erst = post("/api/auth/login", Map.of("kennung", "max.mustermann@example.de", "passwort", "Sicher#2026"));
-        String vorlaeufig = erst.text("token");
+        post("/api/passwort/vergessen", Map.of("email", ANNA, "geburtsdatum", "1986-05-17"));
 
-        Antwort offen = get("/api/demo/postausgang", vorlaeufig);
+        Antwort offen = get("/api/demo/postausgang", null);
         assertThat(offen.status()).isEqualTo(200);
-        assertThat(offen.body().get(0).path("kanal").asString()).isEqualTo("SMS");
-        assertThat(offen.body().get(0).path("text").asString()).contains("246810");
+        assertThat(offen.body().get(0).path("kanal").asString()).isEqualTo("EMAIL");
+        assertThat(offen.body().get(0).path("betreff").asString()).isEqualTo("Passwort zurücksetzen");
 
-        String max = post("/api/auth/zwei-faktor", Map.of("token", vorlaeufig, "code", "246810")).text("token");
-        // Nach der Anmeldung gehört der Code nur noch Max – ohne Anmeldung ist er nicht mehr zu sehen
-        assertThat(get("/api/demo/postausgang", null).body().size()).isZero();
-        assertThat(get("/api/demo/postausgang", max).body().get(0).path("empfaengerId").asString()).isEqualTo("u2");
-        assertThat(get("/api/demo/postausgang", anmelden(ANNA, ANNA_PW)).body().size()).isZero();
+        String anna = anmelden(ANNA, ANNA_PW);
+        assertThat(get("/api/demo/postausgang", anna).body().get(0).path("empfaengerId").asString()).isEqualTo("u1");
+        assertThat(get("/api/demo/postausgang", anmelden("erika.weber@example.de", "Erika!Weber1")).body().toString())
+                .doesNotContain("Passwort zurücksetzen");
 
-        assertThat(post("/api/demo/postausgang/gelesen", null, max).status()).isEqualTo(201);
-        assertThat(get("/api/demo/postausgang", max).body().get(0).path("gelesen").asBoolean()).isTrue();
+        assertThat(post("/api/demo/postausgang/gelesen", null, anna).status()).isEqualTo(201);
+        assertThat(get("/api/demo/postausgang", anna).body().get(0).path("gelesen").asBoolean()).isTrue();
     }
 
     @Test

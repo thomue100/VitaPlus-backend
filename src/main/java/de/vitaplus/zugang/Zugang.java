@@ -44,4 +44,13 @@ public final class Zugang {
 
         int sekunden() default 60;
     }
+
+    /**
+     * Auch für Mitarbeitende erreichbar, die die Authenticator-App noch nicht eingerichtet haben (alle anderen Endpunkte
+     * antworten ihnen mit 403 {@code ZWEI_FAKTOR_EINRICHTEN}).
+     */
+    @Target(ElementType.METHOD)
+    @Retention(RetentionPolicy.RUNTIME)
+    public @interface ZweiFaktorEinrichtung {
+    }
 }

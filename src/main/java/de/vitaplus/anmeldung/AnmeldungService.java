@@ -1,7 +1,5 @@
 package de.vitaplus.anmeldung;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -18,7 +16,6 @@ import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.kommunikation.Benachrichtigungen;
 import de.vitaplus.kommunikation.Protokoll;
 import de.vitaplus.kommunikation.Protokoll.Stufe;
-import de.vitaplus.kommunikation.Versand;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Sitzung;
 import de.vitaplus.zugang.SitzungRepository;
@@ -26,14 +23,17 @@ import de.vitaplus.zugang.Systemzustand;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Anmeldung mit Passwort, SMS-Code (zweiter Faktor) oder externer Identität. Fehlversuche und Sperren bleiben auch bei
+ * Anmeldung mit Passwort, Code aus der Authenticator-App (zweiter Faktor) oder externer Identität. Fehlversuche und Sperren bleiben auch bei
  * einer Fehlerantwort gespeichert, deshalb kein Rollback bei {@link ApiFehler}.
  */
 @Service
 @Transactional(noRollbackFor = ApiFehler.class)
 public class AnmeldungService {
 
-    public record Anmeldeergebnis(boolean zweiFaktorErforderlich, String token, ObjectNode benutzer, String letzterLogin, String ziel) {
+    /**
+     * @param verfahren beim zweiten Faktor: {@code AUTHENTICATOR_APP}
+     */
+    public record Anmeldeergebnis(boolean zweiFaktorErforderlich, String token, ObjectNode benutzer, String letzterLogin, String ziel, String verfahren) {
     }
 
     private static final String UNBEKANNT = "Die Kombination aus Benutzerkennung und Passwort ist nicht bekannt.";
@@ -45,7 +45,7 @@ public class AnmeldungService {
     private final PasswordEncoder passwoerter;
     private final Protokoll protokoll;
     private final Benachrichtigungen benachrichtigungen;
-    private final Versand versand;
+    private final ZweiterFaktor zweiterFaktor;
     private final JdbcClient jdbc;
     private final Zeit zeit;
     private final VitaPlusEigenschaften eigenschaften;
@@ -53,7 +53,7 @@ public class AnmeldungService {
     private final String platzhalterHash;
 
     public AnmeldungService(BenutzerRepository benutzer, SitzungRepository sitzungen, Systemzustand system, PasswordEncoder passwoerter,
-                            Protokoll protokoll, Benachrichtigungen benachrichtigungen, Versand versand, JdbcClient jdbc, Zeit zeit,
+                            Protokoll protokoll, Benachrichtigungen benachrichtigungen, ZweiterFaktor zweiterFaktor, JdbcClient jdbc, Zeit zeit,
                             VitaPlusEigenschaften eigenschaften) {
         this.benutzer = benutzer;
         this.sitzungen = sitzungen;
@@ -61,7 +61,7 @@ public class AnmeldungService {
         this.passwoerter = passwoerter;
         this.protokoll = protokoll;
         this.benachrichtigungen = benachrichtigungen;
-        this.versand = versand;
+        this.zweiterFaktor = zweiterFaktor;
         this.jdbc = jdbc;
         this.zeit = zeit;
         this.eigenschaften = eigenschaften;
@@ -103,19 +103,16 @@ public class AnmeldungService {
             int rest = max - b.fehlversuche;
             throw new ApiFehler(401, UNBEKANNT + " Noch " + rest + " Versuch" + (rest == 1 ? "" : "e") + ".", null, "LOGIN_FEHLER");
         }
-        // Fehlversuche erst nach vollständiger Anmeldung zurücksetzen – sonst ließe sich der SMS-Code durch erneutes
+        // Fehlversuche erst nach vollständiger Anmeldung zurücksetzen – sonst ließe sich der Code durch erneutes
         // Anmelden mit dem (bekannten) Passwort beliebig oft durchprobieren
-        if (b.zweiFaktorAktiv) {
+        if (ZweiterFaktor.aktiv(b)) {
             Sitzung s = sitzungen.erstellen(b.id, true, CODE_MINUTEN, geraet);
-            if (!eigenschaften.demo()) neuerCode(b);
-            benutzer.speichern(b);
-            smsCodeSenden(b);
-            String ziel = maskiereNummer(b.profilText("mobil") != null ? b.profilText("mobil") : b.profilText("telefon"));
-            return new Anmeldeergebnis(true, s.roh, null, null, ziel.isEmpty() ? "Ihre hinterlegte Rufnummer" : ziel);
+            return new Anmeldeergebnis(true, s.roh, null, null, null, "AUTHENTICATOR_APP");
         }
         return abschliessen(b, "Passwort", geraet);
     }
 
+    /** Zweiter Schritt: Code aus der Authenticator-App oder ein Wiederherstellungscode. */
     public Anmeldeergebnis zweiFaktor(Eingabe e, String geraet) {
         Sitzung s = sitzungen.finden(e.text("token")).filter(x -> x.vorlaeufig)
                 .orElseThrow(() -> new ApiFehler(401, "Die Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN"));
@@ -123,27 +120,35 @@ public class AnmeldungService {
             sitzungen.entfernen(s.token);
             return new ApiFehler(423, "Ihr Zugang ist gesperrt. Setzen Sie Ihr Passwort zurück oder wenden Sie sich an unseren Kundenservice.", null, "GESPERRT");
         });
-        if (!gleich(e.getrimmt("code"), b.zweiFaktorCode)) {
+        ZweiterFaktor.Ergebnis ergebnis = zweiterFaktor.pruefen(b, e.getrimmt("code"));
+        if (ergebnis == ZweiterFaktor.Ergebnis.FALSCH) {
             s.codeFehlversuche++;
             if (s.codeFehlversuche >= 3) {
                 sitzungen.entfernen(s.token);
-                protokoll.eintragen(b.id, null, "ZWEI_FAKTOR_FEHLGESCHLAGEN", "Sicherheitscode dreimal falsch eingegeben", s.geraet, Stufe.WARNUNG);
+                protokoll.eintragen(b.id, null, "ZWEI_FAKTOR_FEHLGESCHLAGEN", "Code dreimal falsch eingegeben", s.geraet, Stufe.WARNUNG);
                 // Jede verbrauchte Code-Abfrage zählt als Fehlversuch des Kontos: nach wenigen Runden ist der Zugang gesperrt
                 int max = eigenschaften.maxLoginFehlversuche();
                 b.fehlversuche++;
                 if (b.fehlversuche >= max) {
                     b.gesperrt = true;
-                    protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach wiederholt falschem Sicherheitscode", s.geraet, Stufe.KRITISCH);
+                    protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach wiederholt falschem Code", s.geraet, Stufe.KRITISCH);
                 }
                 benutzer.speichern(b);
-                throw new ApiFehler(401, "Der Sicherheitscode wurde zu oft falsch eingegeben. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN");
+                throw new ApiFehler(401, "Der Code wurde zu oft falsch eingegeben. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN");
             }
             sitzungen.aktualisieren(s);
-            throw new ApiFehler(400, "Der Sicherheitscode ist nicht korrekt.", "code");
+            throw new ApiFehler(400, "Der Code ist nicht korrekt. Bitte geben Sie den aktuellen Code aus Ihrer Authenticator-App ein.", "code");
         }
         sitzungen.entfernen(s.token);
-        versand.smsNurNochAngemeldet(b.id);
-        return abschliessen(b, "Passwort + SMS-Code", geraet);
+        if (ergebnis == ZweiterFaktor.Ergebnis.WIEDERHERSTELLUNGSCODE) {
+            protokoll.eintragen(b.id, b.id, "WIEDERHERSTELLUNGSCODE", "Anmeldung mit Wiederherstellungscode (noch " + b.wiederherstellungscodes.size() + " übrig)",
+                    s.geraet, Stufe.WARNUNG);
+            benachrichtigungen.benachrichtigen(b, "SICHERHEIT", "Anmeldung mit Wiederherstellungscode",
+                    "Noch " + b.wiederherstellungscodes.size() + " Codes übrig. Haben Sie Ihr Smartphone verloren? Richten Sie die Authenticator-App neu ein.",
+                    "/einstellungen/sicherheit");
+            return abschliessen(b, "Passwort + Wiederherstellungscode", geraet);
+        }
+        return abschliessen(b, "Passwort + Authenticator-App", geraet);
     }
 
     /**
@@ -175,34 +180,9 @@ public class AnmeldungService {
         return abschliessen(b, "EID".equals(verfahren) ? "Online-Ausweis" : "GesundheitsID", geraet);
     }
 
-    public void codeErneutSenden(Eingabe e) {
-        Sitzung s = sitzungen.finden(e.text("token")).filter(x -> x.vorlaeufig)
-                .orElseThrow(() -> new ApiFehler(401, "Die Sitzung ist abgelaufen.", null, "SITZUNG_ABGELAUFEN"));
-        Benutzer b = benutzer.nachId(s.benutzerId).orElseThrow();
-        if (!eigenschaften.demo()) {
-            neuerCode(b);
-            benutzer.speichern(b);
-        }
-        smsCodeSenden(b);
-    }
-
     public void logout(Anfragekontext k) {
         sitzungen.finden(k.token()).ifPresent(s -> protokoll.eintragen(s.benutzerId, s.benutzerId, "ABMELDUNG", "Abmeldung", s.geraet, Stufe.INFO));
         if (k.token() != null) sitzungen.entfernen(k.sitzungsschluessel());
-    }
-
-    /**
-     * Neuer, zufälliger Sicherheitscode für diese Anmeldung. Im Demo-Betrieb bleiben die festen Codes der Testzugänge
-     * (siehe README), dort steht der Code ohnehin im Demo-Postausgang.
-     */
-    private static void neuerCode(Benutzer b) {
-        b.zweiFaktorCode = String.format("%06d", Ids.zahl(0, 1_000_000));
-    }
-
-    /** Vergleich in konstanter Zeit. */
-    private static boolean gleich(String eingabe, String erwartet) {
-        if (eingabe == null || erwartet == null) return false;
-        return MessageDigest.isEqual(eingabe.getBytes(StandardCharsets.UTF_8), erwartet.getBytes(StandardCharsets.UTF_8));
     }
 
     private Anmeldeergebnis abschliessen(Benutzer b, String methode, String geraet) {
@@ -220,19 +200,8 @@ public class AnmeldungService {
         String vorher = b.letzterLogin;
         b.letzterLogin = zeit.jetztIso();
         benutzer.speichern(b);
-        return new Anmeldeergebnis(false, s.roh, b.alsAntwort(), vorher, null);
+        return new Anmeldeergebnis(false, s.roh, b.alsAntwort(), vorher, null, null);
     }
 
-    private void smsCodeSenden(Benutzer b) {
-        String nummer = b.profilText("mobil") != null ? b.profilText("mobil") : b.profilText("telefon") != null ? b.profilText("telefon") : "unbekannt";
-        versand.versenden(Versand.Kanal.SMS, nummer, "VitaPlus Sicherheitscode",
-                "Ihr VitaPlus-Sicherheitscode lautet " + b.zweiFaktorCode + ". Er ist 5 Minuten gültig. Geben Sie ihn niemals am Telefon weiter.",
-                null, b.id, true);
-    }
 
-    static String maskiereNummer(String nr) {
-        if (nr == null || nr.isEmpty()) return "";
-        String z = nr.replaceAll("\\D", "");
-        return z.substring(0, Math.min(4, z.length())) + " ••• " + z.substring(Math.max(0, z.length() - 3));
-    }
 }

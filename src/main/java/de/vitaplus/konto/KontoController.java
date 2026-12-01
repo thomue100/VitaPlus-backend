@@ -78,6 +78,7 @@ public class KontoController {
 
     // ------------------------------------------------------------------ Sitzungen & Sicherheit
 
+    @de.vitaplus.zugang.Zugang.ZweiFaktorEinrichtung
     @GetMapping("/konto/sitzungen")
     public List<Map<String, Object>> sitzungen(Anfragekontext k) {
         List<Map<String, Object>> l = new ArrayList<>();

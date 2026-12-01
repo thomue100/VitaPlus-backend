@@ -17,7 +17,8 @@ public class BenutzerRepository {
 
     private static final String SPALTEN = """
             id, rolle, email, passwort_hash, versichertennummer, vorname, nachname, geburtsdatum, konto, gesperrt, fehlversuche,
-            zwei_faktor_aktiv, zwei_faktor_code, aktivierungscode, letzter_login, passwort_geaendert_am, bekannte_geraete, profil""";
+            zwei_faktor_aktiv, zwei_faktor_code, aktivierungscode, letzter_login, passwort_geaendert_am, bekannte_geraete, profil,
+            totp_geheimnis, totp_ausstehend, totp_letzter_schritt, wiederherstellungscodes""";
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
@@ -62,7 +63,8 @@ public class BenutzerRepository {
     public void anlegen(Benutzer b) {
         jdbc.sql("insert into benutzer (" + SPALTEN + ") values (:id, :rolle, :email, :passwortHash, :versichertennummer, :vorname, :nachname,"
                         + " :geburtsdatum, :konto, :gesperrt, :fehlversuche, :zweiFaktorAktiv, :zweiFaktorCode, :aktivierungscode, :letzterLogin,"
-                        + " :passwortGeaendertAm, cast(:bekannteGeraete as jsonb), cast(:profil as jsonb))")
+                        + " :passwortGeaendertAm, cast(:bekannteGeraete as jsonb), cast(:profil as jsonb), :totpGeheimnis, :totpAusstehend,"
+                        + " :totpLetzterSchritt, cast(:wiederherstellungscodes as jsonb))")
                 .params(parameter(b)).update();
     }
 
@@ -72,7 +74,9 @@ public class BenutzerRepository {
                           vorname = :vorname, nachname = :nachname, geburtsdatum = :geburtsdatum, konto = :konto, gesperrt = :gesperrt,
                           fehlversuche = :fehlversuche, zwei_faktor_aktiv = :zweiFaktorAktiv, zwei_faktor_code = :zweiFaktorCode,
                           aktivierungscode = :aktivierungscode, letzter_login = :letzterLogin, passwort_geaendert_am = :passwortGeaendertAm,
-                          bekannte_geraete = cast(:bekannteGeraete as jsonb), profil = cast(:profil as jsonb)
+                          bekannte_geraete = cast(:bekannteGeraete as jsonb), profil = cast(:profil as jsonb), totp_geheimnis = :totpGeheimnis,
+                          totp_ausstehend = :totpAusstehend, totp_letzter_schritt = :totpLetzterSchritt,
+                          wiederherstellungscodes = cast(:wiederherstellungscodes as jsonb)
                         where id = :id""")
                 .params(parameter(b)).update();
     }
@@ -97,6 +101,10 @@ public class BenutzerRepository {
         p.put("passwortGeaendertAm", b.passwortGeaendertAm);
         p.put("bekannteGeraete", json.writeValueAsString(b.bekannteGeraete));
         p.put("profil", json.writeValueAsString(b.profil));
+        p.put("totpGeheimnis", b.totpGeheimnis);
+        p.put("totpAusstehend", b.totpAusstehend);
+        p.put("totpLetzterSchritt", b.totpLetzterSchritt);
+        p.put("wiederherstellungscodes", json.writeValueAsString(b.wiederherstellungscodes));
         return p;
     }
 
@@ -121,6 +129,11 @@ public class BenutzerRepository {
         b.bekannteGeraete = new ArrayList<>();
         json.readTree(rs.getString("bekannte_geraete")).forEach(n -> b.bekannteGeraete.add(n.asString()));
         b.profil = (ObjectNode) json.readTree(rs.getString("profil"));
+        b.totpGeheimnis = rs.getString("totp_geheimnis");
+        b.totpAusstehend = rs.getString("totp_ausstehend");
+        b.totpLetzterSchritt = rs.getLong("totp_letzter_schritt");
+        b.wiederherstellungscodes = new ArrayList<>();
+        json.readTree(rs.getString("wiederherstellungscodes")).forEach(n -> b.wiederherstellungscodes.add(n.asString()));
         return b;
     }
 }

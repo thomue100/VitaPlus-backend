@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import de.vitaplus.antraege.Fachwerte;
 import de.vitaplus.bearbeitung.Entscheidungen.Akteur;
 import de.vitaplus.bearbeitung.Entscheidungen.Entscheidung;
+import de.vitaplus.anmeldung.ZweiterFaktor;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -55,9 +56,12 @@ public class SachbearbeitungController {
     private final Protokoll protokoll;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final ZweiterFaktor zweiterFaktor;
 
     public SachbearbeitungController(VorgangRepository repo, Vorgaenge vorgaenge, Entscheidungen entscheidungen, BenutzerRepository benutzer,
-                                     SitzungRepository sitzungen, Postfach postfach, Protokoll protokoll, JsonMapper json, Zeit zeit) {
+                                     SitzungRepository sitzungen, Postfach postfach, Protokoll protokoll, JsonMapper json, Zeit zeit,
+                                     ZweiterFaktor zweiterFaktor) {
+        this.zweiterFaktor = zweiterFaktor;
         this.repo = repo;
         this.vorgaenge = vorgaenge;
         this.entscheidungen = entscheidungen;
@@ -357,6 +361,31 @@ public class SachbearbeitungController {
         benutzer.speichern(b);
         sitzungen.alleEntfernenFuer(b.id);
         protokoll.eintragen(b.id, k.angemeldet().id, "KONTO_GESPERRT", "Sperre durch Mitarbeitende: " + grund, null, Protokoll.Stufe.KRITISCH);
+        return Map.of("ok", true);
+    }
+
+    /**
+     * Authenticator-App zurücksetzen, wenn das Smartphone und die Wiederherstellungscodes verloren sind – erst nach
+     * Prüfung der Identität (z. B. Rückruf, Ausweis). Die Person meldet sich danach nur mit Passwort an und richtet die App neu ein.
+     */
+    @NurRolle("SACHBEARBEITER")
+    @PostMapping("/versicherte/{id}/zwei-faktor-zuruecksetzen")
+    @Transactional
+    public Map<String, Boolean> zweiFaktorZuruecksetzen(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        Benutzer b = versicherter(id);
+        if (!b.zweiFaktorAktiv) throw new ApiFehler(409, "Für diesen Zugang ist keine Authenticator-App eingerichtet.");
+        if (body == null || !JsWerte.wahr(body.path("identitaetGeprueft"))) {
+            throw new ApiFehler(400, "Bitte bestätigen Sie, dass die Identität geprüft wurde.", "identitaetGeprueft");
+        }
+        zweiterFaktor.entfernen(b);
+        benutzer.speichern(b);
+        sitzungen.alleEntfernenFuer(b.id);
+        protokoll.eintragen(b.id, k.angemeldet().id, "ZWEI_FAKTOR_ENTFERNT", "Authenticator-App durch Mitarbeitende zurückgesetzt (Identität geprüft)",
+                null, Protokoll.Stufe.KRITISCH);
+        postfach.nachricht(b, "Ihre Authenticator-App wurde zurückgesetzt", NachrichtController.anrede(b)
+                        + ",\n\nauf Ihren Wunsch haben wir die Anmeldung mit Authenticator-App für Ihren Zugang zurückgesetzt. Bitte richten Sie sie in "
+                        + "den Einstellungen unter „Sicherheit“ neu ein. Falls Sie das nicht veranlasst haben, rufen Sie uns bitte sofort an.\n\nIhre VitaPlus",
+                Postfach.Optionen.von("SYSTEM", "VitaPlus Sicherheit"));
         return Map.of("ok", true);
     }
 }
