@@ -100,11 +100,21 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte");
+
+    /**
+     * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
+     * Läuft je Datenbestand einmal; vorhandene Schlüssel bleiben unberührt.
+     */
+    private void totpNachruesten() {
+        DEMO_TOTP.forEach((id, totp) -> jdbc.sql("update benutzer set totp_geheimnis = ?, zwei_faktor_aktiv = true where id = ? and totp_geheimnis is null")
+                .param(geheimnisse.verschluesseln(totp.getBytes(java.nio.charset.StandardCharsets.US_ASCII))).param(id).update());
+    }
 
     private void bereichLaden(JsonNode s, String bereich) {
         switch (bereich) {
             case "benutzer" -> benutzerLaden(s);
+            case "authenticator-app" -> totpNachruesten();
             case "vorgaenge" -> vorgaengeLaden(s);
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);

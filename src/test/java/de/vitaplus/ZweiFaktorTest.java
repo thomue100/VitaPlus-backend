@@ -140,4 +140,15 @@ class ZweiFaktorTest extends TestBasis {
         assertThat(max.body().path("benutzer").path("zweiFaktorAktiv").asBoolean()).isFalse();
         assertThat(post("/api/sb/versicherte/u2/zwei-faktor-zuruecksetzen", Map.of("identitaetGeprueft", true), sabine).status()).isEqualTo(409);
     }
+
+    @Test
+    void alterDatenbestandBekommtSchluessel() throws Exception {
+        // Stand vor der Authenticator-App: Spalte leer, Bereich noch nicht geladen
+        jdbc.sql("update benutzer set totp_geheimnis = null where id in ('s1', 'u2')").update();
+        jdbc.sql("delete from startdaten_bereich where bereich = 'authenticator-app'").update();
+        startdaten.einrichten();
+        Antwort login = post("/api/auth/login", Map.of("kennung", "sabine.mueller@vitaplus.de", "passwort", "Sachbearbeitung1!"));
+        assertThat(login.text("verfahren")).isEqualTo("AUTHENTICATOR_APP");
+        assertThat(post("/api/auth/zwei-faktor", Map.of("token", login.text("token"), "code", code("s1", demoSchluessel("s1")))).status()).isEqualTo(201);
+    }
 }
