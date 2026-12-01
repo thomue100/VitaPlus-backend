@@ -1,8 +1,6 @@
 package de.vitaplus.gemeinsam;
 
 import java.math.BigDecimal;
-import java.text.NumberFormat;
-import java.util.Locale;
 
 import tools.jackson.databind.JsonNode;
 
@@ -77,17 +75,32 @@ public final class JsWerte {
 
     /** {@code n.toLocaleString('de-DE')}: Tausenderpunkte, höchstens drei Nachkommastellen. */
     public static String deutsch(double d) {
-        NumberFormat f = NumberFormat.getNumberInstance(Locale.GERMANY);
-        f.setMaximumFractionDigits(3);
-        return f.format(d);
+        return deutschFormat(d, 0, 3);
     }
 
     /** Betrag wie {@code euro()} der Simulation, z. B. „1.234,50 €“. */
     public static String euro(double d) {
-        NumberFormat f = NumberFormat.getNumberInstance(Locale.GERMANY);
-        f.setMinimumFractionDigits(2);
-        f.setMaximumFractionDigits(2);
-        return f.format(d) + " €";
+        return deutschFormat(d, 2, 2) + " €";
+    }
+
+    /**
+     * Deutsche Zahlendarstellung ohne Locale-Daten (das Native Image enthält nur die Standard-Locale):
+     * Tausenderpunkte, Dezimalkomma, Rundung wie {@code NumberFormat} (kaufmännisch zur geraden Ziffer).
+     */
+    static String deutschFormat(double d, int minNachkomma, int maxNachkomma) {
+        if (Double.isNaN(d) || Double.isInfinite(d)) return String.valueOf(d);
+        java.math.BigDecimal x = new java.math.BigDecimal(Double.toString(d)).setScale(maxNachkomma, java.math.RoundingMode.HALF_EVEN);
+        boolean negativ = x.signum() < 0;
+        String[] teile = x.abs().toPlainString().split("\\.");
+        String ganz = teile[0];
+        String nachkomma = teile.length > 1 ? teile[1] : "";
+        while (nachkomma.length() > minNachkomma && nachkomma.endsWith("0")) nachkomma = nachkomma.substring(0, nachkomma.length() - 1);
+        StringBuilder g = new StringBuilder();
+        for (int i = 0; i < ganz.length(); i++) {
+            if (i > 0 && (ganz.length() - i) % 3 == 0) g.append('.');
+            g.append(ganz.charAt(i));
+        }
+        return (negativ ? "-" : "") + g + (nachkomma.isEmpty() ? "" : "," + nachkomma);
     }
 
     /** {@code Math.round(n * 100) / 100}. */
