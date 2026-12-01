@@ -31,19 +31,26 @@ public class ZugangInterceptor implements HandlerInterceptor {
     private final Systemzustand system;
     private final VitaPlusEigenschaften eigenschaften;
     private final Verarbeitung verarbeitung;
+    private final Drosselung drosselung;
 
     public ZugangInterceptor(SitzungRepository sitzungen, BenutzerRepository benutzer, Systemzustand system, VitaPlusEigenschaften eigenschaften,
-                             Verarbeitung verarbeitung) {
+                             Verarbeitung verarbeitung, Drosselung drosselung) {
         this.sitzungen = sitzungen;
         this.benutzer = benutzer;
         this.system = system;
         this.eigenschaften = eigenschaften;
         this.verarbeitung = verarbeitung;
+        this.drosselung = drosselung;
     }
 
     @Override
     public boolean preHandle(HttpServletRequest req, HttpServletResponse res, Object handler) {
         if (!(handler instanceof HandlerMethod methode) || CorsUtils.isPreFlightRequest(req)) return true;
+        Zugang.Begrenzt grenze = methode.getMethodAnnotation(Zugang.Begrenzt.class);
+        if (grenze != null) {
+            drosselung.pruefen(methode.getBeanType().getSimpleName() + "." + methode.getMethod().getName(), drosselung.adresse(req),
+                    grenze.anzahl(), grenze.sekunden());
+        }
         String kopf = req.getHeader("Authorization");
         String token = kopf != null && kopf.startsWith("Bearer ") ? kopf.substring(7).trim() : null;
         String geraet = Geraet.beschreibung(req.getHeader("User-Agent"));

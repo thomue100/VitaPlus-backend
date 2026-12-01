@@ -29,6 +29,7 @@ import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.gesundheit.Kataloge;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Systemzustand;
+import de.vitaplus.zugang.Zugang.Begrenzt;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -100,6 +101,7 @@ public class InhalteController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 30)
     @PostMapping("/inhalte/faq/{id}/bewertung")
     @Transactional
     public Map<String, Boolean> bewerten(@PathVariable String id, @RequestBody(required = false) JsonNode body) {
@@ -258,6 +260,7 @@ public class InhalteController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 10)
     @PostMapping("/feedback")
     @Transactional
     public Map<String, Boolean> feedback(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
@@ -283,6 +286,7 @@ public class InhalteController {
 
     /** Nutzungsanalyse nur mit Einwilligung; Kennungen am Pfadende werden zu „:id“. */
     @Oeffentlich
+    @Begrenzt(anzahl = 120)
     @PostMapping("/analyse")
     @Transactional
     public Map<String, Boolean> analyse(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
@@ -296,6 +300,7 @@ public class InhalteController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 30)
     @PostMapping("/fehler")
     public Map<String, Boolean> fehler(@RequestBody(required = false) JsonNode body) {
         JsonNode d = body == null ? json.createObjectNode() : body;

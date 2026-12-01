@@ -41,7 +41,7 @@ class VersicherungTest extends TestBasis {
         assertThat(a.status()).isEqualTo(201);
         assertThat(a.body().path("familienmitglied").path("status").asString()).isEqualTo("BEANTRAGT");
 
-        post("/api/demo/zeitraffer", null);
+        zeitraffer();
         JsonNode lea = null;
         for (JsonNode f : get("/api/familie", anna).body()) if (f.path("vorname").asString().equals("Lea")) lea = f;
         assertThat(lea.path("status").asString()).isEqualTo("AKTIV");
@@ -59,7 +59,7 @@ class VersicherungTest extends TestBasis {
         String neueKarte = ersatz.body().path("daten").path("neueKarteId").asString();
         assertThat(get("/api/karten/" + neueKarte + "/versand", anna).body().path("sendungsnummer").isNull()).isTrue();
 
-        post("/api/demo/zeitraffer", null);
+        zeitraffer();
         JsonNode versand = get("/api/karten/" + neueKarte + "/versand", anna).body();
         assertThat(versand.path("status").asString()).isEqualTo("VERSENDET");
         String nummer = versand.path("kartennummer").asString().replaceAll("\\D", "");

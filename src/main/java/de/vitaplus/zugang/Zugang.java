@@ -35,4 +35,13 @@ public final class Zugang {
     @Retention(RetentionPolicy.RUNTIME)
     public @interface StoerungBetroffen {
     }
+
+    /** Höchstens {@code anzahl} Anfragen je Client-Adresse in {@code sekunden} (siehe {@link Drosselung}). */
+    @Target(ElementType.METHOD)
+    @Retention(RetentionPolicy.RUNTIME)
+    public @interface Begrenzt {
+        int anzahl();
+
+        int sekunden() default 60;
+    }
 }

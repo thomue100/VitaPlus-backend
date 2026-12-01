@@ -17,16 +17,20 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import de.vitaplus.bearbeitung.Verarbeitung;
 import de.vitaplus.startdaten.StartdatenLader;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Startet die Anwendung gegen ein PostgreSQL im Container und spricht sie über echtes HTTP an.
- * Vor jedem Test wird der Datenbestand auf die Startdaten zurückgesetzt.
+ * Vor jedem Test wird der Datenbestand auf die Startdaten zurückgesetzt. Die Tests laufen im Demo-Betrieb (feste
+ * SMS-Codes der Testzugänge, Demo-Werkzeuge) und ohne Drosselung, weil sie viele Anmeldungen von einer Adresse schicken;
+ * den Echtbetrieb und die Drosselung prüft {@link EchtbetriebTest}.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "vitaplus.erlaubte-urspruenge=http://localhost:4200, https://vitaplus.example")
+        properties = {"vitaplus.erlaubte-urspruenge=http://localhost:4200, https://vitaplus.example", "vitaplus.demo=true",
+                "vitaplus.drosselung=false"})
 public abstract class TestBasis {
 
     @ServiceConnection
@@ -51,6 +55,9 @@ public abstract class TestBasis {
     @Autowired
     StartdatenLader startdaten;
 
+    @Autowired
+    Verarbeitung verarbeitung;
+
     protected final HttpClient http = HttpClient.newHttpClient();
     /** Kennung des Testbestands (Header X-VP-Sandbox), null = gemeinsamer Bestand */
     protected String sandbox;
@@ -68,6 +75,14 @@ public abstract class TestBasis {
     @BeforeEach
     void datenZuruecksetzen() throws Exception {
         startdaten.neuAufsetzen();
+    }
+
+    /**
+     * Zeitraffer im gemeinsamen Bestand. Über die API ({@code /api/demo/zeitraffer}) geht das nur im eigenen Testbestand,
+     * die Tests prüfen den gemeinsamen Bestand aber auch direkt per SQL.
+     */
+    protected int zeitraffer() {
+        return verarbeitung.zeitraffer();
     }
 
     protected URI uri(String pfad) {

@@ -59,10 +59,11 @@ public class PasswortService {
         var b = Pruefregeln.datum(geburtsdatum).flatMap(d -> benutzer.nachEmailUndGeburtsdatum(email, d)).filter(Benutzer::istVersicherter);
         if (b.isPresent()) {
             Benutzer x = b.get();
-            String token = Ids.zufall(20);
+            String token = Ids.zufall(32);
             jdbc.sql("delete from passwort_reset_token where benutzer_id = ?").param(x.id).update();
+            // Gespeichert wird nur der Hash: Wer die Datenbank liest, kann damit keine Passwörter zurücksetzen
             jdbc.sql("insert into passwort_reset_token (token, benutzer_id, gueltig_bis) values (?, ?, ?)")
-                    .params(token, x.id, Timestamp.from(zeit.jetzt().plus(Duration.ofDays(1)))).update();
+                    .params(SitzungRepository.schluessel(token), x.id, Timestamp.from(zeit.jetzt().plus(Duration.ofDays(1)))).update();
             link = "/passwort-neu?token=" + token;
             versand.versenden(Versand.Kanal.EMAIL, x.email, "Passwort zurücksetzen",
                     "Guten Tag " + x.vorname + " " + x.nachname + ",\n\nüber die Online-Geschäftsstelle wurde ein neues Passwort angefordert. Der Link ist 24 Stunden gültig. Falls Sie das nicht waren, ignorieren Sie diese E-Mail.\n\nIhre VitaPlus",
@@ -75,7 +76,7 @@ public class PasswortService {
 
     private String gueltigerToken(String token) {
         return jdbc.sql("select benutzer_id from passwort_reset_token where token = ? and gueltig_bis >= ?")
-                .params(token == null ? "" : token, Timestamp.from(zeit.jetzt())).query(String.class).optional()
+                .params(SitzungRepository.schluessel(token == null ? "" : token), Timestamp.from(zeit.jetzt())).query(String.class).optional()
                 .orElseThrow(() -> new ApiFehler(410, "Der Link ist ungültig oder abgelaufen."));
     }
 
@@ -100,7 +101,7 @@ public class PasswortService {
         b.passwortGeaendertAm = zeit.jetztIso();
         benutzer.speichern(b);
         protokoll.eintragen(b.id, b.id, "PASSWORT_ZURUECKGESETZT", "Passwort über E-Mail-Link zurückgesetzt, Zugang entsperrt", null, Stufe.WARNUNG);
-        jdbc.sql("delete from passwort_reset_token where token = ?").param(token).update();
+        jdbc.sql("delete from passwort_reset_token where token = ?").param(SitzungRepository.schluessel(token)).update();
         sitzungen.alleEntfernenFuer(b.id);
         postfach.nachricht(b, "Ihr Passwort wurde geändert",
                 "Ihr Passwort für die Online-Geschäftsstelle wurde zurückgesetzt. Falls Sie das nicht waren, kontaktieren Sie uns bitte umgehend.",

@@ -14,6 +14,7 @@ import de.vitaplus.anmeldung.PasswortService.Vergessenergebnis;
 import de.vitaplus.anmeldung.RegistrierungService.Registrierungsergebnis;
 import de.vitaplus.gemeinsam.Eingabe;
 import de.vitaplus.zugang.Anfragekontext;
+import de.vitaplus.zugang.Zugang.Begrenzt;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -36,24 +37,28 @@ public class AnmeldungController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 20)
     @PostMapping("/auth/login")
     public Anmeldeergebnis login(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
         return anmeldung.login(Eingabe.von(body), k.geraet());
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 20)
     @PostMapping("/auth/zwei-faktor")
     public Anmeldeergebnis zweiFaktor(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
         return anmeldung.zweiFaktor(Eingabe.von(body), k.geraet());
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 10)
     @PostMapping("/auth/extern")
     public Anmeldeergebnis extern(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
         return anmeldung.extern(Eingabe.von(body), k.geraet());
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 5)
     @PostMapping("/auth/zwei-faktor/erneut")
     public Map<String, Boolean> codeErneutSenden(@RequestBody(required = false) JsonNode body) {
         anmeldung.codeErneutSenden(Eingabe.von(body));
@@ -73,18 +78,21 @@ public class AnmeldungController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 10)
     @PostMapping("/registrierung/pruefen")
     public Map<String, Object> registrierungPruefen(@RequestBody(required = false) JsonNode body) {
         return registrierung.pruefen(Eingabe.von(body));
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 5)
     @PostMapping("/registrierung")
     public Registrierungsergebnis registrieren(@RequestBody(required = false) JsonNode body) {
         return registrierung.registrieren(Eingabe.von(body));
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 10)
     @PostMapping("/registrierung/aktivieren")
     public Map<String, Boolean> aktivieren(@RequestBody(required = false) JsonNode body) {
         registrierung.aktivieren(Eingabe.von(body));
@@ -92,12 +100,14 @@ public class AnmeldungController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 5)
     @PostMapping("/passwort/vergessen")
     public Vergessenergebnis passwortVergessen(@RequestBody(required = false) JsonNode body) {
         return passwort.vergessen(Eingabe.von(body));
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 30)
     @GetMapping("/passwort/token")
     public Map<String, Boolean> passwortTokenPruefen(@RequestParam(required = false) String token) {
         passwort.tokenPruefen(token);
@@ -105,6 +115,7 @@ public class AnmeldungController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 10)
     @PostMapping("/passwort/neu")
     public Map<String, Boolean> passwortZuruecksetzen(@RequestBody(required = false) JsonNode body) {
         passwort.zuruecksetzen(Eingabe.von(body));

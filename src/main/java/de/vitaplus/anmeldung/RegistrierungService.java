@@ -31,6 +31,8 @@ public class RegistrierungService {
     public record Registrierungsergebnis(boolean ok, boolean aktivierungPerPost, String entwicklerCode) {
     }
 
+    private static final int MAX_AKTIVIERUNGSVERSUCHE = 5;
+
     private record Treffer(String versichertennummer, LocalDate geburtsdatum, ObjectNode daten) {
     }
 
@@ -220,10 +222,23 @@ public class RegistrierungService {
     public void aktivieren(Eingabe e) {
         Benutzer b = benutzer.nachVersichertennummer(e.getrimmt("versichertennummer").toUpperCase()).filter(x -> x.aktivierungscode != null)
                 .orElseThrow(() -> new ApiFehler(404, "Für diese Versichertennummer ist keine Aktivierung offen."));
+        if (b.gesperrt) {
+            throw new ApiFehler(423, "Der Aktivierungscode wurde zu oft falsch eingegeben. Bitte wenden Sie sich an unseren Kundenservice.", null, "GESPERRT");
+        }
         if (!b.aktivierungscode.equals(e.getrimmt("aktivierungscode").toUpperCase())) {
+            // Ohne Begrenzung ließe sich der Code (rund 150 Mio. Möglichkeiten) mit genug Zeit durchprobieren
+            b.fehlversuche++;
+            if (b.fehlversuche >= MAX_AKTIVIERUNGSVERSUCHE) {
+                b.gesperrt = true;
+                benutzer.speichern(b);
+                protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Sperre nach " + MAX_AKTIVIERUNGSVERSUCHE + " falschen Aktivierungscodes", null, Stufe.KRITISCH);
+                throw new ApiFehler(423, "Der Aktivierungscode wurde zu oft falsch eingegeben. Bitte wenden Sie sich an unseren Kundenservice.", null, "GESPERRT");
+            }
+            benutzer.speichern(b);
             throw new ApiFehler(400, "Der Aktivierungscode ist nicht korrekt.", "aktivierungscode");
         }
         b.aktivierungscode = null;
+        b.fehlversuche = 0;
         b.konto = "AKTIV";
         benutzer.speichern(b);
         protokoll.eintragen(b.id, b.id, "AKTIVIERUNG", "Zugang mit Aktivierungscode freigeschaltet", null, Stufe.INFO);

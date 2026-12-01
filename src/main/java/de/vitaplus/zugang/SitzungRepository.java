@@ -5,16 +5,24 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.Optional;
-import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 import de.vitaplus.gemeinsam.Zeit;
 
+/** Sitzungen; die Tabelle enthält nur Hashes der Tokens (siehe {@link Sitzung}). */
 @Repository
 public class SitzungRepository {
+
+    private static final SecureRandom ZUFALL = new SecureRandom();
 
     private final JdbcClient jdbc;
     private final Zeit zeit;
@@ -27,7 +35,10 @@ public class SitzungRepository {
     public Sitzung erstellen(String benutzerId, boolean vorlaeufig, int minuten, String geraet) {
         Instant jetzt = zeit.jetzt();
         Sitzung s = new Sitzung();
-        s.token = UUID.randomUUID().toString();
+        byte[] zufall = new byte[32];
+        ZUFALL.nextBytes(zufall);
+        s.roh = Base64.getUrlEncoder().withoutPadding().encodeToString(zufall);
+        s.token = schluessel(s.roh);
         s.benutzerId = benutzerId;
         s.ablauf = jetzt.plus(Duration.ofMinutes(minuten));
         s.vorlaeufig = vorlaeufig;
@@ -44,10 +55,20 @@ public class SitzungRepository {
         return s;
     }
 
-    /** Gültige (nicht abgelaufene) Sitzung zum Token. */
+    /** Datenbankschlüssel zu einem Token des Clients (SHA-256, hexadezimal); {@code null} bleibt {@code null}. */
+    public static String schluessel(String token) {
+        if (token == null) return null;
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Gültige (nicht abgelaufene) Sitzung zum Token des Clients. */
     public Optional<Sitzung> finden(String token) {
-        if (token == null || token.isBlank()) return Optional.empty();
-        return jdbc.sql("select * from sitzung where token = ? and ablauf > ?").params(token, Timestamp.from(zeit.jetzt()))
+        if (token == null || token.isBlank() || token.length() > 200) return Optional.empty();
+        return jdbc.sql("select * from sitzung where token = ? and ablauf > ?").params(schluessel(token), Timestamp.from(zeit.jetzt()))
                 .query(this::zeile).optional();
     }
 
@@ -62,8 +83,9 @@ public class SitzungRepository {
         aktualisieren(s);
     }
 
-    public void entfernen(String token) {
-        jdbc.sql("delete from sitzung where token = ?").param(token).update();
+    /** Sitzung mit dem Datenbankschlüssel ({@link Sitzung#token}, nicht das Token des Clients) beenden. */
+    public void entfernen(String schluessel) {
+        jdbc.sql("delete from sitzung where token = ?").param(schluessel).update();
     }
 
     /** Gültige, endgültige Sitzungen einer Person (für „Angemeldete Geräte“). */

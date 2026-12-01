@@ -80,7 +80,7 @@ class BearbeitungTest extends TestBasis {
                 "vorgangId", e.text("id")), anna);
         assertThat(get("/api/demo/status", anna).body().path("inVerarbeitung").asInt()).isEqualTo(1);
 
-        assertThat(post("/api/demo/zeitraffer", null).body().path("schritte").asInt()).isPositive();
+        assertThat(zeitraffer()).isPositive();
         JsonNode v = get("/api/vorgaenge/" + e.text("id"), anna).body();
         assertThat(v.path("status").asString()).isEqualTo("AUSGEZAHLT");
         assertThat(v.path("betragErstattet").asDouble()).isEqualTo(120);
@@ -138,7 +138,7 @@ class BearbeitungTest extends TestBasis {
         daten.putAll(Map.of("status", "RENTNER", "vorversicherung", "KEINE", "beginn", LocalDate.now().withDayOfMonth(1).plusMonths(1).toString(),
                 "tarif", "KOMFORT", "einwilligung", true));
         assertThat(post("/api/oeffentlich/formulare/MITGLIEDSANTRAG", Map.of("daten", daten)).status()).isEqualTo(201);
-        post("/api/demo/zeitraffer", null);
+        zeitraffer();
         String nr = jdbc.sql("select versichertennummer from stammdatensatz where daten ->> 'email' = 'tim.neumann@example.de'").query(String.class).single();
         assertThat(nr).matches("N\\d{9}");
         String link = jdbc.sql("select link ->> 'ziel' from ausgehende_nachricht where an = 'tim.neumann@example.de' and betreff like 'Willkommen%'")

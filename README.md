@@ -24,8 +24,11 @@ Es löst das Simulations-Backend des Frontends Bereich für Bereich ab. Grundlag
 
 Voraussetzungen: JDK 25, Maven 3.9+, Docker.
 
-    docker compose up -d          # PostgreSQL auf Port 5432 (vitaplus/vitaplus)
-    mvn spring-boot:run           # Backend auf http://localhost:8080
+    docker compose up -d                       # PostgreSQL auf Port 5432 (vitaplus/vitaplus)
+    VITAPLUS_DEMO=true mvn spring-boot:run     # Backend mit Demo-Werkzeugen auf http://localhost:8080
+
+Ohne `VITAPLUS_DEMO=true` startet das Backend im Echtbetrieb: ohne Demo-Werkzeuge, Testbestände und simulierte
+GesundheitsID (siehe „Sicherheit“).
 
 Beim ersten Start legt Flyway das Schema an, und `StartdatenLader` lädt die Testzugänge aus
 `src/main/resources/startdaten/startdaten.json` (dieselben wie in der Simulation, z. B. `anna.schmidt@example.de` / `VitaPlus2026!`).
@@ -61,7 +64,8 @@ Das sind alle Bereiche außer den Demo-Werkzeugen, die das Frontend an beide Bac
 
 Die Tests starten die Anwendung mit einem PostgreSQL in Testcontainers (Docker muss laufen) und rufen sie über echtes HTTP
 auf: Anmeldung samt Sperre und zweitem Faktor, Registrierung mit Aktivierung, Passwort-Rücksetzung, Dateien mit Vollmachten,
-Wartungsmodus, Störung und CORS, alle Fachbereiche sowie getrennte Testbestände je Tester.
+Wartungsmodus, Störung und CORS, alle Fachbereiche sowie getrennte Testbestände je Tester. Sie laufen im Demo-Betrieb
+ohne Drosselung; `EchtbetriebTest` und `SicherheitTest` prüfen die Schutzmaßnahmen (siehe „Sicherheit“).
 
 ## Konfiguration
 
@@ -77,10 +81,52 @@ Wartungsmodus, Störung und CORS, alle Fachbereiche sowie getrennte Testbeständ
 | `EMAIL_EMPFAENGER` | – | Positivliste der Empfänger, kommagetrennt: Adressen oder Domains mit `@` davor (`pia@firma.de,@team.de`) |
 | `FRONTEND_URL` | – | Adresse des Frontends für Links in E-Mails |
 | `EMAIL_TAGESLIMIT` | `250` | höchstens so viele E-Mails am Tag (Brevo Free: 300) |
-| `VITAPLUS_DEMO` | `true` | Aktivierungscode (`entwicklerCode`) und Rücksetz-Link (`entwicklerLink`) in den Antworten mitliefern |
+| `VITAPLUS_DEMO` | `false` | Demo-Betrieb: Demo-Werkzeuge (`/api/demo/**`), Testbestände je Tester (`X-VP-Sandbox`), simulierte Anmeldung mit GesundheitsID/Online-Ausweis, feste SMS-Codes der Testzugänge, Aktivierungscode (`entwicklerCode`) und Rücksetz-Link (`entwicklerLink`) in den Antworten. Die Render-Demo setzt `true` (`render.yaml`). |
+| `VITAPLUS_DROSSELUNG` | `true` | Anfragen je Client-Adresse begrenzen (siehe „Sicherheit“) |
+| `CLIENT_IP_HEADER` | – | Header mit der echten Client-Adresse, den der vorgeschaltete Proxy setzt und Clients nicht fälschen können (z. B. `CF-Connecting-IP`). Ohne Angabe: Verbindung bzw. erster Eintrag von `X-Forwarded-For` |
+| `MAX_TESTBESTAENDE` | `150` | höchstens so viele Testbestände gleichzeitig (je rund 1,7 MB) |
+| `NEUE_TESTBESTAENDE_PRO_STUNDE` | `30` | höchstens so viele neue Testbestände je Stunde, alle Clients zusammen |
 
 CORS gilt für `/api/**` ohne Credentials (Anmeldung per `Authorization: Bearer`, keine Cookies). Erlaubte Header:
 `Authorization`, `Content-Type`, `X-VP-Sandbox`; Methoden: `GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`.
+
+## Sicherheit
+
+**Grundsätze:** Jeder Endpunkt verlangt eine gültige Sitzung, außer er ist ausdrücklich öffentlich (`@Oeffentlich`);
+Rollen prüft `@NurRolle`. Datensätze werden immer zusammen mit der Person abgefragt, der sie gehören. Passwörter liegen als
+BCrypt-Hash vor, SQL ist durchgehend parametrisiert, Fehlerantworten enthalten keine technischen Details.
+
+**Echtbetrieb und Demo-Betrieb:** Der Demo-Betrieb schwächt die Sicherheit bewusst, damit sich die Anwendung ohne echte
+SMS, Briefe und Identitätsdienste ausprobieren lässt – etwa zeigt der Demo-Postausgang SMS-Codes, und die
+GesundheitsID-Anmeldung nimmt jede PIN an. Er ist deshalb standardmäßig **aus** und darf nur für Test- und
+Vorführumgebungen mit erfundenen Daten eingeschaltet werden. Auch im Demo-Betrieb gilt:
+
+- Ohne Anmeldung zeigt der Demo-Postausgang nur Nachrichten aus dem eigenen Testbestand; im gemeinsamen Bestand ist er leer.
+- Störung und Zeitraffer wirken nur im eigenen Testbestand, nicht für alle.
+- Neue Testbestände sind begrenzt (`MAX_TESTBESTAENDE`, `NEUE_TESTBESTAENDE_PRO_STUNDE`, 20 je Adresse und Stunde),
+  damit niemand mit immer neuen Kennungen die Datenbank füllen kann.
+
+**Anmeldung:**
+
+- Nach drei Fehlversuchen ist der Zugang gesperrt. Als Fehlversuch zählt auch jede SMS-Code-Abfrage, die nach dreimal
+  falschem Code endet; zurückgesetzt wird erst nach vollständiger Anmeldung. Erneutes Anmelden mit bekanntem Passwort
+  eröffnet also keine weiteren Rateversuche.
+- Im Echtbetrieb bekommt jede Anmeldung einen neuen, zufälligen SMS-Code. Die Anmeldung mit GesundheitsID/Online-Ausweis
+  ist ohne angebundenen Identitätsdienst abgeschaltet (sie wäre sonst eine Anmeldung allein mit der Versichertennummer).
+- Der Aktivierungscode aus dem Brief sperrt nach fünf falschen Eingaben; entsperren kann die Sachbearbeitung.
+- Unbekannte Kennungen werden genauso lange geprüft wie bekannte (keine Erkennung von Konten über die Antwortzeit).
+- Sitzungstokens (256 Bit) und Links zum Zurücksetzen des Passworts liegen nur als SHA-256-Hash in der Datenbank.
+
+**Drosselung:** Öffentliche Endpunkte, an denen sich etwas durchprobieren oder fluten lässt, sind je Client-Adresse und
+Minute begrenzt (`@Begrenzt`), z. B. Anmeldung 20, Mitgliedschaftsprüfung 10, „Passwort vergessen“ 5, SMS erneut senden 5,
+Uploads 30; darüber antwortet das Backend mit 429 `ZU_VIELE_ANFRAGEN`. Die Zähler liegen im Speicher der Instanz. Hinter
+einem Proxy sollte `CLIENT_IP_HEADER` auf einen Header zeigen, den der Proxy setzt – sonst lässt sich die Adresse über
+`X-Forwarded-For` fälschen. Die Sperren je Konto gelten unabhängig davon.
+
+**Antworten und Uploads:** Jede Antwort trägt `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, eine
+Content-Security-Policy ohne aktive Inhalte und `Referrer-Policy: no-referrer`; API-Antworten zusätzlich
+`Cache-Control: no-store`, über HTTPS auch HSTS. JSON-Anfragen sind auf 1 MB begrenzt. Hochgeladene Dateien müssen zum
+angegebenen Typ passen (Dateisignatur von PDF, PNG, JPEG).
 
 ## E-Mail-Versand
 

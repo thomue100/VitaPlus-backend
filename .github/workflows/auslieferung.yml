@@ -49,6 +49,8 @@ jobs:
           DB_URL: jdbc:postgresql://localhost:5432/vitaplus
           DB_USER: vitaplus
           DB_PASSWORD: vitaplus
+          # Die Startprüfung nutzt Testbestände und Demo-Werkzeuge
+          VITAPLUS_DEMO: "true"
         run: |
           ./target/vitaplus-backend -Xmx256m > start.log 2>&1 &
           for i in $(seq 1 60); do

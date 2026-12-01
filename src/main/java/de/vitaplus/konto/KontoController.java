@@ -87,7 +87,7 @@ public class KontoController {
             m.put("geraet", s.geraet);
             m.put("angemeldetSeit", s.erstellt.truncatedTo(java.time.temporal.ChronoUnit.MILLIS).toString());
             m.put("letzteAktivitaet", s.letzteAktivitaet.truncatedTo(java.time.temporal.ChronoUnit.MILLIS).toString());
-            m.put("aktuell", s.token.equals(k.token()));
+            m.put("aktuell", s.token.equals(k.sitzungsschluessel()));
             l.add(m);
         }
         return l;
@@ -97,7 +97,7 @@ public class KontoController {
     @Transactional
     public Map<String, Boolean> andereBeenden(Anfragekontext k) {
         Benutzer b = k.angemeldet();
-        sitzungen.alleEntfernenFuerAusser(b.id, k.token());
+        sitzungen.alleEntfernenFuerAusser(b.id, k.sitzungsschluessel());
         protokoll.eintragen(b.id, b.id, "SITZUNG_BEENDET", "Alle anderen Sitzungen beendet", k.geraet(), Protokoll.Stufe.INFO);
         return Map.of("ok", true);
     }
@@ -108,7 +108,7 @@ public class KontoController {
         Benutzer b = k.angemeldet();
         Sitzung ziel = sitzungen.fuer(b.id).stream().filter(s -> s.token.startsWith(id)).findFirst()
                 .orElseThrow(() -> new ApiFehler(404, "Sitzung nicht gefunden."));
-        if (ziel.token.equals(k.token())) throw new ApiFehler(400, "Die aktuelle Sitzung beenden Sie über „Abmelden“.");
+        if (ziel.token.equals(k.sitzungsschluessel())) throw new ApiFehler(400, "Die aktuelle Sitzung beenden Sie über „Abmelden“.");
         sitzungen.entfernen(ziel.token);
         protokoll.eintragen(b.id, b.id, "SITZUNG_BEENDET", "Sitzung auf " + ziel.geraet + " beendet", k.geraet(), Protokoll.Stufe.INFO);
         return Map.of("ok", true);
@@ -135,7 +135,7 @@ public class KontoController {
         if (!b.bekannteGeraete.contains(name)) throw new ApiFehler(404, "Gerät nicht gefunden.");
         b.bekannteGeraete.remove(name);
         benutzer.speichern(b);
-        sitzungen.fuer(b.id).stream().filter(s -> name.equals(s.geraet) && !s.token.equals(k.token())).forEach(s -> sitzungen.entfernen(s.token));
+        sitzungen.fuer(b.id).stream().filter(s -> name.equals(s.geraet) && !s.token.equals(k.sitzungsschluessel())).forEach(s -> sitzungen.entfernen(s.token));
         protokoll.eintragen(b.id, b.id, "GERAET_ENTFERNT", "Gerät „" + name + "“ entfernt und abgemeldet", k.geraet(), Protokoll.Stufe.INFO);
         return geraete(b);
     }

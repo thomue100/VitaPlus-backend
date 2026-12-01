@@ -1,5 +1,8 @@
 package de.vitaplus.anmeldung;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -9,6 +12,7 @@ import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Eingabe;
+import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.kommunikation.Benachrichtigungen;
@@ -45,6 +49,8 @@ public class AnmeldungService {
     private final JdbcClient jdbc;
     private final Zeit zeit;
     private final VitaPlusEigenschaften eigenschaften;
+    /** Vergleichswert für unbekannte Kennungen (siehe {@link #login}). */
+    private final String platzhalterHash;
 
     public AnmeldungService(BenutzerRepository benutzer, SitzungRepository sitzungen, Systemzustand system, PasswordEncoder passwoerter,
                             Protokoll protokoll, Benachrichtigungen benachrichtigungen, Versand versand, JdbcClient jdbc, Zeit zeit,
@@ -59,13 +65,18 @@ public class AnmeldungService {
         this.jdbc = jdbc;
         this.zeit = zeit;
         this.eigenschaften = eigenschaften;
+        this.platzhalterHash = passwoerter.encode(Ids.zufall(24));
     }
 
     public Anmeldeergebnis login(Eingabe e, String geraet) {
         String kennung = e.pflicht("kennung");
         String passwort = e.pflicht("passwort");
-        Benutzer b = benutzer.nachKennung(kennung).filter(x -> !"GELOESCHT".equals(x.konto))
-                .orElseThrow(() -> new ApiFehler(401, UNBEKANNT, null, "LOGIN_FEHLER"));
+        Benutzer b = benutzer.nachKennung(kennung).filter(x -> !"GELOESCHT".equals(x.konto)).orElse(null);
+        if (b == null) {
+            // Gleich lange Antwortzeit wie bei bekannter Kennung, damit sich Konten nicht über die Laufzeit erkennen lassen
+            passwoerter.matches(passwort, platzhalterHash);
+            throw new ApiFehler(401, UNBEKANNT, null, "LOGIN_FEHLER");
+        }
         Systemzustand.Zustand z = system.lesen();
         if (z.wartungsmodus() && b.istVersicherter()) throw new ApiFehler(503, z.wartungstext(), null, "WARTUNG");
         if ("NICHT_AKTIVIERT".equals(b.konto)) {
@@ -92,13 +103,15 @@ public class AnmeldungService {
             int rest = max - b.fehlversuche;
             throw new ApiFehler(401, UNBEKANNT + " Noch " + rest + " Versuch" + (rest == 1 ? "" : "e") + ".", null, "LOGIN_FEHLER");
         }
-        b.fehlversuche = 0;
-        benutzer.speichern(b);
+        // Fehlversuche erst nach vollständiger Anmeldung zurücksetzen – sonst ließe sich der SMS-Code durch erneutes
+        // Anmelden mit dem (bekannten) Passwort beliebig oft durchprobieren
         if (b.zweiFaktorAktiv) {
             Sitzung s = sitzungen.erstellen(b.id, true, CODE_MINUTEN, geraet);
+            if (!eigenschaften.demo()) neuerCode(b);
+            benutzer.speichern(b);
             smsCodeSenden(b);
             String ziel = maskiereNummer(b.profilText("mobil") != null ? b.profilText("mobil") : b.profilText("telefon"));
-            return new Anmeldeergebnis(true, s.token, null, null, ziel.isEmpty() ? "Ihre hinterlegte Rufnummer" : ziel);
+            return new Anmeldeergebnis(true, s.roh, null, null, ziel.isEmpty() ? "Ihre hinterlegte Rufnummer" : ziel);
         }
         return abschliessen(b, "Passwort", geraet);
     }
@@ -106,12 +119,23 @@ public class AnmeldungService {
     public Anmeldeergebnis zweiFaktor(Eingabe e, String geraet) {
         Sitzung s = sitzungen.finden(e.text("token")).filter(x -> x.vorlaeufig)
                 .orElseThrow(() -> new ApiFehler(401, "Die Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN"));
-        Benutzer b = benutzer.nachId(s.benutzerId).orElseThrow();
-        if (!e.getrimmt("code").equals(b.zweiFaktorCode)) {
+        Benutzer b = benutzer.nachId(s.benutzerId).filter(x -> !x.gesperrt).orElseThrow(() -> {
+            sitzungen.entfernen(s.token);
+            return new ApiFehler(423, "Ihr Zugang ist gesperrt. Setzen Sie Ihr Passwort zurück oder wenden Sie sich an unseren Kundenservice.", null, "GESPERRT");
+        });
+        if (!gleich(e.getrimmt("code"), b.zweiFaktorCode)) {
             s.codeFehlversuche++;
             if (s.codeFehlversuche >= 3) {
                 sitzungen.entfernen(s.token);
                 protokoll.eintragen(b.id, null, "ZWEI_FAKTOR_FEHLGESCHLAGEN", "Sicherheitscode dreimal falsch eingegeben", s.geraet, Stufe.WARNUNG);
+                // Jede verbrauchte Code-Abfrage zählt als Fehlversuch des Kontos: nach wenigen Runden ist der Zugang gesperrt
+                int max = eigenschaften.maxLoginFehlversuche();
+                b.fehlversuche++;
+                if (b.fehlversuche >= max) {
+                    b.gesperrt = true;
+                    protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach wiederholt falschem Sicherheitscode", s.geraet, Stufe.KRITISCH);
+                }
+                benutzer.speichern(b);
                 throw new ApiFehler(401, "Der Sicherheitscode wurde zu oft falsch eingegeben. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN");
             }
             sitzungen.aktualisieren(s);
@@ -122,8 +146,16 @@ public class AnmeldungService {
         return abschliessen(b, "Passwort + SMS-Code", geraet);
     }
 
-    /** Anmeldung über GesundheitsID oder Online-Ausweis (in der Demo ohne echten Identitätsdienst). */
+    /**
+     * Anmeldung über GesundheitsID oder Online-Ausweis. Es gibt keinen angebundenen Identitätsdienst: Die Demo nimmt jede
+     * 6-stellige PIN an. Außerhalb des Demo-Betriebs wäre das eine Anmeldung allein mit der Versichertennummer – deshalb
+     * ist das Verfahren dort abgeschaltet.
+     */
     public Anmeldeergebnis extern(Eingabe e, String geraet) {
+        if (!eigenschaften.demo()) {
+            throw new ApiFehler(503, "Die Anmeldung mit GesundheitsID oder Online-Ausweis ist derzeit nicht verfügbar. Bitte melden Sie sich mit E-Mail-Adresse und Passwort an.",
+                    null, "VERFAHREN_NICHT_VERFUEGBAR");
+        }
         String verfahren = e.text("verfahren");
         if (!"GESUNDHEITSID".equals(verfahren) && !"EID".equals(verfahren)) throw new ApiFehler(400, "Unbekanntes Verfahren");
         Benutzer b = benutzer.nachVersichertennummer(e.getrimmt("versichertennummer").toUpperCase()).filter(Benutzer::istVersicherter)
@@ -146,16 +178,36 @@ public class AnmeldungService {
     public void codeErneutSenden(Eingabe e) {
         Sitzung s = sitzungen.finden(e.text("token")).filter(x -> x.vorlaeufig)
                 .orElseThrow(() -> new ApiFehler(401, "Die Sitzung ist abgelaufen.", null, "SITZUNG_ABGELAUFEN"));
-        smsCodeSenden(benutzer.nachId(s.benutzerId).orElseThrow());
+        Benutzer b = benutzer.nachId(s.benutzerId).orElseThrow();
+        if (!eigenschaften.demo()) {
+            neuerCode(b);
+            benutzer.speichern(b);
+        }
+        smsCodeSenden(b);
     }
 
     public void logout(Anfragekontext k) {
         sitzungen.finden(k.token()).ifPresent(s -> protokoll.eintragen(s.benutzerId, s.benutzerId, "ABMELDUNG", "Abmeldung", s.geraet, Stufe.INFO));
-        if (k.token() != null) sitzungen.entfernen(k.token());
+        if (k.token() != null) sitzungen.entfernen(k.sitzungsschluessel());
+    }
+
+    /**
+     * Neuer, zufälliger Sicherheitscode für diese Anmeldung. Im Demo-Betrieb bleiben die festen Codes der Testzugänge
+     * (siehe README), dort steht der Code ohnehin im Demo-Postausgang.
+     */
+    private static void neuerCode(Benutzer b) {
+        b.zweiFaktorCode = String.format("%06d", Ids.zahl(0, 1_000_000));
+    }
+
+    /** Vergleich in konstanter Zeit. */
+    private static boolean gleich(String eingabe, String erwartet) {
+        if (eingabe == null || erwartet == null) return false;
+        return MessageDigest.isEqual(eingabe.getBytes(StandardCharsets.UTF_8), erwartet.getBytes(StandardCharsets.UTF_8));
     }
 
     private Anmeldeergebnis abschliessen(Benutzer b, String methode, String geraet) {
         Sitzung s = sitzungen.erstellen(b.id, false, eigenschaften.sitzungMinuten(), geraet);
+        b.fehlversuche = 0;
         protokoll.eintragen(b.id, b.id, "ANMELDUNG", "Erfolgreiche Anmeldung (" + methode + ")", s.geraet, Stufe.INFO);
         if (b.istVersicherter() && !b.bekannteGeraete.contains(s.geraet)) {
             b.bekannteGeraete.add(s.geraet);
@@ -168,7 +220,7 @@ public class AnmeldungService {
         String vorher = b.letzterLogin;
         b.letzterLogin = zeit.jetztIso();
         benutzer.speichern(b);
-        return new Anmeldeergebnis(false, s.token, b.alsAntwort(), vorher, null);
+        return new Anmeldeergebnis(false, s.roh, b.alsAntwort(), vorher, null);
     }
 
     private void smsCodeSenden(Benutzer b) {

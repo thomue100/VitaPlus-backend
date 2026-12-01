@@ -4,15 +4,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class DemoTest extends TestBasis {
 
+    private static String eigenerBestand() {
+        return UUID.randomUUID().toString().replace("-", "").substring(0, 20);
+    }
+
+    @Test
+    @DisplayName("Gemeinsamer Bestand: kein anonymer Postausgang, keine Störung und kein Zeitraffer für alle")
+    void gemeinsamerBestand() throws Exception {
+        post("/api/auth/login", Map.of("kennung", "max.mustermann@example.de", "passwort", "Sicher#2026"));
+        assertThat(get("/api/demo/postausgang", null).body().size()).isZero();
+        assertThat(post("/api/demo/stoerung", Map.of("aktiv", true)).text("code")).isEqualTo("KEIN_TESTBESTAND");
+        assertThat(post("/api/demo/zeitraffer", null).text("code")).isEqualTo("KEIN_TESTBESTAND");
+        assertThat(jdbc.sql("select stoerung from systemzustand").query(Boolean.class).single()).isFalse();
+    }
+
     @Test
     @DisplayName("Postausgang: Anmeldecode ohne Anmeldung sichtbar, danach nur noch für die eigene Person")
     void postausgang() throws Exception {
+        sandbox = eigenerBestand();
         Antwort erst = post("/api/auth/login", Map.of("kennung", "max.mustermann@example.de", "passwort", "Sicher#2026"));
         String vorlaeufig = erst.text("token");
 
@@ -34,6 +50,7 @@ class DemoTest extends TestBasis {
     @Test
     @DisplayName("Störung schalten: Uploads werden abgewiesen, danach wieder angenommen")
     void stoerung() throws Exception {
+        sandbox = eigenerBestand();
         String anna = anmelden(ANNA, ANNA_PW);
         byte[] pdf = "%PDF-1.4\n".getBytes(StandardCharsets.US_ASCII);
 

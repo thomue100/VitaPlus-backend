@@ -86,6 +86,7 @@ public class DemoController {
     @PostMapping("/zeitraffer")
     public Map<String, Object> zeitraffer() {
         demoPruefen();
+        nurImTestbestand("Der Zeitraffer");
         return Map.of("ok", true, "schritte", verarbeitung.zeitraffer());
     }
 
@@ -136,6 +137,7 @@ public class DemoController {
     @Transactional
     public Status stoerung(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
         demoPruefen();
+        nurImTestbestand("Eine Störung");
         boolean aktiv = body != null && body.path("aktiv").asBoolean(false);
         jdbc.sql("update systemzustand set stoerung = ? where id = 1").param(aktiv).update();
         protokoll.eintragen(null, null, "STOERUNG", aktiv ? "Störung der Antragsannahme simuliert (Demo)" : "Störungssimulation beendet (Demo)",
@@ -150,6 +152,9 @@ public class DemoController {
             Benutzer b = k.benutzer().get();
             return jdbc.sql(basis + "empfaenger_id = ?" + sortierung).param(b.id).query(this::zeile).list();
         }
+        // Ohne Anmeldung sind die Nachrichten niemandem sicher zuzuordnen (SMS-Codes, Rücksetz-Links). Im eigenen Testbestand
+        // stammen sie von der Testerin bzw. dem Tester selbst; im gemeinsamen Bestand bekäme sie jeder zu sehen.
+        if (!Mandant.istSandbox()) return List.of();
         var jetzt = zeit.jetzt();
         return jdbc.sql(basis + "(empfaenger_id is null or ohne_anmeldung) and erstellt >= case when kanal = 'SMS' then cast(? as timestamptz) else cast(? as timestamptz) end" + sortierung)
                 .params(Timestamp.from(jetzt.minus(Duration.ofMinutes(10))), Timestamp.from(jetzt.minus(Duration.ofMinutes(60))))
@@ -166,5 +171,12 @@ public class DemoController {
 
     private void demoPruefen() {
         if (!eigenschaften.demo()) throw new ApiFehler(404, "Die angeforderte Ressource wurde nicht gefunden.");
+    }
+
+    /** Werkzeuge, die den ganzen Bestand betreffen, nur im eigenen Testbestand – im gemeinsamen träfen sie alle anderen mit. */
+    private static void nurImTestbestand(String was) {
+        if (!Mandant.istSandbox()) {
+            throw new ApiFehler(409, was + " lässt sich nur im eigenen Testbestand auslösen.", null, "KEIN_TESTBESTAND");
+        }
     }
 }

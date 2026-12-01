@@ -14,6 +14,7 @@ import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.zugang.Anfragekontext;
+import de.vitaplus.zugang.Zugang.Begrenzt;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -37,6 +38,7 @@ public class ChatController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 30)
     @PostMapping
     @Transactional
     public ObjectNode chat(@RequestBody(required = false) JsonNode body, Anfragekontext k) {

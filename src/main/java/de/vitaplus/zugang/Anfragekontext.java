@@ -16,6 +16,11 @@ public record Anfragekontext(String token, Optional<Benutzer> benutzer, String g
 
     static final String ATTRIBUT = Anfragekontext.class.getName();
 
+    /** Datenbankschlüssel der Sitzung dieser Anfrage (Hash des Tokens), zum Vergleich mit {@link Sitzung#token}. */
+    public String sitzungsschluessel() {
+        return SitzungRepository.schluessel(token);
+    }
+
     public Benutzer angemeldet() {
         return benutzer.orElseThrow(() -> new ApiFehler(401, "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.", null,
                 "SITZUNG_ABGELAUFEN"));

@@ -28,6 +28,7 @@ import de.vitaplus.vorgaenge.VorgangRepository;
 import de.vitaplus.vorgaenge.Vorgaenge;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.NurRolle;
+import de.vitaplus.zugang.Zugang.Begrenzt;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
 import de.vitaplus.zugang.Zugang.StoerungBetroffen;
 import tools.jackson.databind.JsonNode;
@@ -104,6 +105,7 @@ public class FormularController {
     }
 
     @Oeffentlich
+    @Begrenzt(anzahl = 60)
     @PostMapping("/oeffentlich/formulare/{code}/pruefung")
     public Map<String, Object> oeffentlichePruefung(@PathVariable String code, @RequestBody(required = false) JsonNode body) {
         return schrittPruefen(code, body, true, null);
@@ -127,6 +129,7 @@ public class FormularController {
 
     @Oeffentlich
     @StoerungBetroffen
+    @Begrenzt(anzahl = 5)
     @PostMapping("/oeffentlich/formulare/{code}")
     @Transactional
     public Map<String, Object> oeffentlichEinreichen(@PathVariable String code, @RequestBody(required = false) JsonNode body) {

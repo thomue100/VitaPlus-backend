@@ -24,6 +24,7 @@ import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.zugang.Anfragekontext;
+import de.vitaplus.zugang.Zugang.Begrenzt;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
 import de.vitaplus.zugang.Zugang.StoerungBetroffen;
 
@@ -55,6 +56,7 @@ public class DateiController {
 
     @Oeffentlich
     @StoerungBetroffen
+    @Begrenzt(anzahl = 30)
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Transactional
     public Anhang hochladen(@RequestParam(name = "datei", required = false) MultipartFile datei, Anfragekontext k) throws IOException {
@@ -66,10 +68,16 @@ public class DateiController {
         }
         if (datei.getSize() > MAX_BYTES) throw new ApiFehler(413, "„" + name + "“ ist größer als 5 MB.", "datei", "DATEI_ZU_GROSS");
         if (datei.getSize() == 0) throw new ApiFehler(400, "„" + name + "“ ist leer.", "datei", "DATEI_LEER");
+        byte[] inhalt = datei.getBytes();
+        // Der angegebene Typ stammt vom Client – der Inhalt muss dazu passen (sonst z. B. HTML oder Skript als „Bild“)
+        if (!passtZumTyp(inhalt, typ)) {
+            String art = typ.equals("application/pdf") ? "PDF" : typ.equals("image/png") ? "PNG" : "JPG";
+            throw new ApiFehler(415, "„" + name + "“ ist keine gültige " + art + "-Datei.", "datei", "DATEITYP");
+        }
 
         Anhang a = new Anhang(Ids.neu("d"), name.length() > 120 ? name.substring(0, 120) : name, datei.getSize(), typ, zeit.jetztUtc());
         jdbc.sql("insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt) values (?, ?, ?, ?, ?, ?, ?)")
-                .params(a.id(), a.name(), a.groesseBytes(), a.mimeType(), a.hochgeladenAm(), k.benutzer().map(b -> b.id).orElse(null), datei.getBytes())
+                .params(a.id(), a.name(), a.groesseBytes(), a.mimeType(), a.hochgeladenAm(), k.benutzer().map(b -> b.id).orElse(null), inhalt)
                 .update();
         return a;
     }
@@ -99,6 +107,22 @@ public class DateiController {
                 .params(d.benutzerId(), b.email).query(Long.class).single() > 0;
         if (!berechtigt) throw new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL");
         return d;
+    }
+
+    /** Dateisignatur („Magic Bytes“) passend zum Typ: PDF {@code %PDF}, PNG {@code \x89PNG}, JPEG {@code FF D8 FF}. */
+    static boolean passtZumTyp(byte[] d, String typ) {
+        return switch (typ) {
+            case "application/pdf" -> beginntMit(d, '%', 'P', 'D', 'F');
+            case "image/png" -> beginntMit(d, 0x89, 'P', 'N', 'G');
+            case "image/jpeg" -> beginntMit(d, 0xFF, 0xD8, 0xFF);
+            default -> false;
+        };
+    }
+
+    private static boolean beginntMit(byte[] d, int... signatur) {
+        if (d.length < signatur.length) return false;
+        for (int i = 0; i < signatur.length; i++) if ((d[i] & 0xFF) != signatur[i]) return false;
+        return true;
     }
 
     private static String typErmitteln(String angegeben, String name) {
