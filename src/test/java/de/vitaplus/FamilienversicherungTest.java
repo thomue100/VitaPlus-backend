@@ -26,10 +26,10 @@ class FamilienversicherungTest extends TestBasis {
         Map<String, Object> partnerin = Map.of("beziehung", "EHEPARTNER", "vorname", "Eva", "nachname", "Test", "geburtsdatum", "1990-01-01",
                 "wohnsitzDeutschland", true, "vorversicherung", "KEINE", "beginn", java.time.LocalDate.now().plusMonths(1).withDayOfMonth(1).toString());
         Antwort anna = post("/api/familie/vorpruefung", partnerin, anmelden(ANNA, ANNA_PW));
-        assertThat(anna.status()).isEqualTo(200);
+        assertThat(anna.status()).isEqualTo(201);
         assertThat(anna.body().path("ergebnis").path("einstufung").asString()).isEqualTo("NICHT_MOEGLICH");
         assertThat(anna.body().path("ergebnis").path("gruende").get(0).path("feld").asString()).isEqualTo("beziehung");
-        Antwort max = post("/api/familie/vorpruefung", partnerin, anmelden(MAX, MAX_PW));
+        Antwort max = post("/api/familie/vorpruefung", partnerin, anmelden("max.mustermann@example.de", "Sicher#2026"));
         assertThat(max.body().path("ergebnis").path("einstufung").asString()).isEqualTo("MOEGLICH");
         assertThat(max.body().path("ergebnis").path("nachweise").toString()).contains("HEIRATSURKUNDE");
         assertThat(post("/api/familie/vorpruefung", partnerin, anmelden("sabine.mueller@vitaplus.de", "Sachbearbeitung1!")).status()).isEqualTo(403);
