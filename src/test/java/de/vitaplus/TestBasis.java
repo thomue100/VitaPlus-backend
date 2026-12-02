@@ -161,6 +161,12 @@ public abstract class TestBasis {
         if (a.status() == 201 && a.body().path("zweiFaktorErforderlich").asBoolean()) {
             String id = benutzerId(kennung);
             a = post("/api/auth/zwei-faktor", Map.of("token", a.text("token"), "code", code(id, demoSchluessel(id))));
+            if (a.status() == 400 && "code".equals(a.text("feld"))) {
+                // Jeder Code gilt nur einmal: zwei Anmeldungen im selben 30-Sekunden-Fenster → auf das nächste warten
+                Thread.sleep(30_000 - System.currentTimeMillis() % 30_000 + 1000);
+                a = post("/api/auth/login", Map.of("kennung", kennung, "passwort", passwort));
+                a = post("/api/auth/zwei-faktor", Map.of("token", a.text("token"), "code", code(id, demoSchluessel(id))));
+            }
         }
         if (a.status() != 201 || a.body().path("zweiFaktorErforderlich").asBoolean()) {
             throw new AssertionError("Anmeldung fehlgeschlagen: " + a.status() + " " + a.body());
