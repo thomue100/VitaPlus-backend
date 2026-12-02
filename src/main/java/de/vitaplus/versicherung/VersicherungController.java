@@ -58,14 +58,17 @@ public class VersicherungController {
     private final FamilieRepository familie;
     private final VorgangRepository vorgaenge;
     private final de.vitaplus.krankengeld.Krankengeldfaelle krankengeld;
+    private final FreiwilligeVersicherung freiwillig;
     private final Bestaende bestaende;
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
 
     public VersicherungController(BenutzerRepository benutzer, FamilieRepository familie, VorgangRepository vorgaenge, Bestaende bestaende, JdbcClient jdbc,
-                                  JsonMapper json, Zeit zeit, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld) {
+                                  JsonMapper json, Zeit zeit, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld,
+                                  FreiwilligeVersicherung freiwillig) {
         this.krankengeld = krankengeld;
+        this.freiwillig = freiwillig;
         this.benutzer = benutzer;
         this.familie = familie;
         this.vorgaenge = vorgaenge;
@@ -136,8 +139,11 @@ public class VersicherungController {
 
     @NurRolle("VERSICHERTER")
     @GetMapping("/beitraege")
+    @org.springframework.transaction.annotation.Transactional
     public Map<String, Object> beitraege(Anfragekontext k) {
         Benutzer b = k.angemeldet();
+        // Freiwillig Versicherte: Sollstellung, Lastschrift, Mahnstufen, Einkommensanfrage nachholen
+        freiwillig.nachholen(b);
         String beschaeftigung = String.valueOf(b.profilText("beschaeftigung"));
         Berechnungen.Beitrag aktuell = Berechnungen.beitrag(beschaeftigung, b.profil.path("bruttoMonat").asDouble(0), b.profil.path("kinderAnzahl").asInt(0),
                 Datum.alterAm(b.geburtsdatum.toString(), zeit.heute()), true, zeit.heute());
@@ -165,6 +171,7 @@ public class VersicherungController {
         m.put("kontostand", selbstzahler ? bestaende.kontostand(b.id, zeit.heute()) : null);
         m.put("arbeitgebermeldungen", dokumente("arbeitgebermeldung", b.id).stream()
                 .sorted(Comparator.comparing((JsonNode x) -> x.path("zeitraumVon").asString()).reversed()).toList());
+        m.put("freiwillig", FreiwilligeVersicherung.betroffen(b) ? freiwillig.uebersicht(b) : null);
         m.put("ratenplan", vorgaenge.vonBenutzerUndTyp(b.id, "RATENZAHLUNG").stream().filter(v -> "GENEHMIGT".equals(v.path("status").asString()))
                 .map(v -> v.path("daten").path("raten")).filter(r -> !r.isMissingNode()).findFirst().orElse(null));
         return m;

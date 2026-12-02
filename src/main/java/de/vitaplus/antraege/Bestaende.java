@@ -121,14 +121,34 @@ public class Bestaende {
             String art = x.path("art").asString();
             if (List.of("SOLL", "SAEUMNISZUSCHLAG", "MAHNGEBUEHR").contains(art)) soll += x.path("betrag").asDouble();
             if ("ZAHLUNG".equals(art) || "RATE".equals(art)) zahlungen += x.path("betrag").asDouble();
+            if ("RUECKLASTSCHRIFT".equals(art)) zahlungen -= x.path("betrag").asDouble();
         }
         double offen = r2(soll - zahlungen);
-        double rest = zahlungen, ueberfaellig = 0, zuschlag = 0;
+        // Lastschriften mit Mandatsreferenz tilgen genau ihren Monat, Rücklastschriften machen ihn wieder offen;
+        // übrige Zahlungen (Überweisung, Rate) werden in der Reihenfolge der Fälligkeit verrechnet
+        java.util.Map<String, Double> jeMonat = new java.util.HashMap<>();
+        double frei = 0;
+        for (JsonNode x : b) {
+            String art = x.path("art").asString(), monat = x.path("monat").asString("");
+            if ("ZAHLUNG".equals(art) && x.hasNonNull("mandatsreferenz") && !monat.isEmpty()) jeMonat.merge(monat, x.path("betrag").asDouble(), Double::sum);
+            else if ("ZAHLUNG".equals(art) || "RATE".equals(art)) frei += x.path("betrag").asDouble();
+        }
+        for (JsonNode x : b) {
+            if (!"RUECKLASTSCHRIFT".equals(x.path("art").asString())) continue;
+            String monat = x.path("monat").asString("");
+            if (jeMonat.getOrDefault(monat, 0.0) > 0.001) jeMonat.merge(monat, -x.path("betrag").asDouble(), Double::sum);
+            else frei -= x.path("betrag").asDouble();
+        }
+        double rest = frei, ueberfaellig = 0, zuschlag = 0;
         String aelteste = null;
         List<JsonNode> sollbuchungen = b.stream().filter(x -> "SOLL".equals(x.path("art").asString()))
                 .sorted(java.util.Comparator.comparing((JsonNode x) -> x.path("faellig").asString(x.path("datum").asString()))).toList();
         for (JsonNode x : sollbuchungen) {
-            double betrag = x.path("betrag").asDouble();
+            String monat = x.path("monat").asString("");
+            double gedeckt = Math.max(0, Math.min(x.path("betrag").asDouble(), jeMonat.getOrDefault(monat, 0.0)));
+            if (gedeckt > 0) jeMonat.merge(monat, -gedeckt, Double::sum);
+            double betrag = x.path("betrag").asDouble() - gedeckt;
+            if (betrag <= 0.001) continue;
             if (rest >= betrag - 0.001) {
                 rest -= betrag;
                 continue;

@@ -57,10 +57,13 @@ public class DemoController {
     private final de.vitaplus.familie.Familienfristen fristen;
     private final de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten;
     private final de.vitaplus.krankengeld.Krankengeldfaelle krankengeld;
+    private final de.vitaplus.versicherung.FreiwilligeVersicherung freiwillig;
 
     public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften, Verarbeitung verarbeitung,
                           DemoSzenarien szenarien, MandantVerwaltung mandanten, de.vitaplus.familie.Familienfristen fristen,
-                          de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld) {
+                          de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld,
+                          de.vitaplus.versicherung.FreiwilligeVersicherung freiwillig) {
+        this.freiwillig = freiwillig;
         this.fristen = fristen;
         this.arbeitsunfaehigkeiten = arbeitsunfaehigkeiten;
         this.krankengeld = krankengeld;
@@ -122,6 +125,7 @@ public class DemoController {
         zeit.versatzSetzen(neu);
         k.benutzer().ifPresent(fristen::nachholen);
         k.benutzer().ifPresent(krankengeld::nachholen);
+        k.benutzer().ifPresent(freiwillig::nachholen);
         return status(k);
     }
 

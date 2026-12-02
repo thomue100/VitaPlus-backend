@@ -48,6 +48,7 @@ public class AnmeldungService {
     private final ZweiterFaktor zweiterFaktor;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.versicherung.FreiwilligeVersicherung> freiwillig;
     private final JdbcClient jdbc;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
     private final Zeit zeit;
@@ -59,10 +60,12 @@ public class AnmeldungService {
                             Protokoll protokoll, Benachrichtigungen benachrichtigungen, ZweiterFaktor zweiterFaktor, JdbcClient jdbc, Zeit zeit,
                             VitaPlusEigenschaften eigenschaften, org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld,
+                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.versicherung.FreiwilligeVersicherung> freiwillig,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet) {
         this.identitaet = identitaet;
         this.fristen = fristen;
         this.krankengeld = krankengeld;
+        this.freiwillig = freiwillig;
         this.benutzer = benutzer;
         this.sitzungen = sitzungen;
         this.system = system;
@@ -212,6 +215,7 @@ public class AnmeldungService {
         fristen.ifAvailable(f -> f.nachholen(b));
         // Fällige Krankengeldzahlungen nachholen
         krankengeld.ifAvailable(f -> f.nachholen(b));
+        freiwillig.ifAvailable(f -> f.nachholen(b));
         if (b.istVersicherter() && !b.bekannteGeraete.contains(s.geraet)) {
             b.bekannteGeraete.add(s.geraet);
             if (b.bekannteGeraete.size() > 1) {

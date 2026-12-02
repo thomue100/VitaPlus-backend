@@ -86,7 +86,7 @@ public final class Fachwerte {
             "RUECKEN", "Chronischer Rückenschmerz", "DEPRESSION", "Depression", "OSTEOPOROSE", "Osteoporose", "RHEUMA", "Rheumatoide Arthritis");
 
     public static final Map<String, String> VORGANG_TYP_TEXT = Map.ofEntries(Map.entry("KOSTENERSTATTUNG", "Kostenerstattung"),
-            Map.entry("ARBEITSUNFAEHIGKEIT", "Arbeitsunfähigkeit"), Map.entry("KRANKENGELD", "Krankengeld"), Map.entry("FAMILIENVERSICHERUNG", "Familienversicherung"),
+            Map.entry("ARBEITSUNFAEHIGKEIT", "Arbeitsunfähigkeit"), Map.entry("KRANKENGELD", "Krankengeld"), Map.entry("EINKOMMENSNACHWEIS", "Einkommensnachweis"), Map.entry("FAMILIENVERSICHERUNG", "Familienversicherung"),
             Map.entry("ERSATZKARTE", "Ersatzkarte"), Map.entry("BONUS_AUSZAHLUNG", "Bonusauszahlung"), Map.entry("NAMENSAENDERUNG", "Namensänderung"),
             Map.entry("HAUSHALTSHILFE", "Haushaltshilfe"), Map.entry("ZAHNERSATZ", "Zahnersatz"), Map.entry("MUTTERSCHAFTSGELD", "Mutterschaftsgeld"),
             Map.entry("KINDERKRANKENGELD", "Kinderkrankengeld"), Map.entry("HILFSMITTEL", "Hilfsmittel"));

@@ -87,7 +87,10 @@ final class Testpersonen {
                 .put("anrede", p.anrede()).put("vorname", p.vorname()).put("nachname", p.nachname()).put("geburtsdatum", p.geburtsdatum())
                 .put("mobil", "01" + (60 + r.nextInt(30)) + " " + (1000000 + r.nextInt(8999999)));
         b.putObject("adresse").put("strasse", p.strasse()).put("hausnummer", p.nr()).put("plz", p.plz()).put("ort", p.ort()).put("land", "Deutschland");
-        b.putObject("bank").put("kontoinhaber", name).put("iban", p.iban()).put("bankname", p.bank()).put("sepaMandat", !"PFLICHT".equals(p.versicherungsart()));
+        ObjectNode bank = b.putObject("bank").put("kontoinhaber", name).put("iban", p.iban()).put("bankname", p.bank()).put("sepaMandat", !"PFLICHT".equals(p.versicherungsart()));
+        if (!"PFLICHT".equals(p.versicherungsart())) {
+            bank.put("mandatsreferenz", "VP-" + p.vnr() + "-01").put("mandatNummer", 1).put("mandatErteiltAm", p.mitgliedSeit());
+        }
         b.put("tarif", p.tarif()).put("beschaeftigung", p.beschaeftigung()).put("bruttoMonat", p.brutto()).put("mitgliedSeit", p.mitgliedSeit())
                 .put("versicherungsart", p.versicherungsart()).put("familienstand", p.familienstand()).put("kinderAnzahl", p.kinder())
                 .put("staatsangehoerigkeit", "deutsch").put("bonusTeilnahmeSeit", heute.minusYears(3).withDayOfYear(1).toString())
@@ -256,7 +259,7 @@ final class Testpersonen {
             LocalDate gezahlt = monat.plusMonths(1).withDayOfMonth(14);
             if (!gezahlt.isAfter(heute)) {
                 liste("beitragskonto").addObject().put("id", "bk" + p.id() + "x" + (++zaehler)).put("benutzerId", p.id()).put("datum", gezahlt.toString())
-                        .put("monat", mm).put("art", "ZAHLUNG").put("betrag", monatlich).put("text", "SEPA-Lastschrift");
+                        .put("monat", mm).put("art", "ZAHLUNG").put("betrag", monatlich).put("text", "SEPA-Lastschrift").put("mandatsreferenz", "VP-" + p.vnr() + "-01");
             }
         }
     }
