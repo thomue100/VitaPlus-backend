@@ -194,7 +194,8 @@ public abstract class TestBasis {
         long letzter = jdbc.sql("select totp_letzter_schritt from benutzer where id = ?").param(benutzerId).query(Long.class).single();
         while (true) {
             long jetzt = de.vitaplus.anmeldung.Totp.schritt(System.currentTimeMillis());
-            long s = Math.max(letzter + 1, jetzt - 1);
+            // nicht das vorige Fenster: wechselt das Fenster vor der Anfrage, läge der Code außerhalb der Toleranz
+            long s = Math.max(letzter + 1, jetzt);
             if (s <= jetzt + 1) return de.vitaplus.anmeldung.Totp.code(schluessel, s);
             Thread.sleep(1000);
         }
