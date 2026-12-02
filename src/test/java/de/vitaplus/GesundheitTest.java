@@ -79,19 +79,4 @@ class GesundheitTest extends TestBasis {
                 .isEqualTo(300000);
         assertThat(loeschen("/api/challenges/C2", anna).body().path("challenges").get(1).path("teilnahme").isNull()).isTrue();
     }
-
-    @Test
-    @DisplayName("Arztsuche mit Filtern und Favoriten")
-    void aerzte() throws Exception {
-        JsonNode alle = get("/api/aerzte", null).body();
-        assertThat(alle.path("treffer").asInt()).isEqualTo(48);
-        assertThat(alle.path("ergebnisse").size()).isEqualTo(10);
-        assertThat(get("/api/aerzte?name=hoffmann", null).body().path("ergebnisse").get(0).path("nachname").asString()).isEqualTo("Hoffmann");
-        String anna = anmelden(ANNA, ANNA_PW);
-        assertThat(get("/api/aerzte/favoriten", anna).body().size()).isEqualTo(2);
-        post("/api/aerzte/A1000/favorit", null, anna);
-        assertThat(get("/api/aerzte/favoriten", anna).body().size()).isEqualTo(3);
-        assertThat(loeschen("/api/aerzte/A1000/favorit", anna).status()).isEqualTo(200);
-        assertThat(post("/api/aerzte/X999/favorit", null, anna).status()).isEqualTo(404);
-    }
 }

@@ -39,7 +39,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Beratungstermine, Gesundheitskurse, Ziele & Challenges und Arztsuche – wie {@code handler-bonus-termine.ts}, {@code handler-versicherung.ts}, {@code handler-postfach-dokumente.ts}. */
+/** Beratungstermine, Gesundheitskurse sowie Ziele & Challenges – wie {@code handler-bonus-termine.ts}, {@code handler-versicherung.ts}, {@code handler-postfach-dokumente.ts}. */
 @RestController
 @RequestMapping("/api")
 public class AngeboteController {
@@ -392,79 +392,5 @@ public class AngeboteController {
     @Transactional
     public Map<String, Object> challengeDelete(@PathVariable String id, Anfragekontext k) {
         return challenge(id, null, "DELETE", k.angemeldet());
-    }
-
-    // ------------------------------------------------------------------ Arztsuche
-
-    private List<String> favoriten(String benutzerId) {
-        return jdbc.sql("select arzt_id from arztfavorit where benutzer_id = ? order by position").param(benutzerId).query(String.class).list();
-    }
-
-    @Oeffentlich
-    @GetMapping("/aerzte")
-    public Map<String, Object> aerzte(@RequestParam Map<String, String> q, Anfragekontext k) {
-        String fach = q.get("fachrichtung"), sprache = q.get("sprache");
-        String ort = q.getOrDefault("ort", "").strip().toLowerCase(Locale.ROOT), name = q.getOrDefault("name", "").strip().toLowerCase(Locale.ROOT);
-        double s = JsWerte.zahl(q.getOrDefault("seite", ""));
-        int seite = (int) Math.max(1, Double.isNaN(s) || s == 0 ? 1 : s);
-        List<ObjectNode> l = kataloge.aerzte().stream()
-                .filter(x -> fach == null || fach.isEmpty() || fach.equals(x.path("fachrichtung").asString()))
-                .filter(x -> ort.isEmpty() || x.path("plz").asString().startsWith(ort) || x.path("ort").asString().toLowerCase(Locale.ROOT).contains(ort))
-                .filter(x -> name.isEmpty() || (x.path("vorname").asString() + " " + x.path("nachname").asString()).toLowerCase(Locale.ROOT).contains(name)
-                        || x.path("nachname").asString().toLowerCase(Locale.ROOT).startsWith(name))
-                .filter(x -> !"true".equals(q.get("barrierefrei")) || x.path("barrierefrei").asBoolean(false))
-                .filter(x -> !"true".equals(q.get("onlineTermin")) || x.path("onlineTermin").asBoolean(false))
-                .filter(x -> !"true".equals(q.get("neuePatienten")) || x.path("neuePatienten").asBoolean(false))
-                .filter(x -> sprache == null || sprache.isEmpty() || enthaelt(x.path("sprachen"), sprache))
-                .sorted("PLZ".equals(q.getOrDefault("sortierung", "NAME"))
-                        ? Comparator.comparing((ObjectNode x) -> x.path("plz").asString()).thenComparing(x -> x.path("nachname").asString())
-                        : Comparator.comparing((ObjectNode x) -> x.path("nachname").asString(), java.text.Collator.getInstance(Locale.GERMAN)))
-                .toList();
-        List<String> fav = k.benutzer().map(b -> favoriten(b.id)).orElse(List.of());
-        int proSeite = 10;
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("treffer", l.size());
-        m.put("seite", seite);
-        m.put("seiten", Math.max(1, (int) Math.ceil(l.size() / (double) proSeite)));
-        m.put("ergebnisse", l.stream().skip((long) (seite - 1) * proSeite).limit(proSeite).map(x -> {
-            ObjectNode o = x.deepCopy();
-            o.put("favorit", fav.contains(x.path("id").asString()));
-            return o;
-        }).toList());
-        return m;
-    }
-
-    private static boolean enthaelt(JsonNode liste, String wert) {
-        for (JsonNode n : liste) if (wert.equals(n.asString())) return true;
-        return false;
-    }
-
-    @GetMapping("/aerzte/favoriten")
-    public List<ObjectNode> favoriten(Anfragekontext k) {
-        List<String> ids = favoriten(k.angemeldet().id);
-        return kataloge.aerzte().stream().filter(x -> ids.contains(x.path("id").asString())).map(x -> {
-            ObjectNode o = x.deepCopy();
-            o.put("favorit", true);
-            return o;
-        }).toList();
-    }
-
-    @PostMapping("/aerzte/{id}/favorit")
-    @Transactional
-    public Map<String, Boolean> favoritSetzen(@PathVariable String id, Anfragekontext k) {
-        String b = k.angemeldet().id;
-        if (kataloge.aerzte().stream().noneMatch(x -> id.equals(x.path("id").asString()))) throw new ApiFehler(404, "Arzt nicht gefunden.");
-        List<String> l = favoriten(b);
-        if (l.size() >= 10) throw new ApiFehler(409, "Sie können höchstens 10 Favoriten speichern.");
-        if (!l.contains(id)) jdbc.sql("insert into arztfavorit (benutzer_id, arzt_id, position) values (?, ?, ?)").params(b, id, l.size()).update();
-        return Map.of("ok", true);
-    }
-
-    @DeleteMapping("/aerzte/{id}/favorit")
-    @Transactional
-    public Map<String, Boolean> favoritEntfernen(@PathVariable String id, Anfragekontext k) {
-        if (kataloge.aerzte().stream().noneMatch(x -> id.equals(x.path("id").asString()))) throw new ApiFehler(404, "Arzt nicht gefunden.");
-        jdbc.sql("delete from arztfavorit where benutzer_id = ? and arzt_id = ?").params(k.angemeldet().id, id).update();
-        return Map.of("ok", true);
     }
 }

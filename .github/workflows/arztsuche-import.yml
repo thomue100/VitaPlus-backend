@@ -1,0 +1,67 @@
+name: Arztsuche-Import
+
+# Einmal im Monat: Praxen, Apotheken und Postleitzahl-Mittelpunkte aus dem Deutschland-Auszug von Geofabrik filtern
+# und in das Schema „osm“ der Datenbank laden. Backend und Frontend fragen keine OSM-Dienste live ab.
+# Daten: © OpenStreetMap-Mitwirkende, Open Database License (ODbL) 1.0.
+
+on:
+  schedule:
+    - cron: '17 3 4 * *'
+  workflow_dispatch:
+    inputs:
+      region:
+        description: 'Geofabrik-Auszug, z. B. europe/germany oder europe/germany/bremen'
+        default: 'europe/germany'
+        required: true
+      laden:
+        description: 'In die Datenbank laden (sonst nur als Artefakt)'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      REGION: ${{ inputs.region || 'europe/germany' }}
+      DATENBANK: ${{ secrets.ARZTSUCHE_DATENBANK }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Werkzeuge
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool postgresql-client
+
+      - name: Auszug laden
+        run: |
+          curl -fsSL --retry 3 -A 'VitaPlus-Arztsuche-Import (monatlich)' -o daten.osm.pbf "https://download.geofabrik.de/${REGION}-latest.osm.pbf"
+          ls -lh daten.osm.pbf
+
+      - name: Filtern und exportieren
+        run: |
+          osmium tags-filter daten.osm.pbf \
+            nwr/healthcare=doctor,dentist,physiotherapist,psychotherapist,pharmacy nwr/amenity=doctors,dentist,pharmacy \
+            -o praxen.osm.pbf
+          osmium tags-filter daten.osm.pbf r/boundary=postal_code -o plz.osm.pbf
+          rm daten.osm.pbf
+          osmium export praxen.osm.pbf -f geojsonseq -a type,id --geometry-types=point,polygon -x print_record_separator=false -o praxen.geojsonseq
+          osmium export plz.osm.pbf -f geojsonseq -a type,id --geometry-types=polygon -x print_record_separator=false -o plz.geojsonseq
+          ls -lh *.geojsonseq
+
+      - name: Aufbereiten
+        run: |
+          node werkzeuge/osm/aufbereiten.mjs praxen.geojsonseq plz.geojsonseq csv
+          ls -lh csv
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arztsuche-csv
+          path: csv
+          retention-days: 7
+
+      - name: In die Datenbank laden
+        if: env.DATENBANK != '' && (github.event_name == 'schedule' || inputs.laden)
+        working-directory: csv
+        run: psql "$DATENBANK" -v ON_ERROR_STOP=1 -v quelle="Geofabrik ${REGION}" -f ../werkzeuge/osm/laden.sql
