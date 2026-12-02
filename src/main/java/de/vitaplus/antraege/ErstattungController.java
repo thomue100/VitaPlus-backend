@@ -49,8 +49,11 @@ public class ErstattungController {
     private final Postfach postfach;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten;
 
-    public ErstattungController(VorgangRepository repo, Vorgaenge vorgaenge, FamilieRepository familie, Postfach postfach, JsonMapper json, Zeit zeit) {
+    public ErstattungController(VorgangRepository repo, Vorgaenge vorgaenge, FamilieRepository familie, Postfach postfach, JsonMapper json, Zeit zeit,
+                               de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten) {
+        this.arbeitsunfaehigkeiten = arbeitsunfaehigkeiten;
         this.repo = repo;
         this.vorgaenge = vorgaenge;
         this.familie = familie;
@@ -210,86 +213,7 @@ public class ErstattungController {
     @PostMapping("/arbeitsunfaehigkeit")
     @Transactional
     public ObjectNode arbeitsunfaehigkeit(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
-        Benutzer b = k.angemeldet();
         JsonNode d = body == null || !body.isObject() ? MissingNode.getInstance() : body;
-        String beschaeftigung = b.profilText("beschaeftigung");
-        if ("RENTNER".equals(beschaeftigung)) {
-            throw new ApiFehler(422, "Als Rentnerin oder Rentner müssen Sie uns keine Arbeitsunfähigkeit melden.", null, "NICHT_ERFORDERLICH");
-        }
-        for (String f : List.of("von", "bis", "arzt")) AntragService.pflicht(d.path(f), f);
-        LocalDate heute = zeit.heute();
-        String vonText = JsWerte.text(d.path("von")), bisText = JsWerte.text(d.path("bis"));
-        LocalDate von = Datum.parse(vonText), bis = Datum.parse(bisText);
-        if (bis.isBefore(von)) throw new ApiFehler(400, "Das Ende darf nicht vor dem Beginn liegen.", "bis");
-        if (von.isAfter(heute.plusDays(3))) throw new ApiFehler(400, "Der Beginn darf höchstens 3 Tage in der Zukunft liegen.", "von");
-        if (Datum.tageZwischen(von, bis) > 180) throw new ApiFehler(400, "Eine Bescheinigung darf höchstens 180 Tage umfassen.", "bis");
-        boolean erst = JsWerte.wahr(d.path("erstbescheinigung"));
-        if (!erst && !JsWerte.wahr(d.path("vorgaengerId"))) throw new ApiFehler(400, "Bitte wählen Sie die vorangegangene Bescheinigung aus.", "vorgaengerId");
-        ArrayNode anhaenge = vorgaenge.anhaengePruefen(d.path("anhaenge"), false, 2);
-
-        List<ObjectNode> eigene = repo.vonBenutzerUndTyp(b.id, "ARBEITSUNFAEHIGKEIT").stream().filter(v -> !"STORNIERT".equals(v.path("status").asString())).toList();
-        eigene.stream().filter(v -> !Datum.parse(v.path("daten").path("von").asString()).isAfter(bis) && !Datum.parse(v.path("daten").path("bis").asString()).isBefore(von))
-                .findFirst().ifPresent(v -> {
-                    throw new ApiFehler(409, "Für diesen Zeitraum liegt bereits eine Arbeitsunfähigkeit vor (" + v.path("vorgangsnummer").asString() + ").", "von");
-                });
-        String vorgaengerId = JsWerte.text(d.path("vorgaengerId"));
-        if (!erst) {
-            ObjectNode vorg = eigene.stream().filter(v -> v.path("id").asString().equals(vorgaengerId)).findFirst()
-                    .orElseThrow(() -> new ApiFehler(400, "Die vorangegangene Bescheinigung wurde nicht gefunden.", "vorgaengerId"));
-            long luecke = Datum.tageZwischen(vorg.path("daten").path("bis").asString(), vonText);
-            if (luecke > 1 && !(luecke <= 3 && Datum.istWochenende(Datum.parse(vorg.path("daten").path("bis").asString()).plusDays(1)))) {
-                throw new ApiFehler(422, "Eine Folgebescheinigung muss sich lückenlos an die vorherige anschließen.", "von");
-            }
-        }
-        long tage = Datum.tageZwischen(von, bis) + 1;
-        long kettenTage = tage;
-        String naechster = erst ? null : vorgaengerId;
-        while (naechster != null && !naechster.isEmpty() && !"null".equals(naechster)) {
-            String id = naechster;
-            ObjectNode vg = eigene.stream().filter(v -> v.path("id").asString().equals(id)).findFirst().orElse(null);
-            if (vg == null) break;
-            kettenTage += Datum.tageZwischen(vg.path("daten").path("von").asString(), vg.path("daten").path("bis").asString()) + 1;
-            JsonNode weiter = vg.path("daten").path("vorgaengerId");
-            naechster = weiter.isMissingNode() || weiter.isNull() ? null : weiter.asString();
-        }
-        boolean verspaetet = Datum.tageZwischen(von, heute) > 7;
-        boolean krankengeld = kettenTage > 42 && List.of("ANGESTELLT", "SELBSTSTAENDIG").contains(beschaeftigung);
-        boolean arbeitsunfall = JsWerte.wahr(d.path("arbeitsunfall"));
-        String arbeitgeber = b.profilText("arbeitgeber");
-
-        ObjectNode daten = json.createObjectNode();
-        daten.set("von", d.path("von"));
-        daten.set("bis", d.path("bis"));
-        daten.set("arzt", d.path("arzt"));
-        daten.put("erstbescheinigung", erst);
-        if (JsWerte.wahr(d.path("vorgaengerId"))) daten.set("vorgaengerId", d.path("vorgaengerId"));
-        else daten.putNull("vorgaengerId");
-        daten.put("unfall", JsWerte.wahr(d.path("unfall")));
-        daten.put("arbeitsunfall", arbeitsunfall);
-        if (arbeitgeber != null && !arbeitgeber.isEmpty()) daten.put("arbeitgeber", arbeitgeber);
-        else daten.putNull("arbeitgeber");
-        daten.put("tage", tage);
-        daten.put("kettenTage", kettenTage);
-        daten.put("verspaetet", verspaetet);
-        daten.put("krankengeld", krankengeld);
-        daten.put("stationaer", JsWerte.wahr(d.path("stationaer")));
-        ObjectNode v = vorgaenge.neu(b, "ARBEITSUNFAEHIGKEIT", "Arbeitsunfähigkeit " + Datum.format(vonText) + "–" + Datum.format(bisText), daten, anhaenge, null);
-        vorgaenge.statusSetzen(v, "EINGEREICHT", "Krankmeldung erfasst", b.vollerName());
-        if (!verspaetet && !arbeitsunfall) {
-            vorgaenge.statusSetzen(v, "GENEHMIGT", arbeitgeber != null && !arbeitgeber.isEmpty()
-                    ? "Arbeitsunfähigkeit registriert, Arbeitgeber informiert" : "Arbeitsunfähigkeit registriert", "System");
-        }
-        vorgaenge.eingangErfassen(v);
-        if (krankengeld) {
-            postfach.nachricht(b, "Ihr Anspruch auf Krankengeld", AntragService.anrede(b) + ",\n\nIhre Arbeitsunfähigkeit dauert inzwischen " + kettenTage
-                            + " Tage. Nach Ablauf der Entgeltfortzahlung (6 Wochen) zahlen wir Ihnen Krankengeld. Wir melden uns mit den nächsten Schritten.\n\nGute Besserung wünscht\nIhre VitaPlus",
-                    Postfach.Optionen.von("LEISTUNG", "VitaPlus Krankengeld-Team").zumVorgang(v.path("id").asString()).alsWichtig());
-        }
-        if (arbeitsunfall) {
-            postfach.nachricht(b, "Arbeitsunfall – Zuständigkeit der Berufsgenossenschaft", AntragService.anrede(b)
-                            + ",\n\nbei einem Arbeitsunfall ist die gesetzliche Unfallversicherung zuständig. Wir haben Ihre Meldung zur Prüfung weitergeleitet.\n\nIhre VitaPlus",
-                    Postfach.Optionen.von("LEISTUNG", null).zumVorgang(v.path("id").asString()));
-        }
-        return v;
+        return arbeitsunfaehigkeiten.erfassen(k.angemeldet(), d, false);
     }
 }

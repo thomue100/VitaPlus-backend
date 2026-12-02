@@ -71,9 +71,12 @@ public class Entscheidungen {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final de.vitaplus.krankengeld.Krankengeldfaelle krankengeld;
 
     public Entscheidungen(Vorgaenge vorgaenge, VorgangRepository repo, BenutzerRepository benutzer, FamilieRepository familie, Postfach postfach,
-                          Versand versand, SitzungRepository sitzungen, JdbcClient jdbc, JsonMapper json, Zeit zeit) {
+                          Versand versand, SitzungRepository sitzungen, JdbcClient jdbc, JsonMapper json, Zeit zeit,
+                          de.vitaplus.krankengeld.Krankengeldfaelle krankengeld) {
+        this.krankengeld = krankengeld;
         this.vorgaenge = vorgaenge;
         this.repo = repo;
         this.benutzer = benutzer;
@@ -287,6 +290,13 @@ public class Entscheidungen {
     private Folge nachGenehmigung(ObjectNode v, Benutzer vers, JsonNode zusatz, Double betrag) {
         ObjectNode d = (ObjectNode) v.path("daten");
         switch (v.path("typ").asString()) {
+            case "KRANKENGELD" -> {
+                // Entgeltbescheinigung von den Versicherten hochgeladen: Werte daraus erfassen
+                double brutto = JsWerte.zahl(zusatz.path("brutto")), netto = JsWerte.zahl(zusatz.path("netto"));
+                if (vers == null) return Folge.KEINE;
+                String bescheid = krankengeld.berechnungSetzen(vers, v, brutto, netto, "Entgeltbescheinigung (eingereicht)");
+                return new Folge(null, "Krankengeld bewilligt: " + euro(d.path("berechnung").path("auszahlungTag").asDouble()) + " je Kalendertag (nach Abzügen)", bescheid);
+            }
             case "ERSATZKARTE" -> {
                 karte(d.path("neueKarteId").asString("")).ifPresent(k -> {
                     k.put("status", "VERSENDET");

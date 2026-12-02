@@ -55,10 +55,15 @@ public class DemoController {
     private final DemoSzenarien szenarien;
     private final MandantVerwaltung mandanten;
     private final de.vitaplus.familie.Familienfristen fristen;
+    private final de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten;
+    private final de.vitaplus.krankengeld.Krankengeldfaelle krankengeld;
 
     public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften, Verarbeitung verarbeitung,
-                          DemoSzenarien szenarien, MandantVerwaltung mandanten, de.vitaplus.familie.Familienfristen fristen) {
+                          DemoSzenarien szenarien, MandantVerwaltung mandanten, de.vitaplus.familie.Familienfristen fristen,
+                          de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld) {
         this.fristen = fristen;
+        this.arbeitsunfaehigkeiten = arbeitsunfaehigkeiten;
+        this.krankengeld = krankengeld;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -112,6 +117,7 @@ public class DemoController {
         if (neu > 3660) throw new ApiFehler(400, "Höchstens zehn Jahre in die Zukunft.", "tage");
         zeit.versatzSetzen(neu);
         k.benutzer().ifPresent(fristen::nachholen);
+        k.benutzer().ifPresent(krankengeld::nachholen);
         return status(k);
     }
 
@@ -192,6 +198,65 @@ public class DemoController {
         return new AusgehendeNachricht(rs.getString("id"), rs.getString("kanal"), rs.getString("an"), rs.getString("betreff"), rs.getString("text"),
                 rs.getString("zeitpunkt"), link == null ? null : json.readTree(link), rs.getBoolean("gelesen"), rs.getString("empfaenger_id"),
                 ohneAnmeldung ? Boolean.TRUE : null);
+    }
+
+    private static final List<String> DEMO_PRAXEN = List.of("Demo-Praxis Dr. Sommer (Allgemeinmedizin)", "Demo-Praxis Dr. Aydın (Innere Medizin)",
+            "Demo-Praxis Dr. Lehmann (Orthopädie)");
+
+    /**
+     * Demo: Eine Arztpraxis übermittelt eine eAU. Erstbescheinigung ab heute, Folgebescheinigung lückenlos an die letzte –
+     * frühestens drei Tage vor deren Beginn (sonst Demo-Datum vorstellen).
+     */
+    @de.vitaplus.zugang.Zugang.NurRolle("VERSICHERTER")
+    @PostMapping("/eau")
+    @org.springframework.transaction.annotation.Transactional
+    public tools.jackson.databind.node.ObjectNode eau(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        demoPruefen();
+        nurImTestbestand("Die eAU einer Praxis");
+        de.vitaplus.benutzer.Benutzer b = k.angemeldet();
+        boolean folge = body != null && "FOLGE".equals(body.path("art").asString(""));
+        int tage = body == null ? 14 : body.path("tage").asInt(14);
+        if (tage < 1 || tage > 28) throw new ApiFehler(400, "Eine Bescheinigung umfasst in der Demo 1 bis 28 Tage.", "tage");
+        java.time.LocalDate von = zeit.heute();
+        tools.jackson.databind.node.ObjectNode d = json.createObjectNode();
+        String praxis = DEMO_PRAXEN.get(Math.floorMod(b.id.hashCode(), DEMO_PRAXEN.size()));
+        if (folge) {
+            tools.jackson.databind.node.ObjectNode letzte = arbeitsunfaehigkeiten.letzte(b.id)
+                    .orElseThrow(() -> new ApiFehler(409, "Es gibt keine Bescheinigung, an die eine Folgebescheinigung anschließen kann.", "art"));
+            von = de.vitaplus.gemeinsam.Datum.parse(letzte.path("daten").path("bis").asString()).plusDays(1);
+            if (von.isAfter(zeit.heute().plusDays(3))) {
+                throw new ApiFehler(409, "Die laufende Bescheinigung gilt noch bis " + de.vitaplus.gemeinsam.Datum.format(letzte.path("daten").path("bis").asString())
+                        + ". Eine Folgebescheinigung stellt die Praxis erst gegen Ende aus – verschieben Sie das Demo-Datum.", "art");
+            }
+            d.put("vorgaengerId", letzte.path("id").asString());
+            praxis = letzte.path("daten").path("arzt").asString(praxis);
+        }
+        d.put("erstbescheinigung", !folge).put("von", von.toString()).put("bis", von.plusDays(tage - 1L).toString()).put("arzt", praxis);
+        return arbeitsunfaehigkeiten.erfassen(b, d, true);
+    }
+
+    /** Demo: Der Arbeitgeber übermittelt die Entgeltbescheinigung zum offenen Krankengeldfall (Brutto aus den Stammdaten, Netto geschätzt). */
+    @de.vitaplus.zugang.Zugang.NurRolle("VERSICHERTER")
+    @PostMapping("/entgeltbescheinigung")
+    @org.springframework.transaction.annotation.Transactional
+    public Map<String, Object> entgeltbescheinigung(Anfragekontext k) {
+        demoPruefen();
+        nurImTestbestand("Die Entgeltbescheinigung des Arbeitgebers");
+        de.vitaplus.benutzer.Benutzer b = k.angemeldet();
+        tools.jackson.databind.node.ObjectNode fall = krankengeld.offenerFall(b.id)
+                .orElseThrow(() -> new ApiFehler(409, "Kein Krankengeldfall wartet auf eine Entgeltbescheinigung. Dafür muss die Arbeitsunfähigkeit länger als sechs Wochen dauern."));
+        double brutto = b.profil.path("bruttoMonat").asDouble(0);
+        if (brutto <= 0) brutto = 3000;
+        double netto = demoNetto(brutto, b.profil.path("kinderAnzahl").asInt(0));
+        krankengeld.bewilligen(b, fall, brutto, netto, "Entgeltbescheinigung des Arbeitgebers (Demo, simuliert)");
+        return Map.of("vorgangId", fall.path("id").asString(), "brutto", brutto, "netto", netto);
+    }
+
+    /** Grobe Schätzung des Nettoentgelts (Steuerklasse I) – nur für die simulierte Entgeltbescheinigung */
+    static double demoNetto(double brutto, int kinder) {
+        double sv = Math.min(brutto, de.vitaplus.antraege.Fachwerte.BEMESSUNGSGRENZE_MONAT) * (7.3 + 1.245 + 9.3 + 1.3 + (kinder == 0 ? 2.4 : 1.8)) / 100;
+        double steuer = Math.max(0, (brutto - 1300) * 0.19);
+        return Math.round((brutto - sv - steuer) * 100) / 100.0;
     }
 
     private void demoPruefen() {

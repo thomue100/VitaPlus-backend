@@ -205,7 +205,7 @@ public class AntragService {
     }
 
     /** Pflichtangabe wie {@code pflicht()} der Simulation. */
-    static void pflicht(JsonNode w, String feld) {
+    public static void pflicht(JsonNode w, String feld) {
         if (w == null || w.isMissingNode() || w.isNull() || (w.isString() && w.stringValue().isBlank())) {
             throw new ApiFehler(400, "Pflichtfeld", feld, "PFLICHTFELD");
         }

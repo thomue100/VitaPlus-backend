@@ -24,7 +24,7 @@ permissions:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       REGION: ${{ inputs.region || 'europe/germany' }}
       DATENBANK: ${{ secrets.ARZTSUCHE_DATENBANK }}
@@ -36,7 +36,14 @@ jobs:
 
       - name: Auszug laden
         run: |
-          curl -fsSL --retry 3 -A 'VitaPlus-Arztsuche-Import (monatlich)' -o daten.osm.pbf "https://download.geofabrik.de/${REGION}-latest.osm.pbf"
+          URL="https://download.geofabrik.de/${REGION}-latest.osm.pbf"
+          # Fortsetzbar; bricht ab, wenn die Verbindung eine Minute lang unter 500 kB/s fällt, und setzt dann fort
+          for versuch in 1 2 3 4 5 6 7 8; do
+            if curl -fsSL -C - --speed-limit 500000 --speed-time 60 -A 'VitaPlus-Arztsuche-Import (monatlich)' -o daten.osm.pbf "$URL"; then break; fi
+            echo "Versuch $versuch abgebrochen, setze fort"; sleep 15
+          done
+          curl -fsSL -A 'VitaPlus-Arztsuche-Import (monatlich)' -o daten.osm.pbf.md5 "$URL.md5"
+          echo "$(cut -d' ' -f1 daten.osm.pbf.md5)  daten.osm.pbf" | md5sum -c -
           ls -lh daten.osm.pbf
 
       - name: Filtern und exportieren

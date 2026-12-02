@@ -57,13 +57,15 @@ public class VersicherungController {
     private final BenutzerRepository benutzer;
     private final FamilieRepository familie;
     private final VorgangRepository vorgaenge;
+    private final de.vitaplus.krankengeld.Krankengeldfaelle krankengeld;
     private final Bestaende bestaende;
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
 
     public VersicherungController(BenutzerRepository benutzer, FamilieRepository familie, VorgangRepository vorgaenge, Bestaende bestaende, JdbcClient jdbc,
-                                  JsonMapper json, Zeit zeit) {
+                                  JsonMapper json, Zeit zeit, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld) {
+        this.krankengeld = krankengeld;
         this.benutzer = benutzer;
         this.familie = familie;
         this.vorgaenge = vorgaenge;
@@ -228,21 +230,37 @@ public class VersicherungController {
 
     @NurRolle("VERSICHERTER")
     @GetMapping("/krankengeld")
+    @org.springframework.transaction.annotation.Transactional
     public Map<String, Object> krankengeld(Anfragekontext k) {
         Benutzer b = k.angemeldet();
+        // Fällige Zahlungen und das Ende bei Arbeitsfähigkeit nachholen
+        krankengeld.nachholen(b);
         double brutto = b.profil.path("bruttoMonat").asDouble(0);
         double tagBrutto = Math.min(brutto / 30 * 70 / 100, 135.63);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("anspruch", List.of("ANGESTELLT", "SELBSTSTAENDIG").contains(String.valueOf(b.profilText("beschaeftigung"))));
         m.put("zahlungen", dokumente("krankengeldzahlung", b.id).stream()
                 .sorted(Comparator.comparing((JsonNode x) -> x.path("zeitraumVon").asString()).reversed()).toList());
-        m.put("faelle", vorgaenge.vonBenutzerUndTyp(b.id, "ARBEITSUNFAEHIGKEIT").stream().filter(v -> JsWerte.wahr(v.path("daten").path("krankengeld")))
+        List<ObjectNode> faelle = krankengeld.faelle(b.id);
+        java.util.Set<String> ketten = new java.util.HashSet<>();
+        faelle.forEach(f -> ketten.add(f.path("daten").path("ketteId").asString()));
+        List<Object> liste = new java.util.ArrayList<>(faelle.stream().map(v -> {
+            ObjectNode f = json.createObjectNode().put("id", v.path("id").asString()).put("vorgangsnummer", v.path("vorgangsnummer").asString())
+                    .put("titel", v.path("titel").asString()).put("status", v.path("status").asString());
+            for (String feld : List.of("beginn", "bezahltBis", "endeAm", "arbeitsunfaehigSeit")) if (v.path("daten").hasNonNull(feld)) f.set(feld, v.path("daten").path(feld));
+            if (v.path("daten").has("berechnung")) f.set("berechnung", v.path("daten").path("berechnung"));
+            return (Object) f;
+        }).toList());
+        // Ältere Fälle ohne eigenen Krankengeld-Vorgang
+        liste.addAll(vorgaenge.vonBenutzerUndTyp(b.id, "ARBEITSUNFAEHIGKEIT").stream().filter(v -> JsWerte.wahr(v.path("daten").path("krankengeld")))
+                .filter(v -> faelle.isEmpty())
                 .map(v -> {
                     ObjectNode f = json.createObjectNode().put("id", v.path("id").asString()).put("vorgangsnummer", v.path("vorgangsnummer").asString())
                             .put("titel", v.path("titel").asString());
                     f.set("kettenTage", v.path("daten").path("kettenTage"));
                     return f;
                 }).toList());
+        m.put("faelle", liste);
         m.put("schaetzungTag", Math.floor(tagBrutto * 100 + 0.5) / 100);
         Map<String, Object> regeln = new LinkedHashMap<>();
         regeln.put("prozentBrutto", 70);

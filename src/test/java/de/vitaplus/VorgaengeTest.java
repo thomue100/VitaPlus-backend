@@ -149,7 +149,7 @@ class VorgaengeTest extends TestBasis {
         LocalDate heute = LocalDate.now();
         Map<String, Object> au = Map.of("von", heute.toString(), "bis", heute.plusDays(2).toString(), "arzt", "Dr. Berg", "erstbescheinigung", true);
         Antwort a = post("/api/arbeitsunfaehigkeit", au, anna);
-        assertThat(a.status()).isEqualTo(201);
+        assertThat(a.status()).as(a.body().toString()).isEqualTo(201);
         assertThat(a.text("status")).isEqualTo("GENEHMIGT");
         assertThat(a.body().path("daten").path("tage").asInt()).isEqualTo(3);
         assertThat(post("/api/arbeitsunfaehigkeit", au, anna).status()).isEqualTo(409);
