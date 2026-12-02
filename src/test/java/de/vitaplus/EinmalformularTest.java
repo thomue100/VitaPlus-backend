@@ -195,4 +195,30 @@ class EinmalformularTest extends TestBasis {
         assertThat(mitZugang("GET", "/api/einmalformular", null, zugang).status()).isEqualTo(401);
         assertThat(get("/api/einmalformulare", anna).body().size()).isZero();
     }
+
+    @Test
+    @DisplayName("Sachbearbeitung: anstoßen, Liste mit Ampel und Filter, sperren, neuer Brief, widerrufen; nur für die Sachbearbeitung")
+    void sachbearbeitung() throws Exception {
+        String sb = anmelden("sabine.mueller@vitaplus.de", "Sachbearbeitung1!");
+        assertThat(post("/api/sb/einmalformulare", Map.of("versichertennummer", ANNA_VNR, "typ", "UNFALLFRAGEBOGEN", "anlass", "x"), sb).status()).isEqualTo(400);
+        Antwort neu = post("/api/sb/einmalformulare", Map.of("versichertennummer", ANNA_VNR, "typ", "UNFALLFRAGEBOGEN", "anlass", "Abrechnung Notaufnahme mit Unfallhinweis"), sb);
+        assertThat(neu.status()).as(neu.body().toString()).isEqualTo(201);
+        String id = neu.text("id");
+        var liste = get("/api/sb/einmalformulare?status=OFFEN", sb).body();
+        assertThat(liste.path("eintraege").size()).isEqualTo(1);
+        assertThat(liste.path("eintraege").get(0).path("ampel").asString()).isEqualTo("GRUEN");
+        assertThat(liste.path("typen").size()).isGreaterThanOrEqualTo(1);
+        jdbc.sql("update einmalformular set gueltig_bis = current_date + 1 where id = ?").param(id).update();
+        assertThat(get("/api/sb/einmalformulare", sb).body().path("eintraege").get(0).path("ampel").asString()).isEqualTo("GELB");
+
+        assertThat(post("/api/sb/einmalformulare/" + id + "/sperren", Map.of("art", "GESPERRT"), sb).status()).isEqualTo(201);
+        assertThat(status(id)).isEqualTo("GESPERRT");
+        assertThat(post("/api/sb/einmalformulare/" + id + "/neuer-brief", null, sb).status()).isEqualTo(201);
+        assertThat(status(id)).isEqualTo("VERSENDET");
+        assertThat(post("/api/sb/einmalformulare/" + id + "/sperren", Map.of("art", "WIDERRUFEN"), sb).status()).isEqualTo(201);
+        assertThat(status(id)).isEqualTo("WIDERRUFEN");
+        assertThat(post("/api/sb/einmalformulare/" + id + "/neuer-brief", null, sb).status()).isEqualTo(409);
+        // Versicherte haben keinen Zugriff
+        assertThat(get("/api/sb/einmalformulare", anmelden(ANNA, ANNA_PW)).status()).isEqualTo(403);
+    }
 }
