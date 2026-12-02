@@ -35,8 +35,10 @@ public class EinmalformularController {
     private final Einmalformulare einmal;
     private final BenutzerRepository benutzer;
     private final VitaPlusEigenschaften eigenschaften;
+    private final de.vitaplus.gemeinsam.Zeit zeit;
 
-    public EinmalformularController(Einmalformulare einmal, BenutzerRepository benutzer, VitaPlusEigenschaften eigenschaften) {
+    public EinmalformularController(Einmalformulare einmal, BenutzerRepository benutzer, VitaPlusEigenschaften eigenschaften, de.vitaplus.gemeinsam.Zeit zeit) {
+        this.zeit = zeit;
         this.einmal = einmal;
         this.benutzer = benutzer;
         this.eigenschaften = eigenschaften;
@@ -125,6 +127,10 @@ public class EinmalformularController {
         Benutzer b = k.benutzer().filter(Benutzer::istVersicherter)
                 .or(() -> benutzer.nachVersichertennummer(e.getrimmt("versichertennummer").toUpperCase(java.util.Locale.ROOT)))
                 .orElseThrow(() -> new ApiFehler(404, "Versicherte Person nicht gefunden.", "versichertennummer"));
-        return einmal.anstossen(b, e.getrimmt("typ"), e.getrimmt("anlass"), "Demo");
+        String typ = e.getrimmt("typ");
+        // Statusklärung nach Abmeldung bzw. Ende des Leistungsbezugs: Ende der bisherigen Versicherung ist gestern
+        tools.jackson.databind.node.ObjectNode vorbelegung = "STATUSKLAERUNG".equals(typ)
+                ? tools.jackson.databind.node.JsonNodeFactory.instance.objectNode().put("endeDatum", zeit.heute().minusDays(1).toString()) : null;
+        return einmal.anstossen(b, typ, e.getrimmt("anlass"), "Demo", null, vorbelegung);
     }
 }

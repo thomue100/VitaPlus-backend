@@ -19,7 +19,7 @@ public final class Fachwerte {
     public static final double PFLEGE_ABSCHLAG_PRO_KIND = 0.25;
     public static final int PFLEGE_ABSCHLAG_MAX_KINDER = 5;
     public static final double BEMESSUNGSGRENZE_MONAT = 5812.5;
-    public static final double MINDESTBEMESSUNG_SELBSTSTAENDIG = 1248.33;
+    public static final double MINDESTBEMESSUNG_SELBSTSTAENDIG = 1318.33;
     public static final double STUDENT_BEITRAG_KV = 92.25;
     public static final double STUDENT_BEITRAG_PV = 33.9;
 

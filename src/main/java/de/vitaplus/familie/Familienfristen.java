@@ -39,9 +39,11 @@ public class Familienfristen {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal;
 
     public Familienfristen(FamilieRepository familie, VorgangRepository vorgaengeRepo, Vorgaenge vorgaenge, Postfach postfach, Versand versand,
-                           JdbcClient jdbc, JsonMapper json, Zeit zeit) {
+                           JdbcClient jdbc, JsonMapper json, Zeit zeit, org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal) {
+        this.einmal = einmal;
         this.familie = familie;
         this.vorgaengeRepo = vorgaengeRepo;
         this.vorgaenge = vorgaenge;
@@ -109,7 +111,18 @@ public class Familienfristen {
                 continue;
             }
             String letzte = f.path("letzteBestandspruefung").asString();
-            if (letzte.length() >= 10 && !Datum.parse(letzte).plusYears(1).isAfter(heute) && !offeneAnfrage(b, f)) {
+            if (letzte.length() >= 10 && !Datum.parse(letzte).plusYears(1).isAfter(heute) && !offeneAnfrage(b, f) && !"AKTIV".equals(b.konto)) {
+                // Ohne Online-Konto erreicht die Person das Postfach nicht: ein Fragebogen mit Brief-PIN für alle Angehörigen
+                einmal.ifAvailable(e -> {
+                    try {
+                        e.anstossen(b, "BESTANDSPRUEFUNG_FAMILIE", "Jährliche Bestandsprüfung der Familienversicherung", "Mitgliedschaft & Beiträge");
+                    } catch (de.vitaplus.gemeinsam.ApiFehler bereitsOffen) {
+                        // ein Fragebogen ist schon unterwegs
+                    }
+                });
+                f.put("letzteBestandspruefung", heute.toString());
+                familie.speichern(f);
+            } else if (letzte.length() >= 10 && !Datum.parse(letzte).plusYears(1).isAfter(heute) && !offeneAnfrage(b, f)) {
                 LocalDate frist = de.vitaplus.gemeinsam.Kalender.frist(heute, (int) ANTWORT_TAGE, land);
                 anfragen(b, f, "BESTANDSPRUEFUNG", frist, "einmal im Jahr prüfen wir, ob die Voraussetzungen der Familienversicherung "
                         + "weiter vorliegen. Bitte beantworten Sie bis " + Datum.format(frist) + " den Fragebogen für "

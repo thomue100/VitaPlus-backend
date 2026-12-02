@@ -595,6 +595,26 @@ public class Entscheidungen {
                 }
                 return new Folge(null, "Familienversicherung besteht fort", null);
             }
+            case "BESTANDSPRUEFUNG_FAMILIE" -> {
+                // Fragebogen mit Brief-PIN: Familienversicherung der Personen beenden, deren Voraussetzungen entfallen sind
+                java.util.List<String> beendet = new java.util.ArrayList<>();
+                String ende = zeit.heute().withDayOfMonth(1).plusMonths(1).minusDays(1).toString();
+                for (JsonNode p : d.path("auswertung").path("personen")) {
+                    if (!"NICHT_MOEGLICH".equals(p.path("einstufung").asString())) continue;
+                    familie.finden(p.path("id").asString("")).filter(f -> "AKTIV".equals(f.path("status").asString())).ifPresent(f -> {
+                        f.put("status", "BEENDET");
+                        f.put("abgemeldetAm", ende);
+                        f.put("endeGrund", "Ende nach Bestandsprüfung (Voraussetzungen entfallen)");
+                        familie.speichern(f);
+                        Familienfristen.kartenSperren(jdbc, f.path("id").asString(), ende);
+                        beendet.add(f.path("vorname").asString() + " " + f.path("nachname").asString());
+                    });
+                }
+                if (beendet.isEmpty()) return new Folge(null, "Familienversicherung besteht fort", null);
+                return new Folge(null, "Familienversicherung beendet: " + String.join(", ", beendet),
+                        "nach Prüfung Ihrer Angaben endet die Familienversicherung von " + String.join(", ", beendet) + " zum Monatsende (§ 10 SGB V). "
+                                + "Wir bieten eine eigene Versicherung an und beraten Sie gern.");
+            }
             case "MITGLIEDSANTRAG" -> {
                 return mitgliedAnlegen(d);
             }

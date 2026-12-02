@@ -29,6 +29,7 @@ import de.vitaplus.kommunikation.Versand;
 import de.vitaplus.vorgaenge.Vorgaenge;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -60,10 +61,12 @@ public class Einmalformulare {
     private final Protokoll protokoll;
     private final de.vitaplus.familie.FamilieRepository familie;
     private final de.vitaplus.vorgaenge.VorgangRepository vorgangRepo;
+    private final Fragebogenauswertung auswertung;
 
     public Einmalformulare(JdbcClient jdbc, JsonMapper json, Zeit zeit, BenutzerRepository benutzer, Formularkatalog katalog, Familienkontext familienkontext,
                            Vorgaenge vorgaenge, Versand versand, Protokoll protokoll, de.vitaplus.familie.FamilieRepository familie,
-                           de.vitaplus.vorgaenge.VorgangRepository vorgangRepo) {
+                           de.vitaplus.vorgaenge.VorgangRepository vorgangRepo, Fragebogenauswertung auswertung) {
+        this.auswertung = auswertung;
         this.familie = familie;
         this.vorgangRepo = vorgangRepo;
         this.jdbc = jdbc;
@@ -138,6 +141,11 @@ public class Einmalformulare {
 
     /** Mit vorgegebener PIN (nur Testdaten), sonst zufällig */
     public Angestossen anstossen(Benutzer b, String typ, String anlass, String von, String festePin) {
+        return anstossen(b, typ, anlass, von, festePin, null);
+    }
+
+    /** Mit Vorbelegung einzelner Angaben (z. B. Ende der bisherigen Versicherung aus der Abmeldung) */
+    public Angestossen anstossen(Benutzer b, String typ, String anlass, String von, String festePin, ObjectNode vorbelegung) {
         if (!b.istVersicherter()) throw new ApiFehler(400, "Fragebögen gehen nur an Versicherte.");
         JsonNode def = definition(typ);
         if (anlass == null || anlass.isBlank()) anlass = def.path("hinweis").asString(def.path("titel").asString());
@@ -150,9 +158,10 @@ public class Einmalformulare {
         LocalDate zustellung = Kalender.plusWerktage(heute, Kalender.POSTLAUFZEIT_WERKTAGE, Kalender.bundesland(b));
         String pin = festePin == null ? EinmalPin.neu() : festePin;
         LocalDate gueltig = zustellung.plusDays(GUELTIG_TAGE);
-        jdbc.sql("insert into einmalformular (id, kennung, benutzer_id, typ, anlass, status, pin_hash, versendet, zustellung, gueltig_bis, von, erstellt) "
-                        + "values (?, ?, ?, ?, ?, 'VERSENDET', ?, ?, ?, ?, ?, ?)")
-                .params(id, kennung, b.id, typ, anlass, EinmalPin.hash(pin), heute, zustellung, gueltig, von, Timestamp.from(zeit.jetzt())).update();
+        jdbc.sql("insert into einmalformular (id, kennung, benutzer_id, typ, anlass, status, pin_hash, versendet, zustellung, gueltig_bis, von, erstellt, kontext) "
+                        + "values (?, ?, ?, ?, ?, 'VERSENDET', ?, ?, ?, ?, ?, ?, ?)")
+                .params(id, kennung, b.id, typ, anlass, EinmalPin.hash(pin), heute, zustellung, gueltig, von, Timestamp.from(zeit.jetzt()),
+                        vorbelegung == null ? null : json.writeValueAsString(vorbelegung)).update();
         brief(b, def, kennung, anlass, pin, zustellung, gueltig, false);
         protokoll.eintragen(b.id, null, "EINMALFORMULAR_VERSANDT", def.path("kurz").asString() + " " + kennung + " per Brief versandt", null, Stufe.INFO);
         return new Angestossen(id, kennung, gueltig);
@@ -254,12 +263,15 @@ public class Einmalformulare {
         ObjectNode daten = json.createObjectNode();
         daten.put("einmalformular", e.kennung());
         daten.put("ergebnis", "NICHT_BEANTWORTET");
-        String text = folgeFachlich(e, b, def, daten);
         ObjectNode v = vorgaenge.neu(b, e.typ(), def.path("kurz").asString() + " – nicht beantwortet", daten, json.createArrayNode(), null);
         v.put("zustaendig", def.path("zustaendig").asString());
         vorgaenge.statusSetzen(v, "EINGEREICHT", "Frist abgelaufen, Fragebogen nicht beantwortet", "Fristenüberwachung");
         vorgaenge.eingangErfassen(v);
-        // Die Folge entscheidet das Team selbst – keine automatische Entscheidung
+        // Fachliche Folge je Fragebogen (z. B. Ende der Familienversicherung, Höchstbeitrag, Anschlussversicherung)
+        String fachlich = auswertung.folge(b, e.typ(), v);
+        String text = fachlich != null ? fachlich : folgeFachlich(e, b, def, daten);
+        if (fachlich != null) vorgaenge.statusSetzen(v, "GENEHMIGT", "Folge bei Nichtbeantwortung umgesetzt", "Fristenüberwachung");
+        // Die weitere Klärung übernimmt das Team selbst – keine automatische Entscheidung
         ObjectNode p = v.path("verarbeitung").isObject() ? (ObjectNode) v.path("verarbeitung") : v.putObject("verarbeitung");
         p.put("manuell", true);
         vorgangRepo.speichern(v);
@@ -404,7 +416,7 @@ public class Einmalformulare {
         m.put("status", e.status());
         m.put("folge", folgeText(def));
         m.put("name", b.vollerName());
-        m.put("daten", e.daten() == null ? json.createObjectNode() : json.readTree(e.daten()));
+        m.put("daten", e.daten() == null ? vorbelegung(e, b) : json.readTree(e.daten()));
         m.put("kontext", formularKontext(b));
         m.put("hatKonto", "AKTIV".equals(b.konto));
         return m;
@@ -450,6 +462,16 @@ public class Einmalformulare {
         return m;
     }
 
+    /** Startwerte, solange nichts gespeichert ist: Vorbelegung beim Anstoßen, bei der Bestandsprüfung die familienversicherten Angehörigen */
+    private ObjectNode vorbelegung(Eintrag e, Benutzer b) {
+        ObjectNode d = e.kontext() == null ? json.createObjectNode() : (ObjectNode) json.readTree(e.kontext());
+        if ("BESTANDSPRUEFUNG_FAMILIE".equals(e.typ()) && !d.has("angehoerige")) {
+            ArrayNode l = d.putArray("angehoerige");
+            for (ObjectNode f : familie.aktive(b.id)) l.addObject().put("angehoeriger", f.path("id").asString());
+        }
+        return d;
+    }
+
     public void zwischenspeichern(Eintrag e, JsonNode daten) {
         if (daten == null || !daten.isObject()) throw new ApiFehler(400, "Keine Angaben übermittelt.");
         String s = json.writeValueAsString(daten);
@@ -458,6 +480,44 @@ public class Einmalformulare {
     }
 
     public record Eingang(String vorgangId, String vorgangsnummer, String eingang, String titel, JsonNode daten) {
+    }
+
+    /**
+     * Hochgeladene Dateien der Dateifelder übernehmen: nur Dateien ohne Eigentümer (Upload ohne Konto) oder der Person selbst –
+     * nie Dateien anderer Personen. Dateien ohne Eigentümer gehören danach der Person.
+     */
+    private ArrayNode dateienUebernehmen(JsonNode def, ObjectNode daten, Benutzer b) {
+        ArrayNode alle = json.createArrayNode();
+        for (JsonNode feld : Formularkatalog.alleFelder(def)) {
+            if (!"datei".equals(feld.path("typ").asString())) continue;
+            String name = feld.path("name").asString();
+            for (JsonNode d : daten.path(name)) {
+                String id = d.path("id").asString("");
+                String eigentuemer = jdbc.sql("select coalesce(benutzer_id, '') from datei where id = ?").param(id).query(String.class).optional()
+                        .orElseThrow(() -> new ApiFehler(400, "Eine Datei liegt uns nicht vor. Bitte laden Sie sie erneut hoch.", name, "DATEI_UNBEKANNT"));
+                if (!eigentuemer.isEmpty() && !eigentuemer.equals(b.id)) {
+                    throw new ApiFehler(400, "Eine Datei liegt uns nicht vor. Bitte laden Sie sie erneut hoch.", name, "DATEI_UNBEKANNT");
+                }
+                if (eigentuemer.isEmpty()) jdbc.sql("update datei set benutzer_id = ? where id = ? and benutzer_id is null").params(b.id, id).update();
+                alle.add(json.createObjectNode().put("id", id).put("feld", name));
+            }
+        }
+        return vorgaenge.anhaengePruefen(alle, false, 10);
+    }
+
+    /** Personenfelder (auch in Listen) dürfen nur die Person selbst oder ihre eigenen familienversicherten Angehörigen nennen */
+    private void personenPruefen(JsonNode felder, JsonNode daten, java.util.Set<String> erlaubt) {
+        for (JsonNode feld : felder) {
+            String name = feld.path("name").asString();
+            String typ = feld.path("typ").asString();
+            JsonNode wert = daten.path(name);
+            if (("person".equals(typ) || "kind".equals(typ)) && wert.isString() && !wert.asString().isEmpty()) {
+                boolean ok = erlaubt.contains(wert.asString()) && ("person".equals(typ) || !"SELBST".equals(wert.asString()));
+                if (!ok) throw new ApiFehler(400, "Bitte wählen Sie eine Person aus der Liste.", name, "VALIDIERUNG");
+            }
+            if ("liste".equals(typ) && wert.isArray()) for (JsonNode eintrag : wert) personenPruefen(feld.path("unterfelder"), eintrag, erlaubt);
+            if ("gruppe".equals(typ) && wert.isObject()) personenPruefen(feld.path("unterfelder"), wert, erlaubt);
+        }
     }
 
     /** Antworten prüfen, als Vorgang anlegen und das Einmalformular schließen (PIN und Zugänge ungültig) */
@@ -469,11 +529,36 @@ public class Einmalformulare {
         List<Formularpruefung.FeldFehler> fehler = Formularpruefung.pruefeFormular(def, daten, null, zeit.heute(), kontext);
         if (!fehler.isEmpty()) throw new ApiFehler(400, fehler.getFirst().meldung(), fehler.getFirst().feld(), "VALIDIERUNG", fehler);
         ObjectNode bereinigt = Formularpruefung.bereinige(def, daten, json.createObjectNode(), zeit.heute(), kontext);
+        java.util.Set<String> erlaubt = new java.util.HashSet<>(List.of("SELBST"));
+        familie.aktive(b.id).forEach(f -> erlaubt.add(f.path("id").asString()));
+        for (JsonNode schritt : def.path("schritte")) personenPruefen(schritt.path("felder"), bereinigt, erlaubt);
         bereinigt.put("einmalformular", e.kennung());
-        ObjectNode v = vorgaenge.neu(b, e.typ(), def.path("kurz").asString(), bereinigt, json.createArrayNode(), null);
+        ArrayNode anhaenge = dateienUebernehmen(def, bereinigt, b);
+        ObjectNode v = vorgaenge.neu(b, e.typ(), def.path("kurz").asString(), bereinigt, anhaenge, null);
         v.put("zustaendig", def.path("zustaendig").asString());
         vorgaenge.statusSetzen(v, "EINGEREICHT", "BRIEF".equals(weg) ? "Fragebogen mit Brief-PIN beantwortet" : "Fragebogen im Online-Konto beantwortet", b.vollerName());
         vorgaenge.eingangErfassen(v);
+        // Fachliche Auswertung: sofort erledigt oder Prüfung durch das Team (keine automatische Entscheidung)
+        Fragebogenauswertung.Auswertung a = auswertung.absenden(b, e.typ(), bereinigt, v);
+        ((ObjectNode) v.path("daten")).set("auswertung", a.ergebnis());
+        ObjectNode p = v.path("verarbeitung").isObject() ? (ObjectNode) v.path("verarbeitung") : v.putObject("verarbeitung");
+        p.put("manuell", true);
+        if (a.status() != null) {
+            vorgaenge.statusSetzen(v, a.status(), a.statusText(), "Automatische Prüfung");
+            v.put("bescheidAm", zeit.heute().toString());
+        }
+        vorgangRepo.speichern(v);
+        versand.versenden(Versand.Kanal.BRIEF, anschrift(b), "Ihre Antwort: " + def.path("titel").asString(), anrede(b) + ",\n\n" + a.brief()
+                + "\n\nVorgangsnummer: " + v.path("vorgangsnummer").asString() + "\n\nMit freundlichen Grüßen\nIhre VitaPlus", null, b.id, true);
+        // Anschlussversicherung: Beitrag nach den Einnahmen – Einkommensanfrage gleich mitschicken
+        if ("STATUSKLAERUNG".equals(e.typ()) && "ANSCHLUSSVERSICHERUNG".equals(a.ergebnis().path("ergebnis").asString())) {
+            try {
+                anstossen(b, "EINKOMMENSANFRAGE", "Ihre Versicherung setzt sich als freiwillige Mitgliedschaft fort. Bitte teilen Sie uns Ihre Einnahmen mit.",
+                        "Mitgliedschaft & Beiträge");
+            } catch (ApiFehler bereitsOffen) {
+                // Es ist schon eine Einkommensanfrage unterwegs
+            }
+        }
         jdbc.sql("update einmalformular set status = 'ABGESENDET', pin_hash = null, daten = ?, vorgang_id = ?, abgesendet = ?, weg = ? where id = ?")
                 .params(json.writeValueAsString(bereinigt), v.path("id").asString(), Timestamp.from(zeit.jetzt()), weg, e.id()).update();
         jdbc.sql("delete from einmal_zugang where einmalformular_id = ?").param(e.id()).update();

@@ -59,7 +59,9 @@ public class FreiwilligeVersicherung {
     private final Versand versand;
 
     public FreiwilligeVersicherung(JdbcClient jdbc, JsonMapper json, Zeit zeit, Bestaende bestaende, BenutzerRepository benutzer, VorgangRepository repo,
-                                   Vorgaenge vorgaenge, Postfach postfach, Versand versand) {
+                                   Vorgaenge vorgaenge, Postfach postfach, Versand versand,
+                                   org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal) {
+        this.einmal = einmal;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -271,9 +273,24 @@ public class FreiwilligeVersicherung {
         return repo.vonBenutzerUndTyp(b.id, TYP).stream().filter(v -> "RUECKFRAGE".equals(v.path("status").asString())).findFirst();
     }
 
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal;
+
     private void einkommensanfrage(Benutzer b) {
         LocalDate heute = zeit.heute();
         int jahr = heute.getYear();
+        if (!"AKTIV".equals(b.konto)) {
+            // Ohne Online-Konto: Einkommensanfrage als Fragebogen mit Brief-PIN (einmal im Jahr)
+            boolean diesesJahr = jdbc.sql("select count(*) from einmalformular where benutzer_id = ? and typ = 'EINKOMMENSANFRAGE' and extract(year from versendet) = ?")
+                    .params(b.id, jahr).query(Long.class).single() > 0;
+            if (!diesesJahr) einmal.ifAvailable(e -> {
+                try {
+                    e.anstossen(b, "EINKOMMENSANFRAGE", "Jährliche Überprüfung Ihrer Beiträge als freiwilliges Mitglied (§ 240 SGB V)", ABSENDER);
+                } catch (ApiFehler bereitsOffen) {
+                    // schon unterwegs
+                }
+            });
+            return;
+        }
         List<ObjectNode> anfragen = repo.vonBenutzerUndTyp(b.id, TYP);
         Optional<ObjectNode> offen = offeneAnfrage(b);
         if (offen.isPresent()) {
@@ -336,6 +353,44 @@ public class FreiwilligeVersicherung {
                 + euro(monat) + " monatlich" + (monat < Fachwerte.MINDESTBEMESSUNG_SELBSTSTAENDIG ? ", mindestens die Mindestbemessungsgrundlage von "
                 + euro(Fachwerte.MINDESTBEMESSUNG_SELBSTSTAENDIG) : "") + ").");
         return v;
+    }
+
+    /**
+     * Fragebogen mit Brief-PIN (Einkommensanfrage): Beitrag nach den angegebenen monatlichen Einnahmen festsetzen – endgültig mit
+     * Steuerbescheid, sonst vorläufig (§ 240 Abs. 4a SGB V). Eine offene Einkommensanfrage im Konto gilt damit als beantwortet.
+     * Liefert den neuen Monatsbeitrag.
+     */
+    public double festsetzenNachFragebogen(Benutzer b, double einnahmenMonat, boolean vorlaeufig, ObjectNode v) {
+        double vorher = monatsbeitrag(b);
+        double bemessung = Math.min(Math.max(r2(einnahmenMonat), Fachwerte.MINDESTBEMESSUNG_SELBSTSTAENDIG), Fachwerte.BEMESSUNGSGRENZE_MONAT);
+        b.profil.put("bruttoMonat", bemessung);
+        b.profil.remove("hoechstbeitragSeit");
+        if (vorlaeufig) b.profil.put("beitragVorlaeufig", true);
+        else b.profil.remove("beitragVorlaeufig");
+        benutzer.speichern(b);
+        double neu = monatsbeitrag(b);
+        offeneAnfrage(b).ifPresent(a -> {
+            a.remove("rueckfrage");
+            vorgaenge.statusSetzen(a, "GENEHMIGT", "Über den Fragebogen beantwortet", ABSENDER);
+            repo.speichern(a);
+        });
+        bescheid(b, v, vorher, neu, (vorlaeufig ? "Vorläufige Festsetzung nach Ihrer Erklärung über die voraussichtlichen Einnahmen von " : "Grundlage sind Ihre Einnahmen laut Steuerbescheid von ")
+                + euro(einnahmenMonat) + " monatlich" + (einnahmenMonat < Fachwerte.MINDESTBEMESSUNG_SELBSTSTAENDIG ? ", mindestens die Mindestbemessungsgrundlage von "
+                + euro(Fachwerte.MINDESTBEMESSUNG_SELBSTSTAENDIG) : "") + (einnahmenMonat > Fachwerte.BEMESSUNGSGRENZE_MONAT ? ", höchstens die Beitragsbemessungsgrenze" : "")
+                + (vorlaeufig ? ". Sobald der Steuerbescheid vorliegt, setzen wir den Beitrag endgültig fest (§ 240 Abs. 4a SGB V)." : "."));
+        return neu;
+    }
+
+    /** Höchstbeitrag mangels Einkommensnachweis (§ 240 Abs. 1 SGB V); liefert den neuen Monatsbeitrag */
+    public double hoechstbeitragFestsetzen(Benutzer b, ObjectNode v, String grund) {
+        double vorher = monatsbeitrag(b);
+        b.profil.put("bruttoMonat", Fachwerte.BEMESSUNGSGRENZE_MONAT);
+        b.profil.put("hoechstbeitragSeit", zeit.heute().withDayOfMonth(1).plusMonths(1).toString());
+        benutzer.speichern(b);
+        double neu = monatsbeitrag(b);
+        bescheid(b, v, vorher, neu, grund + " Wir setzen Ihren Beitrag deshalb nach der Beitragsbemessungsgrenze fest (§ 240 Abs. 1 SGB V). Reichen Sie den Nachweis "
+                + "innerhalb von zwölf Monaten nach, setzen wir den Beitrag rückwirkend neu fest.");
+        return neu;
     }
 
     private void bescheid(Benutzer b, ObjectNode v, double vorher, double neu, String grundlage) {

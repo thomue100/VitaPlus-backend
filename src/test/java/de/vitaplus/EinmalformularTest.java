@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.einmal.Einmalformulare;
+import tools.jackson.databind.JsonNode;
 
 /** Fragebogen mit Brief-PIN: Freischaltung, Umfang des Zugangs, Zwischenspeichern, Absenden, Sperre und Ablauf. */
 class EinmalformularTest extends TestBasis {
@@ -75,8 +76,8 @@ class EinmalformularTest extends TestBasis {
         Antwort unvollstaendig = mitZugang("POST", "/api/einmalformular/absenden", Map.of("daten", Map.of("unfallart", "SPORT")), zugang2);
         assertThat(unvollstaendig.status()).isEqualTo(400);
         assertThat(unvollstaendig.text("code")).isEqualTo("VALIDIERUNG");
-        Antwort ab = mitZugang("POST", "/api/einmalformular/absenden", Map.of("daten", Map.of("unfallart", "SPORT", "unfalldatum", "2026-11-20",
-                "hergang", "Beim Fußballtraining umgeknickt.")), zugang2);
+        Antwort ab = mitZugang("POST", "/api/einmalformular/absenden", Map.of("daten", Map.of("person", "SELBST", "unfallart", "SPORT", "unfalldatum", "2026-11-20",
+                "hergang", "Beim Fußballtraining umgeknickt.", "fremdbeteiligt", "NEIN")), zugang2);
         assertThat(ab.status()).as(ab.body().toString()).isEqualTo(201);
         assertThat(ab.text("vorgangsnummer")).isNotBlank();
         assertThat(status(f.id())).isEqualTo("ABGESENDET");
@@ -187,7 +188,7 @@ class EinmalformularTest extends TestBasis {
         assertThat(put("/api/einmalformulare/" + f.kennung() + "/zwischenstand", Map.of("daten", Map.of("unfallart", "HAUS")), anna).status()).isEqualTo(200);
         String zugang = freischalten(ANNA_VNR, PIN).text("token");
         assertThat(mitZugang("GET", "/api/einmalformular", null, zugang).body().path("daten").path("unfallart").asString()).isEqualTo("HAUS");
-        Antwort ab = post("/api/einmalformulare/" + f.kennung() + "/absenden", Map.of("daten", Map.of("unfallart", "KEIN")), anna);
+        Antwort ab = post("/api/einmalformulare/" + f.kennung() + "/absenden", Map.of("daten", Map.of("person", "SELBST", "unfallart", "KEIN")), anna);
         assertThat(ab.status()).as(ab.body().toString()).isEqualTo(201);
         assertThat(jdbc.sql("select weg from einmalformular where id = ?").param(f.id()).query(String.class).single()).isEqualTo("KONTO");
         // Der andere Weg ist erledigt
@@ -220,5 +221,79 @@ class EinmalformularTest extends TestBasis {
         assertThat(post("/api/sb/einmalformulare/" + id + "/neuer-brief", null, sb).status()).isEqualTo(409);
         // Versicherte haben keinen Zugriff
         assertThat(get("/api/sb/einmalformulare", anmelden(ANNA, ANNA_PW)).status()).isEqualTo(403);
+    }
+
+    private Antwort beantworten(String benutzerId, String typ, String pin, Map<String, Object> daten) throws Exception {
+        einmal.anstossen(benutzer.nachId(benutzerId).orElseThrow(), typ, "Test", "Test", pin);
+        String vnr = jdbc.sql("select versichertennummer from benutzer where id = ?").param(benutzerId).query(String.class).single();
+        String zugang = freischalten(vnr, pin).text("token");
+        return mitZugang("POST", "/api/einmalformular/absenden", Map.of("daten", daten), zugang);
+    }
+
+    private JsonNode vorgang(String id) {
+        return json.readTree(jdbc.sql("select daten::text from vorgang where id = ?").param(id).query(String.class).single());
+    }
+
+    @Test
+    @DisplayName("Bestandsprüfung: vorbelegte Angehörige, Prüfung mit der Regelbasis der Familienversicherung, Ende bei Nichtbeantwortung")
+    void bestandspruefung() throws Exception {
+        var f = einmal.anstossen(benutzer.nachId("u1").orElseThrow(), "BESTANDSPRUEFUNG_FAMILIE", "Test", "Test", PIN);
+        String zugang = freischalten(ANNA_VNR, PIN).text("token");
+        JsonNode vor = mitZugang("GET", "/api/einmalformular", null, zugang).body().path("daten").path("angehoerige");
+        assertThat(vor.size()).isEqualTo(2);
+        Antwort ok = mitZugang("POST", "/api/einmalformular/absenden", Map.of("daten", Map.of("angehoerige", java.util.List.of(
+                Map.of("angehoeriger", "f1", "status", "BESCHAEFTIGT", "einkommen", 2500),
+                Map.of("angehoeriger", "f2", "status", "SCHULE")))), zugang);
+        assertThat(ok.status()).as(ok.body().toString()).isEqualTo(201);
+        JsonNode v = vorgang(ok.text("vorgangId"));
+        assertThat(v.path("status").asString()).isEqualTo("EINGEREICHT");
+        assertThat(v.path("daten").path("auswertung").path("entfallen").asInt()).isEqualTo(1);
+        // Fremde Angehörige lassen sich nicht einschleusen
+        var g = einmal.anstossen(benutzer.nachId("u1").orElseThrow(), "BESTANDSPRUEFUNG_FAMILIE", "Test", "Test", "Q2R3S4T5");
+        String z2 = freischalten(ANNA_VNR, "Q2R3S4T5").text("token");
+        String fremd = jdbc.sql("select id from familienmitglied where hauptversicherter_id <> 'u1' limit 1").query(String.class).optional().orElse("fx");
+        assertThat(mitZugang("POST", "/api/einmalformular/absenden", Map.of("daten", Map.of("angehoerige", java.util.List.of(
+                Map.of("angehoeriger", fremd, "status", "SCHULE")))), z2).status()).isEqualTo(400);
+        // Nicht beantwortet → Familienversicherung endet zum Monatsende
+        jdbc.sql("update einmalformular set gueltig_bis = current_date - 1 where id = ?").param(g.id()).update();
+        einmal.nachholen("u1");
+        assertThat(jdbc.sql("select count(*) from familienmitglied where hauptversicherter_id = 'u1' and daten->>'status' = 'BEENDET'").query(Long.class).single())
+                .isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("Unfallfragebogen: Zuständigkeit nach Unfallart und Beteiligten")
+    void unfall() throws Exception {
+        Antwort arbeit = beantworten("u1", "UNFALLFRAGEBOGEN", PIN, Map.of("person", "SELBST", "unfallart", "ARBEIT", "unfalldatum", "2026-11-20",
+                "hergang", "Auf der Treppe im Büro gestürzt.", "arbeitgeber", "Muster GmbH, Berlin", "wegeunfall", "NEIN", "arbeitgeberGemeldet", "JA"));
+        assertThat(arbeit.status()).as(arbeit.body().toString()).isEqualTo(201);
+        assertThat(vorgang(arbeit.text("vorgangId")).path("daten").path("auswertung").path("zustaendigkeit").asString()).isEqualTo("UNFALLVERSICHERUNG");
+        Antwort kein = beantworten("u1", "UNFALLFRAGEBOGEN", "P3R4S5T6", Map.of("person", "SELBST", "unfallart", "KEIN"));
+        assertThat(vorgang(kein.text("vorgangId")).path("status").asString()).isEqualTo("GENEHMIGT");
+        Antwort verkehr = beantworten("u1", "UNFALLFRAGEBOGEN", "Q2R3S4T5", Map.of("person", "f2", "unfallart", "VERKEHR", "unfalldatum", "2026-11-20",
+                "hergang", "Auf dem Schulweg von einem Auto angefahren.", "rolle", "FUSS", "polizei", "JA", "verursacher", "ANDERE", "gegnerKennzeichen", "B-XY 123"));
+        assertThat(vorgang(verkehr.text("vorgangId")).path("daten").path("auswertung").path("zustaendigkeit").asString()).isEqualTo("ERSATZANSPRUCH");
+    }
+
+    @Test
+    @DisplayName("Einkommensanfrage: Beitrag vorläufig nach Erklärung; Statusklärung ohne Absicherung → Anschlussversicherung mit Einkommensanfrage")
+    void einkommenUndStatus() throws Exception {
+        var anna = benutzer.nachId("u1").orElseThrow();
+        anna.profil.put("versicherungsart", "FREIWILLIG");
+        benutzer.speichern(anna);
+        Antwort e = beantworten("u1", "EINKOMMENSANFRAGE", PIN, Map.of("einnahmenVorhanden", "JA",
+                "einnahmen", java.util.List.of(Map.of("art", "GEWINN", "betrag", 2500), Map.of("art", "VERMIETUNG", "betrag", 500)), "nachweisart", "ERKLAERUNG"));
+        assertThat(e.status()).as(e.body().toString()).isEqualTo(201);
+        JsonNode v = vorgang(e.text("vorgangId"));
+        assertThat(v.path("status").asString()).isEqualTo("GENEHMIGT");
+        assertThat(v.path("daten").path("auswertung").path("einnahmenMonat").asDouble()).isEqualTo(3000);
+        assertThat(benutzer.nachId("u1").orElseThrow().profil.path("bruttoMonat").asDouble()).isEqualTo(3000);
+
+        var max = benutzer.nachId("u2").orElseThrow();
+        Antwort st = beantworten("u2", "STATUSKLAERUNG", "P3R4S5T6", Map.of("endeDatum", "2026-11-30", "folge", "NICHTS"));
+        assertThat(st.status()).as(st.body().toString()).isEqualTo(201);
+        assertThat(vorgang(st.text("vorgangId")).path("daten").path("auswertung").path("ergebnis").asString()).isEqualTo("ANSCHLUSSVERSICHERUNG");
+        assertThat(benutzer.nachId("u2").orElseThrow().profilText("versicherungsart")).isEqualTo("FREIWILLIG");
+        assertThat(einmal.vonBenutzer(max.id).stream().anyMatch(x -> "EINKOMMENSANFRAGE".equals(x.typ()) && "VERSENDET".equals(x.status()))).isTrue();
     }
 }

@@ -7274,6 +7274,142 @@
   ],
   "einmalformulare": [
     {
+      "code": "BESTANDSPRUEFUNG_FAMILIE",
+      "titel": "Bestandsprüfung Familienversicherung",
+      "kurz": "Bestandsprüfung Familie",
+      "kategorie": "FAMILIE",
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "bearbeitungTage": 14,
+      "entwurfErlaubt": true,
+      "suchbegriffe": [],
+      "lebenslagen": [],
+      "hinweis": "Wir prüfen, ob die Voraussetzungen der beitragsfreien Familienversicherung für Ihre Angehörigen weiter vorliegen (§ 10 SGB V). Bitte machen Sie die Angaben für jede Person.",
+      "folgeHinweis": "Ohne Ihre Angaben können wir die Voraussetzungen nicht prüfen. Die Familienversicherung Ihrer Angehörigen endet dann zum Monatsende; wir bieten ihnen eine eigene Versicherung an.",
+      "schritte": [
+        {
+          "titel": "Ihre Angehörigen",
+          "felder": [
+            {
+              "name": "angehoerige",
+              "label": "Familienversicherte Angehörige",
+              "typ": "liste",
+              "pflicht": true,
+              "minEintraege": 1,
+              "maxEintraege": 8,
+              "eintragBezeichnung": "Angehörige/r",
+              "breit": true,
+              "unterfelder": [
+                {
+                  "name": "angehoeriger",
+                  "label": "Angehörige/r",
+                  "typ": "kind",
+                  "pflicht": true
+                },
+                {
+                  "name": "status",
+                  "label": "Aktueller Status",
+                  "typ": "radio",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "SCHULE",
+                      "text": "Schule / Kita / ohne Beschäftigung"
+                    },
+                    {
+                      "wert": "AUSBILDUNG",
+                      "text": "Ausbildung / Studium"
+                    },
+                    {
+                      "wert": "MINIJOB",
+                      "text": "Minijob"
+                    },
+                    {
+                      "wert": "BESCHAEFTIGT",
+                      "text": "Sozialversicherungspflichtig beschäftigt"
+                    },
+                    {
+                      "wert": "SELBSTSTAENDIG",
+                      "text": "Selbstständig"
+                    }
+                  ]
+                },
+                {
+                  "name": "ausbildungEnde",
+                  "label": "Voraussichtliches Ende der Ausbildung bzw. des Studiums",
+                  "typ": "datum",
+                  "pflicht": true,
+                  "sichtbarWenn": {
+                    "feld": "status",
+                    "gleich": "AUSBILDUNG"
+                  },
+                  "nichtVergangenheit": true
+                },
+                {
+                  "name": "wochenstunden",
+                  "label": "Wochenstunden der Selbstständigkeit",
+                  "typ": "zahl",
+                  "pflicht": true,
+                  "min": 0,
+                  "max": 80,
+                  "sichtbarWenn": {
+                    "feld": "status",
+                    "gleich": "SELBSTSTAENDIG"
+                  }
+                },
+                {
+                  "name": "einkommen",
+                  "label": "Regelmäßiges monatliches Gesamteinkommen",
+                  "typ": "betrag",
+                  "pflicht": true,
+                  "min": 0,
+                  "max": 100000,
+                  "pflichtWenn": {
+                    "feld": "status",
+                    "in": [
+                      "MINIJOB",
+                      "BESCHAEFTIGT",
+                      "SELBSTSTAENDIG"
+                    ]
+                  },
+                  "hilfe": "Arbeitsentgelt, Gewinn, Rente, Mieteinnahmen usw. – bei Minijob, Beschäftigung oder Selbstständigkeit Pflicht."
+                },
+                {
+                  "name": "wohnsitzAusland",
+                  "label": "Die Person lebt inzwischen im Ausland",
+                  "typ": "checkbox"
+                },
+                {
+                  "name": "geschieden",
+                  "label": "Die Ehe bzw. eingetragene Lebenspartnerschaft wurde geschieden bzw. aufgehoben",
+                  "typ": "checkbox",
+                  "hilfe": "Nur bei Ehe- oder Lebenspartnern."
+                },
+                {
+                  "name": "anderweitigVersichert",
+                  "label": "Die Person ist inzwischen anderweitig versichert",
+                  "typ": "checkbox"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": "Weitere Änderungen",
+          "felder": [
+            {
+              "name": "bemerkung",
+              "label": "Gibt es weitere Änderungen, die wir wissen sollten?",
+              "typ": "textarea",
+              "pflicht": false,
+              "minLaenge": 0,
+              "maxLaenge": 1000,
+              "breit": true
+            }
+          ]
+        }
+      ]
+    },
+    {
       "code": "UNFALLFRAGEBOGEN",
       "titel": "Fragebogen zu einem Unfall oder einer Verletzung",
       "kurz": "Unfallfragebogen",
@@ -7283,11 +7419,18 @@
       "entwurfErlaubt": true,
       "suchbegriffe": [],
       "lebenslagen": [],
-      "hinweis": "Uns liegt eine Abrechnung mit dem Hinweis auf einen Unfall oder eine Verletzung vor. Bitte beantworten Sie die Fragen – auch wenn kein Unfall vorlag.",
+      "hinweis": "Uns liegt eine Abrechnung mit dem Hinweis auf einen Unfall oder eine Verletzung vor (§ 294a SGB V). Hat eine andere Person oder Stelle den Schaden verursacht, holen wir die Kosten dort zurück (§ 116 SGB X) – für Sie entstehen dadurch keine Nachteile. Bitte antworten Sie auch, wenn kein Unfall vorlag.",
+      "folgeHinweis": "Ohne Ihre Angaben können wir nicht klären, ob eine andere Stelle die Kosten tragen muss. Sie sind zur Mitwirkung verpflichtet (§ 60 SGB I); wir melden uns telefonisch oder entscheiden nach Aktenlage.",
       "schritte": [
         {
           "titel": "Was ist passiert?",
           "felder": [
+            {
+              "name": "person",
+              "label": "Wer wurde behandelt?",
+              "typ": "person",
+              "pflicht": true
+            },
             {
               "name": "unfallart",
               "label": "Wodurch kam es zur Behandlung?",
@@ -7346,6 +7489,19 @@
               "nichtZukunft": true
             },
             {
+              "name": "unfallort",
+              "label": "Wo ist es passiert? (Ort, Straße)",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "unfallart",
+                "nichtIn": [
+                  "KEIN"
+                ]
+              }
+            },
+            {
               "name": "hergang",
               "label": "Bitte schildern Sie kurz, was passiert ist",
               "typ": "textarea",
@@ -7359,6 +7515,942 @@
                   "KEIN"
                 ]
               }
+            },
+            {
+              "name": "erlaeuterung",
+              "label": "Wodurch kam es zur Behandlung? (optional)",
+              "typ": "textarea",
+              "pflicht": false,
+              "minLaenge": 0,
+              "maxLaenge": 2000,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "unfallart",
+                "gleich": "KEIN"
+              }
+            }
+          ]
+        },
+        {
+          "titel": "Verkehrsunfall",
+          "sichtbarWenn": {
+            "feld": "unfallart",
+            "gleich": "VERKEHR"
+          },
+          "felder": [
+            {
+              "name": "rolle",
+              "label": "Wie waren Sie beteiligt?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "FAHRER",
+                  "text": "Fahrer/in"
+                },
+                {
+                  "wert": "MITFAHRER",
+                  "text": "Mitfahrer/in"
+                },
+                {
+                  "wert": "RAD",
+                  "text": "Radfahrer/in"
+                },
+                {
+                  "wert": "FUSS",
+                  "text": "Fußgänger/in"
+                }
+              ]
+            },
+            {
+              "name": "polizei",
+              "label": "Hat die Polizei den Unfall aufgenommen?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            },
+            {
+              "name": "polizeiAktenzeichen",
+              "label": "Dienststelle und Aktenzeichen der Polizei",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "polizei",
+                "gleich": "JA"
+              }
+            },
+            {
+              "name": "verursacher",
+              "label": "Wer hat den Unfall verursacht?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "ICH",
+                  "text": "Ich selbst"
+                },
+                {
+                  "wert": "ANDERE",
+                  "text": "Eine andere Person"
+                },
+                {
+                  "wert": "UNKLAR",
+                  "text": "Ist noch unklar"
+                }
+              ]
+            },
+            {
+              "name": "gegnerName",
+              "label": "Name des Unfallgegners",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "verursacher",
+                "in": [
+                  "ANDERE",
+                  "UNKLAR"
+                ]
+              }
+            },
+            {
+              "name": "gegnerKennzeichen",
+              "label": "Kennzeichen des Unfallgegners",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "verursacher",
+                "in": [
+                  "ANDERE",
+                  "UNKLAR"
+                ]
+              }
+            },
+            {
+              "name": "gegnerVersicherung",
+              "label": "Haftpflichtversicherung des Unfallgegners",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "verursacher",
+                "in": [
+                  "ANDERE",
+                  "UNKLAR"
+                ]
+              }
+            },
+            {
+              "name": "schadennummer",
+              "label": "Schadennummer (falls bekannt)",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "verursacher",
+                "in": [
+                  "ANDERE",
+                  "UNKLAR"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "titel": "Arbeits- oder Wegeunfall",
+          "sichtbarWenn": {
+            "feld": "unfallart",
+            "gleich": "ARBEIT"
+          },
+          "felder": [
+            {
+              "name": "info_187",
+              "label": "Für Arbeits- und Wegeunfälle ist die gesetzliche Unfallversicherung zuständig (Berufsgenossenschaft bzw. Unfallkasse). Wir klären die Kosten direkt mit ihr – Sie müssen nichts weiter tun.",
+              "typ": "info",
+              "breit": true
+            },
+            {
+              "name": "arbeitgeber",
+              "label": "Arbeitgeber (Name und Ort)",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "wegeunfall",
+              "label": "Geschah der Unfall auf dem Weg zur oder von der Arbeit?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            },
+            {
+              "name": "arbeitgeberGemeldet",
+              "label": "Haben Sie den Unfall Ihrem Arbeitgeber gemeldet?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": "Schule, Hochschule oder Kita",
+          "sichtbarWenn": {
+            "feld": "unfallart",
+            "gleich": "SCHULE"
+          },
+          "felder": [
+            {
+              "name": "info_140",
+              "label": "Für Unfälle in Schule, Hochschule und Kita – auch auf dem Weg dorthin – ist die Unfallkasse zuständig. Wir klären die Kosten direkt mit ihr.",
+              "typ": "info",
+              "breit": true
+            },
+            {
+              "name": "schule",
+              "label": "Name und Ort der Einrichtung",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "einrichtungGemeldet",
+              "label": "Wurde der Unfall der Einrichtung gemeldet?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": "War jemand anderes beteiligt?",
+          "sichtbarWenn": {
+            "feld": "unfallart",
+            "in": [
+              "SPORT",
+              "HAUS"
+            ]
+          },
+          "felder": [
+            {
+              "name": "sportart",
+              "label": "Sportart oder Tätigkeit",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120
+            },
+            {
+              "name": "fremdbeteiligt",
+              "label": "Hat eine andere Person, ein Vermieter oder ein fehlerhaftes Produkt den Unfall verursacht?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            },
+            {
+              "name": "beteiligterName",
+              "label": "Name der verantwortlichen Person oder Firma",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "fremdbeteiligt",
+                "gleich": "JA"
+              }
+            },
+            {
+              "name": "beteiligterVersicherung",
+              "label": "Deren Haftpflichtversicherung (falls bekannt)",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "fremdbeteiligt",
+                "gleich": "JA"
+              }
+            }
+          ]
+        },
+        {
+          "titel": "Verletzung durch eine andere Person",
+          "sichtbarWenn": {
+            "feld": "unfallart",
+            "gleich": "GEWALT"
+          },
+          "felder": [
+            {
+              "name": "anzeige",
+              "label": "Haben Sie Anzeige erstattet?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            },
+            {
+              "name": "anzeigeAktenzeichen",
+              "label": "Dienststelle und Aktenzeichen",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "anzeige",
+                "gleich": "JA"
+              }
+            },
+            {
+              "name": "taeterBekannt",
+              "label": "Ist die Person bekannt?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            },
+            {
+              "name": "taeterName",
+              "label": "Name der Person (falls bekannt)",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "taeterBekannt",
+                "gleich": "JA"
+              }
+            },
+            {
+              "name": "info_119",
+              "label": "Opfer einer Gewalttat können zusätzlich Leistungen der Sozialen Entschädigung erhalten (SGB XIV). Wir beraten Sie gern.",
+              "typ": "info",
+              "breit": true
+            }
+          ]
+        },
+        {
+          "titel": "Tierbiss oder Verletzung durch ein Tier",
+          "sichtbarWenn": {
+            "feld": "unfallart",
+            "gleich": "TIER"
+          },
+          "felder": [
+            {
+              "name": "tierart",
+              "label": "Um welches Tier handelte es sich?",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "halterBekannt",
+              "label": "Ist die Halterin bzw. der Halter bekannt?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            },
+            {
+              "name": "halterName",
+              "label": "Name und Anschrift der Halterin bzw. des Halters",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "halterBekannt",
+                "gleich": "JA"
+              }
+            },
+            {
+              "name": "halterVersicherung",
+              "label": "Tierhalterhaftpflicht (falls bekannt)",
+              "typ": "text",
+              "pflicht": false,
+              "maxLaenge": 120,
+              "sichtbarWenn": {
+                "feld": "halterBekannt",
+                "gleich": "JA"
+              }
+            }
+          ]
+        },
+        {
+          "titel": "Möglicher Behandlungsfehler",
+          "sichtbarWenn": {
+            "feld": "unfallart",
+            "gleich": "BEHANDLUNG"
+          },
+          "felder": [
+            {
+              "name": "praxis",
+              "label": "Praxis oder Krankenhaus",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "behandlungsdatum",
+              "label": "Wann fand die Behandlung statt?",
+              "typ": "datum",
+              "pflicht": true,
+              "nichtZukunft": true
+            },
+            {
+              "name": "info_155",
+              "label": "Wir unterstützen Sie bei Verdacht auf einen Behandlungsfehler, z. B. mit einem Gutachten des Medizinischen Dienstes (§ 66 SGB V). Wir melden uns bei Ihnen.",
+              "typ": "info",
+              "breit": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "EINKOMMENSANFRAGE",
+      "titel": "Einkommensanfrage für freiwillig Versicherte",
+      "kurz": "Einkommensanfrage",
+      "kategorie": "BEITRAG",
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "bearbeitungTage": 10,
+      "entwurfErlaubt": true,
+      "suchbegriffe": [],
+      "lebenslagen": [],
+      "hinweis": "Als freiwilliges Mitglied richten sich Ihre Beiträge nach Ihren gesamten Einnahmen (§ 240 SGB V). Bitte nennen Sie uns alle regelmäßigen Einnahmen und weisen Sie sie nach.",
+      "folgeHinweis": "Ohne Nachweis setzen wir den Höchstbeitrag fest (§ 240 Abs. 1 SGB V). Reichen Sie den Nachweis innerhalb von zwölf Monaten nach, setzen wir den Beitrag rückwirkend neu fest.",
+      "schritte": [
+        {
+          "titel": "Ihre Einnahmen",
+          "felder": [
+            {
+              "name": "einnahmenVorhanden",
+              "label": "Haben Sie eigene regelmäßige Einnahmen?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            },
+            {
+              "name": "einnahmen",
+              "label": "Einnahmen je Monat",
+              "typ": "liste",
+              "pflicht": true,
+              "minEintraege": 1,
+              "maxEintraege": 8,
+              "eintragBezeichnung": "Einnahme",
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "einnahmenVorhanden",
+                "gleich": "JA"
+              },
+              "unterfelder": [
+                {
+                  "name": "art",
+                  "label": "Art",
+                  "typ": "auswahl",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "GEWINN",
+                      "text": "Gewinn aus selbstständiger Tätigkeit"
+                    },
+                    {
+                      "wert": "ARBEITSENTGELT",
+                      "text": "Arbeitsentgelt (z. B. Minijob, Teilzeit)"
+                    },
+                    {
+                      "wert": "RENTE",
+                      "text": "Rente"
+                    },
+                    {
+                      "wert": "VERSORGUNG",
+                      "text": "Versorgungsbezüge (Betriebsrente, Pension)"
+                    },
+                    {
+                      "wert": "VERMIETUNG",
+                      "text": "Vermietung und Verpachtung"
+                    },
+                    {
+                      "wert": "KAPITAL",
+                      "text": "Kapitalerträge"
+                    },
+                    {
+                      "wert": "SONSTIGE",
+                      "text": "Sonstige Einnahmen"
+                    }
+                  ]
+                },
+                {
+                  "name": "betrag",
+                  "label": "Betrag im Monat (brutto)",
+                  "typ": "betrag",
+                  "pflicht": true,
+                  "min": 0.01,
+                  "max": 1000000
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": "Nachweis",
+          "felder": [
+            {
+              "name": "nachweisart",
+              "label": "Wie weisen Sie Ihre Einnahmen nach?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "STEUERBESCHEID",
+                  "text": "Mit dem letzten Einkommensteuerbescheid"
+                },
+                {
+                  "wert": "ERKLAERUNG",
+                  "text": "Erklärung über die voraussichtlichen Einnahmen (z. B. neu selbstständig)"
+                }
+              ]
+            },
+            {
+              "name": "steuerbescheid",
+              "label": "Einkommensteuerbescheid",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 3,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "nachweisart",
+                "gleich": "STEUERBESCHEID"
+              }
+            },
+            {
+              "name": "info_115",
+              "label": "Wir setzen den Beitrag dann vorläufig fest und endgültig, sobald der Steuerbescheid vorliegt (§ 240 Abs. 4a SGB V).",
+              "typ": "info",
+              "breit": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "STATUSKLAERUNG",
+      "titel": "Wie sind Sie künftig versichert?",
+      "kurz": "Statusklärung",
+      "kategorie": "MITGLIEDSCHAFT",
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "bearbeitungTage": 10,
+      "entwurfErlaubt": true,
+      "suchbegriffe": [],
+      "lebenslagen": [],
+      "hinweis": "Ihre bisherige Pflichtversicherung ist beendet (z. B. Ende der Beschäftigung oder des Leistungsbezugs). Bitte teilen Sie uns mit, wie es weitergeht – dann klären wir Ihren Versicherungsschutz.",
+      "folgeHinweis": "Ohne Ihre Antwort setzt sich Ihre Versicherung als freiwillige Mitgliedschaft fort (obligatorische Anschlussversicherung, § 188 Abs. 4 SGB V); bis zum Nachweis Ihrer Einnahmen gilt der Höchstbeitrag. Sind Sie anderweitig abgesichert, können Sie mit Nachweis austreten.",
+      "schritte": [
+        {
+          "titel": "Was folgt?",
+          "felder": [
+            {
+              "name": "endeDatum",
+              "label": "Bis wann bestand die bisherige Versicherung?",
+              "typ": "datum",
+              "pflicht": true,
+              "maxTageZurueck": 730,
+              "maxTageVoraus": 92
+            },
+            {
+              "name": "folge",
+              "label": "Was folgt bei Ihnen?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "BESCHAEFTIGUNG",
+                  "text": "Eine neue Beschäftigung"
+                },
+                {
+                  "wert": "LEISTUNG",
+                  "text": "Arbeitslosengeld oder Bürgergeld"
+                },
+                {
+                  "wert": "STUDIUM",
+                  "text": "Ein Studium"
+                },
+                {
+                  "wert": "RENTE",
+                  "text": "Eine Rente"
+                },
+                {
+                  "wert": "FAMILIE",
+                  "text": "Familienversicherung über Ehe-/Lebenspartner oder Eltern"
+                },
+                {
+                  "wert": "AUSLAND",
+                  "text": "Ein Umzug ins Ausland"
+                },
+                {
+                  "wert": "PRIVAT",
+                  "text": "Eine private Krankenversicherung"
+                },
+                {
+                  "wert": "NICHTS",
+                  "text": "Nichts davon"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": "Neue Beschäftigung",
+          "sichtbarWenn": {
+            "feld": "folge",
+            "gleich": "BESCHAEFTIGUNG"
+          },
+          "felder": [
+            {
+              "name": "arbeitgeber",
+              "label": "Arbeitgeber (Name und Ort)",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "beginnBeschaeftigung",
+              "label": "Beginn der Beschäftigung",
+              "typ": "datum",
+              "pflicht": true,
+              "maxTageZurueck": 730,
+              "maxTageVoraus": 365
+            },
+            {
+              "name": "minijob",
+              "label": "Handelt es sich um einen Minijob?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": "Leistungsbezug",
+          "sichtbarWenn": {
+            "feld": "folge",
+            "gleich": "LEISTUNG"
+          },
+          "felder": [
+            {
+              "name": "leistung",
+              "label": "Welche Leistung beziehen Sie?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "ALG",
+                  "text": "Arbeitslosengeld (Agentur für Arbeit)"
+                },
+                {
+                  "wert": "BUERGERGELD",
+                  "text": "Bürgergeld (Jobcenter)"
+                }
+              ]
+            },
+            {
+              "name": "beginnLeistung",
+              "label": "Beginn des Leistungsbezugs",
+              "typ": "datum",
+              "pflicht": true,
+              "maxTageZurueck": 730,
+              "maxTageVoraus": 365
+            }
+          ]
+        },
+        {
+          "titel": "Studium",
+          "sichtbarWenn": {
+            "feld": "folge",
+            "gleich": "STUDIUM"
+          },
+          "felder": [
+            {
+              "name": "hochschule",
+              "label": "Hochschule",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "beginnStudium",
+              "label": "Beginn des Semesters",
+              "typ": "datum",
+              "pflicht": true,
+              "maxTageZurueck": 730,
+              "maxTageVoraus": 365
+            }
+          ]
+        },
+        {
+          "titel": "Rente",
+          "sichtbarWenn": {
+            "feld": "folge",
+            "gleich": "RENTE"
+          },
+          "felder": [
+            {
+              "name": "rentenart",
+              "label": "Welche Rente?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "ALTER",
+                  "text": "Altersrente"
+                },
+                {
+                  "wert": "ERWERBSMINDERUNG",
+                  "text": "Erwerbsminderungsrente"
+                },
+                {
+                  "wert": "HINTERBLIEBENE",
+                  "text": "Hinterbliebenenrente"
+                }
+              ]
+            },
+            {
+              "name": "rentenantrag",
+              "label": "Wann haben Sie die Rente beantragt?",
+              "typ": "datum",
+              "pflicht": true,
+              "nichtZukunft": true,
+              "maxTageZurueck": 730
+            }
+          ]
+        },
+        {
+          "titel": "Familienversicherung",
+          "sichtbarWenn": {
+            "feld": "folge",
+            "gleich": "FAMILIE"
+          },
+          "felder": [
+            {
+              "name": "beziehung",
+              "label": "Über wen wären Sie familienversichert?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "EHEPARTNER",
+                  "text": "Ehepartner/in"
+                },
+                {
+                  "wert": "LEBENSPARTNER",
+                  "text": "Eingetragene/r Lebenspartner/in"
+                },
+                {
+                  "wert": "KIND",
+                  "text": "Über meine Eltern"
+                }
+              ]
+            },
+            {
+              "name": "mitgliedName",
+              "label": "Name des Mitglieds",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "mitgliedKasse",
+              "label": "Krankenkasse des Mitglieds",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "taetigkeit",
+              "label": "Was machen Sie derzeit?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "NICHT_ERWERBSTAETIG",
+                  "text": "Nicht erwerbstätig"
+                },
+                {
+                  "wert": "AUSBILDUNG",
+                  "text": "Schule, Ausbildung oder Studium"
+                },
+                {
+                  "wert": "MINIJOB",
+                  "text": "Minijob"
+                },
+                {
+                  "wert": "ERWERBSTAETIG",
+                  "text": "Erwerbstätig"
+                }
+              ]
+            },
+            {
+              "name": "einkommenMonat",
+              "label": "Regelmäßiges monatliches Gesamteinkommen",
+              "typ": "betrag",
+              "pflicht": true,
+              "min": 0,
+              "max": 100000,
+              "hilfe": "Arbeitsentgelt, Gewinn, Rente usw.; ohne Einkommen 0 eintragen."
+            }
+          ]
+        },
+        {
+          "titel": "Umzug ins Ausland",
+          "sichtbarWenn": {
+            "feld": "folge",
+            "gleich": "AUSLAND"
+          },
+          "felder": [
+            {
+              "name": "land",
+              "label": "In welches Land?",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "wegzug",
+              "label": "Datum des Umzugs",
+              "typ": "datum",
+              "pflicht": true,
+              "maxTageZurueck": 730,
+              "maxTageVoraus": 365
+            },
+            {
+              "name": "dauerhaft",
+              "label": "Ziehen Sie dauerhaft ins Ausland?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titel": "Private Krankenversicherung",
+          "sichtbarWenn": {
+            "feld": "folge",
+            "gleich": "PRIVAT"
+          },
+          "felder": [
+            {
+              "name": "versicherung",
+              "label": "Name der privaten Krankenversicherung",
+              "typ": "text",
+              "pflicht": true,
+              "maxLaenge": 120
+            },
+            {
+              "name": "beginnPrivat",
+              "label": "Versicherungsbeginn",
+              "typ": "datum",
+              "pflicht": true,
+              "maxTageZurueck": 730,
+              "maxTageVoraus": 365
+            },
+            {
+              "name": "nachweis",
+              "label": "Versicherungsbestätigung",
+              "typ": "datei",
+              "pflicht": true,
+              "maxDateien": 2,
+              "breit": true,
+              "hilfe": "Ohne Nachweis ist ein Austritt nicht möglich (§ 188 Abs. 4 SGB V)."
             }
           ]
         }

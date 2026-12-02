@@ -59,11 +59,14 @@ public class DemoController {
     private final de.vitaplus.krankengeld.Krankengeldfaelle krankengeld;
     private final de.vitaplus.versicherung.FreiwilligeVersicherung freiwillig;
     private final de.vitaplus.einmal.Einmalformulare einmal;
+    private final de.vitaplus.benutzer.BenutzerRepository benutzerRepo;
 
     public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften, Verarbeitung verarbeitung,
                           DemoSzenarien szenarien, MandantVerwaltung mandanten, de.vitaplus.familie.Familienfristen fristen,
                           de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld,
-                          de.vitaplus.versicherung.FreiwilligeVersicherung freiwillig, de.vitaplus.einmal.Einmalformulare einmal) {
+                          de.vitaplus.versicherung.FreiwilligeVersicherung freiwillig, de.vitaplus.einmal.Einmalformulare einmal,
+                          de.vitaplus.benutzer.BenutzerRepository benutzerRepo) {
+        this.benutzerRepo = benutzerRepo;
         this.freiwillig = freiwillig;
         this.einmal = einmal;
         this.fristen = fristen;
@@ -128,6 +131,12 @@ public class DemoController {
         k.benutzer().ifPresent(fristen::nachholen);
         k.benutzer().ifPresent(krankengeld::nachholen);
         k.benutzer().ifPresent(freiwillig::nachholen);
+        // Personen ohne Online-Konto fragen nie selbst an: Jährliches (Bestandsprüfung, Einkommensanfrage) für sie mit nachholen
+        for (de.vitaplus.benutzer.Benutzer p : benutzerRepo.mitRolle("VERSICHERTER")) {
+            if ("AKTIV".equals(p.konto)) continue;
+            fristen.nachholen(p);
+            freiwillig.nachholen(p);
+        }
         // Fragebögen aller Personen im Testbestand (auch ohne Online-Konto)
         einmal.nachholenAlle();
         return status(k);
