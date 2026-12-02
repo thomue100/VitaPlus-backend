@@ -33,7 +33,7 @@ class FamilienversicherungTest extends TestBasis {
         assertThat(anna.status()).isEqualTo(201);
         assertThat(anna.body().path("ergebnis").path("einstufung").asString()).isEqualTo("NICHT_MOEGLICH");
         assertThat(anna.body().path("ergebnis").path("gruende").get(0).path("feld").asString()).isEqualTo("beziehung");
-        Antwort max = post("/api/familie/vorpruefung", partnerin, anmelden("max.mustermann@example.de", "Sicher#2026"));
+        Antwort max = post("/api/familie/vorpruefung", partnerin, anmelden("sandra.hoffmann@example.de", "Sandra#Hoff26"));
         assertThat(max.body().path("ergebnis").path("einstufung").asString()).isEqualTo("MOEGLICH");
         assertThat(max.body().path("ergebnis").path("nachweise").toString()).contains("HEIRATSURKUNDE");
         assertThat(post("/api/familie/vorpruefung", partnerin, anmelden("sabine.mueller@vitaplus.de", "Sachbearbeitung1!")).status()).isEqualTo(403);
@@ -95,7 +95,7 @@ class FamilienversicherungTest extends TestBasis {
     @Test
     @DisplayName("Anmeldung zur Familienversicherung: Regeln je Person, Fehlerpfad im Listeneintrag, Vorabprüfung, Angehörige beantragt, Abgleich")
     void anmeldung() throws Exception {
-        String max = anmelden("max.mustermann@example.de", "Sicher#2026");
+        String max = anmelden("sandra.hoffmann@example.de", "Sandra#Hoff26");
         String beginn = java.time.LocalDate.now().withDayOfMonth(1).plusMonths(1).toString();
         java.util.function.Function<Double, Map<String, Object>> daten = minijob -> {
             Map<String, Object> partnerin = new java.util.HashMap<>(Map.of("beziehung", "EHEPARTNER", "vorname", "Eva", "nachname", "Mustermann",

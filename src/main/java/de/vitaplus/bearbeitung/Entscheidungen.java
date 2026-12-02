@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
+import de.vitaplus.familie.Familienfristen;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;
@@ -277,6 +278,8 @@ public class Entscheidungen {
         k.put("gueltigBis", (zeit.heute().getYear() + 5) + "-12-31");
         k.put("status", "VERSENDET");
         k.put("fotoVorhanden", false);
+        // Ein Lichtbild ist erst ab 15 Jahren erforderlich
+        k.put("lichtbildErforderlich", Datum.alterAm(f.path("geburtsdatum").asString(), zeit.heute()) >= 15);
         jdbc.sql("insert into gesundheitskarte (id, benutzer_id, familienmitglied_id, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
                 .params(k.path("id").asString(), vers.id, f.path("id").asString(), json.writeValueAsString(k)).update();
     }
@@ -293,8 +296,42 @@ public class Entscheidungen {
                         "Ihre neue Gesundheitskarte ist unterwegs. Bitte aktivieren Sie sie nach Erhalt in der Online-Geschäftsstelle.");
             }
             case "FAMILIENVERSICHERUNG", "GEBURT" -> {
-                if (vers != null) familienmitgliedAktivieren(v, vers);
-                return new Folge(null, null, "Die Familienversicherung ist eingerichtet. Die Gesundheitskarte senden wir Ihnen in den nächsten Tagen zu.");
+                if (vers == null) return Folge.KEINE;
+                // Einzelne Personen eines Antrags kann die Sachbearbeitung mit Begründung ablehnen
+                java.util.Map<String, String> abgelehnt = new java.util.LinkedHashMap<>();
+                for (JsonNode x : zusatz.path("abgelehnt")) {
+                    String grund = x.path("grund").asString("").strip();
+                    if (grund.length() < 10) throw new ApiFehler(400, "Bitte begründen Sie jede Ablehnung (mindestens 10 Zeichen).", "zusatz");
+                    abgelehnt.put(x.path("familienmitgliedId").asString(""), grund);
+                }
+                List<ObjectNode> personen = angemeldete(v);
+                if (!personen.isEmpty() && personen.stream().allMatch(p -> abgelehnt.containsKey(p.path("id").asString()))) {
+                    throw new ApiFehler(400, "Werden alle Personen abgelehnt, lehnen Sie bitte den ganzen Antrag ab.", "zusatz");
+                }
+                StringBuilder ja = new StringBuilder(), nein = new StringBuilder();
+                boolean lichtbild = false;
+                for (ObjectNode p : personen) {
+                    String name = p.path("vorname").asString() + " " + p.path("nachname").asString();
+                    if (abgelehnt.containsKey(p.path("id").asString())) {
+                        p.put("status", "ABGELEHNT");
+                        p.put("ablehnungsgrund", abgelehnt.get(p.path("id").asString()));
+                        familie.speichern(p);
+                        nein.append("\n- ").append(name).append(": ").append(abgelehnt.get(p.path("id").asString()));
+                        continue;
+                    }
+                    if (!"AKTIV".equals(p.path("status").asString())) personAktivieren(p, vers);
+                    String beginn = p.path("beginn").asString(p.path("geburtsdatum").asString());
+                    ja.append("\n- ").append(name).append(" ab ").append(Datum.format(beginn.length() >= 10 ? beginn : zeit.heute().toString()))
+                            .append(", Versichertennummer ").append(p.path("versichertennummer").asString());
+                    if (Datum.alterAm(p.path("geburtsdatum").asString(), zeit.heute()) >= 15) lichtbild = true;
+                }
+                String text = "Familienversichert sind:" + ja + "\n\nAuch in der Pflegeversicherung sind sie beitragsfrei mitversichert (§ 25 SGB XI). "
+                        + "Die Gesundheitskarte senden wir Ihnen in den nächsten Tagen zu."
+                        + (lichtbild ? " Für Personen ab 15 Jahren benötigen wir dafür ein Lichtbild – bitte laden Sie es unter „Gesundheitskarte“ hoch." : "")
+                        + (nein.isEmpty() ? "" : "\n\nNicht familienversichert werden kann:" + nein + "\n\nGegen diese Entscheidung können Sie innerhalb eines Monats "
+                        + "nach Bekanntgabe Widerspruch einlegen – direkt online in Ihrem Vorgang. Eine eigene Versicherung ist möglich, etwa als freiwilliges Mitglied.");
+                return new Folge(nein.isEmpty() ? null : "TEILWEISE_GENEHMIGT", nein.isEmpty() ? null : "Teilweise bewilligt: " + (personen.size() - abgelehnt.size())
+                        + " von " + personen.size() + " Personen", text);
             }
             case "NAMENSAENDERUNG" -> {
                 if (vers == null) return Folge.KEINE;
@@ -484,6 +521,7 @@ public class Entscheidungen {
                         f.put("status", "BEENDET");
                         f.put("abgemeldetAm", zeit.heute().withDayOfMonth(1).plusMonths(1).minusDays(1).toString());
                         familie.speichern(f);
+                        Familienfristen.kartenSperren(jdbc, f.path("id").asString(), f.path("abgemeldetAm").asString());
                     });
                     return new Folge(null, "Familienversicherung beendet (Voraussetzungen entfallen)",
                             "nach Prüfung Ihrer Angaben endet die Familienversicherung zum Monatsende. Wir beraten Sie gern zu einer eigenen Versicherung.");

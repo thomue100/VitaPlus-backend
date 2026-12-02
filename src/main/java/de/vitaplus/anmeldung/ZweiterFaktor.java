@@ -50,7 +50,7 @@ public class ZweiterFaktor {
         if (!aktiv(b) || eingabe == null) return Ergebnis.FALSCH;
         String e = eingabe.replaceAll("\\s", "");
         if (e.matches("\\d{6}")) {
-            OptionalLong s = Totp.pruefen(geheimnisse.entschluesseln(b.totpGeheimnis), e, zeit.jetzt().toEpochMilli(), b.totpLetzterSchritt);
+            OptionalLong s = Totp.pruefen(geheimnisse.entschluesseln(b.totpGeheimnis), e, zeit.echt().toEpochMilli(), b.totpLetzterSchritt);
             if (s.isEmpty()) return Ergebnis.FALSCH;
             b.totpLetzterSchritt = s.getAsLong();
             return Ergebnis.CODE;
@@ -71,7 +71,7 @@ public class ZweiterFaktor {
     public List<String> bestaetigen(Benutzer b, String code) {
         if (b.totpAusstehend == null) throw new ApiFehler(409, "Bitte starten Sie die Einrichtung erneut.", null, "KEINE_EINRICHTUNG");
         byte[] s = geheimnisse.entschluesseln(b.totpAusstehend);
-        OptionalLong schritt = Totp.pruefen(s, code == null ? "" : code.replaceAll("\\s", ""), zeit.jetzt().toEpochMilli(), 0);
+        OptionalLong schritt = Totp.pruefen(s, code == null ? "" : code.replaceAll("\\s", ""), zeit.echt().toEpochMilli(), 0);
         if (schritt.isEmpty()) {
             throw new ApiFehler(400, "Der Code passt nicht. Bitte prüfen Sie, ob die Uhrzeit Ihres Smartphones stimmt, und geben Sie den aktuellen Code ein.",
                     "code", "CODE_FALSCH");

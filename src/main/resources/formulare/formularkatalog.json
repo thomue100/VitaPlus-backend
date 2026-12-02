@@ -6247,6 +6247,12 @@
               "typ": "checkbox"
             },
             {
+              "name": "geschieden",
+              "label": "Die Ehe bzw. eingetragene Lebenspartnerschaft wurde geschieden bzw. aufgehoben",
+              "typ": "checkbox",
+              "hilfe": "Nur bei Ehe- oder Lebenspartnern."
+            },
+            {
               "name": "anderweitigVersichert",
               "label": "Die Person ist inzwischen anderweitig versichert",
               "typ": "checkbox"

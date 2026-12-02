@@ -17,6 +17,12 @@ if (!quelle) {
   process.exit(1);
 }
 const store = JSON.parse(readFileSync(quelle, 'utf8'));
+// Testfälle zur Familienversicherung lädt das Backend eigens aus familienfaelle.json (relativ zum heutigen Datum)
+const faelle = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "main", "resources", "startdaten", "familienfaelle.json"), "utf8"));
+for (const teil of ["benutzer", "familie", "karten", "vorgaenge", "nachrichten"]) {
+  const ids = new Set(faelle[teil].map(x => x.id));
+  store[teil] = store[teil].filter(x => !ids.has(x.id));
+}
 const ziel = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'main', 'resources', 'startdaten', 'startdaten.json');
 
 const startdaten = {

@@ -42,7 +42,8 @@ public class DemoController {
                                       boolean gelesen, String empfaengerId, Boolean ohneAnmeldung) {
     }
 
-    public record Status(boolean stoerung, int inVerarbeitung, int auszahlungOffen, boolean angemeldet, String rolle) {
+    /** @param heute Datum der Demo-Zeit, @param zeitVersatzTage Versatz gegenüber dem echten Datum */
+    public record Status(boolean stoerung, int inVerarbeitung, int auszahlungOffen, boolean angemeldet, String rolle, String heute, int zeitVersatzTage) {
     }
 
     private final JdbcClient jdbc;
@@ -53,9 +54,11 @@ public class DemoController {
     private final Verarbeitung verarbeitung;
     private final DemoSzenarien szenarien;
     private final MandantVerwaltung mandanten;
+    private final de.vitaplus.familie.Familienfristen fristen;
 
     public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften, Verarbeitung verarbeitung,
-                          DemoSzenarien szenarien, MandantVerwaltung mandanten) {
+                          DemoSzenarien szenarien, MandantVerwaltung mandanten, de.vitaplus.familie.Familienfristen fristen) {
+        this.fristen = fristen;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -88,6 +91,28 @@ public class DemoController {
         demoPruefen();
         nurImTestbestand("Der Zeitraffer");
         return Map.of("ok", true, "schritte", verarbeitung.zeitraffer());
+    }
+
+    /**
+     * Demo-Zeit verschieben (nur im eigenen Testbestand): {@code tage} relativ zur Demo-Zeit, {@code bis} auf ein Datum,
+     * {@code zuruecksetzen} auf das echte Datum. Fälliges (Altersgrenzen, Ausbildungsende, Fragebogen) wird bei den
+     * nächsten Anfragen nachgeholt.
+     */
+    @Oeffentlich
+    @PostMapping("/zeit")
+    public Status demoZeit(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        demoPruefen();
+        nurImTestbestand("Die Demo-Zeit");
+        java.time.LocalDate echt = java.time.LocalDate.now(java.time.ZoneId.of(eigenschaften.zeitzone()));
+        int neu;
+        if (body != null && body.path("zuruecksetzen").asBoolean(false)) neu = 0;
+        else if (body != null && body.hasNonNull("bis")) neu = (int) java.time.temporal.ChronoUnit.DAYS.between(echt, de.vitaplus.gemeinsam.Datum.parse(body.path("bis").asString()));
+        else neu = zeit.versatzTage() + (body == null ? 0 : body.path("tage").asInt(0));
+        if (neu < 0) throw new ApiFehler(400, "Die Demo-Zeit kann nicht vor das heutige Datum gestellt werden.", "tage");
+        if (neu > 3660) throw new ApiFehler(400, "Höchstens zehn Jahre in die Zukunft.", "tage");
+        zeit.versatzSetzen(neu);
+        k.benutzer().ifPresent(fristen::nachholen);
+        return status(k);
     }
 
     /** Bereitet für die angemeldete versicherte Person einen typischen Testfall vor. */
@@ -129,7 +154,7 @@ public class DemoController {
         demoPruefen();
         boolean stoerung = jdbc.sql("select stoerung from systemzustand where id = 1").query(Boolean.class).optional().orElse(false);
         return new Status(stoerung, (int) verarbeitung.inVerarbeitungAnzahl(), (int) verarbeitung.auszahlungOffenAnzahl(), k.benutzer().isPresent(),
-                k.benutzer().map(b -> b.rolle).orElse(null));
+                k.benutzer().map(b -> b.rolle).orElse(null), zeit.heute().toString(), zeit.versatzTage());
     }
 
     @Oeffentlich

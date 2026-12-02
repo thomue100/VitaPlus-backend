@@ -46,6 +46,7 @@ public class StartdatenLader implements ApplicationRunner {
     private final PasswordEncoder passwoerter;
     private final java.util.Map<String, String> hashes = new java.util.concurrent.ConcurrentHashMap<>();
     private final de.vitaplus.anmeldung.Geheimnisse geheimnisse;
+    private final de.vitaplus.gemeinsam.Zeit zeit;
 
     /**
      * Schlüssel der Authenticator-App für die Testzugänge mit Zwei-Faktor-Anmeldung. Sie sind öffentlich (README), damit
@@ -55,8 +56,9 @@ public class StartdatenLader implements ApplicationRunner {
             "s2", "VitaPlusDemo-Kai-001", "s3", "VitaPlusDemo-Nicole1", "s4", "VitaPlusDemo-Oemer01", "a1", "VitaPlusDemo-Admin01");
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
-                           de.vitaplus.anmeldung.Geheimnisse geheimnisse) {
+                           de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit) {
         this.geheimnisse = geheimnisse;
+        this.zeit = zeit;
         this.jdbc = jdbc;
         this.json = json;
         this.benutzer = benutzer;
@@ -100,7 +102,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -111,10 +113,65 @@ public class StartdatenLader implements ApplicationRunner {
                 .param(geheimnisse.verschluesseln(totp.getBytes(java.nio.charset.StandardCharsets.US_ASCII))).param(id).update());
     }
 
+    private static final java.util.regex.Pattern RELATIV = java.util.regex.Pattern.compile("^@heute((?:[+-]\\d+[JMT])*)(?: (\\d{2}:\\d{2}))?$");
+    private static final java.util.regex.Pattern TEIL = java.util.regex.Pattern.compile("([+-])(\\d+)([JMT])");
+
+    /** „@heute-24J-10M+5T“ (optional „ 10:15“) zum Datum relativ zu heute – wie relativesDatum der Simulation */
+    static String relativesDatum(String wert, LocalDate heute) {
+        java.util.regex.Matcher m = RELATIV.matcher(wert);
+        if (!m.matches()) return wert;
+        LocalDate d = heute;
+        java.util.regex.Matcher t = TEIL.matcher(m.group(1));
+        while (t.find()) {
+            int n = Integer.parseInt(t.group(2)) * ("-".equals(t.group(1)) ? -1 : 1);
+            d = switch (t.group(3)) {
+                case "J" -> d.plusMonths(12L * n);
+                case "M" -> d.plusMonths(n);
+                default -> d.plusDays(n);
+            };
+        }
+        return m.group(2) != null ? d + "T" + m.group(2) + ":00" : d.toString();
+    }
+
+    private JsonNode aufloesen(JsonNode w, LocalDate heute) {
+        if (w.isString() && w.stringValue().startsWith("@heute")) return json.getNodeFactory().stringNode(relativesDatum(w.stringValue(), heute));
+        if (w.isArray()) {
+            tools.jackson.databind.node.ArrayNode a = json.createArrayNode();
+            for (JsonNode x : w) a.add(aufloesen(x, heute));
+            return a;
+        }
+        if (w.isObject()) {
+            ObjectNode o = json.createObjectNode();
+            w.properties().forEach(e -> o.set(e.getKey(), aufloesen(e.getValue(), heute)));
+            return o;
+        }
+        return w;
+    }
+
+    /** Testfälle zur Familienversicherung (familienfaelle.json, dieselbe Datei wie in der Simulation), relativ zum heutigen Datum. */
+    private void familienfaelleLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/familienfaelle.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode b : f.path("benutzer")) benutzer.anlegen(benutzerAus((ObjectNode) b));
+        for (JsonNode a : f.path("familieAendern")) {
+            jdbc.sql("update familienmitglied set daten = daten || cast(? as jsonb) where id = ?").params(json.writeValueAsString(a), a.path("id").asString()).update();
+        }
+        vorgaengeLaden(f);
+        for (JsonNode k : f.path("karten")) {
+            jdbc.sql("insert into gesundheitskarte (id, benutzer_id, familienmitglied_id, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(k.path("id").asString(), k.path("benutzerId").asString(), k.path("familienmitgliedId").asString(), json.writeValueAsString(k)).update();
+        }
+    }
+
     private void bereichLaden(JsonNode s, String bereich) {
         switch (bereich) {
             case "benutzer" -> benutzerLaden(s);
             case "authenticator-app" -> totpNachruesten();
+            case "familienfaelle" -> familienfaelleLaden();
             case "vorgaenge" -> vorgaengeLaden(s);
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);

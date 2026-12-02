@@ -1,0 +1,128 @@
+{
+  "hinweis": "Testfälle zur Familienversicherung. Datumsangaben relativ zum Tag des Ladens: @heute, @heute-24J-10M+5T (J Jahre, M Monate, T Tage), optional mit Uhrzeit: @heute-3T 10:15.",
+  "benutzer": [
+    {
+      "id": "u6", "rolle": "VERSICHERTER", "email": "sandra.hoffmann@example.de", "passwort": "Sandra#Hoff26",
+      "versichertennummer": "H112233445", "anrede": "FRAU", "vorname": "Sandra", "nachname": "Hoffmann", "geburtsdatum": "1984-04-12",
+      "mobil": "0176 5544332",
+      "adresse": { "strasse": "Rosenweg", "hausnummer": "7", "plz": "50667", "ort": "Köln", "land": "Deutschland" },
+      "bank": { "kontoinhaber": "Sandra Hoffmann", "iban": "DE89370400440532013000", "bic": "COBADEFFXXX", "bankname": "Commerzbank", "sepaMandat": false },
+      "tarif": "KOMFORT", "beschaeftigung": "ANGESTELLT", "arbeitgeber": "Rheinwerk Medien GmbH", "bruttoMonat": 3800, "mitgliedSeit": "2006-08-01",
+      "familienstand": "VERHEIRATET", "zweiFaktorAktiv": false, "zweiFaktorCode": "314159", "gesperrt": false, "fehlversuche": 0,
+      "kommunikation": { "email": true, "post": false, "sms": false, "newsletter": false, "erinnerungVorsorge": true },
+      "schriftgroesse": "NORMAL", "kinderAnzahl": 2, "sprache": "de", "hoherKontrast": false, "bekannteGeraete": [], "konto": "AKTIV",
+      "versicherungsart": "PFLICHT"
+    },
+    {
+      "id": "u7", "rolle": "VERSICHERTER", "email": "ayse.yilmaz@example.de", "passwort": "Ayse!Yilmaz26",
+      "versichertennummer": "Y998877665", "anrede": "FRAU", "vorname": "Ayşe", "nachname": "Yılmaz", "geburtsdatum": "1972-09-03",
+      "telefon": "0711 223344",
+      "adresse": { "strasse": "Königstraße", "hausnummer": "48", "plz": "70173", "ort": "Stuttgart", "land": "Deutschland" },
+      "bank": { "kontoinhaber": "Ayşe Yılmaz", "iban": "DE12600501010002034567", "bic": "SOLADEST600", "bankname": "BW-Bank", "sepaMandat": false },
+      "tarif": "BASIS", "beschaeftigung": "ANGESTELLT", "arbeitgeber": "Neckar Pflegedienst gGmbH", "bruttoMonat": 2600, "mitgliedSeit": "1998-03-01",
+      "familienstand": "VERHEIRATET", "zweiFaktorAktiv": false, "zweiFaktorCode": "271828", "gesperrt": false, "fehlversuche": 0,
+      "kommunikation": { "email": true, "post": true, "sms": false, "newsletter": false, "erinnerungVorsorge": true },
+      "schriftgroesse": "NORMAL", "kinderAnzahl": 4, "sprache": "de", "hoherKontrast": false, "bekannteGeraete": [], "konto": "AKTIV",
+      "versicherungsart": "PFLICHT"
+    }
+  ],
+  "familie": [
+    { "id": "f20", "hauptversicherterId": "u3", "vorname": "Lea", "nachname": "Weber", "geburtsdatum": "@heute-22J-11M", "geschlecht": "W", "beziehung": "KIND",
+      "versichertennummer": "C246813581", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": false, "anderweitigVersichert": false, "taetigkeit": "NICHT_ERWERBSTAETIG",
+      "beantragtAm": "@heute-4J", "letzteBestandspruefung": "@heute-5M" },
+    { "id": "f21", "hauptversicherterId": "u3", "vorname": "Finn", "nachname": "Weber", "geburtsdatum": "@heute-6J-2M", "geschlecht": "M", "beziehung": "ENKELKIND",
+      "versichertennummer": "C246813582", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": false, "anderweitigVersichert": false, "ueberwiegendUnterhalten": true,
+      "beantragtAm": "@heute-2J", "letzteBestandspruefung": "@heute-3M" },
+    { "id": "f22", "hauptversicherterId": "u3", "vorname": "Noah", "nachname": "Berger", "geburtsdatum": "@heute-11J-4M", "geschlecht": "M", "beziehung": "PFLEGEKIND",
+      "versichertennummer": "C246813583", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": false, "anderweitigVersichert": false, "pflegeLangfristig": true,
+      "beantragtAm": "@heute-3J", "letzteBestandspruefung": "@heute-11M-20T" },
+    { "id": "f30", "hauptversicherterId": "u6", "vorname": "Clara", "nachname": "Hoffmann", "geburtsdatum": "@heute-7J-1M", "geschlecht": "W", "beziehung": "KIND",
+      "status": "ABGELEHNT", "einkommenMonat": 0, "inAusbildung": false, "anderweitigVersichert": false, "beantragtAm": "@heute-2M", "vorgangId": "vf901",
+      "ablehnungsgrund": "Der privat versicherte Vater verdient regelmäßig mehr als ein Zwölftel der Jahresarbeitsentgeltgrenze und mehr als Sie (§ 10 Abs. 3 SGB V)." },
+    { "id": "f31", "hauptversicherterId": "u6", "vorname": "Moritz", "nachname": "Hoffmann", "geburtsdatum": "@heute-15J-2M", "geschlecht": "M", "beziehung": "KIND",
+      "status": "BEANTRAGT", "einkommenMonat": 0, "inAusbildung": false, "anderweitigVersichert": false, "beantragtAm": "@heute-9T", "vorgangId": "vf903",
+      "beginn": "@heute-9T" },
+    { "id": "f40", "hauptversicherterId": "u7", "vorname": "Elif", "nachname": "Yılmaz", "geburtsdatum": "@heute-9J-5M", "geschlecht": "W", "beziehung": "KIND",
+      "versichertennummer": "Y998877666", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": false, "anderweitigVersichert": false,
+      "andererElternteil": { "verheiratetMitMitglied": true, "versicherung": "PRIVAT", "einkommenMonat": 5000 }, "beantragtAm": "@heute-9J-5M", "letzteBestandspruefung": "@heute-4M" },
+    { "id": "f41", "hauptversicherterId": "u7", "vorname": "Mert", "nachname": "Yılmaz", "geburtsdatum": "@heute-24J-11M-10T", "geschlecht": "M", "beziehung": "KIND",
+      "versichertennummer": "Y998877667", "status": "AKTIV", "einkommenMonat": 450, "inAusbildung": true, "taetigkeit": "STUDIUM", "ausbildungEnde": "@heute+9M",
+      "anderweitigVersichert": false, "beantragtAm": "@heute-20J", "letzteBestandspruefung": "@heute-6M" },
+    { "id": "f42", "hauptversicherterId": "u7", "vorname": "Selin", "nachname": "Yılmaz", "geburtsdatum": "@heute-25J-3M", "geschlecht": "W", "beziehung": "KIND",
+      "versichertennummer": "Y998877668", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": true, "taetigkeit": "AUSBILDUNG", "ausbildungEnde": "@heute+9M",
+      "dienstTage": 304, "anderweitigVersichert": false, "beantragtAm": "@heute-20J", "letzteBestandspruefung": "@heute-6M" },
+    { "id": "f43", "hauptversicherterId": "u7", "vorname": "Emre", "nachname": "Yılmaz", "geburtsdatum": "@heute-28J-6M", "geschlecht": "M", "beziehung": "KIND",
+      "versichertennummer": "Y998877669", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": false, "behinderung": true, "anderweitigVersichert": false,
+      "beantragtAm": "@heute-20J", "letzteBestandspruefung": "@heute-7M" },
+    { "id": "f44", "hauptversicherterId": "u7", "vorname": "Leon", "nachname": "Berg", "geburtsdatum": "@heute-12J-8M", "geschlecht": "M", "beziehung": "STIEFKIND",
+      "versichertennummer": "Y998877670", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": false, "imHaushalt": true, "anderweitigVersichert": false,
+      "beantragtAm": "@heute-5J", "letzteBestandspruefung": "@heute-8M" },
+    { "id": "f50", "hauptversicherterId": "u2", "vorname": "Lisa", "nachname": "Mustermann", "geburtsdatum": "2002-07-19", "geschlecht": "W", "beziehung": "EHEPARTNER",
+      "status": "BEANTRAGT", "einkommenMonat": 615, "inAusbildung": false, "anderweitigVersichert": false, "beantragtAm": "@heute-3T", "vorgangId": "vf904", "beginn": "@heute+1M" },
+    { "id": "f51", "hauptversicherterId": "u2", "vorname": "Mia", "nachname": "Mustermann", "geburtsdatum": "@heute-1J-2M", "geschlecht": "W", "beziehung": "KIND",
+      "status": "BEANTRAGT", "einkommenMonat": 0, "inAusbildung": false, "anderweitigVersichert": false, "beantragtAm": "@heute-3T", "vorgangId": "vf904", "beginn": "@heute+1M" }
+  ],
+  "familieAendern": [
+    { "id": "f1", "einkommenMonat": 598, "einkommen": { "minijob": 598 }, "letzteBestandspruefung": "@heute-2M" }
+  ],
+  "karten": [
+    { "id": "kf20", "benutzerId": "u3", "familienmitgliedId": "f20", "inhaber": "Lea Weber", "kartennummer": "80276 24681 35810 1", "gueltigBis": "2030-12-31", "status": "AKTIV", "fotoVorhanden": true, "lichtbildErforderlich": true },
+    { "id": "kf21", "benutzerId": "u3", "familienmitgliedId": "f21", "inhaber": "Finn Weber", "kartennummer": "80276 24681 35820 2", "gueltigBis": "2030-12-31", "status": "AKTIV", "fotoVorhanden": false, "lichtbildErforderlich": false },
+    { "id": "kf22", "benutzerId": "u3", "familienmitgliedId": "f22", "inhaber": "Noah Berger", "kartennummer": "80276 24681 35830 3", "gueltigBis": "2030-12-31", "status": "AKTIV", "fotoVorhanden": false, "lichtbildErforderlich": false },
+    { "id": "kf40", "benutzerId": "u7", "familienmitgliedId": "f40", "inhaber": "Elif Yılmaz", "kartennummer": "80276 99887 76660 1", "gueltigBis": "2030-12-31", "status": "AKTIV", "fotoVorhanden": false, "lichtbildErforderlich": false },
+    { "id": "kf41", "benutzerId": "u7", "familienmitgliedId": "f41", "inhaber": "Mert Yılmaz", "kartennummer": "80276 99887 76670 2", "gueltigBis": "2030-12-31", "status": "AKTIV", "fotoVorhanden": true, "lichtbildErforderlich": true },
+    { "id": "kf42", "benutzerId": "u7", "familienmitgliedId": "f42", "inhaber": "Selin Yılmaz", "kartennummer": "80276 99887 76680 3", "gueltigBis": "2030-12-31", "status": "AKTIV", "fotoVorhanden": true, "lichtbildErforderlich": true },
+    { "id": "kf43", "benutzerId": "u7", "familienmitgliedId": "f43", "inhaber": "Emre Yılmaz", "kartennummer": "80276 99887 76690 4", "gueltigBis": "2030-12-31", "status": "AKTIV", "fotoVorhanden": true, "lichtbildErforderlich": true },
+    { "id": "kf44", "benutzerId": "u7", "familienmitgliedId": "f44", "inhaber": "Leon Berg", "kartennummer": "80276 99887 76700 5", "gueltigBis": "2030-12-31", "status": "AKTIV", "fotoVorhanden": false, "lichtbildErforderlich": false }
+  ],
+  "vorgaenge": [
+    { "id": "vf901", "vorgangsnummer": "VP-2026-000901", "zustaendig": "Mitgliedschaft & Beiträge", "benutzerId": "u6", "typ": "FAMILIENVERSICHERUNG",
+      "titel": "Familienversicherung für Clara", "status": "ABGELEHNT", "erstelltAm": "@heute-2M 09:12", "geaendertAm": "@heute-1M-20T 14:05", "bescheidAm": "@heute-1M-20T",
+      "ablehnungsgrund": "Clara kann nicht familienversichert werden: Ihr Ehemann ist privat versichert und verdient regelmäßig mehr als ein Zwölftel der Jahresarbeitsentgeltgrenze und mehr als Sie (§ 10 Abs. 3 SGB V). Bitte versichern Sie Clara privat.",
+      "daten": { "personen": [ { "beziehung": "KIND", "vorname": "Clara", "nachname": "Hoffmann", "geburtsdatum": "@heute-7J-1M", "geschlecht": "W", "beginn": "@heute-2M",
+          "wohnsitzDeutschland": "JA", "vorversicherung": "PRIVAT", "vorversicherungEnde": "@heute-2M-1T",
+          "andererElternteil": { "verheiratetMitMitglied": true, "versicherung": "PRIVAT", "einkommenMonat": 9200 }, "familienmitgliedId": "f30" } ],
+        "vorpruefung": [ { "index": 0, "vorname": "Clara", "nachname": "Hoffmann", "einstufung": "NICHT_MOEGLICH", "beginn": "@heute-2M", "endeVoraussichtlich": null, "nachweise": ["GEBURTSURKUNDE", "VORVERSICHERUNG"],
+          "gruende": [ { "art": "NICHT_MOEGLICH", "text": "Der andere Elternteil ist nicht gesetzlich versichert und verdient regelmäßig mehr als 6.450,00 € im Monat und mehr als Sie. In diesem Fall ist das Kind nicht familienversichert.", "feld": "andererElternteil.einkommenMonat" } ] } ] },
+      "anhaenge": [], "historie": [
+        { "zeitpunkt": "@heute-2M 09:12", "status": "EINGEREICHT", "text": "Antrag online eingereicht", "von": "Sandra Hoffmann" },
+        { "zeitpunkt": "@heute-1M-25T 10:30", "status": "IN_BEARBEITUNG", "text": "Vorgang dem Team Mitgliedschaft & Beiträge zugewiesen", "von": "Nicole Hartmann" },
+        { "zeitpunkt": "@heute-1M-20T 14:05", "status": "ABGELEHNT", "text": "Abgelehnt: Einkommen des privat versicherten Elternteils (§ 10 Abs. 3 SGB V)", "von": "Nicole Hartmann" } ] },
+    { "id": "vf902", "vorgangsnummer": "VP-2026-000902", "zustaendig": "Widerspruchsstelle", "benutzerId": "u6", "typ": "WIDERSPRUCH",
+      "titel": "Widerspruch zu VP-2026-000901", "status": "IN_BEARBEITUNG", "erstelltAm": "@heute-1M-6T 19:40", "geaendertAm": "@heute-1M-2T 08:55",
+      "daten": { "bezugVorgangId": "vf901", "begruendung": "Mein Mann ist seit diesem Monat in Teilzeit. Sein Einkommen liegt künftig unter meinem; die Gehaltsabrechnung reiche ich nach.", "begruendungFolgt": false },
+      "anhaenge": [], "historie": [
+        { "zeitpunkt": "@heute-1M-6T 19:40", "status": "EINGEREICHT", "text": "Widerspruch online eingelegt", "von": "Sandra Hoffmann" },
+        { "zeitpunkt": "@heute-1M-2T 08:55", "status": "IN_BEARBEITUNG", "text": "Vorgang der Widerspruchsstelle zugewiesen", "von": "Widerspruchsstelle" } ] },
+    { "id": "vf903", "vorgangsnummer": "VP-2026-000903", "zustaendig": "Mitgliedschaft & Beiträge", "benutzerId": "u6", "typ": "FAMILIENVERSICHERUNG",
+      "titel": "Familienversicherung für Moritz", "status": "RUECKFRAGE", "erstelltAm": "@heute-9T 17:22", "geaendertAm": "@heute-6T 11:10",
+      "rueckfrage": "Für Moritz fehlt noch die Geburtsurkunde. Bitte reichen Sie sie über diesen Vorgang nach.", "rueckfrageFrist": "@heute+8T",
+      "daten": { "personen": [ { "beziehung": "KIND", "vorname": "Moritz", "nachname": "Hoffmann", "geburtsdatum": "@heute-15J-2M", "geschlecht": "M", "beginn": "@heute-9T",
+          "wohnsitzDeutschland": "JA", "vorversicherung": "FAMILIENVERSICHERT", "vorversicherungKasse": "BARMER", "vorversicherungEnde": "@heute-10T",
+          "andererElternteil": { "verheiratetMitMitglied": true, "versicherung": "PRIVAT", "einkommenMonat": 3500 }, "familienmitgliedId": "f31" } ],
+        "vorpruefung": [ { "index": 0, "vorname": "Moritz", "nachname": "Hoffmann", "einstufung": "MOEGLICH", "beginn": "@heute-9T", "endeVoraussichtlich": null, "nachweise": ["GEBURTSURKUNDE", "VORVERSICHERUNG"], "gruende": [] } ] },
+      "anhaenge": [], "historie": [
+        { "zeitpunkt": "@heute-9T 17:22", "status": "EINGEREICHT", "text": "Antrag online eingereicht", "von": "Sandra Hoffmann" },
+        { "zeitpunkt": "@heute-7T 09:40", "status": "IN_BEARBEITUNG", "text": "Vorgang dem Team Mitgliedschaft & Beiträge zugewiesen", "von": "Nicole Hartmann" },
+        { "zeitpunkt": "@heute-6T 11:10", "status": "RUECKFRAGE", "text": "Rückfrage: Geburtsurkunde fehlt", "von": "Nicole Hartmann" } ] },
+    { "id": "vf904", "vorgangsnummer": "VP-2026-000904", "zustaendig": "Mitgliedschaft & Beiträge", "benutzerId": "u2", "typ": "FAMILIENVERSICHERUNG",
+      "titel": "Familienversicherung für Lisa, Mia", "status": "EINGEREICHT", "erstelltAm": "@heute-3T 21:05", "geaendertAm": "@heute-3T 21:05",
+      "daten": { "personen": [
+          { "beziehung": "EHEPARTNER", "vorname": "Lisa", "nachname": "Mustermann", "geburtsdatum": "2002-07-19", "geschlecht": "W", "beginn": "@heute+1M",
+            "wohnsitzDeutschland": "JA", "vorversicherung": "FAMILIENVERSICHERT", "vorversicherungKasse": "AOK PLUS", "vorversicherungEnde": "@heute+1M-1T",
+            "einkommen": { "minijob": 615 }, "familienmitgliedId": "f50" },
+          { "beziehung": "KIND", "vorname": "Mia", "nachname": "Mustermann", "geburtsdatum": "@heute-1J-2M", "geschlecht": "W", "beginn": "@heute+1M",
+            "wohnsitzDeutschland": "JA", "vorversicherung": "FAMILIENVERSICHERT", "vorversicherungKasse": "AOK PLUS", "vorversicherungEnde": "@heute+1M-1T",
+            "andererElternteil": { "verheiratetMitMitglied": true, "versicherung": "GESETZLICH", "kasse": "AOK PLUS", "wahl": "MITGLIED" }, "familienmitgliedId": "f51" } ],
+        "vorpruefung": [
+          { "index": 0, "vorname": "Lisa", "nachname": "Mustermann", "einstufung": "NICHT_MOEGLICH", "beginn": "@heute+1M", "endeVoraussichtlich": null, "nachweise": ["EINKOMMEN", "VORVERSICHERUNG", "HEIRATSURKUNDE"],
+            "gruende": [ { "art": "NICHT_MOEGLICH", "text": "Ein Minijob liegt nur bis zur Geringfügigkeitsgrenze vor. Darüber ist die Beschäftigung versicherungspflichtig.", "feld": "einkommen.minijob" } ] },
+          { "index": 1, "vorname": "Mia", "nachname": "Mustermann", "einstufung": "MOEGLICH", "beginn": "@heute+1M", "endeVoraussichtlich": null, "nachweise": ["VORVERSICHERUNG", "GEBURTSURKUNDE"], "gruende": [] } ] },
+      "anhaenge": [], "historie": [ { "zeitpunkt": "@heute-3T 21:05", "status": "EINGEREICHT", "text": "Antrag online eingereicht", "von": "Max Mustermann" } ] }
+  ],
+  "nachrichten": [
+    { "id": "nf901", "benutzerId": "u6", "ordner": "EINGANG", "betreff": "Bescheid zu VP-2026-000901", "absender": "VitaPlus Mitgliedschaft & Beiträge", "empfaenger": "Sandra Hoffmann",
+      "datum": "@heute-1M-20T 14:06", "gelesen": true, "wichtig": true, "kategorie": "MITGLIEDSCHAFT", "vorgangId": "vf901", "anhaenge": [],
+      "text": "Sehr geehrte Frau Hoffmann,\n\nleider können wir Ihrem Antrag „Familienversicherung für Clara“ nicht entsprechen.\n\nBegründung: Ihr Ehemann ist privat versichert und verdient regelmäßig mehr als ein Zwölftel der Jahresarbeitsentgeltgrenze und mehr als Sie (§ 10 Abs. 3 SGB V).\n\nGegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen – direkt online in Ihrem Vorgang.\n\nMit freundlichen Grüßen\nIhre VitaPlus" }
+  ]
+}

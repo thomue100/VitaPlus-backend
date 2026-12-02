@@ -722,11 +722,17 @@ public class AntragService {
                         familienkontext.regeln(k.b, f.path("id").asString()));
                 boolean ende = pruefung.einstufung() == Familienregeln.Einstufung.NICHT_MOEGLICH;
                 if (!k.trocken) {
-                    repo.vonBenutzerUndTyp(k.b.id, "FAMILIE_FRAGEBOGEN").stream().filter(v -> "RUECKFRAGE".equals(v.path("status").asString())).findFirst()
+                    repo.vonBenutzerUndTyp(k.b.id, "FAMILIE_FRAGEBOGEN").stream().filter(v -> "RUECKFRAGE".equals(v.path("status").asString())
+                                    && f.path("id").asString().equals(v.path("daten").path("familienmitgliedId").asString(f.path("id").asString()))).findFirst()
                             .ifPresent(offen -> {
                                 vorgaenge.statusSetzen(offen, "IN_BEARBEITUNG", "Fragebogen für " + f.path("vorname").asString() + " beantwortet", k.b.vollerName());
                                 repo.speichern(offen);
                             });
+                }
+                // Angaben sind zugleich der Nachweis: Ausbildung, Tätigkeit und Einkommen werden übernommen (Ende neu berechnet)
+                if (!k.trocken && !ende) {
+                    de.vitaplus.familie.Familienfristen.uebernehmen(f, k.d, k.heute);
+                    familie.speichern(f);
                 }
                 r.titel = "Fragebogen Familienversicherung – " + f.path("vorname").asString() + " " + f.path("nachname").asString();
                 r.daten = objekt().put("familienmitgliedId", f.path("id").asString()).put("voraussetzungEntfallen", ende);

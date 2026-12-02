@@ -50,9 +50,11 @@ public class FamilieKartenController {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final de.vitaplus.familie.Familienfristen fristen;
 
     public FamilieKartenController(FamilieRepository familie, VorgangRepository vorgaengeRepo, Vorgaenge vorgaenge, Postfach postfach, JdbcClient jdbc,
-                                   JsonMapper json, Zeit zeit) {
+                                   JsonMapper json, Zeit zeit, de.vitaplus.familie.Familienfristen fristen) {
+        this.fristen = fristen;
         this.familie = familie;
         this.vorgaengeRepo = vorgaengeRepo;
         this.vorgaenge = vorgaenge;
@@ -76,6 +78,8 @@ public class FamilieKartenController {
     @NurRolle("VERSICHERTER")
     @GetMapping("/familie")
     public List<ObjectNode> familie(Anfragekontext k) {
+        // Fälliges nachholen: Nachweis-Anfragen, Ende ohne Nachweis, Bestandsprüfung
+        fristen.nachholen(k.angemeldet());
         LocalDate heute = zeit.heute();
         List<ObjectNode> l = new ArrayList<>();
         for (ObjectNode f : familie.alle(k.angemeldet().id)) {
@@ -90,10 +94,8 @@ public class FamilieKartenController {
     }
 
     private static String voraussichtlichesEnde(JsonNode f) {
-        if (!KIND_BEZIEHUNGEN.contains(f.path("beziehung").asString()) || !"AKTIV".equals(f.path("status").asString())) return null;
-        LocalDate g = Datum.parse(f.path("geburtsdatum").asString());
-        int grenze = f.path("inAusbildung").asBoolean(false) ? 25 : 18;
-        return g.withDayOfMonth(1).plusYears(grenze).plusDays(g.getDayOfMonth() - 2L).toString();
+        if (!"AKTIV".equals(f.path("status").asString())) return null;
+        return de.vitaplus.familie.Familienfristen.ende(f).map(e -> e.datum().toString()).orElse(null);
     }
 
     @NurRolle("VERSICHERTER")

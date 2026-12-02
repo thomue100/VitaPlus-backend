@@ -124,6 +124,15 @@ public final class Familienantrag {
         f.put("beginn", beginn);
         f.set("endeVoraussichtlich", vorpruefung.path("endeVoraussichtlich").isMissingNode() ? F.nullNode() : vorpruefung.path("endeVoraussichtlich"));
         if (!text(p, "ausbildungEnde").isEmpty()) f.put("ausbildungEnde", text(p, "ausbildungEnde"));
+        if (!text(p, "taetigkeit").isEmpty()) f.put("taetigkeit", text(p, "taetigkeit"));
+        // Ohne Altersgrenze nur bei Behinderung, wenn sich die Person nicht selbst unterhalten kann
+        f.put("behinderung", p.path("behinderung").asBoolean(false) && !"JA".equals(text(p, "selbstUnterhalt")));
+        long tage = 0;
+        for (JsonNode d : p.path("dienste")) {
+            String von = text(d, "von"), bis = text(d, "bis");
+            if (von.length() >= 10 && bis.length() >= 10) tage += Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(de.vitaplus.gemeinsam.Datum.parse(von), de.vitaplus.gemeinsam.Datum.parse(bis)) + 1);
+        }
+        if (tage > 0) f.put("dienstTage", tage);
         return f;
     }
 }

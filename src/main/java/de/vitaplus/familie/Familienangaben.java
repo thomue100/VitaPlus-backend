@@ -71,6 +71,8 @@ public final class Familienangaben {
         };
         ObjectNode p = F.objectNode();
         for (String feld : List.of("beziehung", "vorname", "nachname", "geburtsdatum")) p.set(feld, f.path(feld));
+        // Nach Scheidung bzw. Aufhebung der Lebenspartnerschaft ist die Person kein Ehe- oder Lebenspartner mehr
+        if (d.path("geschieden").asBoolean(false) && Familienregeln.PARTNER.contains(f.path("beziehung").asString())) p.put("beziehung", "GESCHIEDEN");
         p.put("wohnsitzDeutschland", !(d.path("wohnsitzAusland").isBoolean() && d.path("wohnsitzAusland").booleanValue()));
         // Beschäftigte und anderweitig Versicherte haben eine eigene Versicherung
         p.put("vorversicherung", JsWerte.wahr(d.path("anderweitigVersichert")) || "BESCHAEFTIGT".equals(status) ? "GESETZLICH" : "KEINE");

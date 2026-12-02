@@ -33,7 +33,7 @@ public class SitzungRepository {
     }
 
     public Sitzung erstellen(String benutzerId, boolean vorlaeufig, int minuten, String geraet) {
-        Instant jetzt = zeit.jetzt();
+        Instant jetzt = zeit.echt();
         Sitzung s = new Sitzung();
         byte[] zufall = new byte[32];
         ZUFALL.nextBytes(zufall);
@@ -68,7 +68,7 @@ public class SitzungRepository {
     /** Gültige (nicht abgelaufene) Sitzung zum Token des Clients. */
     public Optional<Sitzung> finden(String token) {
         if (token == null || token.isBlank() || token.length() > 200) return Optional.empty();
-        return jdbc.sql("select * from sitzung where token = ? and ablauf > ?").params(schluessel(token), Timestamp.from(zeit.jetzt()))
+        return jdbc.sql("select * from sitzung where token = ? and ablauf > ?").params(schluessel(token), Timestamp.from(zeit.echt()))
                 .query(this::zeile).optional();
     }
 
@@ -78,8 +78,8 @@ public class SitzungRepository {
     }
 
     public void verlaengern(Sitzung s, int minuten) {
-        s.ablauf = zeit.jetzt().plus(Duration.ofMinutes(minuten));
-        s.letzteAktivitaet = zeit.jetzt();
+        s.ablauf = zeit.echt().plus(Duration.ofMinutes(minuten));
+        s.letzteAktivitaet = zeit.echt();
         aktualisieren(s);
     }
 
@@ -91,7 +91,7 @@ public class SitzungRepository {
     /** Gültige, endgültige Sitzungen einer Person (für „Angemeldete Geräte“). */
     public java.util.List<Sitzung> fuer(String benutzerId) {
         return jdbc.sql("select * from sitzung where benutzer_id = ? and not vorlaeufig and ablauf > ? order by erstellt")
-                .params(benutzerId, Timestamp.from(zeit.jetzt())).query(this::zeile).list();
+                .params(benutzerId, Timestamp.from(zeit.echt())).query(this::zeile).list();
     }
 
     /** Alle Sitzungen einer Person beenden, außer der angegebenen. */

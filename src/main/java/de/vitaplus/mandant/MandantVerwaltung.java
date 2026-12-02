@@ -54,11 +54,13 @@ public class MandantVerwaltung {
     private final Flyway vorlage;
     private final VitaPlusEigenschaften eigenschaften;
     private final Drosselung drosselung;
+    private final de.vitaplus.gemeinsam.Zeit zeit;
     /** Zeitpunkte, zu denen in der letzten Stunde neue Bestände angelegt wurden. */
     private final Deque<Long> neuAngelegt = new ArrayDeque<>();
 
     public MandantVerwaltung(DataSource dataSource, JdbcClient jdbc, StartdatenLader startdaten, Flyway flyway, VitaPlusEigenschaften eigenschaften,
-                             Drosselung drosselung) {
+                             Drosselung drosselung, de.vitaplus.gemeinsam.Zeit zeit) {
+        this.zeit = zeit;
         this.eigenschaften = eigenschaften;
         this.drosselung = drosselung;
         // Übernimmt die Einstellungen der Anwendung, im Native Image auch den Zugriff auf die Migrationsdateien
@@ -165,6 +167,7 @@ public class MandantVerwaltung {
     public void entfernen(String kennung) {
         String schema = Mandant.schema(kennung);
         bereit.remove(kennung);
+        zeit.vergessen(schema);
         try (Connection c = roh.getConnection(); Statement s = c.createStatement()) {
             s.execute("drop schema if exists " + schema + " cascade");
             try (PreparedStatement p = c.prepareStatement("delete from public.mandant where kennung = ?")) {
