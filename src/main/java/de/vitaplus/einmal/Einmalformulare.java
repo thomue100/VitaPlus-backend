@@ -59,10 +59,13 @@ public class Einmalformulare {
     private final Versand versand;
     private final Protokoll protokoll;
     private final de.vitaplus.familie.FamilieRepository familie;
+    private final de.vitaplus.vorgaenge.VorgangRepository vorgangRepo;
 
     public Einmalformulare(JdbcClient jdbc, JsonMapper json, Zeit zeit, BenutzerRepository benutzer, Formularkatalog katalog, Familienkontext familienkontext,
-                           Vorgaenge vorgaenge, Versand versand, Protokoll protokoll, de.vitaplus.familie.FamilieRepository familie) {
+                           Vorgaenge vorgaenge, Versand versand, Protokoll protokoll, de.vitaplus.familie.FamilieRepository familie,
+                           de.vitaplus.vorgaenge.VorgangRepository vorgangRepo) {
         this.familie = familie;
+        this.vorgangRepo = vorgangRepo;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -164,7 +167,7 @@ public class Einmalformulare {
         LocalDate gueltig = zustellung.plusDays(GUELTIG_TAGE);
         String pin = festePin == null ? EinmalPin.neu() : festePin;
         String neuerStatus = e.daten() != null ? "ZWISCHENGESPEICHERT" : "VERSENDET";
-        jdbc.sql("update einmalformular set pin_hash = ?, fehlversuche = 0, status = ?, versendet = ?, zustellung = ?, gueltig_bis = ?"
+        jdbc.sql("update einmalformular set pin_hash = ?, fehlversuche = 0, briefe = briefe + 1, status = ?, versendet = ?, zustellung = ?, gueltig_bis = ?"
                         + (erinnerung ? ", erinnert = ?" : ", erinnert = erinnert") + " where id = ?")
                 .params(erinnerung ? new Object[]{EinmalPin.hash(pin), neuerStatus, heute, zustellung, gueltig, heute, e.id()}
                         : new Object[]{EinmalPin.hash(pin), neuerStatus, heute, zustellung, gueltig, e.id()}).update();
@@ -217,14 +220,90 @@ public class Einmalformulare {
 
     // ------------------------------------------------------------------ Fristen (ohne Timer, bei Anfragen nachgeholt)
 
-    /** Abgelaufene Einmalformulare der Person schließen */
+    /**
+     * Fälliges der Person nachholen: 14 Tage nach Zustellung ohne Antwort eine Erinnerung mit neuer PIN (einmal), nach Ablauf
+     * der Frist die fachliche Folge als Brief und Vorgang.
+     */
     public void nachholen(String benutzerId) {
         LocalDate heute = zeit.heute();
         for (Eintrag e : vonBenutzer(benutzerId)) {
-            if (OFFEN.contains(e.status()) && heute.isAfter(e.gueltigBis())) {
+            if (!OFFEN.contains(e.status())) continue;
+            if (heute.isAfter(e.gueltigBis())) {
                 jdbc.sql("update einmalformular set status = 'ABGELAUFEN', pin_hash = null where id = ?").param(e.id()).update();
                 jdbc.sql("delete from einmal_zugang where einmalformular_id = ?").param(e.id()).update();
                 protokoll.eintragen(benutzerId, null, "EINMALFORMULAR_ABGELAUFEN", e.kennung() + " ohne Antwort abgelaufen", null, Stufe.INFO);
+                folge(e);
+            } else if (e.erinnert() == null && !heute.isBefore(e.zustellung().plusDays(ERINNERUNG_TAGE))) {
+                neuePin(e, true, null);
+            }
+        }
+    }
+
+    /** Für alle Personen mit offenen Einmalformularen (Sachbearbeitung, Demo-Datum) */
+    public void nachholenAlle() {
+        for (String id : jdbc.sql("select distinct benutzer_id from einmalformular where status in ('VERSENDET', 'GEOEFFNET', 'ZWISCHENGESPEICHERT')")
+                .query(String.class).list()) {
+            nachholen(id);
+        }
+    }
+
+    /** Fachliche Folge bei Nichtbeantwortung: Brief an die Person und Vorgang für das zuständige Team */
+    void folge(Eintrag e) {
+        Benutzer b = benutzer.nachId(e.benutzerId()).orElseThrow();
+        JsonNode def = definition(e.typ());
+        ObjectNode daten = json.createObjectNode();
+        daten.put("einmalformular", e.kennung());
+        daten.put("ergebnis", "NICHT_BEANTWORTET");
+        String text = folgeFachlich(e, b, def, daten);
+        ObjectNode v = vorgaenge.neu(b, e.typ(), def.path("kurz").asString() + " – nicht beantwortet", daten, json.createArrayNode(), null);
+        v.put("zustaendig", def.path("zustaendig").asString());
+        vorgaenge.statusSetzen(v, "EINGEREICHT", "Frist abgelaufen, Fragebogen nicht beantwortet", "Fristenüberwachung");
+        vorgaenge.eingangErfassen(v);
+        // Die Folge entscheidet das Team selbst – keine automatische Entscheidung
+        ObjectNode p = v.path("verarbeitung").isObject() ? (ObjectNode) v.path("verarbeitung") : v.putObject("verarbeitung");
+        p.put("manuell", true);
+        vorgangRepo.speichern(v);
+        jdbc.sql("update einmalformular set vorgang_id = ? where id = ?").params(v.path("id").asString(), e.id()).update();
+        versand.versenden(Versand.Kanal.BRIEF, anschrift(b), "Fragebogen nicht beantwortet: " + def.path("titel").asString(),
+                anrede(b) + ",\n\nleider haben wir auf unseren Fragebogen „" + def.path("titel").asString() + "“ (Vorgangskennung " + e.kennung()
+                        + ") bis zum " + Datum.format(e.gueltigBis()) + " keine Antwort erhalten.\n\n" + text
+                        + "\n\nSie können die Angaben jederzeit nachreichen – rufen Sie uns an oder schreiben Sie uns.\n\nMit freundlichen Grüßen\nIhre VitaPlus",
+                null, b.id, true);
+    }
+
+    /** Fachliche Wirkung je Fragebogen; liefert den Text für den Folgebrief */
+    String folgeFachlich(Eintrag e, Benutzer b, JsonNode def, ObjectNode daten) {
+        return "Wir entscheiden deshalb nach Aktenlage. " + folgeText(def);
+    }
+
+    // ------------------------------------------------------------------ Neuer Brief
+
+    static final int MAX_BRIEFE = 4;
+
+    /**
+     * Neuen Brief anfordern (öffentliches Kontaktformular): Versichertennummer und Geburtsdatum müssen passen; die Antwort ist
+     * immer gleich, damit sich nicht erkennen lässt, ob es die Person oder einen offenen Fragebogen gibt.
+     */
+    public void neuerBriefAnfordern(String versichertennummer, String geburtsdatum, String kennung, String geraet) {
+        String vnr = versichertennummer == null ? "" : versichertennummer.trim().toUpperCase(java.util.Locale.ROOT);
+        LocalDate geb;
+        try {
+            geb = LocalDate.parse(geburtsdatum == null ? "" : geburtsdatum.trim());
+        } catch (java.time.format.DateTimeParseException ex) {
+            throw new ApiFehler(400, "Bitte geben Sie Ihr Geburtsdatum an.", "geburtsdatum");
+        }
+        if (vnr.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie Ihre Versichertennummer an.", "versichertennummer");
+        Optional<Benutzer> b = benutzer.nachVersichertennummer(vnr).filter(Benutzer::istVersicherter).filter(x -> geb.equals(x.geburtsdatum));
+        if (b.isEmpty()) return;
+        nachholen(b.get().id);
+        String k = kennung == null ? "" : kennung.trim().toUpperCase(java.util.Locale.ROOT);
+        for (Eintrag e : vonBenutzer(b.get().id)) {
+            boolean passt = (OFFEN.contains(e.status()) || "GESPERRT".equals(e.status())) && (k.isEmpty() || k.equals(e.kennung()));
+            int briefe = jdbc.sql("select briefe from einmalformular where id = ?").param(e.id()).query(Integer.class).single();
+            if (passt && briefe < MAX_BRIEFE) {
+                neuePin(e, false, null);
+                protokoll.eintragen(e.benutzerId(), null, "EINMALFORMULAR_BRIEF_ANGEFORDERT", e.kennung() + ": neuer Brief über das Kontaktformular angefordert",
+                        geraet, Stufe.INFO);
             }
         }
     }

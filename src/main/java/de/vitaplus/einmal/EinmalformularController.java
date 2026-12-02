@@ -94,6 +94,18 @@ public class EinmalformularController {
         return einmal.absenden(einmal.zugang(token), body == null ? null : body.path("daten"), "BRIEF", k.geraet());
     }
 
+    /** Neuen Brief anfordern (PIN verloren, abgelaufen oder gesperrt) – Antwort immer gleich */
+    @Oeffentlich
+    @Begrenzt(anzahl = 5)
+    @PostMapping("/einmalformular/neuer-brief")
+    @Transactional
+    public Map<String, Object> neuerBrief(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        Eingabe e = Eingabe.von(body);
+        einmal.neuerBriefAnfordern(e.getrimmt("versichertennummer"), e.getrimmt("geburtsdatum"), e.getrimmt("kennung"), k.geraet());
+        return Map.of("ok", true, "hinweis", "Wenn Ihre Angaben zu einem offenen Fragebogen passen, schicken wir Ihnen einen neuen Brief mit neuer PIN. "
+                + "Die bisherige PIN gilt dann nicht mehr.");
+    }
+
     @Oeffentlich
     @PostMapping("/einmalformular/abmelden")
     @Transactional

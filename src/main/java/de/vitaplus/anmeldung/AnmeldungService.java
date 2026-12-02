@@ -49,6 +49,7 @@ public class AnmeldungService {
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.versicherung.FreiwilligeVersicherung> freiwillig;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal;
     private final JdbcClient jdbc;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.kommunikation.Versand> versand;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
@@ -62,6 +63,7 @@ public class AnmeldungService {
                             VitaPlusEigenschaften eigenschaften, org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.versicherung.FreiwilligeVersicherung> freiwillig,
+                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.kommunikation.Versand> versand) {
         this.identitaet = identitaet;
@@ -69,6 +71,7 @@ public class AnmeldungService {
         this.fristen = fristen;
         this.krankengeld = krankengeld;
         this.freiwillig = freiwillig;
+        this.einmal = einmal;
         this.benutzer = benutzer;
         this.sitzungen = sitzungen;
         this.system = system;
@@ -290,6 +293,7 @@ public class AnmeldungService {
         // Fällige Krankengeldzahlungen nachholen
         krankengeld.ifAvailable(f -> f.nachholen(b));
         freiwillig.ifAvailable(f -> f.nachholen(b));
+        einmal.ifAvailable(f -> f.nachholen(b.id));
         if (b.istVersicherter() && !b.bekannteGeraete.contains(s.geraet)) {
             b.bekannteGeraete.add(s.geraet);
             if (b.bekannteGeraete.size() > 1) {

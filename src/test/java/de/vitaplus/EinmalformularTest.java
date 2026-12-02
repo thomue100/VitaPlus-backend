@@ -132,4 +132,44 @@ class EinmalformularTest extends TestBasis {
         assertThat(freischalten(ANNA_VNR, "N8W9X2Y3").status()).isEqualTo(400);
         assertThat(status(f.id())).isEqualTo("ABGELAUFEN");
     }
+
+    private long briefe(String betreffAnfang) {
+        return jdbc.sql("select count(*) from ausgehende_nachricht where empfaenger_id = 'u1' and kanal = 'BRIEF' and betreff like ?").param(betreffAnfang + "%")
+                .query(Long.class).single();
+    }
+
+    @Test
+    @DisplayName("Erinnerung mit neuer PIN nach 14 Tagen, Folge bei Fristablauf als Brief und Vorgang, neuer Brief über das Kontaktformular")
+    void lebenszyklus() throws Exception {
+        var f = anstossen("u1", PIN);
+        jdbc.sql("update einmalformular set zustellung = current_date - 15 where id = ?").param(f.id()).update();
+        einmal.nachholen("u1");
+        assertThat(briefe("Erinnerung:")).isEqualTo(1);
+        assertThat(jdbc.sql("select erinnert is not null from einmalformular where id = ?").param(f.id()).query(Boolean.class).single()).isTrue();
+        assertThat(freischalten(ANNA_VNR, PIN).status()).isEqualTo(400);
+        // Nur eine Erinnerung
+        einmal.nachholen("u1");
+        assertThat(briefe("Erinnerung:")).isEqualTo(1);
+
+        // Neuer Brief über das Kontaktformular: falsches Geburtsdatum → keine Wirkung, gleiche Antwort
+        String geb = jdbc.sql("select geburtsdatum::text from benutzer where id = 'u1'").query(String.class).single();
+        long vorher = briefe("Fragebogen zu");
+        Antwort falsch = post("/api/einmalformular/neuer-brief", Map.of("versichertennummer", ANNA_VNR, "geburtsdatum", "1900-01-01"));
+        Antwort richtig = post("/api/einmalformular/neuer-brief", Map.of("versichertennummer", ANNA_VNR, "geburtsdatum", geb, "kennung", f.kennung()));
+        assertThat(falsch.status()).isEqualTo(201);
+        assertThat(falsch.text("hinweis")).isEqualTo(richtig.text("hinweis"));
+        assertThat(briefe("Fragebogen zu")).isEqualTo(vorher + 1);
+
+        // Fristablauf: Status, Folgebrief, Vorgang für das Team (ohne automatische Entscheidung)
+        jdbc.sql("update einmalformular set gueltig_bis = current_date - 1 where id = ?").param(f.id()).update();
+        einmal.nachholenAlle();
+        assertThat(status(f.id())).isEqualTo("ABGELAUFEN");
+        assertThat(briefe("Fragebogen nicht beantwortet")).isEqualTo(1);
+        String vorgang = jdbc.sql("select vorgang_id from einmalformular where id = ?").param(f.id()).query(String.class).single();
+        assertThat(jdbc.sql("select daten->'daten'->>'ergebnis' from vorgang where id = ?").param(vorgang).query(String.class).single()).isEqualTo("NICHT_BEANTWORTET");
+        assertThat(jdbc.sql("select (daten->'verarbeitung'->>'manuell')::boolean from vorgang where id = ?").param(vorgang).query(Boolean.class).single()).isTrue();
+        // Kein zweites Mal
+        einmal.nachholenAlle();
+        assertThat(briefe("Fragebogen nicht beantwortet")).isEqualTo(1);
+    }
 }
