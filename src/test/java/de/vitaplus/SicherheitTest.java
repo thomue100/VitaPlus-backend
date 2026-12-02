@@ -29,7 +29,7 @@ class SicherheitTest extends TestBasis {
     @Test
     @DisplayName("Code der Authenticator-App: erneutes Anmelden setzt die Fehlversuche nicht zurück, nach drei verbrauchten Abfragen ist der Zugang gesperrt")
     void zweiFaktorNichtDurchprobierbar() throws Exception {
-        for (int runde = 1; runde <= 3; runde++) {
+        for (int runde = 1; runde <= 5; runde++) {
             String t = post("/api/auth/login", Map.of("kennung", MAX, "passwort", MAX_PW)).text("token");
             for (int i = 0; i < 3; i++) post("/api/auth/zwei-faktor", Map.of("token", t, "code", "00000" + i));
         }

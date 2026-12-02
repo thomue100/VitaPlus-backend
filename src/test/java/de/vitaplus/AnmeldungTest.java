@@ -41,14 +41,16 @@ class AnmeldungTest extends TestBasis {
     }
 
     @Test
-    @DisplayName("Nach drei falschen Passwörtern wird der Zugang gesperrt")
+    @DisplayName("Nach fünf falschen Passwörtern wird der Zugang gesperrt; Entsperrcode per Brief")
     void sperreNachFehlversuchen() throws Exception {
         Antwort erster = post("/api/auth/login", Map.of("kennung", ANNA, "passwort", "falsch"));
         assertThat(erster.status()).isEqualTo(401);
-        assertThat(erster.text("detail")).endsWith("Noch 2 Versuche.");
+        assertThat(erster.text("detail")).endsWith("Noch 4 Versuche.");
         assertThat(erster.text("code")).isEqualTo("LOGIN_FEHLER");
         assertThat(erster.kopf("Content-Type")).startsWith("application/problem+json");
 
+        assertThat(post("/api/auth/login", Map.of("kennung", ANNA, "passwort", "falsch")).text("detail")).endsWith("Noch 3 Versuche.");
+        assertThat(post("/api/auth/login", Map.of("kennung", ANNA, "passwort", "falsch")).text("detail")).endsWith("Noch 2 Versuche.");
         assertThat(post("/api/auth/login", Map.of("kennung", ANNA, "passwort", "falsch")).text("detail")).endsWith("Noch 1 Versuch.");
 
         Antwort dritter = post("/api/auth/login", Map.of("kennung", ANNA, "passwort", "falsch"));
@@ -59,6 +61,15 @@ class AnmeldungTest extends TestBasis {
         assertThat(post("/api/auth/login", Map.of("kennung", ANNA, "passwort", ANNA_PW)).status()).isEqualTo(423);
         assertThat(jdbc.sql("select count(*) from protokolleintrag where benutzer_id = 'u1' and ereignis = 'KONTO_GESPERRT'")
                 .query(Long.class).single()).isEqualTo(1);
+        // Entsperrcode aus dem (simulierten) Brief
+        assertThat(dritter.text("detail")).contains("Code per Brief");
+        String brief = jdbc.sql("select text from ausgehende_nachricht where empfaenger_id = 'u1' and kanal = 'BRIEF' order by zeitpunkt desc limit 1").query(String.class).single();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[A-Z2-9]{4}-[A-Z2-9]{4}").matcher(brief);
+        assertThat(m.find()).isTrue();
+        assertThat(brief).contains("Voraussichtliche Zustellung");
+        assertThat(post("/api/auth/entsperren", Map.of("kennung", ANNA, "code", "AAAA-AAAA")).status()).isEqualTo(400);
+        assertThat(post("/api/auth/entsperren", Map.of("kennung", ANNA, "code", m.group().toLowerCase())).status()).isEqualTo(201);
+        assertThat(anmelden(ANNA, ANNA_PW)).isNotBlank();
     }
 
     @Test

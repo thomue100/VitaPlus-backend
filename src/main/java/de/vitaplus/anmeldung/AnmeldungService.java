@@ -50,6 +50,7 @@ public class AnmeldungService {
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.versicherung.FreiwilligeVersicherung> freiwillig;
     private final JdbcClient jdbc;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.kommunikation.Versand> versand;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
     private final Zeit zeit;
     private final VitaPlusEigenschaften eigenschaften;
@@ -61,8 +62,10 @@ public class AnmeldungService {
                             VitaPlusEigenschaften eigenschaften, org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.versicherung.FreiwilligeVersicherung> freiwillig,
-                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet) {
+                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet,
+                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.kommunikation.Versand> versand) {
         this.identitaet = identitaet;
+        this.versand = versand;
         this.fristen = fristen;
         this.krankengeld = krankengeld;
         this.freiwillig = freiwillig;
@@ -106,9 +109,12 @@ public class AnmeldungService {
             protokoll.eintragen(b.id, null, "ANMELDUNG_FEHLGESCHLAGEN", "Falsches Passwort (Versuch " + b.fehlversuche + ")", geraet, Stufe.WARNUNG);
             if (b.fehlversuche >= max) {
                 b.gesperrt = true;
+                String zustellung = entsperrcodeSenden(b);
                 benutzer.speichern(b);
                 protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach " + max + " Fehlversuchen", geraet, Stufe.KRITISCH);
-                throw new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt.", null, "GESPERRT");
+                throw new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt. Zum Entsperren schicken wir Ihnen einen Code per Brief"
+                        + (zustellung == null ? "" : " (Zustellung voraussichtlich am " + zustellung + ")")
+                        + ". Sie können den Zugang auch über „Passwort vergessen“ oder mit Ihrem Online-Ausweis entsperren.", null, "GESPERRT");
             }
             benutzer.speichern(b);
             int rest = max - b.fehlversuche;
@@ -142,6 +148,7 @@ public class AnmeldungService {
                 b.fehlversuche++;
                 if (b.fehlversuche >= max) {
                     b.gesperrt = true;
+                    entsperrcodeSenden(b);
                     protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach wiederholt falschem Code", s.geraet, Stufe.KRITISCH);
                 }
                 benutzer.speichern(b);
@@ -160,6 +167,73 @@ public class AnmeldungService {
             return abschliessen(b, "Passwort + Wiederherstellungscode", geraet);
         }
         return abschliessen(b, "Passwort + Authenticator-App", geraet);
+    }
+
+    /** Anmeldung mit Passkey (Besitz und Nutzerverifikation am Gerät – gilt als starke Anmeldung ohne zweiten Faktor) */
+    public Anmeldeergebnis mitPasskey(String benutzerId, String geraet) {
+        Benutzer b = benutzer.nachId(benutzerId).orElseThrow(() -> new ApiFehler(401, "Dieser Passkey ist bei uns nicht (mehr) hinterlegt.", null, "PASSKEY_UNBEKANNT"));
+        if (b.gesperrt || !"AKTIV".equals(b.konto)) {
+            throw new ApiFehler(423, "Ihr Zugang ist gesperrt. Entsperren Sie ihn mit dem Brief-Code, über „Passwort vergessen“ oder mit dem Online-Ausweis.", null, "GESPERRT");
+        }
+        return abschliessen(b, "Passkey", geraet);
+    }
+
+    // ------------------------------------------------------------------ Entsperrcode per Brief
+
+    static final int ENTSPERRCODE_TAGE = 30;
+    static final int ENTSPERRCODE_VERSUCHE = 5;
+    private static final String CODE_ZEICHEN = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private static final java.security.SecureRandom ZUFALL = new java.security.SecureRandom();
+
+    private static String hash(String s) {
+        try {
+            return java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(s.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Entsperrcode erzeugen und per Brief an die Anschrift senden; liefert den voraussichtlichen Zustelltag (TT.MM.JJJJ) */
+    String entsperrcodeSenden(Benutzer b) {
+        if (!b.istVersicherter() || b.profil == null) return null;
+        StringBuilder c = new StringBuilder();
+        for (int i = 0; i < 8; i++) c.append(CODE_ZEICHEN.charAt(ZUFALL.nextInt(CODE_ZEICHEN.length())));
+        String code = c.substring(0, 4) + "-" + c.substring(4);
+        b.profil.putObject("entsperrung").put("hash", hash(code.replace("-", ""))).put("ablauf", zeit.heute().plusDays(ENTSPERRCODE_TAGE).toString()).put("versuche", 0);
+        var adr = b.profil.path("adresse");
+        String land = de.vitaplus.gemeinsam.Kalender.bundesland(b);
+        java.time.LocalDate zustellung = de.vitaplus.gemeinsam.Kalender.plusWerktage(zeit.heute(), de.vitaplus.gemeinsam.Kalender.POSTLAUFZEIT_WERKTAGE, land);
+        versand.ifAvailable(v -> v.versenden(de.vitaplus.kommunikation.Versand.Kanal.BRIEF, b.vollerName() + ", " + adr.path("strasse").asString("") + " "
+                        + adr.path("hausnummer").asString("") + ", " + adr.path("plz").asString("") + " " + adr.path("ort").asString(""), "Ihr Entsperrcode für die Online-Geschäftsstelle",
+                "Guten Tag " + b.vollerName() + ",\n\nIhr Zugang zur Online-Geschäftsstelle wurde nach mehreren falschen Passworteingaben gesperrt. Mit diesem Code "
+                        + "entsperren Sie ihn unter „Anmelden“ → „Zugang mit Brief-Code entsperren“:\n\n    " + code + "\n\nDer Code gilt " + ENTSPERRCODE_TAGE
+                        + " Tage. Haben Sie die Anmeldeversuche nicht selbst unternommen, ändern Sie nach dem Entsperren bitte Ihr Passwort.\n\nIhre VitaPlus",
+                null, b.id, true));
+        return de.vitaplus.gemeinsam.Datum.format(zustellung);
+    }
+
+    /** Zugang mit dem Code aus dem Brief entsperren */
+    public java.util.Map<String, Object> entsperren(Eingabe e, String geraet) {
+        String kennung = e.getrimmt("kennung"), code = e.getrimmt("code").toUpperCase().replaceAll("[^A-Z0-9]", "");
+        ApiFehler ungueltig = new ApiFehler(400, "Der Code ist ungültig oder abgelaufen.", "code", "CODE_UNGUELTIG");
+        Benutzer b = benutzer.nachKennung(kennung.toLowerCase()).filter(Benutzer::istVersicherter).orElseThrow(() -> ungueltig);
+        var ent = b.profil.path("entsperrung");
+        if (!b.gesperrt || !ent.isObject() || zeit.heute().isAfter(java.time.LocalDate.parse(ent.path("ablauf").asString()))) throw ungueltig;
+        if (!hash(code).equals(ent.path("hash").asString())) {
+            int versuche = ent.path("versuche").asInt(0) + 1;
+            if (versuche >= ENTSPERRCODE_VERSUCHE) b.profil.remove("entsperrung");
+            else ((tools.jackson.databind.node.ObjectNode) ent).put("versuche", versuche);
+            benutzer.speichern(b);
+            protokoll.eintragen(b.id, null, "ENTSPERRCODE_FALSCH", "Falscher Entsperrcode (Versuch " + versuche + ")", geraet, Stufe.WARNUNG);
+            throw ungueltig;
+        }
+        b.gesperrt = false;
+        b.fehlversuche = 0;
+        b.profil.remove("entsperrung");
+        benutzer.speichern(b);
+        protokoll.eintragen(b.id, b.id, "KONTO_ENTSPERRT", "Entsperrung mit Brief-Code", geraet, Stufe.INFO);
+        benachrichtigungen.benachrichtigen(b, "SICHERHEIT", "Zugang entsperrt", "Ihr Zugang wurde mit dem Brief-Code entsperrt.", "/einstellungen/sicherheit");
+        return java.util.Map.of("ok", true);
     }
 
     /**
@@ -222,6 +296,15 @@ public class AnmeldungService {
                 protokoll.eintragen(b.id, b.id, "NEUES_GERAET", "Anmeldung von neuem Gerät: " + s.geraet, s.geraet, Stufe.WARNUNG);
                 benachrichtigungen.benachrichtigen(b, "SICHERHEIT", "Anmeldung von einem neuen Gerät",
                         s.geraet + " – waren Sie das nicht? Ändern Sie sofort Ihr Passwort.", "/einstellungen/sicherheit");
+                // Hinweis-E-Mail unabhängig von den Benachrichtigungseinstellungen (Sicherheitsinformation)
+                if (b.email != null && !b.email.endsWith(".invalid")) {
+                    versand.ifAvailable(v -> v.versenden(de.vitaplus.kommunikation.Versand.Kanal.EMAIL, b.email, "Neue Anmeldung bei Ihrer VitaPlus",
+                            "Guten Tag " + b.vollerName() + ",\n\nam " + de.vitaplus.gemeinsam.Datum.format(zeit.heute()) + " um "
+                                    + zeit.jetztLokal().toLocalTime().withNano(0).withSecond(0) + " Uhr hat sich jemand von einem neuen Gerät angemeldet: " + s.geraet
+                                    + " (Verfahren: " + methode + ").\n\nWaren Sie das? Dann ist nichts zu tun. Andernfalls ändern Sie bitte sofort Ihr Passwort "
+                                    + "und melden Sie unter „Sicherheit“ alle anderen Geräte ab.\n\nIhre VitaPlus",
+                            new de.vitaplus.kommunikation.Versand.Link("Sicherheitseinstellungen öffnen", "/einstellungen/sicherheit"), b.id, false));
+                }
             }
         }
         String vorher = b.letzterLogin;

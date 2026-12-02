@@ -58,6 +58,15 @@ public class AnmeldungController {
         return anmeldung.extern(Eingabe.von(body), k.geraet());
     }
 
+    /** Gesperrten Zugang mit dem Code aus dem Brief entsperren */
+    @Oeffentlich
+    @Begrenzt(anzahl = 10)
+    @PostMapping("/auth/entsperren")
+    @org.springframework.transaction.annotation.Transactional
+    public java.util.Map<String, Object> entsperren(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return anmeldung.entsperren(Eingabe.von(body), k.geraet());
+    }
+
     /** Anmeldung mit dem Code des Identitätsanbieters (Online-Ausweis bzw. GesundheitsID) */
     @Oeffentlich
     @Begrenzt(anzahl = 10)

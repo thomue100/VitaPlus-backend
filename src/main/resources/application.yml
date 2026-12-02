@@ -70,4 +70,4 @@ vitaplus:
     frontend-url: ${FRONTEND_URL:}
     tageslimit: ${EMAIL_TAGESLIMIT:250}
   sitzung-minuten: 15
-  max-login-fehlversuche: 3
+  max-login-fehlversuche: 5
