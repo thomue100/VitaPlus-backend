@@ -105,7 +105,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -170,12 +170,41 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /** Weitere Testpersonen mit zwei Jahren Vorgeschichte (siehe {@link Testpersonen}), dazu ihre Testausweise */
+    private void testpersonenLaden() {
+        JsonNode t = new Testpersonen(json, zeit.heute()).erzeugen();
+        for (JsonNode b : t.path("benutzer")) {
+            if (benutzer.nachId(b.path("id").asString()).isPresent()) return;
+        }
+        for (JsonNode b : t.path("benutzer")) benutzer.anlegen(benutzerAus((ObjectNode) b));
+        for (JsonNode e : t.path("epa")) {
+            jdbc.sql("insert into epa_akte (benutzer_id, gesundheits_id, daten) values (?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(e.path("benutzerId").asString(), e.path("gesundheitsId").asString("KEINE"), json.writeValueAsString(e)).update();
+        }
+        for (JsonNode v : t.path("vollmachten")) {
+            jdbc.sql("insert into vollmacht (id, benutzer_id, email, status, online_zugriff, daten) values (?, ?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(v.path("id").asString(), v.path("benutzerId").asString(), v.path("email").asString(""), v.path("status").asString(),
+                            v.path("onlineZugriff").asBoolean(), json.writeValueAsString(v)).update();
+        }
+        vorgaengeLaden(t);
+        dokumenteLaden(t, "leistungsdaten", "leistungsdatum");
+        dokumenteLaden(t, "arbeitgebermeldungen", "arbeitgebermeldung");
+        dokumenteLaden(t, "bonus", "bonusmassnahme");
+        for (JsonNode k : t.path("karten")) {
+            jdbc.sql("insert into gesundheitskarte (id, benutzer_id, familienmitglied_id, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(k.path("id").asString(), k.path("benutzerId").asString(),
+                            k.hasNonNull("familienmitgliedId") ? k.path("familienmitgliedId").asString() : null, json.writeValueAsString(k)).update();
+        }
+        identitaet.getObject().testausweiseAnlegen();
+    }
+
     private void bereichLaden(JsonNode s, String bereich) {
         switch (bereich) {
             case "benutzer" -> benutzerLaden(s);
             case "authenticator-app" -> totpNachruesten();
             case "familienfaelle" -> familienfaelleLaden();
             case "testausweise" -> identitaet.getObject().testausweiseAnlegen();
+            case "testpersonen" -> testpersonenLaden();
             case "vorgaenge" -> vorgaengeLaden(s);
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);
