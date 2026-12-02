@@ -172,4 +172,27 @@ class EinmalformularTest extends TestBasis {
         einmal.nachholenAlle();
         assertThat(briefe("Fragebogen nicht beantwortet")).isEqualTo(1);
     }
+
+    @Test
+    @DisplayName("Im Online-Konto: derselbe Fragebogen als Aufgabe; Antwort im Konto macht die Brief-PIN ungültig; fremde Fragebögen bleiben verborgen")
+    void konto() throws Exception {
+        var f = anstossen("u1", PIN);
+        var fremd = anstossen("u2", "P3R4S5T6");
+        String anna = anmelden(ANNA, ANNA_PW);
+        var liste = get("/api/einmalformulare", anna).body();
+        assertThat(liste.size()).isEqualTo(1);
+        assertThat(liste.get(0).path("kennung").asString()).isEqualTo(f.kennung());
+        assertThat(get("/api/einmalformulare/" + fremd.kennung(), anna).status()).isEqualTo(404);
+        // Zwischenstand im Konto gilt auch auf dem Brief-Weg
+        assertThat(put("/api/einmalformulare/" + f.kennung() + "/zwischenstand", Map.of("daten", Map.of("unfallart", "HAUS")), anna).status()).isEqualTo(200);
+        String zugang = freischalten(ANNA_VNR, PIN).text("token");
+        assertThat(mitZugang("GET", "/api/einmalformular", null, zugang).body().path("daten").path("unfallart").asString()).isEqualTo("HAUS");
+        Antwort ab = post("/api/einmalformulare/" + f.kennung() + "/absenden", Map.of("daten", Map.of("unfallart", "KEIN")), anna);
+        assertThat(ab.status()).as(ab.body().toString()).isEqualTo(201);
+        assertThat(jdbc.sql("select weg from einmalformular where id = ?").param(f.id()).query(String.class).single()).isEqualTo("KONTO");
+        // Der andere Weg ist erledigt
+        assertThat(freischalten(ANNA_VNR, PIN).status()).isEqualTo(400);
+        assertThat(mitZugang("GET", "/api/einmalformular", null, zugang).status()).isEqualTo(401);
+        assertThat(get("/api/einmalformulare", anna).body().size()).isZero();
+    }
 }
