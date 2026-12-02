@@ -50,10 +50,12 @@ public class ErstattungController {
     private final JsonMapper json;
     private final Zeit zeit;
     private final de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten;
+    private final de.vitaplus.erstattung.Belegpruefung belege;
 
     public ErstattungController(VorgangRepository repo, Vorgaenge vorgaenge, FamilieRepository familie, Postfach postfach, JsonMapper json, Zeit zeit,
-                               de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten) {
+                               de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten, de.vitaplus.erstattung.Belegpruefung belege) {
         this.arbeitsunfaehigkeiten = arbeitsunfaehigkeiten;
+        this.belege = belege;
         this.repo = repo;
         this.vorgaenge = vorgaenge;
         this.familie = familie;
@@ -117,6 +119,16 @@ public class ErstattungController {
         return Fachwerte.erstattung(v.path("daten").path("leistung").asString())
                 .map(r -> Math.min(v.path("betragBeantragt").asDouble(0) * r.quote().getOrDefault(tarif, 0) / 100, r.jahresMax().getOrDefault(tarif, 0)))
                 .orElse(0.0);
+    }
+
+    /** Hochgeladenen Beleg lesen: Vorschlag für Betrag, Datum, Nummer und Rechnungssteller, Hinweis und Duplikatwarnung */
+    @NurRolle("VERSICHERTER")
+    @PostMapping("/erstattung/beleg")
+    @Transactional
+    public Map<String, Object> beleg(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        String id = body == null ? "" : body.path("dateiId").asString("");
+        if (id.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie die Datei an.", "dateiId");
+        return belege.vorschlag(id, k.angemeldet().id);
     }
 
     @NurRolle("VERSICHERTER")
@@ -187,10 +199,32 @@ public class ErstattungController {
         daten.put("verordnungVorhanden", JsWerte.wahr(d.path("verordnungVorhanden")));
         daten.put("voraussichtlich", vorschau.betrag());
         if (d.has("bemerkung")) daten.set("bemerkung", d.get("bemerkung"));
+        // Belege: Duplikate (409), Lesbarkeit, Vollständigkeit und Abweichungen zu den Angaben
+        List<String> dateiIds = new ArrayList<>();
+        anhaenge.forEach(a -> dateiIds.add(a.path("id").asString()));
+        String rdText = JsWerte.text(d.path("rechnungsdatum"));
+        String rdIso = rdText.substring(0, Math.min(10, rdText.length()));
+        de.vitaplus.erstattung.Belegpruefung.Pruefung pruefung = belege.pruefen(b.id, dateiIds, erbringer, rdIso, betrag, json.createObjectNode());
+        daten.set("belegpruefung", pruefung.protokoll());
+        boolean abweichung = pruefung.protokoll().toString().contains("abweichung");
         ObjectNode v = vorgaenge.neu(b, "KOSTENERSTATTUNG", regel.bezeichnung(), daten, anhaenge, betrag);
         vorgaenge.statusSetzen(v, "EINGEREICHT", "Antrag online eingereicht", b.vollerName());
         String rechnungsdatum = Datum.format(JsWerte.text(d.path("rechnungsdatum")));
-        if (vorschau.betrag() <= Fachwerte.AUTO_GENEHMIGUNG_BIS && "SELBST".equals(patientId) && betrag <= 200) {
+        if (!pruefung.rueckfrageGruende().isEmpty()) {
+            // Unleserlicher oder unvollständiger Beleg: Rückfrage statt Bearbeitung
+            String text = String.join(" ", pruefung.rueckfrageGruende())
+                    + " Bitte reichen Sie eine vollständige, gut lesbare Rechnung mit Rechnungssteller, Rechnungsdatum und Betrag über diesen Vorgang nach.";
+            v.put("rueckfrage", text);
+            v.put("rueckfrageFrist", vorgaenge.rueckfrageFrist(v));
+            vorgaenge.statusSetzen(v, "RUECKFRAGE", "Rückfrage: Beleg unleserlich oder unvollständig", "Automatische Belegprüfung");
+            vorgaenge.eingangErfassen(v);
+            ((ObjectNode) v.path("verarbeitung")).put("rueckfrageGestellt", true);
+            repo.speichern(v);
+            postfach.nachricht(b, "Rückfrage zu Ihrer Erstattung " + v.path("vorgangsnummer").asString(),
+                    AntragService.anrede(b) + ",\n\nwir haben Ihren Antrag auf Kostenerstattung (" + regel.bezeichnung() + ", " + euro(betrag) + ") erhalten. " + text
+                            + "\n\nIhre VitaPlus",
+                    Postfach.Optionen.von("LEISTUNG", "VitaPlus Leistungsabteilung").zumVorgang(v.path("id").asString()).alsWichtig());
+        } else if (!abweichung && vorschau.betrag() <= Fachwerte.AUTO_GENEHMIGUNG_BIS && "SELBST".equals(patientId) && betrag <= 200) {
             v.put("betragErstattet", vorschau.betrag());
             vorgaenge.statusSetzen(v, "GENEHMIGT", "Automatisch genehmigt: " + euro(vorschau.betrag()), "System");
             vorgaenge.eingangErfassen(v);

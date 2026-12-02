@@ -76,8 +76,9 @@ public class DateiController {
         }
 
         Anhang a = new Anhang(Ids.neu("d"), name.length() > 120 ? name.substring(0, 120) : name, datei.getSize(), typ, zeit.jetztUtc());
-        jdbc.sql("insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt) values (?, ?, ?, ?, ?, ?, ?)")
-                .params(a.id(), a.name(), a.groesseBytes(), a.mimeType(), a.hochgeladenAm(), k.benutzer().map(b -> b.id).orElse(null), inhalt)
+        jdbc.sql("insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt, pruefsumme) values (?, ?, ?, ?, ?, ?, ?, ?)")
+                .params(a.id(), a.name(), a.groesseBytes(), a.mimeType(), a.hochgeladenAm(), k.benutzer().map(b -> b.id).orElse(null), inhalt,
+                        de.vitaplus.erstattung.Belegleser.pruefsumme(inhalt))
                 .update();
         return a;
     }
