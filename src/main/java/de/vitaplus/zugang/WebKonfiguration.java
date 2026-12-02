@@ -36,7 +36,7 @@ public class WebKonfiguration implements WebMvcConfigurer {
         registry.addMapping("/api/**")
                 .allowedOrigins(eigenschaften.urspruenge().toArray(String[]::new))
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("Authorization", "Content-Type", "X-VP-Sandbox")
+                .allowedHeaders("Authorization", "Content-Type", "X-VP-Sandbox", "X-VP-Einmal")
                 .exposedHeaders("Content-Disposition")
                 .allowCredentials(false)
                 .maxAge(3600);

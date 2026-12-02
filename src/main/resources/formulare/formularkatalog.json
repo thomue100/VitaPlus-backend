@@ -7271,5 +7271,98 @@
         }
       ]
     }
+  ],
+  "einmalformulare": [
+    {
+      "code": "UNFALLFRAGEBOGEN",
+      "titel": "Fragebogen zu einem Unfall oder einer Verletzung",
+      "kurz": "Unfallfragebogen",
+      "kategorie": "LEISTUNG",
+      "zustaendig": "Leistungen",
+      "bearbeitungTage": 14,
+      "entwurfErlaubt": true,
+      "suchbegriffe": [],
+      "lebenslagen": [],
+      "hinweis": "Uns liegt eine Abrechnung mit dem Hinweis auf einen Unfall oder eine Verletzung vor. Bitte beantworten Sie die Fragen – auch wenn kein Unfall vorlag.",
+      "schritte": [
+        {
+          "titel": "Was ist passiert?",
+          "felder": [
+            {
+              "name": "unfallart",
+              "label": "Wodurch kam es zur Behandlung?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "VERKEHR",
+                  "text": "Verkehrsunfall"
+                },
+                {
+                  "wert": "ARBEIT",
+                  "text": "Arbeits- oder Wegeunfall"
+                },
+                {
+                  "wert": "SCHULE",
+                  "text": "Unfall in Schule, Hochschule oder Kita"
+                },
+                {
+                  "wert": "SPORT",
+                  "text": "Sport- oder Freizeitunfall"
+                },
+                {
+                  "wert": "HAUS",
+                  "text": "Unfall im Haushalt"
+                },
+                {
+                  "wert": "GEWALT",
+                  "text": "Verletzung durch eine andere Person"
+                },
+                {
+                  "wert": "TIER",
+                  "text": "Tierbiss oder Verletzung durch ein Tier"
+                },
+                {
+                  "wert": "BEHANDLUNG",
+                  "text": "Möglicher Behandlungsfehler"
+                },
+                {
+                  "wert": "KEIN",
+                  "text": "Es lag kein Unfall vor"
+                }
+              ]
+            },
+            {
+              "name": "unfalldatum",
+              "label": "Wann ist es passiert?",
+              "typ": "datum",
+              "pflicht": true,
+              "sichtbarWenn": {
+                "feld": "unfallart",
+                "nichtIn": [
+                  "KEIN"
+                ]
+              },
+              "nichtZukunft": true
+            },
+            {
+              "name": "hergang",
+              "label": "Bitte schildern Sie kurz, was passiert ist",
+              "typ": "textarea",
+              "pflicht": true,
+              "minLaenge": 10,
+              "maxLaenge": 2000,
+              "breit": true,
+              "sichtbarWenn": {
+                "feld": "unfallart",
+                "nichtIn": [
+                  "KEIN"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

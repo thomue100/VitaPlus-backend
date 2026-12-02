@@ -23,10 +23,14 @@ import tools.jackson.databind.json.JsonMapper;
 public class Formularkatalog {
 
     private final Map<String, JsonNode> formulare = new LinkedHashMap<>();
+    /** Fragebögen mit Einmal-PIN: nur über die Einmalformulare erreichbar, in keiner Antragsliste */
+    private final Map<String, JsonNode> einmalformulare = new LinkedHashMap<>();
 
     public Formularkatalog(JsonMapper json) {
         try (InputStream in = new ClassPathResource("formulare/formularkatalog.json").getInputStream()) {
-            for (JsonNode f : json.readTree(in).path("formulare")) formulare.put(f.path("code").asString(), f);
+            JsonNode k = json.readTree(in);
+            for (JsonNode f : k.path("formulare")) formulare.put(f.path("code").asString(), f);
+            for (JsonNode f : k.path("einmalformulare")) einmalformulare.put(f.path("code").asString(), f);
         } catch (IOException e) {
             throw new UncheckedIOException("Formularkatalog nicht lesbar", e);
         }
@@ -34,6 +38,14 @@ public class Formularkatalog {
 
     public Optional<JsonNode> formular(String code) {
         return Optional.ofNullable(code == null ? null : formulare.get(code));
+    }
+
+    public Optional<JsonNode> einmalformular(String code) {
+        return Optional.ofNullable(code == null ? null : einmalformulare.get(code));
+    }
+
+    public List<JsonNode> alleEinmalformulare() {
+        return List.copyOf(einmalformulare.values());
     }
 
     public List<JsonNode> alle() {

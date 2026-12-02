@@ -44,6 +44,8 @@ public class InhalteController {
     }
 
     private static final List<Seite> SEITEN = List.of(
+            new Seite("Fragebogen mit Brief-PIN beantworten", "/fragebogen", List.of("fragebogen", "brief-pin", "einmal-pin", "pin aus dem brief", "unfallfragebogen",
+                    "bestandsprüfung", "einkommensanfrage")),
             new Seite("Persönliche Daten", "/profil", List.of("adresse", "umzug", "telefon", "e-mail", "bank", "iban", "name", "steuer")),
             new Seite("Gesundheitskarte", "/gesundheitskarte", List.of("karte", "egk", "verloren", "foto", "pin", "ersatzbescheinigung")),
             new Seite("Postfach", "/postfach", List.of("nachricht", "post", "brief", "bescheid")),
