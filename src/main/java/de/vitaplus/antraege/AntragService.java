@@ -776,11 +776,21 @@ public class AntragService {
             }
             case "RUECKRUF" -> {
                 LocalDate d = k.datum("datum");
-                if (Datum.istWochenende(d) || Datum.istFeiertag(d)) throw fehler("Rückrufe sind montags bis freitags möglich.", "datum", 400);
+                String land = de.vitaplus.gemeinsam.Kalender.bundesland(k.b);
+                if (!de.vitaplus.gemeinsam.Kalender.istArbeitstag(d, land)) {
+                    String grund = de.vitaplus.gemeinsam.Kalender.feiertag(d, land).map(f -> "Am " + Datum.format(d) + " ist " + f + ". ")
+                            .orElse("Rückrufe sind montags bis freitags von 8 bis 20 Uhr möglich. ");
+                    throw fehler(grund + "Nächster möglicher Tag: " + de.vitaplus.gemeinsam.Kalender.text(de.vitaplus.gemeinsam.Kalender.naechsterArbeitstag(d, land)) + ".", "datum", 400);
+                }
                 String[] fenster = k.s("zeitfenster").split("-");
-                if (k.s("datum").equals(k.heute.toString())) {
-                    double ende = fenster.length > 1 ? JsWerte.zahl(fenster[1]) : Double.NaN;
-                    if (zeit.jetztLokal().getHour() + 1 > ende) throw fehler("Dieses Zeitfenster ist heute nicht mehr verfügbar.", "zeitfenster", 400);
+                double beginn = JsWerte.zahl(fenster[0]), ende = fenster.length > 1 ? JsWerte.zahl(fenster[1]) : Double.NaN;
+                if (!(beginn >= 8 && ende <= 20)) throw fehler("Rückrufe sind zwischen 8 und 20 Uhr möglich.", "zeitfenster", 400);
+                if (k.s("datum").equals(k.heute.toString()) && zeit.jetztLokal().getHour() + 1 > ende) {
+                    java.time.LocalDateTime n = de.vitaplus.gemeinsam.Kalender.naechsteServicezeit(zeit.jetztLokal().plusHours(1), land);
+                    int h = n.getHour() % 2 == 0 ? n.getHour() : n.getHour() + 1;
+                    String vorschlag = h >= 20 ? de.vitaplus.gemeinsam.Kalender.text(de.vitaplus.gemeinsam.Kalender.plusArbeitstage(n.toLocalDate(), 1, land)) + ", 08:00–10:00 Uhr"
+                            : de.vitaplus.gemeinsam.Kalender.text(n.toLocalDate()) + ", %02d:00–%02d:00 Uhr".formatted(h, h + 2);
+                    throw fehler("Dieses Zeitfenster ist heute nicht mehr verfügbar. Vorschlag: " + vorschlag + ".", "zeitfenster", 400);
                 }
                 if (k.offenerVorgang("RUECKRUF").isPresent()) throw fehler("Sie haben bereits einen Rückruf vereinbart.", null, 409);
                 r.titel = "Rückruf am " + Datum.format(k.s("datum")) + ", " + fenster[0] + "–" + (fenster.length > 1 ? fenster[1] : "undefined") + " Uhr";
@@ -889,8 +899,9 @@ public class AntragService {
                 .orElseThrow(() -> fehler("Gegen diesen Vorgang ist kein Widerspruch möglich.", "bezugVorgangId", 400));
         String bescheid = bezug.hasNonNull("bescheidAm") && !bezug.path("bescheidAm").asString().isEmpty()
                 ? bezug.path("bescheidAm").asString() : bezug.path("geaendertAm").asString().substring(0, 10);
-        // Bekanntgabe gilt am dritten Tag nach Versand als erfolgt
-        LocalDate fristEnde = Datum.plusMonate(Datum.parse(bescheid), 1).plusDays(3);
+        // Bekanntgabe gilt am vierten Tag nach Versand als erfolgt (§ 37 Abs. 2 SGB X); fällt das Fristende auf einen Samstag,
+        // Sonntag oder Feiertag, endet die Frist am nächsten Arbeitstag (§ 26 Abs. 3 SGB X)
+        LocalDate fristEnde = de.vitaplus.gemeinsam.Kalender.fristende(Datum.plusMonate(Datum.parse(bescheid).plusDays(4), 1), de.vitaplus.gemeinsam.Kalender.bundesland(k.b));
         if (k.heute.isAfter(fristEnde)) throw fehler("Die Widerspruchsfrist ist am " + Datum.format(fristEnde) + " abgelaufen.", "bezugVorgangId");
         boolean bereits = jdbc.sql("select count(*) from vorgang where typ = 'WIDERSPRUCH' and status <> 'STORNIERT' and daten ->> 'bezugVorgangId' = ?")
                 .param(bezug.path("id").asString()).query(Long.class).single() > 0;
@@ -919,7 +930,8 @@ public class AntragService {
 
     private void nachEinreichen(Benutzer b, ObjectNode v, JsonNode def, Ergebnis e) {
         if (e.folgeStatus != null) vorgaenge.statusSetzen(v, e.folgeStatus, e.folgeText == null ? "Automatisch bearbeitet" : e.folgeText, "System");
-        v.put("fristBis", zeit.heute().plusDays(def.path("bearbeitungTage").asLong()).toString());
+        // Bearbeitungszeit in Arbeitstagen (ohne Wochenenden und Feiertage im Bundesland der versicherten Person)
+        v.put("fristBis", de.vitaplus.gemeinsam.Kalender.plusArbeitstage(zeit.heute(), def.path("bearbeitungTage").asInt(), de.vitaplus.gemeinsam.Kalender.bundesland(b)).toString());
         ObjectNode daten = (ObjectNode) v.path("daten");
         String typ = v.path("typ").asString();
         if ("GEBURT".equals(typ)) {
@@ -993,7 +1005,7 @@ public class AntragService {
             };
             postfach.nachricht(b, "Eingangsbestätigung " + v.path("vorgangsnummer").asString(),
                     anrede(b) + ",\n\nwir haben Ihren Antrag „" + v.path("titel").asString() + "“ erhalten. Zuständig ist unser Team " + v.path("zustaendig").asString() + ". "
-                            + "Die Bearbeitung dauert in der Regel bis zu " + def.path("bearbeitungTage").asInt() + " Tage."
+                            + "Die Bearbeitung dauert in der Regel bis zu " + def.path("bearbeitungTage").asInt() + " Arbeitstage."
                             + (e.hinweise.isEmpty() ? "" : "\n\nHinweise:\n- " + String.join("\n- ", e.hinweise)) + "\n\nIhre VitaPlus",
                     Postfach.Optionen.von(kategorie, null).zumVorgang(v.path("id").asString()));
         }
@@ -1198,7 +1210,8 @@ public class AntragService {
         ObjectNode kontakt = v.putObject("externKontakt");
         kontakt.put("name", name);
         if (email != null) kontakt.put("email", email);
-        v.put("fristBis", zeit.heute().plusDays(def.path("bearbeitungTage").asLong()).toString());
+        v.put("fristBis", de.vitaplus.gemeinsam.Kalender.plusArbeitstage(zeit.heute(), def.path("bearbeitungTage").asInt(),
+                de.vitaplus.gemeinsam.Kalender.ausPlz(daten.path("plz").asString("")).orElse(de.vitaplus.gemeinsam.Kalender.STANDARD)).toString());
         ((ArrayNode) v.putArray("historie")).addObject().put("zeitpunkt", jetzt).put("status", "EINGEREICHT").put("text", "Über die Website eingereicht").put("von", name);
         vorgaenge.eingangErfassen(v);
         if (email != null) {

@@ -50,7 +50,7 @@ public class DemoSzenarien {
                 vorgaenge.statusSetzen(v, "IN_BEARBEITUNG", "Vorgang dem Team Leistungen zugewiesen", "Sabine Müller");
                 v.put("rueckfrage", "Für die Prüfung benötigen wir noch die ärztliche Verordnung (Muster 16) und einen Kostenvoranschlag des Sanitätshauses. "
                         + "Bitte reichen Sie beides über Ihren Vorgang ein.");
-                v.put("rueckfrageFrist", zeit.heute().plusDays(Fachwerte.RUECKFRAGE_FRIST_TAGE).toString());
+                v.put("rueckfrageFrist", vorgaenge.rueckfrageFrist(v));
                 vorgaenge.statusSetzen(v, "RUECKFRAGE", "Rückfrage an Versicherten gestellt", "Sabine Müller");
                 verarbeitung(v, "SACHBEARBEITUNG").put("rueckfrageGestellt", true);
                 vorgaenge.eingangErfassen(v);

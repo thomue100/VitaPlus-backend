@@ -92,6 +92,16 @@ public class Vorgaenge {
         return v;
     }
 
+    /** Bundesland der versicherten Person zum Vorgang (Feiertage, Arbeitstage) */
+    public String land(ObjectNode v) {
+        return de.vitaplus.gemeinsam.Kalender.bundesland(benutzer.nachId(v.path("benutzerId").asString()).orElse(null));
+    }
+
+    /** Antwortfrist einer Rückfrage: 14 Tage, Ende nach § 26 SGB X auf den nächsten Arbeitstag verschoben */
+    public String rueckfrageFrist(ObjectNode v) {
+        return de.vitaplus.gemeinsam.Kalender.frist(zeit.heute(), de.vitaplus.antraege.Fachwerte.RUECKFRAGE_FRIST_TAGE, land(v)).toString();
+    }
+
     /** Statuswechsel mit Verlaufseintrag; Versicherte werden benachrichtigt, wenn nicht sie selbst gehandelt haben. */
     public void statusSetzen(ObjectNode v, String status, String text, String von) {
         String jetzt = zeit.jetztIso();

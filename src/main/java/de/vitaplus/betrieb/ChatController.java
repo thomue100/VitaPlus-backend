@@ -64,7 +64,7 @@ public class ChatController {
                         .params(e.path("id").asString(), b.id, json.writeValueAsString(e)).update();
             }
         }
-        if (JsWerte.wahr(d.path("live"))) return assistent.liveOffen() ? assistent.liveAntwort(text, b) : assistent.liveGeschlossen();
+        if (JsWerte.wahr(d.path("live"))) return assistent.liveOffen(b) ? assistent.liveAntwort(text, b) : assistent.liveGeschlossen(b);
         return assistent.antworten(text, d.get("kontext"), b);
     }
 

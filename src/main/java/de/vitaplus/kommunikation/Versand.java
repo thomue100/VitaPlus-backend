@@ -34,6 +34,13 @@ public class Versand {
     }
 
     public void versenden(Kanal kanal, String an, String betreff, String text, Link link, String empfaengerId, boolean ohneAnmeldung) {
+        if (kanal == Kanal.BRIEF) {
+            // Postlaufzeit: zwei Werktage (Montag bis Samstag ohne Feiertag) im Bundesland der Anschrift
+            java.util.regex.Matcher plz = java.util.regex.Pattern.compile("\\b(\\d{5})\\b").matcher(an == null ? "" : an);
+            String land = plz.find() ? de.vitaplus.gemeinsam.Kalender.ausPlz(plz.group(1)).orElse(de.vitaplus.gemeinsam.Kalender.STANDARD) : de.vitaplus.gemeinsam.Kalender.STANDARD;
+            java.time.LocalDate zustellung = de.vitaplus.gemeinsam.Kalender.plusWerktage(zeit.heute(), de.vitaplus.gemeinsam.Kalender.POSTLAUFZEIT_WERKTAGE, land);
+            text = "Voraussichtliche Zustellung: " + de.vitaplus.gemeinsam.Kalender.text(zustellung) + " (Postlaufzeit zwei Werktage)\n\n" + text;
+        }
         jdbc.sql("""
                         insert into ausgehende_nachricht (id, kanal, an, betreff, text, zeitpunkt, link, empfaenger_id, ohne_anmeldung)
                         values (?, ?, ?, ?, ?, ?, cast(? as jsonb), ?, ?)""")

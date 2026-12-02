@@ -278,7 +278,7 @@ public class SachbearbeitungController {
         long bisher = 0;
         for (JsonNode h : v.path("historie")) if ("RUECKFRAGE".equals(h.path("status").asString())) bisher++;
         if (bisher >= 3) throw new ApiFehler(409, "Es wurden bereits 3 Rückfragen gestellt. Bitte entscheiden Sie nach Aktenlage.");
-        String frist = zeit.heute().plusDays(Fachwerte.RUECKFRAGE_FRIST_TAGE).toString();
+        String frist = vorgaenge.rueckfrageFrist(v);
         v.put("rueckfrage", text);
         v.put("rueckfrageFrist", frist);
         vorgaenge.statusSetzen(v, "RUECKFRAGE", "Rückfrage an Versicherten gestellt", sb.vollerName());

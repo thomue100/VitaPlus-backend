@@ -137,6 +137,15 @@ public class Verarbeitung {
 
     /** Zeitraffer der Demo: lässt die Verarbeitung so laufen, als wäre viermal eine Stunde vergangen. Liefert die Zahl der Schritte mit Statuswechsel. */
     public int zeitraffer() {
+        zeitrafferLaeuft.set(true);
+        try {
+            return zeitrafferAusfuehren();
+        } finally {
+            zeitrafferLaeuft.remove();
+        }
+    }
+
+    private int zeitrafferAusfuehren() {
         Integer schritte = eigeneTransaktion.execute(s -> {
             jdbc.sql("select 1 from (select pg_advisory_xact_lock(?, hashtext(current_schema()))) s").param((int) SPERRE).query(Integer.class).single();
             long stunde = 3600 * 1000L;
@@ -260,6 +269,10 @@ public class Verarbeitung {
             String status = v.path("status").asString();
             String spur = p.path("spur").asString();
             try {
+                // Die Sachbearbeitung arbeitet nur in der Servicezeit (Arbeitstage 8–20 Uhr im Bundesland der versicherten Person);
+                // die maschinelle Dunkelverarbeitung läuft immer
+                boolean personell = !"DUNKEL".equals(spur);
+                if (personell && !servicezeit(v)) continue;
                 if ("EINGEREICHT".equals(status)) {
                     if ("DUNKEL".equals(spur) && seitEingang >= DUNKEL_ENTSCHEIDUNG) automatischEntscheiden(v, "DUNKEL");
                     else if ("SACHBEARBEITUNG".equals(spur) && seitEingang >= ZUWEISUNG) zuweisen(v);
@@ -324,7 +337,7 @@ public class Verarbeitung {
     void rueckfrageStellen(ObjectNode v, String von, String eigenerText) {
         String text = eigenerText != null ? eigenerText : "Für die Prüfung Ihres Antrags benötigen wir noch folgende Unterlagen: "
                 + nachweisfeld(v.path("typ").asString()).map(f -> f.path("label").asString()).orElse("Nachweise") + ". Bitte reichen Sie diese über Ihren Vorgang ein.";
-        String frist = zeit.heute().plusDays(Fachwerte.RUECKFRAGE_FRIST_TAGE).toString();
+        String frist = vorgaenge.rueckfrageFrist(v);
         v.put("rueckfrage", text);
         v.put("rueckfrageFrist", frist);
         ((ObjectNode) v.path("verarbeitung")).put("rueckfrageGestellt", true);
@@ -396,7 +409,22 @@ public class Verarbeitung {
     // ------------------------------------------------------------------ Antworten des Service-Teams
 
     /** Der Kundenservice beantwortet Nachrichten aus dem Postfach – mit Bezug zum Vorgang, falls angegeben. */
+    private final ThreadLocal<Boolean> zeitrafferLaeuft = ThreadLocal.withInitial(() -> false);
+
+    /** Servicezeit für die Bearbeitung eines Vorgangs; im Zeitraffer gilt sie als erreicht (Sprung zum nächsten Arbeitsbeginn). */
+    private boolean servicezeit(ObjectNode v) {
+        return zeitrafferLaeuft.get() || de.vitaplus.gemeinsam.Kalender.istServicezeit(zeit.jetztLokal(), vorgaenge.land(v));
+    }
+
+    /** Nächster Arbeitsbeginn der Sachbearbeitung, wenn gerade keine Servicezeit ist */
+    public java.util.Optional<String> ausserhalbServicezeit() {
+        java.time.LocalDateTime jetzt = zeit.jetztLokal();
+        if (de.vitaplus.gemeinsam.Kalender.istServicezeit(jetzt, de.vitaplus.gemeinsam.Kalender.STANDARD)) return java.util.Optional.empty();
+        return java.util.Optional.of(de.vitaplus.gemeinsam.Kalender.text(de.vitaplus.gemeinsam.Kalender.naechsteServicezeit(jetzt, de.vitaplus.gemeinsam.Kalender.STANDARD)));
+    }
+
     private void nachrichtenBeantworten() {
+        if (!zeitrafferLaeuft.get() && !de.vitaplus.gemeinsam.Kalender.istServicezeit(zeit.jetztLokal(), de.vitaplus.gemeinsam.Kalender.STANDARD)) return;
         for (ObjectNode n : nachrichten.unbeantwortet()) {
             if (alterSek(n.path("datum").asString()) < NACHRICHT_ANTWORT) continue;
             n.put("beantwortetAm", zeit.jetztIso());

@@ -130,7 +130,7 @@ public class Krankengeldfaelle {
                 + (arbeitgeber != null && !arbeitgeber.isBlank() ? " (" + arbeitgeber + ")" : "") + ". Wir haben sie dort elektronisch angefordert – "
                 + "Sie müssen nichts tun. Meldet Ihr Arbeitgeber nicht elektronisch, laden Sie die Bescheinigung bitte hier hoch.";
         v.put("rueckfrage", text);
-        v.put("rueckfrageFrist", zeit.heute().plusDays(14).toString());
+        v.put("rueckfrageFrist", vorgaenge.rueckfrageFrist(v));
         vorgaenge.statusSetzen(v, "RUECKFRAGE", "Entgeltbescheinigung beim Arbeitgeber angefordert", TEAM);
         repo.anlegen(v);
         postfach.nachricht(b, "Ihr Anspruch auf Krankengeld", de.vitaplus.kommunikation.NachrichtController.anrede(b) + ",\n\n" + text + "\n\nGute Besserung wünscht\nIhre VitaPlus",
@@ -190,6 +190,7 @@ public class Krankengeldfaelle {
     public void nachholen(Benutzer b) {
         if (b == null || !b.istVersicherter()) return;
         LocalDate heute = zeit.heute();
+        String land = de.vitaplus.gemeinsam.Kalender.bundesland(b);
         for (ObjectNode v : faelle(b.id)) {
             if (!"GENEHMIGT".equals(v.path("status").asString())) continue;
             ObjectNode d = (ObjectNode) v.path("daten");
@@ -202,8 +203,10 @@ public class Krankengeldfaelle {
             while (bezahlt.isBefore(gedeckt)) {
                 LocalDate ende = bezahlt.plusDays(Krankengeldrechner.ZAHLUNG_ALLE_TAGE);
                 if (ende.isAfter(gedeckt)) ende = gedeckt;
-                if (!heute.isAfter(ende)) break;
-                zahlen(b, v, bezahlt.plusDays(1), ende, heute);
+                // Zahllauf am nächsten Arbeitstag nach dem Zeitraum (Feiertage des Bundeslands)
+                LocalDate zahltag = de.vitaplus.gemeinsam.Kalender.naechsterArbeitstag(ende.plusDays(1), land);
+                if (heute.isBefore(zahltag)) break;
+                zahlen(b, v, bezahlt.plusDays(1), ende, zahltag);
                 bezahlt = ende;
                 d.put("bezahltBis", bezahlt.toString());
                 geaendert = true;
@@ -226,13 +229,13 @@ public class Krankengeldfaelle {
         }
     }
 
-    private void zahlen(Benutzer b, ObjectNode v, LocalDate von, LocalDate bis, LocalDate heute) {
+    private void zahlen(Benutzer b, ObjectNode v, LocalDate von, LocalDate bis, LocalDate zahltag) {
         JsonNode r = v.path("daten").path("berechnung");
         long tage = Datum.tageZwischen(von, bis) + 1;
         double brutto = Krankengeldrechner.runden(tage * r.path("bruttoTag").asDouble());
         double abzuege = Krankengeldrechner.runden(tage * r.path("abzuegeTag").asDouble());
         double netto = Krankengeldrechner.runden(brutto - abzuege);
-        LocalDate am = bis.plusDays(1).isAfter(heute) ? heute : bis.plusDays(1);
+        LocalDate am = zahltag;
         String id = Ids.neu("kg");
         ObjectNode z = json.createObjectNode().put("id", id).put("benutzerId", b.id).put("vorgangId", v.path("id").asString())
                 .put("zeitraumVon", von.toString()).put("zeitraumBis", bis.toString()).put("tage", tage)

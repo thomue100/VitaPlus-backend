@@ -237,7 +237,7 @@ public class InhalteController {
         o.putObject("telefon").put("nummer", "0800 123 456 0").put("kostenfrei", true).put("offen", Servicezeiten.telefonOffen(zeit.jetztLokal()))
                 .put("zeiten", "Mo–Fr 8–20 Uhr, Sa 9–14 Uhr");
         o.putObject("notfall").put("nummer", "0800 123 456 9").put("text", "Medizinische Hotline – rund um die Uhr");
-        o.putObject("chat").put("offen", Servicezeiten.chatOffen(zeit.jetztLokal())).put("zeiten", "Mo–Fr 8–18 Uhr");
+        o.putObject("chat").put("offen", Servicezeiten.chatOffen(zeit.jetztLokal())).put("zeiten", "Mo–Fr 8–20 Uhr");
         o.put("ausland", "+49 30 99887 0");
         if (berater.isPresent()) {
             Benutzer kb = berater.get();

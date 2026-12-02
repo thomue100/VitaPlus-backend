@@ -77,6 +77,7 @@ public class Familienfristen {
     /** Holt Fälliges für die Angehörigen eines Mitglieds nach. */
     public void nachholen(Benutzer b) {
         if (b == null || !b.istVersicherter()) return;
+        String land = de.vitaplus.gemeinsam.Kalender.bundesland(b);
         LocalDate heute = zeit.heute();
         for (ObjectNode f : familie.alle(b.id)) {
             if (!"AKTIV".equals(f.path("status").asString())) continue;
@@ -90,7 +91,8 @@ public class Familienfristen {
                     continue;
                 }
                 if (!gefragt && ChronoUnit.DAYS.between(heute, e) <= VORLAUF_TAGE) {
-                    LocalDate frist = e.isAfter(heute.plusDays(ANTWORT_TAGE)) ? e : heute.plusDays(ANTWORT_TAGE);
+                    // Fristende nach § 26 SGB X auf den nächsten Arbeitstag im Bundesland verschoben
+                    LocalDate frist = de.vitaplus.gemeinsam.Kalender.fristende(e.isAfter(heute.plusDays(ANTWORT_TAGE)) ? e : heute.plusDays(ANTWORT_TAGE), land);
                     ObjectNode v = anfragen(b, f, "ENDE", frist, "die Familienversicherung von " + f.path("vorname").asString() + " endet voraussichtlich am "
                             + Datum.format(e) + " wegen " + ende.get().grund() + ". Besteht weiterhin Anspruch – etwa wegen Schule, Ausbildung, Studium, "
                             + "Freiwilligendienst oder einer Behinderung –, beantworten Sie bitte bis " + Datum.format(frist)
@@ -108,8 +110,9 @@ public class Familienfristen {
             }
             String letzte = f.path("letzteBestandspruefung").asString();
             if (letzte.length() >= 10 && !Datum.parse(letzte).plusYears(1).isAfter(heute) && !offeneAnfrage(b, f)) {
-                anfragen(b, f, "BESTANDSPRUEFUNG", heute.plusDays(ANTWORT_TAGE), "einmal im Jahr prüfen wir, ob die Voraussetzungen der Familienversicherung "
-                        + "weiter vorliegen. Bitte beantworten Sie bis " + Datum.format(heute.plusDays(ANTWORT_TAGE)) + " den Fragebogen für "
+                LocalDate frist = de.vitaplus.gemeinsam.Kalender.frist(heute, (int) ANTWORT_TAGE, land);
+                anfragen(b, f, "BESTANDSPRUEFUNG", frist, "einmal im Jahr prüfen wir, ob die Voraussetzungen der Familienversicherung "
+                        + "weiter vorliegen. Bitte beantworten Sie bis " + Datum.format(frist) + " den Fragebogen für "
                         + f.path("vorname").asString() + " " + f.path("nachname").asString() + " (Einkommen, Ausbildung, eigene Versicherung, Wohnsitz).");
                 f.put("letzteBestandspruefung", heute.toString());
                 familie.speichern(f);

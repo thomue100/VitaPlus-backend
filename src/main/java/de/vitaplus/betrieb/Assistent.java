@@ -479,11 +479,12 @@ public class Assistent {
         return c;
     }
 
-    private ObjectNode uebergabe(ObjectNode k) {
-        boolean offen = Servicezeiten.chatOffen(zeit.jetztLokal());
+    private ObjectNode uebergabe(ObjectNode k, Benutzer b) {
+        String land = de.vitaplus.gemeinsam.Kalender.bundesland(b);
+        boolean offen = Servicezeiten.chatOffen(zeit.jetztLokal(), land);
         ObjectNode a = offen
                 ? antwort("BOT", "Gern verbinde ich Sie mit einer Kollegin oder einem Kollegen aus dem Kundenservice. Die Wartezeit beträgt derzeit etwa 2 Minuten.", ohneErwartung(k))
-                : antwort("BOT", "Unser Live-Chat ist Mo–Fr von 8 bis 18 Uhr besetzt. Gern rufen wir Sie zu Ihrer Wunschzeit zurück, oder Sie vereinbaren einen Termin – telefonisch, per Video oder in der Geschäftsstelle.",
+                : antwort("BOT", Servicezeiten.geschlossenHinweis(zeit.jetztLokal(), land) + " Sie können auch einen Termin vereinbaren – telefonisch, per Video oder in der Geschäftsstelle.",
                 ohneErwartung(k));
         if (offen) a.put("uebergabe", true);
         else links(a, List.of(new Link("Rückruf vereinbaren", "/antraege/neu/RUECKRUF"), new Link("Termin buchen", "/termine"), new Link("Kontakt", "/kontakt")));
@@ -515,7 +516,7 @@ public class Assistent {
         if ("KONTAKT".equals(th.id())) {
             ObjectNode k = z.k().deepCopy();
             k.remove("thema");
-            return uebergabe(k);
+            return uebergabe(k, z.b());
         }
         Teil r = th.antwort().apply(z);
         String thema = th.id();
@@ -676,7 +677,7 @@ public class Assistent {
         // 8) Nicht verstanden: zuerst nachfragen, dann Übergabe anbieten
         int n = k.path("unverstanden").asInt(0) + 1;
         if (n >= 3) {
-            ObjectNode u = uebergabe(k);
+            ObjectNode u = uebergabe(k, b);
             u.put("text", "Ich komme hier leider nicht weiter. " + u.path("text").asString());
             ObjectNode kn = ohneErwartung(k);
             kn.put("unverstanden", 0);
@@ -712,13 +713,14 @@ public class Assistent {
     }
 
     /** Hinweis außerhalb der Live-Chat-Zeiten. */
-    public ObjectNode liveGeschlossen() {
-        ObjectNode a = antwort("SYSTEM", "Unser Live-Chat ist Mo–Fr von 8 bis 18 Uhr besetzt. Möchten Sie einen Rückruf vereinbaren?", json.createObjectNode());
+    public ObjectNode liveGeschlossen(Benutzer b) {
+        ObjectNode a = antwort("SYSTEM", Servicezeiten.geschlossenHinweis(zeit.jetztLokal(), de.vitaplus.gemeinsam.Kalender.bundesland(b)) + " Möchten Sie einen Rückruf vereinbaren?",
+                json.createObjectNode());
         links(a, List.of(new Link("Rückruf vereinbaren", "/antraege/neu/RUECKRUF")));
         return a;
     }
 
-    public boolean liveOffen() {
-        return Servicezeiten.chatOffen(zeit.jetztLokal());
+    public boolean liveOffen(Benutzer b) {
+        return Servicezeiten.chatOffen(zeit.jetztLokal(), de.vitaplus.gemeinsam.Kalender.bundesland(b));
     }
 }

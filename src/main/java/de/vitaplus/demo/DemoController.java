@@ -95,7 +95,11 @@ public class DemoController {
     public Map<String, Object> zeitraffer() {
         demoPruefen();
         nurImTestbestand("Der Zeitraffer");
-        return Map.of("ok", true, "schritte", verarbeitung.zeitraffer());
+        java.util.Optional<String> ausserhalb = verarbeitung.ausserhalbServicezeit();
+        int schritte = verarbeitung.zeitraffer();
+        // Außerhalb der Servicezeit springt der Zeitraffer zum nächsten Arbeitsbeginn der Sachbearbeitung
+        return ausserhalb.<Map<String, Object>>map(n -> Map.of("ok", true, "schritte", schritte, "hinweis",
+                "Außerhalb der Servicezeit (Mo–Fr 8–20 Uhr, ohne Feiertage) – vorgespult bis " + n + ".")).orElse(Map.of("ok", true, "schritte", schritte));
     }
 
     /**
