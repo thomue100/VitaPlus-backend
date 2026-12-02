@@ -41,7 +41,7 @@ import tools.jackson.databind.node.ObjectNode;
 @RequestMapping("/api")
 public class VollmachtController {
 
-    static final List<String> UMFAENGE = List.of("POSTFACH", "ANTRAEGE", "AUSKUNFT", "PFLEGE", "BEITRAEGE", "ALLES");
+    static final List<String> UMFAENGE = List.of("POSTFACH", "ANTRAEGE", "AUSKUNFT", "PFLEGE", "BEITRAEGE", "EPA", "ALLES");
 
     private final JdbcClient jdbc;
     private final JsonMapper json;
@@ -254,6 +254,7 @@ public class VollmachtController {
             return json.createObjectNode().put("vorgangsnummer", x.path("vorgangsnummer").asString()).put("titel", x.path("titel").asString())
                     .put("status", x.path("status").asString()).put("geaendertAm", x.path("geaendertAm").asString());
         }).list()) : null);
+        m.set("epa", darf.test("EPA") ? akte(geber) : null);
         m.set("pflege", darf.test("PFLEGE") ? jdbc.sql("select daten from pflegeakte where benutzer_id = ? order by nr limit 1").param(geber.id)
                 .query((rs, n) -> json.readTree(rs.getString(1))).optional().orElse(null) : null);
         return m;
@@ -369,7 +370,31 @@ public class VollmachtController {
     @PostMapping("/epa")
     @Transactional
     public ObjectNode epaAendern(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return epaAktion(k.angemeldet(), body, k, null);
+    }
+
+    /** Aktionen, die Bevollmächtigte mit dem Umfang „ePA“ für die vertretene Person ausführen dürfen */
+    static final List<String> EPA_VERTRETUNG = List.of("WIDERSPRECHEN", "WIDERSPRUCH_ZURUECK", "WIDERSPRUCH_MEDIKATION", "WIDERSPRUCH_FORSCHUNG",
+            "BERECHTIGUNG_ERTEILEN", "BERECHTIGUNG_ENTZIEHEN", "BERECHTIGUNG_VERLAENGERN");
+
+    /** Vertretung in der ePA durch eine bevollmächtigte Person (Umfang „ePA“ oder „Alles“) */
+    @NurRolle("VERSICHERTER")
+    @PostMapping("/vollmachten/{id}/epa")
+    @Transactional
+    public ObjectNode epaVertretung(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
         Benutzer b = k.angemeldet();
+        ObjectNode v = alle("id = ? and status = 'AKTIV' and online_zugriff", id).stream().filter(x -> fuer(x, b)).findFirst()
+                .orElseThrow(() -> new ApiFehler(403, "Sie sind für diese Person nicht (mehr) bevollmächtigt."));
+        boolean epa = false;
+        for (JsonNode u : v.path("umfang")) if ("EPA".equals(u.asString()) || "ALLES".equals(u.asString())) epa = true;
+        if (!epa) throw new ApiFehler(403, "Ihre Vollmacht umfasst die elektronische Patientenakte nicht.");
+        String aktion = body == null ? "" : body.path("aktion").asString("");
+        if (!EPA_VERTRETUNG.contains(aktion)) throw new ApiFehler(400, "Diese Aktion kann nur die versicherte Person selbst ausführen.", "aktion");
+        Benutzer geber = benutzer.nachId(v.path("benutzerId").asString()).orElseThrow(() -> new ApiFehler(403, "Sie sind für diese Person nicht (mehr) bevollmächtigt."));
+        return epaAktion(geber, body, k, b);
+    }
+
+    private ObjectNode epaAktion(Benutzer b, JsonNode body, Anfragekontext k, Benutzer vertreter) {
         ObjectNode e = akte(b);
         JsonNode d = body == null ? json.createObjectNode() : body;
         String aktion = JsWerte.wahr(d.path("aktion")) ? JsWerte.text(d.path("aktion")) : "";
@@ -408,7 +433,7 @@ public class VollmachtController {
                 x.put("quelle", "APP");
             }
             case "BERECHTIGUNG_ERTEILEN" -> {
-                if (!e.path("appGekoppelt").asBoolean(false)) throw new ApiFehler(409, "Bitte koppeln Sie zuerst die ePA-App.");
+                if (vertreter == null && !e.path("appGekoppelt").asBoolean(false)) throw new ApiFehler(409, "Bitte koppeln Sie zuerst die ePA-App.");
                 JsonNode einrichtung = d.path("einrichtung");
                 if (einrichtung.isMissingNode() || einrichtung.isNull() || (einrichtung.isString() && einrichtung.stringValue().isBlank())) {
                     throw new ApiFehler(400, "Pflichtfeld", "einrichtung", "PFLICHTFELD");
@@ -432,7 +457,13 @@ public class VollmachtController {
             default -> throw new ApiFehler(400, "Unbekannte Aktion");
         }
         aktenSpeichern(e);
-        protokoll.eintragen(b.id, b.id, "EPA_" + aktion, "ePA: " + aktion, k.geraet(), Protokoll.Stufe.INFO);
+        protokoll.eintragen(b.id, vertreter == null ? b.id : vertreter.id, "EPA_" + aktion,
+                "ePA: " + aktion + (vertreter == null ? "" : " (durch bevollmächtigte Person " + vertreter.vollerName() + ")"), k.geraet(), Protokoll.Stufe.INFO);
+        if (vertreter != null) {
+            ((ArrayNode) e.withArray("zugriffe")).insert(0, json.createObjectNode().put("zeitpunkt", zeit.jetztIso()).put("einrichtung", vertreter.vollerName() + " (Vertretung)")
+                    .put("aktion", "Einstellung geändert: " + aktion));
+            aktenSpeichern(e);
+        }
         return e;
     }
 

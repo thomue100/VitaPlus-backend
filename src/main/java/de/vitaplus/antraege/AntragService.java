@@ -761,9 +761,8 @@ public class AntragService {
             case "WIDERSPRUCH" -> widerspruch(k, r);
             case "DATENSCHUTZANFRAGE" -> {
                 if (k.ist("recht", "AUSKUNFT") || k.ist("recht", "UEBERTRAGBARKEIT")) {
-                    r.folgeStatus = "GENEHMIGT";
-                    r.folgeText = "Datenauskunft bereitgestellt";
-                    r.hinweise.add("Ihre Datenkopie steht im Datenschutz-Center zum Download bereit.");
+                    r.hinweise.add("Wir stellen Ihre Daten zusammen. Sie erhalten die Auskunft nach der Bearbeitung als PDF und als JSON-Datei in Ihrem Postfach "
+                            + "(gesetzliche Frist: ein Monat).");
                 } else if (k.ist("recht", "LOESCHUNG")) {
                     r.hinweise.add("Bitte beachten Sie: Sozialdaten unterliegen gesetzlichen Aufbewahrungsfristen und können erst danach gelöscht werden.");
                 }

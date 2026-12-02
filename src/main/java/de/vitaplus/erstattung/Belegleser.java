@@ -155,7 +155,8 @@ public final class Belegleser {
     private static final Pattern OBJ = Pattern.compile("(\\d+)\\s+\\d+\\s+obj\\b");
     private static final Pattern REF = Pattern.compile("(\\d+)\\s+0\\s+R");
 
-    static String pdfText(byte[] pdf) {
+    /** Textebene eines PDFs (leer, wenn nicht lesbar) */
+    public static String pdfText(byte[] pdf) {
         String roh = new String(pdf, LATIN1);
         if (!roh.startsWith("%PDF")) return "";
         Map<Integer, Objekt> objekte = new HashMap<>();

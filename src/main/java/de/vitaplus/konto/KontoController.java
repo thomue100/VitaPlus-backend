@@ -62,10 +62,12 @@ public class KontoController {
     private final PasswordEncoder passwoerter;
     private final JdbcClient jdbc;
     private final JsonMapper json;
+    private final Datenkopie datenkopie;
     private final Zeit zeit;
 
     public KontoController(BenutzerRepository benutzer, SitzungRepository sitzungen, VorgangRepository vorgaenge, Protokoll protokoll, PasswordEncoder passwoerter,
-                           JdbcClient jdbc, JsonMapper json, Zeit zeit) {
+                           JdbcClient jdbc, JsonMapper json, Zeit zeit, Datenkopie datenkopie) {
+        this.datenkopie = datenkopie;
         this.benutzer = benutzer;
         this.sitzungen = sitzungen;
         this.vorgaenge = vorgaenge;
@@ -400,31 +402,6 @@ public class KontoController {
                 .anyMatch(v -> "GENEHMIGT".equals(v.path("status").asString()) && List.of("AUSKUNFT", "UEBERTRAGBARKEIT").contains(v.path("daten").path("recht").asString("")));
         if (!freigegeben) throw new ApiFehler(403, "Bitte beantragen Sie zuerst eine Datenauskunft.", null, "KEINE_AUSKUNFT");
         protokoll.eintragen(b.id, b.id, "DATENEXPORT", "Kopie der gespeicherten Daten heruntergeladen", k.geraet(), Protokoll.Stufe.WARNUNG);
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("erstelltAm", zeit.jetztIso());
-        m.put("stammdaten", b.alsAntwort());
-        m.put("familie", dokumente("familienmitglied", "hauptversicherter_id", b.id));
-        List<JsonNode> vs = new ArrayList<>();
-        for (ObjectNode v : vorgaenge.vonBenutzer(b.id)) {
-            ArrayNode namen = json.createArrayNode();
-            v.path("anhaenge").forEach(a -> namen.add(a.path("name").asString("")));
-            v.set("anhaenge", namen);
-            vs.add(v);
-        }
-        m.put("vorgaenge", vs);
-        m.put("nachrichten", jdbc.sql("select daten from nachricht where benutzer_id = ? order by datum").param(b.id).query((rs, n) -> {
-            JsonNode d = json.readTree(rs.getString(1));
-            return json.createObjectNode().put("datum", d.path("datum").asString()).put("betreff", d.path("betreff").asString()).put("absender", d.path("absender").asString());
-        }).list());
-        for (String[] bereich : Datenexport.WEITERE) m.put(bereich[0], dokumente(bereich[1], "benutzer_id", b.id));
-        m.put("protokoll", jdbc.sql("select * from protokolleintrag where benutzer_id = ? order by zeitpunkt").param(b.id).query((rs, n) -> {
-            Map<String, Object> p = new LinkedHashMap<>();
-            for (String[] s : new String[][]{{"id", "id"}, {"benutzerId", "benutzer_id"}, {"akteurId", "akteur_id"}, {"zeitpunkt", "zeitpunkt"},
-                    {"ereignis", "ereignis"}, {"details", "details"}, {"geraet", "geraet"}, {"stufe", "stufe"}}) {
-                if (rs.getString(s[1]) != null) p.put(s[0], rs.getString(s[1]));
-            }
-            return p;
-        }).list());
-        return m;
+        return datenkopie.erstellen(b);
     }
 }

@@ -299,7 +299,7 @@ final class Testpersonen {
                 + Datum.format(heute.minusMonths(11).withDayOfMonth(1)) + " Pflegegrad 3 fest.", heute.minusMonths(11), pg);
         for (int m = 1; m <= 10; m += 3) vorgang(p, "ENTLASTUNGSBETRAG", "Entlastungsbetrag " + heute.minusMonths(m).toString().substring(0, 7),
                 "AUSGEZAHLT", heute.minusMonths(m), 5, 131.0, 131.0);
-        ArrayNode umfang = json.createArrayNode().add("POSTFACH").add("ANTRAEGE").add("PFLEGE").add("AUSKUNFT");
+        ArrayNode umfang = json.createArrayNode().add("POSTFACH").add("ANTRAEGE").add("PFLEGE").add("AUSKUNFT").add("EPA");
         ObjectNode vm = liste("vollmachten").addObject();
         vm.put("id", "vmt" + p.id()).put("benutzerId", p.id()).put("vorname", "Claudia").put("nachname", "Wagner").put("geburtsdatum", "1967-02-17")
                 .put("email", "claudia.wagner@example.de").put("beziehung", "Tochter").put("gueltigAb", heute.minusMonths(13).toString()).put("onlineZugriff", true)

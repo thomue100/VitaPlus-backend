@@ -72,11 +72,13 @@ public class Entscheidungen {
     private final JsonMapper json;
     private final Zeit zeit;
     private final de.vitaplus.krankengeld.Krankengeldfaelle krankengeld;
+    private final de.vitaplus.konto.Datenkopie datenkopie;
 
     public Entscheidungen(Vorgaenge vorgaenge, VorgangRepository repo, BenutzerRepository benutzer, FamilieRepository familie, Postfach postfach,
                           Versand versand, SitzungRepository sitzungen, JdbcClient jdbc, JsonMapper json, Zeit zeit,
-                          de.vitaplus.krankengeld.Krankengeldfaelle krankengeld) {
+                          de.vitaplus.krankengeld.Krankengeldfaelle krankengeld, de.vitaplus.konto.Datenkopie datenkopie) {
         this.krankengeld = krankengeld;
+        this.datenkopie = datenkopie;
         this.vorgaenge = vorgaenge;
         this.repo = repo;
         this.benutzer = benutzer;
@@ -290,6 +292,12 @@ public class Entscheidungen {
     private Folge nachGenehmigung(ObjectNode v, Benutzer vers, JsonNode zusatz, Double betrag) {
         ObjectNode d = (ObjectNode) v.path("daten");
         switch (v.path("typ").asString()) {
+            case "DATENSCHUTZANFRAGE" -> {
+                if (vers == null || !java.util.List.of("AUSKUNFT", "UEBERTRAGBARKEIT").contains(d.path("recht").asString(""))) return Folge.KEINE;
+                datenkopie.bereitstellen(vers, v);
+                return new Folge(null, "Datenauskunft bereitgestellt (PDF und JSON im Postfach)",
+                        "Ihre Datenauskunft haben wir Ihnen als PDF und JSON-Datei in einer eigenen Nachricht ins Postfach gestellt.");
+            }
             case "KRANKENGELD" -> {
                 // Entgeltbescheinigung von den Versicherten hochgeladen: Werte daraus erfassen
                 double brutto = JsWerte.zahl(zusatz.path("brutto")), netto = JsWerte.zahl(zusatz.path("netto"));
