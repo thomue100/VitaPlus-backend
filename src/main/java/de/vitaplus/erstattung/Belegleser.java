@@ -25,7 +25,6 @@ public final class Belegleser {
     static final int MAX_OBJEKTE = 20_000;
     static final int MAX_TEXT = 200_000;
     private static final Charset LATIN1 = StandardCharsets.ISO_8859_1;
-    private static final Charset WINDOWS = Charset.forName("windows-1252");
 
     private Belegleser() {
     }
@@ -458,13 +457,25 @@ public final class Belegleser {
 
     private static String dekodieren(byte[] b, String schrift, Map<String, Map<String, String>> schriften, Map<String, Integer> breiten) {
         Map<String, String> cmap = schrift == null ? null : schriften.get(schrift);
-        if (cmap == null || cmap.isEmpty()) return new String(b, WINDOWS);
+        if (cmap == null || cmap.isEmpty()) return windows1252(b, 0, b.length);
         int breite = breiten.getOrDefault(schrift, 1);
         StringBuilder t = new StringBuilder();
         for (int i = 0; i + breite <= b.length; i += breite) {
             String code = HexFormat.of().withUpperCase().formatHex(b, i, i + breite);
             String u = cmap.get(code);
-            t.append(u != null ? u : breite == 1 ? new String(b, i, 1, WINDOWS) : "");
+            t.append(u != null ? u : breite == 1 ? windows1252(b, i, 1) : "");
+        }
+        return t.toString();
+    }
+
+    /** Zeichen 0x80–0x9F von Windows-1252 (sonst wie ISO-8859-1); im Native Image ist der Zeichensatz nicht enthalten */
+    private static final String CP1252_80 = "€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008DŽ\u008F\u0090‘’“”•–—˜™š›œ\u009DžŸ";
+
+    static String windows1252(byte[] b, int von, int anzahl) {
+        StringBuilder t = new StringBuilder(anzahl);
+        for (int i = von; i < von + anzahl; i++) {
+            int c = b[i] & 0xFF;
+            t.append(c >= 0x80 && c <= 0x9F ? CP1252_80.charAt(c - 0x80) : (char) c);
         }
         return t.toString();
     }
