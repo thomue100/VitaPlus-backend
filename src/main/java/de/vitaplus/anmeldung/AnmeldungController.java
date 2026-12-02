@@ -58,6 +58,15 @@ public class AnmeldungController {
         return anmeldung.extern(Eingabe.von(body), k.geraet());
     }
 
+    /** Anmeldung mit dem Code des Identitätsanbieters (Online-Ausweis bzw. GesundheitsID) */
+    @Oeffentlich
+    @Begrenzt(anzahl = 10)
+    @PostMapping("/auth/ausweis")
+    @org.springframework.transaction.annotation.Transactional
+    public Anmeldeergebnis ausweis(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return anmeldung.mitAusweis(Eingabe.von(body), k.geraet());
+    }
+
     @Oeffentlich
     @PostMapping("/auth/logout")
     public Map<String, Boolean> logout(Anfragekontext k) {

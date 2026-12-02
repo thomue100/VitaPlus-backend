@@ -50,9 +50,13 @@ public class VollmachtController {
     private final FamilieRepository familie;
     private final Postfach postfach;
     private final Protokoll protokoll;
+    private final de.vitaplus.ausweis.Identitaetsanbieter identitaet;
+    private final de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften;
 
     public VollmachtController(JdbcClient jdbc, JsonMapper json, Zeit zeit, BenutzerRepository benutzer, FamilieRepository familie, Postfach postfach,
-                               Protokoll protokoll) {
+                               Protokoll protokoll, de.vitaplus.ausweis.Identitaetsanbieter identitaet, de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften) {
+        this.identitaet = identitaet;
+        this.eigenschaften = eigenschaften;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -297,6 +301,70 @@ public class VollmachtController {
         return e;
     }
 
+    /**
+     * GesundheitsID einrichten: Identifizierung mit dem Online-Ausweis (Code des Identitätsanbieters, Zweck GESUNDHEITSID)
+     * und Einwilligung. Der Ausweis muss zur angemeldeten Person gehören.
+     */
+    @NurRolle("VERSICHERTER")
+    @PostMapping("/epa/gesundheitsid")
+    @Transactional
+    public ObjectNode gesundheitsIdEinrichten(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        if (!eigenschaften.demo()) throw new ApiFehler(503, "Die Einrichtung der GesundheitsID ist derzeit nicht verfügbar.", null, "VERFAHREN_NICHT_VERFUEGBAR");
+        Benutzer b = k.angemeldet();
+        JsonNode d = body == null ? json.createObjectNode() : body;
+        if (!d.path("einwilligung").asBoolean(false)) {
+            throw new ApiFehler(400, "Bitte willigen Sie in die Einrichtung und Nutzung der GesundheitsID ein.", "einwilligung", "PFLICHTFELD");
+        }
+        ObjectNode e = akte(b);
+        if ("AKTIV".equals(e.path("gesundheitsId").asString())) throw new ApiFehler(409, "Ihre GesundheitsID ist bereits eingerichtet.");
+        de.vitaplus.ausweis.Identitaetsanbieter.Identitaet id = identitaet.einloesen(d.path("code").asString(""), "GESUNDHEITSID");
+        if (!b.id.equals(id.benutzerId())) {
+            protokoll.eintragen(b.id, b.id, "GESUNDHEITSID_ABGELEHNT", "Identifizierung mit fremdem Ausweis", k.geraet(), Protokoll.Stufe.WARNUNG);
+            throw new ApiFehler(403, "Der Ausweis gehört nicht zu Ihrem Konto. Die GesundheitsID kann nur die versicherte Person selbst einrichten.", null, "FREMDER_AUSWEIS");
+        }
+        String jetzt = zeit.jetztIso();
+        e.put("gesundheitsId", "AKTIV");
+        ObjectNode g = e.putObject("gesundheitsIdDaten");
+        g.put("kennung", "GID-" + b.versichertennummer);
+        g.put("eingerichtetAm", jetzt);
+        g.put("identifizierung", "Online-Ausweis (" + id.daten().path("dokument").asString() + ")");
+        g.put("einwilligungAm", jetzt);
+        g.put("einwilligungText", EINWILLIGUNG_GESUNDHEITSID);
+        aktenSpeichern(e);
+        protokoll.eintragen(b.id, b.id, "GESUNDHEITSID_EINGERICHTET", "GesundheitsID mit Online-Ausweis eingerichtet", k.geraet(), Protokoll.Stufe.INFO);
+        postfach.nachricht(b, "Ihre GesundheitsID ist eingerichtet", NachrichtController.anrede(b) + ",\n\nSie haben Ihre GesundheitsID am "
+                        + Datum.format(jetzt) + " mit Ihrem Online-Ausweis eingerichtet. Damit melden Sie sich bei der Online-Geschäftsstelle und in der ePA-App an.\n\n"
+                        + "Sie können Ihre Einwilligung jederzeit widerrufen – unter „Elektronische Patientenakte“ → „GesundheitsID“. "
+                        + "Haben Sie die GesundheitsID nicht selbst eingerichtet, melden Sie sich bitte sofort bei uns.\n\nIhre VitaPlus",
+                Postfach.Optionen.von("SICHERHEIT", "VitaPlus Kundenservice").alsWichtig());
+        return e;
+    }
+
+    /** Einwilligung widerrufen: GesundheitsID löschen, ePA-App entkoppeln */
+    @NurRolle("VERSICHERTER")
+    @org.springframework.web.bind.annotation.DeleteMapping("/epa/gesundheitsid")
+    @Transactional
+    public ObjectNode gesundheitsIdWiderrufen(Anfragekontext k) {
+        Benutzer b = k.angemeldet();
+        ObjectNode e = akte(b);
+        if (!"AKTIV".equals(e.path("gesundheitsId").asString())) throw new ApiFehler(409, "Es ist keine GesundheitsID eingerichtet.");
+        e.put("gesundheitsId", "KEINE");
+        e.put("appGekoppelt", false);
+        ObjectNode alt = (ObjectNode) e.path("gesundheitsIdDaten");
+        e.remove("gesundheitsIdDaten");
+        e.putArray("gesundheitsIdVerlauf").addObject().put("eingerichtetAm", alt.path("eingerichtetAm").asString("")).put("widerrufenAm", zeit.jetztIso());
+        aktenSpeichern(e);
+        protokoll.eintragen(b.id, b.id, "GESUNDHEITSID_WIDERRUFEN", "Einwilligung zur GesundheitsID widerrufen", k.geraet(), Protokoll.Stufe.INFO);
+        postfach.nachricht(b, "Ihre GesundheitsID wurde gelöscht", NachrichtController.anrede(b) + ",\n\nSie haben Ihre Einwilligung widerrufen. "
+                        + "Ihre GesundheitsID ist gelöscht, die ePA-App ist abgemeldet. Ihre elektronische Patientenakte bleibt bestehen. "
+                        + "Sie können die GesundheitsID jederzeit neu einrichten.\n\nIhre VitaPlus",
+                Postfach.Optionen.von("SICHERHEIT", "VitaPlus Kundenservice"));
+        return e;
+    }
+
+    static final String EINWILLIGUNG_GESUNDHEITSID = "Ich willige ein, dass die VitaPlus für mich eine GesundheitsID (digitale Identität nach § 291 Abs. 8 SGB V) "
+            + "einrichtet und meine Identität dafür mit meinem Online-Ausweis prüft. Meine Einwilligung kann ich jederzeit widerrufen; die GesundheitsID wird dann gelöscht.";
+
     @NurRolle("VERSICHERTER")
     @PostMapping("/epa")
     @Transactional
@@ -353,18 +421,9 @@ public class VollmachtController {
                 x.put("quelle", "APP");
                 x.put("aktiv", true);
             }
-            case "GESUNDHEITSID_BEANTRAGEN" -> {
-                if (!"KEINE".equals(e.path("gesundheitsId").asString("KEINE"))) throw new ApiFehler(409, "Die GesundheitsID ist bereits beantragt oder aktiv.");
-                if (b.profilText("mobil") == null) throw new ApiFehler(409, "Für die GesundheitsID benötigen wir Ihre Mobilnummer.");
-                e.put("gesundheitsId", "BEANTRAGT");
-            }
-            case "GESUNDHEITSID_AKTIVIEREN" -> {
-                if (!"BEANTRAGT".equals(e.path("gesundheitsId").asString())) throw new ApiFehler(409, "Es liegt keine beantragte GesundheitsID vor.");
-                if (!JsWerte.text(d.path("pin").isMissingNode() ? json.getNodeFactory().stringNode("") : d.path("pin")).matches("^\\d{6}$")) {
-                    throw new ApiFehler(400, "Bitte vergeben Sie eine 6-stellige PIN.", "pin");
-                }
-                e.put("gesundheitsId", "AKTIV");
-            }
+            case "GESUNDHEITSID_BEANTRAGEN", "GESUNDHEITSID_AKTIVIEREN" ->
+                // Ohne Identifizierung keine GesundheitsID: Einrichtung über den Online-Ausweis (POST /api/epa/gesundheitsid)
+                    throw new ApiFehler(410, "Bitte richten Sie die GesundheitsID mit Ihrem Online-Ausweis ein.", null, "VERFAHREN_ERSETZT");
             case "APP_KOPPELN" -> {
                 if (!"AKTIV".equals(e.path("status").asString())) throw new ApiFehler(409, "Die ePA ist nicht aktiv.");
                 if (!"AKTIV".equals(e.path("gesundheitsId").asString())) throw new ApiFehler(409, "Für die ePA-App benötigen Sie eine aktive GesundheitsID.");

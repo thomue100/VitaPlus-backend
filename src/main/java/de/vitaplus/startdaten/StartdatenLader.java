@@ -47,6 +47,7 @@ public class StartdatenLader implements ApplicationRunner {
     private final java.util.Map<String, String> hashes = new java.util.concurrent.ConcurrentHashMap<>();
     private final de.vitaplus.anmeldung.Geheimnisse geheimnisse;
     private final de.vitaplus.gemeinsam.Zeit zeit;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
 
     /**
      * Schlüssel der Authenticator-App für die Testzugänge mit Zwei-Faktor-Anmeldung. Sie sind öffentlich (README), damit
@@ -56,7 +57,9 @@ public class StartdatenLader implements ApplicationRunner {
             "s2", "VitaPlusDemo-Kai-001", "s3", "VitaPlusDemo-Nicole1", "s4", "VitaPlusDemo-Oemer01", "a1", "VitaPlusDemo-Admin01");
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
-                           de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit) {
+                           de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
+                           org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet) {
+        this.identitaet = identitaet;
         this.geheimnisse = geheimnisse;
         this.zeit = zeit;
         this.jdbc = jdbc;
@@ -102,7 +105,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -172,6 +175,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "benutzer" -> benutzerLaden(s);
             case "authenticator-app" -> totpNachruesten();
             case "familienfaelle" -> familienfaelleLaden();
+            case "testausweise" -> identitaet.getObject().testausweiseAnlegen();
             case "vorgaenge" -> vorgaengeLaden(s);
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);

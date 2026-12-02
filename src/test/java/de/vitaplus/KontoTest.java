@@ -115,10 +115,9 @@ class KontoTest extends TestBasis {
     void epa() throws Exception {
         String anna = anmelden(ANNA, ANNA_PW);
         String start = get("/api/epa", anna).text("gesundheitsId");
-        if ("KEINE".equals(start)) post("/api/epa", Map.of("aktion", "GESUNDHEITSID_BEANTRAGEN"), anna);
+        assertThat(post("/api/epa", Map.of("aktion", "GESUNDHEITSID_BEANTRAGEN"), anna).status()).isEqualTo(410);
         if (!"AKTIV".equals(start)) {
-            assertThat(post("/api/epa", Map.of("aktion", "GESUNDHEITSID_AKTIVIEREN", "pin", "12"), anna).text("feld")).isEqualTo("pin");
-            post("/api/epa", Map.of("aktion", "GESUNDHEITSID_AKTIVIEREN", "pin", "123456"), anna);
+            post("/api/epa/gesundheitsid", Map.of("einwilligung", true, "code", ausweisCode("GESUNDHEITSID", "u1", "246813")), anna);
         }
         assertThat(post("/api/epa", Map.of("aktion", "APP_KOPPELN"), anna).body().path("appGekoppelt").asBoolean()).isTrue();
         JsonNode mit = post("/api/epa", Map.of("aktion", "BERECHTIGUNG_ERTEILEN", "einrichtung", "Praxis Dr. Berg"), anna).body();

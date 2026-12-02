@@ -114,21 +114,21 @@ class AnmeldungTest extends TestBasis {
     }
 
     @Test
-    @DisplayName("Anmeldung mit GesundheitsID und Online-Ausweis")
+    @DisplayName("Anmeldung mit GesundheitsID und Online-Ausweis über den Identitätsanbieter; frühere Anmeldung mit beliebiger PIN entfällt")
     void externeIdentitaet() throws Exception {
-        Antwort gid = post("/api/auth/extern", Map.of("verfahren", "GESUNDHEITSID", "versichertennummer", "A123456789", "pin", "123456"));
-        assertThat(gid.status()).isEqualTo(201);
+        assertThat(post("/api/auth/extern", Map.of("verfahren", "EID", "versichertennummer", "A123456789", "pin", "123456")).status()).isEqualTo(410);
+
+        Antwort gid = post("/api/auth/ausweis", Map.of("verfahren", "GESUNDHEITSID", "code", ausweisCode("ANMELDUNG_GESUNDHEITSID", "u1", "246813")));
+        assertThat(gid.status()).as(gid.body().toString()).isEqualTo(201);
         assertThat(gid.body().path("benutzer").path("id").asString()).isEqualTo("u1");
 
-        Antwort ohneGid = post("/api/auth/extern", Map.of("verfahren", "GESUNDHEITSID", "versichertennummer", "B987654321", "pin", "123456"));
+        Antwort ohneGid = post("/api/auth/ausweis", Map.of("verfahren", "GESUNDHEITSID", "code", ausweisCode("ANMELDUNG_GESUNDHEITSID", "u2", "135792")));
         assertThat(ohneGid.status()).isEqualTo(409);
         assertThat(ohneGid.text("code")).isEqualTo("KEINE_GESUNDHEITSID");
 
-        assertThat(post("/api/auth/extern", Map.of("verfahren", "EID", "versichertennummer", "B987654321", "pin", "12")).text("feld")).isEqualTo("pin");
-
         // Identifizierung mit dem Online-Ausweis entsperrt einen gesperrten Zugang
-        Antwort jonas = post("/api/auth/extern", Map.of("verfahren", "EID", "versichertennummer", "D135792468", "pin", "654321"));
-        assertThat(jonas.status()).isEqualTo(201);
+        Antwort jonas = post("/api/auth/ausweis", Map.of("verfahren", "EID", "code", ausweisCode("ANMELDUNG_EID", "u4", "112358")));
+        assertThat(jonas.status()).as(jonas.body().toString()).isEqualTo(201);
         assertThat(anmelden("jonas.klein@example.de", "Jonas#Klein9")).isNotBlank();
     }
 

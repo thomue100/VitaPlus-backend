@@ -134,6 +134,27 @@ public abstract class TestBasis {
                 .POST(HttpRequest.BodyPublishers.ofByteArray(out.toByteArray())), token);
     }
 
+    /** Testausweis der Person auf das Lesegerät des Demo-Identitätsanbieters legen; liefert die Vorgangs-ID */
+    protected String testausweisId(String benutzerId) {
+        String tabelle = sandbox == null ? "testausweis" : "m_" + sandbox + ".testausweis";
+        return jdbc.sql("select id from " + tabelle + " where benutzer_id = ?").param(benutzerId).query(String.class).single();
+    }
+
+    protected String ausweisAuflegen(String zweck, String benutzerId) throws Exception {
+        String ausweis = testausweisId(benutzerId);
+        String vorgang = post("/api/demo-idp/vorgaenge", Map.of("zweck", zweck)).text("id");
+        Antwort a = post("/api/demo-idp/vorgaenge/" + vorgang + "/ausweis", Map.of("ausweisId", ausweis));
+        if (a.status() != 201) throw new AssertionError("Ausweis nicht erkannt: " + a.body());
+        return vorgang;
+    }
+
+    /** Identifizierung mit Testausweis und PIN; liefert den einmaligen Code */
+    protected String ausweisCode(String zweck, String benutzerId, String pin) throws Exception {
+        Antwort a = post("/api/demo-idp/vorgaenge/" + ausweisAuflegen(zweck, benutzerId) + "/pin", Map.of("pin", pin));
+        if (a.status() != 201) throw new AssertionError("PIN abgelehnt: " + a.body());
+        return a.text("code");
+    }
+
     /** Anmeldung; bei eingerichteter Authenticator-App mit dem passenden Code. Liefert das Sitzungstoken. */
     protected String anmelden(String kennung, String passwort) throws Exception {
         Antwort a = post("/api/auth/login", Map.of("kennung", kennung, "passwort", passwort));

@@ -49,6 +49,7 @@ public class AnmeldungService {
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld;
     private final JdbcClient jdbc;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
     private final Zeit zeit;
     private final VitaPlusEigenschaften eigenschaften;
     /** Vergleichswert für unbekannte Kennungen (siehe {@link #login}). */
@@ -57,7 +58,9 @@ public class AnmeldungService {
     public AnmeldungService(BenutzerRepository benutzer, SitzungRepository sitzungen, Systemzustand system, PasswordEncoder passwoerter,
                             Protokoll protokoll, Benachrichtigungen benachrichtigungen, ZweiterFaktor zweiterFaktor, JdbcClient jdbc, Zeit zeit,
                             VitaPlusEigenschaften eigenschaften, org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen,
-                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld) {
+                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld,
+                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet) {
+        this.identitaet = identitaet;
         this.fristen = fristen;
         this.krankengeld = krankengeld;
         this.benutzer = benutzer;
@@ -157,20 +160,31 @@ public class AnmeldungService {
     }
 
     /**
-     * Anmeldung über GesundheitsID oder Online-Ausweis. Es gibt keinen angebundenen Identitätsdienst: Die Demo nimmt jede
-     * 6-stellige PIN an. Außerhalb des Demo-Betriebs wäre das eine Anmeldung allein mit der Versichertennummer – deshalb
-     * ist das Verfahren dort abgeschaltet.
+     * Frühere Anmeldung mit Versichertennummer und beliebiger PIN – ersetzt durch den Identitätsanbieter
+     * ({@link #mitAusweis}). Außerhalb des Demo-Betriebs gibt es keinen Identitätsdienst.
      */
     public Anmeldeergebnis extern(Eingabe e, String geraet) {
         if (!eigenschaften.demo()) {
             throw new ApiFehler(503, "Die Anmeldung mit GesundheitsID oder Online-Ausweis ist derzeit nicht verfügbar. Bitte melden Sie sich mit E-Mail-Adresse und Passwort an.",
                     null, "VERFAHREN_NICHT_VERFUEGBAR");
         }
-        String verfahren = e.text("verfahren");
-        if (!"GESUNDHEITSID".equals(verfahren) && !"EID".equals(verfahren)) throw new ApiFehler(400, "Unbekanntes Verfahren");
-        Benutzer b = benutzer.nachVersichertennummer(e.getrimmt("versichertennummer").toUpperCase()).filter(Benutzer::istVersicherter)
-                .orElseThrow(() -> new ApiFehler(401, "Die Identität konnte nicht bestätigt werden.", null, "LOGIN_FEHLER"));
-        if (!e.getrimmt("pin").matches("\\d{6}")) throw new ApiFehler(400, "Die PIN besteht aus 6 Ziffern.", "pin");
+        throw new ApiFehler(410, "Bitte melden Sie sich über den Identitätsdienst mit Ihrem Online-Ausweis an.", null, "VERFAHREN_ERSETZT");
+    }
+
+    /**
+     * Anmeldung mit bestätigter Identität aus dem (Demo-)Identitätsanbieter: einmaliger Code nach Ausweis und PIN. Gilt als
+     * starke Anmeldung (ohne zweiten Faktor); mit GesundheitsID nur, wenn sie eingerichtet ist.
+     */
+    public Anmeldeergebnis mitAusweis(Eingabe e, String geraet) {
+        if (!eigenschaften.demo()) {
+            throw new ApiFehler(503, "Die Anmeldung mit GesundheitsID oder Online-Ausweis ist derzeit nicht verfügbar. Bitte melden Sie sich mit E-Mail-Adresse und Passwort an.",
+                    null, "VERFAHREN_NICHT_VERFUEGBAR");
+        }
+        String zweck = "GESUNDHEITSID".equals(e.text("verfahren")) ? "ANMELDUNG_GESUNDHEITSID" : "ANMELDUNG_EID";
+        de.vitaplus.ausweis.Identitaetsanbieter.Identitaet id = identitaet.getObject().einloesen(e.getrimmt("code"), zweck);
+        Benutzer b = benutzer.nachId(id.benutzerId()).filter(Benutzer::istVersicherter)
+                .orElseThrow(() -> new ApiFehler(401, "Zu diesem Ausweis gibt es keinen Online-Zugang.", null, "LOGIN_FEHLER"));
+        String verfahren = "ANMELDUNG_GESUNDHEITSID".equals(zweck) ? "GESUNDHEITSID" : "EID";
         if ("GESUNDHEITSID".equals(verfahren)) {
             String gid = jdbc.sql("select gesundheits_id from epa_akte where benutzer_id = ?").param(b.id).query(String.class).optional().orElse(null);
             if (!"AKTIV".equals(gid)) throw new ApiFehler(409, "Für Sie ist noch keine GesundheitsID eingerichtet.", null, "KEINE_GESUNDHEITSID");
