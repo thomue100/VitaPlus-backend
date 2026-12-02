@@ -297,7 +297,14 @@ public class Verarbeitung {
     private Optional<Benutzer> bearbeiterFuer(ObjectNode v) {
         String team = v.path("zustaendig").asString("");
         String id = TEAM_ZUWEISUNG.getOrDefault(team.isEmpty() ? "Leistungen" : team, "s1");
-        return benutzer.nachId(id).filter(b -> "SACHBEARBEITER".equals(b.rolle) && !b.gesperrt);
+        Optional<Benutzer> sb = benutzer.nachId(id).filter(b -> "SACHBEARBEITER".equals(b.rolle) && !b.gesperrt);
+        // Abwesend: an die eingetragene Vertretung
+        if (sb.isPresent() && SachbearbeitungController.abwesend(sb.get(), zeit.heute())) {
+            Optional<Benutzer> vertretung = benutzer.nachId(sb.get().profil.path("abwesenheit").path("vertretungId").asString(""))
+                    .filter(b -> "SACHBEARBEITER".equals(b.rolle) && !b.gesperrt);
+            if (vertretung.isPresent()) return vertretung;
+        }
+        return sb;
     }
 
     private static String team(ObjectNode v) {
@@ -357,7 +364,23 @@ public class Verarbeitung {
         Optional<Benutzer> sb = "SACHBEARBEITUNG".equals(spur) && v.hasNonNull("bearbeiterId") ? benutzer.nachId(v.path("bearbeiterId").asString()) : Optional.empty();
         Akteur akteur = sb.map(b -> new Akteur(b.vollerName(), b.vollerName() + "\nTeam " + team(v), null))
                 .orElse(new Akteur("Automatische Prüfung", "Ihre VitaPlus\n(Dieser Bescheid wurde maschinell erstellt und ist ohne Unterschrift gültig.)", null));
-        entscheidungen.treffen(v, regelentscheidung(v), akteur);
+        Entscheidung e = regelentscheidung(v);
+        if ("SACHBEARBEITUNG".equals(spur) && entscheidungen.vierAugenNoetig(v, e)) {
+            JsonNode va = v.path("vierAugen");
+            if (!va.isObject()) {
+                // Erste Person legt die Genehmigung zur Freigabe vor
+                entscheidungen.vorschlagen(v, e, sb.map(b -> b.id).orElse("s1"), sb.map(Benutzer::vollerName).orElse("Sachbearbeitung"));
+                return;
+            }
+            // Eine andere Person des Hauses gibt frei
+            Optional<Benutzer> zweite = benutzer.mitRolle("SACHBEARBEITER").stream()
+                    .filter(b -> !b.gesperrt && !b.id.equals(va.path("vonId").asString()) && !b.id.equals(v.path("benutzerId").asString())).findFirst();
+            if (zweite.isPresent()) {
+                entscheidungen.freigabe(v, zweite.get(), true, null);
+                return;
+            }
+        }
+        entscheidungen.treffen(v, e, akteur);
     }
 
     /** Entscheidungsregeln der maschinellen Prüfung je Vorgangstyp. */

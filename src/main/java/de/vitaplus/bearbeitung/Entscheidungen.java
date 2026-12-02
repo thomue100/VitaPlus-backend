@@ -102,6 +102,55 @@ public class Entscheidungen {
         return a;
     }
 
+    // ------------------------------------------------------------------ Vier-Augen-Prinzip
+
+    /** Genehmigungen von Erstattungsbeträgen ab dieser Höhe gibt eine zweite Person frei */
+    public static final double VIER_AUGEN_AB = 500;
+
+    /** Braucht diese Entscheidung eine Freigabe durch eine zweite Person (und liegt sie noch nicht vor)? */
+    public boolean vierAugenNoetig(ObjectNode v, Entscheidung e) {
+        return "GENEHMIGT".equals(e.entscheidung()) && istBetragsTyp(v.path("typ").asString()) && e.betrag() != null && e.betrag() > VIER_AUGEN_AB
+                && !v.path("vierAugen").path("freigegeben").asBoolean(false);
+    }
+
+    /** Entscheidungsvorschlag ablegen; der Vorgang bleibt in Bearbeitung, bis eine zweite Person freigibt. */
+    public void vorschlagen(ObjectNode v, Entscheidung e, String vonId, String vonName) {
+        ObjectNode va = v.putObject("vierAugen");
+        va.put("vonId", vonId).put("vonName", vonName).put("am", zeit.jetztIso()).put("entscheidung", e.entscheidung());
+        if (e.betrag() != null) va.put("betrag", e.betrag());
+        if (e.begruendung() != null) va.put("begruendung", e.begruendung());
+        if (e.zusatz() != null) va.set("zusatz", e.zusatz());
+        v.put("geaendertAm", zeit.jetztIso());
+        ((tools.jackson.databind.node.ArrayNode) v.path("historie")).addObject().put("zeitpunkt", zeit.jetztIso()).put("status", v.path("status").asString())
+                .put("text", "Genehmigung über " + euro(e.betrag()) + " zur Freigabe vorgelegt (Vier-Augen-Prinzip)").put("von", vonName);
+        repo.speichern(v);
+    }
+
+    /** Zweite Person gibt den Vorschlag frei (Entscheidung wird getroffen) oder weist ihn zurück. */
+    public void freigabe(ObjectNode v, Benutzer zweite, boolean freigeben, String begruendung) {
+        JsonNode va = v.path("vierAugen");
+        if (!va.isObject() || va.path("freigegeben").asBoolean(false)) throw new ApiFehler(409, "Für diesen Vorgang liegt keine Entscheidung zur Freigabe vor.");
+        if (zweite.id.equals(va.path("vonId").asString())) {
+            throw new ApiFehler(403, "Eigene Entscheidungen können Sie nicht selbst freigeben (Vier-Augen-Prinzip).", null, "EIGENE_ENTSCHEIDUNG");
+        }
+        if (zweite.id.equals(v.path("benutzerId").asString())) throw new ApiFehler(403, "Eigene Vorgänge dürfen nicht selbst freigegeben werden.");
+        if (!freigeben) {
+            if (begruendung == null || begruendung.strip().length() < 10) throw new ApiFehler(400, "Bitte begründen Sie die Zurückweisung (mindestens 10 Zeichen).", "begruendung");
+            v.remove("vierAugen");
+            v.put("geaendertAm", zeit.jetztIso());
+            ((tools.jackson.databind.node.ArrayNode) v.path("historie")).addObject().put("zeitpunkt", zeit.jetztIso()).put("status", v.path("status").asString())
+                    .put("text", "Freigabe verweigert: " + begruendung.strip()).put("von", zweite.vollerName());
+            repo.speichern(v);
+            return;
+        }
+        ((ObjectNode) va).put("freigegeben", true).put("freigegebenVon", zweite.vollerName()).put("freigegebenAm", zeit.jetztIso());
+        ((tools.jackson.databind.node.ArrayNode) v.path("historie")).addObject().put("zeitpunkt", zeit.jetztIso()).put("status", v.path("status").asString())
+                .put("text", "Freigegeben (Vier-Augen-Prinzip)").put("von", zweite.vollerName());
+        Entscheidung e = new Entscheidung(va.path("entscheidung").asString(), va.hasNonNull("betrag") ? va.path("betrag").asDouble() : null,
+                va.hasNonNull("begruendung") ? va.path("begruendung").asString() : null, va.has("zusatz") ? va.path("zusatz") : null);
+        treffen(v, e, new Akteur(va.path("vonName").asString(), va.path("vonName").asString() + " und " + zweite.vollerName(), zweite));
+    }
+
     /** Trifft die Entscheidung und speichert den Vorgang. */
     public void treffen(ObjectNode v, Entscheidung e, Akteur akteur) {
         Optional<Benutzer> vers = benutzer.nachId(v.path("benutzerId").asString());

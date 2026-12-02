@@ -79,6 +79,40 @@ public class SachbearbeitungController {
         return Datum.tageZwischen(Datum.parse(v.path("erstelltAm").asString()), zeit.heute()) > frist;
     }
 
+    /**
+     * Fristenampel: maßgeblich ist die Rückfragefrist bzw. die Bearbeitungsfrist (sonst Eingang plus Bearbeitungszeit in
+     * Arbeitstagen). Rot = überfällig, gelb = höchstens drei Arbeitstage bis zum Ablauf, grün sonst.
+     */
+    private Optional<String[]> ampel(JsonNode v, Benutzer vers) {
+        String status = v.path("status").asString();
+        if (!List.of("EINGEREICHT", "IN_BEARBEITUNG", "RUECKFRAGE").contains(status)) return Optional.empty();
+        String land = de.vitaplus.gemeinsam.Kalender.bundesland(vers);
+        java.time.LocalDate frist;
+        if ("RUECKFRAGE".equals(status) && v.hasNonNull("rueckfrageFrist")) frist = Datum.parse(v.path("rueckfrageFrist").asString());
+        else if (v.hasNonNull("fristBis")) frist = Datum.parse(v.path("fristBis").asString());
+        else frist = de.vitaplus.gemeinsam.Kalender.plusArbeitstage(Datum.parse(v.path("erstelltAm").asString()), SLA_TAGE.getOrDefault(v.path("typ").asString(), 7), land);
+        java.time.LocalDate heute = zeit.heute();
+        if (heute.isAfter(frist)) return Optional.of(new String[] {"ROT", frist.toString()});
+        int arbeitstage = 0;
+        for (java.time.LocalDate d = heute.plusDays(1); !d.isAfter(frist) && arbeitstage <= 3; d = d.plusDays(1)) {
+            if (de.vitaplus.gemeinsam.Kalender.istArbeitstag(d, land)) arbeitstage++;
+        }
+        return Optional.of(new String[] {arbeitstage <= 3 ? "GELB" : "GRUEN", frist.toString()});
+    }
+
+    /** Kolleginnen und Kollegen, die heute abwesend sind und von dieser Person vertreten werden */
+    List<String> vertretene(Benutzer sb) {
+        java.time.LocalDate heute = zeit.heute();
+        return benutzer.mitRolle("SACHBEARBEITER").stream().filter(x -> abwesend(x, heute) && sb.id.equals(x.profil.path("abwesenheit").path("vertretungId").asString("")))
+                .map(x -> x.id).toList();
+    }
+
+    static boolean abwesend(Benutzer x, java.time.LocalDate tag) {
+        JsonNode a = x.profil == null ? null : x.profil.path("abwesenheit");
+        if (a == null || !a.isObject() || !a.hasNonNull("von")) return false;
+        return !tag.isBefore(Datum.parse(a.path("von").asString())) && (!a.hasNonNull("bis") || !tag.isAfter(Datum.parse(a.path("bis").asString())));
+    }
+
     private ObjectNode anreichern(ObjectNode v) {
         ObjectNode o = v.deepCopy();
         Optional<Benutzer> vers = benutzer.nachId(v.path("benutzerId").asString());
@@ -96,6 +130,12 @@ public class SachbearbeitungController {
         if (bearb.isPresent()) o.put("bearbeiter", bearb.get().vollerName());
         else o.putNull("bearbeiter");
         o.put("ueberfaellig", ueberfaellig(v));
+        ampel(v, vers.orElse(null)).ifPresent(a -> {
+            o.put("ampel", a[0]);
+            o.put("frist", a[1]);
+        });
+        JsonNode va = v.path("vierAugen");
+        o.put("freigabeOffen", va.isObject() && !va.path("freigegeben").asBoolean(false));
         String typText = Fachwerte.VORGANG_TYP_TEXT.get(v.path("typ").asString());
         if (typText != null) o.put("typText", typText);
         return o;
@@ -110,11 +150,14 @@ public class SachbearbeitungController {
         String st = status == null || status.isEmpty() ? "OFFEN" : status;
         String t = team != null ? team : sb.profil.path("teamleitung").asBoolean(false) ? "" : sb.profil.path("team").asString("");
         String s = suche == null ? "" : suche.toLowerCase(Locale.ROOT);
+        List<String> vertreten = vertretene(sb);
         List<ObjectNode> l = repo.eingereichte().stream()
                 .filter(v -> t.isEmpty() || "ALLE".equals(t) || imTeam(v, t))
-                .filter(v -> "OFFEN".equals(st) ? Vorgaenge.offen(v) : "ALLE".equals(st) || st.equals(v.path("status").asString()))
+                .filter(v -> "FREIGABE".equals(st) ? v.path("vierAugen").isObject() && !v.path("vierAugen").path("freigegeben").asBoolean(false)
+                        && !sb.id.equals(v.path("vierAugen").path("vonId").asString()) && Vorgaenge.offen(v)
+                        : "OFFEN".equals(st) ? Vorgaenge.offen(v) : "ALLE".equals(st) || st.equals(v.path("status").asString()))
                 .filter(v -> typ == null || typ.isEmpty() || typ.equals(v.path("typ").asString()))
-                .filter(v -> !"true".equals(meine) || sb.id.equals(v.path("bearbeiterId").asString()))
+                .filter(v -> !"true".equals(meine) || sb.id.equals(v.path("bearbeiterId").asString()) || vertreten.contains(v.path("bearbeiterId").asString()))
                 .map(this::anreichern)
                 .filter(v -> s.isEmpty() || v.path("vorgangsnummer").asString().toLowerCase(Locale.ROOT).contains(s)
                         || name(v).toLowerCase(Locale.ROOT).contains(s)
@@ -216,7 +259,7 @@ public class SachbearbeitungController {
         ObjectNode v = vorgang(id);
         if (!Vorgaenge.offen(v)) throw new ApiFehler(409, "Der Vorgang ist bereits abgeschlossen.");
         String bisher = v.hasNonNull("bearbeiterId") ? v.path("bearbeiterId").asString() : null;
-        if (bisher != null && !bisher.equals(sb.id) && !sb.profil.path("teamleitung").asBoolean(false)) {
+        if (bisher != null && !bisher.equals(sb.id) && !sb.profil.path("teamleitung").asBoolean(false) && !vertretene(sb).contains(bisher)) {
             String name = benutzer.nachId(bisher).map(Benutzer::vollerName).orElse("einer Kollegin/einem Kollegen");
             throw new ApiFehler(409, "Der Vorgang wird bereits von " + name + " bearbeitet.");
         }
@@ -261,8 +304,70 @@ public class SachbearbeitungController {
                 d.has("betrag") && !d.get("betrag").isNull() && !Double.isNaN(betrag) ? betrag : null,
                 JsWerte.wahr(d.path("begruendung")) ? JsWerte.text(d.path("begruendung")) : null,
                 d.path("zusatz").isObject() ? d.path("zusatz") : null);
+        if (entscheidungen.vierAugenNoetig(v, e)) {
+            if (e.betrag() > v.path("betragBeantragt").asDouble(0)) throw new ApiFehler(400, "Der Betrag darf den beantragten Betrag nicht übersteigen.", "betrag");
+            entscheidungen.vorschlagen(v, e, sb.id, sb.vollerName());
+            return detail(id, sb, false);
+        }
         entscheidungen.treffen(v, e, new Akteur(sb.vollerName(), null, sb));
         return detail(id, sb, false);
+    }
+
+    /** Vier-Augen-Prinzip: Vorschlag einer Kollegin/eines Kollegen freigeben oder zurückweisen */
+    @NurRolle("SACHBEARBEITER")
+    @PostMapping("/vorgaenge/{id}/vier-augen")
+    @Transactional
+    public ObjectNode vierAugen(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        Benutzer sb = k.angemeldet();
+        ObjectNode v = vorgang(id);
+        if (!"IN_BEARBEITUNG".equals(v.path("status").asString())) throw new ApiFehler(409, "Der Vorgang kann in diesem Status nicht freigegeben werden.");
+        JsonNode d = body == null ? json.createObjectNode() : body;
+        entscheidungen.freigabe(v, sb, d.path("freigeben").asBoolean(false), d.path("begruendung").asString(null));
+        return detail(id, sb, false);
+    }
+
+    /** Abwesenheit mit Vertretung eintragen (von, bis, vertretungId) */
+    @NurRolle("SACHBEARBEITER")
+    @org.springframework.web.bind.annotation.PutMapping("/abwesenheit")
+    @Transactional
+    public Map<String, Object> abwesenheit(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        Benutzer sb = k.angemeldet();
+        JsonNode d = body == null ? json.createObjectNode() : body;
+        String von = d.path("von").asString(""), bis = d.path("bis").asString(""), vertretung = d.path("vertretungId").asString("");
+        if (von.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie den Beginn der Abwesenheit an.", "von");
+        if (!bis.isEmpty() && Datum.parse(bis).isBefore(Datum.parse(von))) throw new ApiFehler(400, "Das Ende darf nicht vor dem Beginn liegen.", "bis");
+        Benutzer v = benutzer.nachId(vertretung).filter(x -> "SACHBEARBEITER".equals(x.rolle) && !x.id.equals(sb.id))
+                .orElseThrow(() -> new ApiFehler(400, "Bitte wählen Sie eine Kollegin oder einen Kollegen als Vertretung.", "vertretungId"));
+        ObjectNode a = sb.profil.putObject("abwesenheit");
+        a.put("von", Datum.parse(von).toString()).put("vertretungId", v.id).put("vertretungName", v.vollerName());
+        if (!bis.isEmpty()) a.put("bis", Datum.parse(bis).toString());
+        benutzer.speichern(sb);
+        protokoll.eintragen(sb.id, sb.id, "ABWESENHEIT", "Abwesenheit " + Datum.format(von) + (bis.isEmpty() ? "" : "–" + Datum.format(bis)) + ", Vertretung " + v.vollerName(),
+                k.geraet(), Protokoll.Stufe.INFO);
+        return abwesenheitLesen(k);
+    }
+
+    @NurRolle("SACHBEARBEITER")
+    @org.springframework.web.bind.annotation.DeleteMapping("/abwesenheit")
+    @Transactional
+    public Map<String, Object> abwesenheitBeenden(Anfragekontext k) {
+        Benutzer sb = k.angemeldet();
+        sb.profil.remove("abwesenheit");
+        benutzer.speichern(sb);
+        return abwesenheitLesen(k);
+    }
+
+    /** Eigene Abwesenheit, Kolleginnen und Kollegen (für die Vertretung) und wen man gerade vertritt */
+    @NurRolle("SACHBEARBEITER")
+    @GetMapping("/abwesenheit")
+    public Map<String, Object> abwesenheitLesen(Anfragekontext k) {
+        Benutzer sb = k.angemeldet();
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("abwesenheit", sb.profil.path("abwesenheit").isObject() ? sb.profil.path("abwesenheit") : null);
+        m.put("kollegen", benutzer.mitRolle("SACHBEARBEITER").stream().filter(x -> !x.id.equals(sb.id))
+                .map(x -> Map.of("id", x.id, "name", x.vollerName(), "team", x.profil.path("team").asString(""))).toList());
+        m.put("vertretungFuer", benutzer.mitRolle("SACHBEARBEITER").stream().filter(x -> vertretene(sb).contains(x.id)).map(Benutzer::vollerName).toList());
+        return m;
     }
 
     @NurRolle("SACHBEARBEITER")
