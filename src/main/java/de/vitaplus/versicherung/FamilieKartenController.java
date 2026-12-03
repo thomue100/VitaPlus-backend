@@ -285,6 +285,18 @@ public class FamilieKartenController {
         return geprueft;
     }
 
+    /**
+     * Bindet einen hochgeladenen, bisher herrenlosen Anhang an das Mitgliedskonto.
+     * Bereits einem anderen Konto zugeordnete Dateien dürfen nicht als Kartenfoto verwendet werden.
+     */
+    private String fotoDateiBinden(ObjectNode foto, Benutzer b) {
+        String dateiId = foto.path("id").asString("");
+        int aktualisiert = jdbc.sql("update datei set benutzer_id = ? where id = ? and (benutzer_id is null or benutzer_id = ?)")
+                .params(b.id, dateiId, b.id).update();
+        if (aktualisiert != 1) throw new ApiFehler(404, "Das hochgeladene Foto ist nicht verfügbar. Bitte laden Sie es erneut hoch.", "foto", "DATEI_UNBEKANNT");
+        return dateiId;
+    }
+
     @NurRolle("VERSICHERTER")
     @PostMapping("/karten/{id}/ersatz")
     @Transactional
@@ -308,6 +320,7 @@ public class FamilieKartenController {
         boolean fotoNoetig = !karte.path("fotoVorhanden").asBoolean(false) && geburt != null && Datum.alterAm(geburt, zeit.heute()) >= 15;
         if (fotoNoetig && !mitFoto) throw new ApiFehler(400, "Für Versicherte ab 15 Jahren benötigen wir ein aktuelles Lichtbild.", "foto", "FOTO_FEHLT");
         ObjectNode foto = mitFoto ? fotoPruefen(fotoRoh) : null;
+        String fotoDateiId = foto == null ? karte.path("fotoDateiId").asString(null) : fotoDateiBinden(foto, b);
         boolean abweichend = JsWerte.wahr(d.path("abweichendeAdresse"));
         if (abweichend) for (String f : List.of("strasse", "plz", "ort")) pflicht(d.path("lieferadresse"), f);
         String jahr = String.valueOf(zeit.heute().getYear());
@@ -337,6 +350,7 @@ public class FamilieKartenController {
         neu.put("gueltigBis", Datum.plusMonate(zeit.heute(), 60).toString());
         neu.put("status", "IN_PRODUKTION");
         neu.put("fotoVorhanden", karte.path("fotoVorhanden").asBoolean(false) || mitFoto);
+        if (fotoDateiId != null) neu.put("fotoDateiId", fotoDateiId);
         daten.put("neueKarteId", neu.path("id").asString());
         karteSpeichern(neu);
         vorgaenge.eingangErfassen(v);
@@ -368,12 +382,14 @@ public class FamilieKartenController {
     @PostMapping("/karten/{id}/foto")
     @Transactional
     public ObjectNode foto(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
-        ObjectNode karte = eigeneKarte(id, k.angemeldet());
+        Benutzer b = k.angemeldet();
+        ObjectNode karte = eigeneKarte(id, b);
         JsonNode d = rumpf(body);
         if (!JsWerte.wahr(d.path("foto"))) throw new ApiFehler(400, "Bitte laden Sie ein Foto hoch.", "foto");
         ObjectNode foto = fotoPruefen(d.path("foto"));
         if (foto.path("groesseBytes").asLong() < 20000) throw new ApiFehler(400, "Das Foto hat eine zu geringe Auflösung.", "foto");
         karte.put("fotoVorhanden", true);
+        karte.put("fotoDateiId", fotoDateiBinden(foto, b));
         if (JsWerte.wahr(d.path("neueKarte"))) {
             karte.put("status", "GESPERRT");
             karte.remove("sperrgrund");
@@ -462,6 +478,8 @@ public class FamilieKartenController {
         if (Datum.alterAm(f.path("geburtsdatum").asString(), zeit.heute()) >= 15 && !mitFoto) {
             throw new ApiFehler(400, "Für Versicherte ab 15 Jahren benötigen wir ein Lichtbild.", "foto", "FOTO_FEHLT");
         }
+        ObjectNode foto = mitFoto ? fotoPruefen(d.path("foto")) : null;
+        String fotoDateiId = foto == null ? null : fotoDateiBinden(foto, b);
         ObjectNode karte = json.createObjectNode();
         karte.put("id", Ids.neu("k"));
         karte.put("benutzerId", b.id);
@@ -471,6 +489,7 @@ public class FamilieKartenController {
         karte.put("gueltigBis", Datum.plusMonate(zeit.heute(), 60).toString());
         karte.put("status", "IN_PRODUKTION");
         karte.put("fotoVorhanden", mitFoto);
+        if (fotoDateiId != null) karte.put("fotoDateiId", fotoDateiId);
         karteSpeichern(karte);
         return karte;
     }
