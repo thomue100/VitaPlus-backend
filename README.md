@@ -298,25 +298,57 @@ Im Betrieb:
 
 ## Aufbau
 
+Das Backend ist ein modularer Monolith mit [Spring Modulith](https://spring.io/projects/spring-modulith) (siehe unten). Jedes Paket
+unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt viele andere, wird von niemandem genutzt):
+
     de.vitaplus
-    ├── gemeinsam      Fehler (Problem Details, RFC 9457), Zeit, IDs, Eingabe, POST → 201
-    ├── zugang         Sitzungen (Bearer-Token, 15 Minuten), Rollen, Wartungsmodus, Störung, CORS
+    ├── gemeinsam      Fehler (Problem Details, RFC 9457), Zeit, Kalender, IDs, Eingabe, Prüfregeln, POST → 201 (offenes Modul)
+    ├── regelwerk      Rechengrößen (Beitragssätze, Grenzwerte je Kalenderjahr), Beitrags- und Erstattungsrechnung
     ├── benutzer       Benutzerkonten
-    ├── anmeldung      Anmeldung, zweiter Faktor, externe Identität, Registrierung, Passwort
-    ├── dateien        Upload und Abruf von Anhängen
+    ├── zugang         Sitzungen (Bearer-Token, 15 Minuten), Rollen, Wartungsmodus, Störung, CORS
+    ├── mandant        Testbestände je Tester (X-VP-Sandbox): Schema je Bestand, Anlegen, Aufräumen
+    ├── kommunikation  Protokoll, Benachrichtigungen, Postfach, Versand (Postausgang)
     ├── vorgaenge      Meine Vorgänge: Liste, Übersicht, Zurückziehen, Nachreichen, Archivieren
     ├── formulare      Formularkatalog, JSON Schema und UI Schema für JSON Forms, formale Prüfung
+    ├── familie        Familienversicherung nach § 10 SGB V: Regeln, Antrag, Fristen
+    ├── versicherung   Gesundheitskarten, Dokumente, Versicherung, Beiträge, freiwillige Versicherung, Pflege
+    ├── krankengeld    Arbeitsunfähigkeit (eAU) und Krankengeld
+    ├── erstattung     Belege lesen und auf Duplikate prüfen
     ├── antraege       Anträge mit fachlichen Regeln je Formular, Kostenerstattung, Krankmeldung
-    ├── familie        Familienversicherte (Auswahl in Anträgen)
-    ├── bearbeitung    Entscheidungen, Hintergrundverarbeitung (Dunkelverarbeitung, Zahllauf, Antworten), Sachbearbeitung
-    ├── demo           Postausgang, Störung, Zeitraffer, Testszenarien
+    ├── einmal         Fragebögen mit Brief-PIN
+    ├── gesundheit     Bonusprogramm, Termine, Kurse, Ziele & Challenges, Vorsorge
+    ├── arztsuche      Arztsuche mit OpenStreetMap-Daten
+    ├── ausweis        Online-Ausweis und GesundheitsID (Demo-Identitätsdienst)
+    ├── anmeldung      Anmeldung, zweiter Faktor, Passkeys, externe Identität, Registrierung, Passwort
     ├── konto          Persönliche Daten, Sicherheit, Einstellungen, Einwilligungen, Datenexport, Vollmachten, ePA
-    ├── versicherung   Familie, Gesundheitskarten, Dokumente, Versicherung, Beiträge, Zuzahlungen, Krankengeld, Pflege
-    ├── gesundheit     Bonusprogramm, Termine, Kurse, Ziele & Challenges, Vorsorge, Arztsuche
+    ├── dateien        Upload und Abruf von Anhängen
+    ├── bearbeitung    Entscheidungen, Hintergrundverarbeitung (Dunkelverarbeitung, Zahllauf, Antworten), Sachbearbeitung
     ├── betrieb        Inhalte (FAQ, Glossar, Meldungen), Suche, Chat-Assistent, Feedback, Monitoring, Administration
-    ├── kommunikation  Protokoll, Benachrichtigungen, Postfach, Versand (Postausgang)
-    ├── mandant        Testbestände je Tester (X-VP-Sandbox): Schema je Bestand, Anlegen, Aufräumen
-    └── startdaten     Startdaten aus der Simulation
+    ├── startdaten     Startdaten aus der Simulation
+    └── demo           Postausgang, Störung, Zeitraffer, Testszenarien
+
+### Module (Spring Modulith)
+
+- **Modul** ist nur ein Paket mit `package-info.java` und `@ApplicationModule` (`spring.modulith.detection-strategy=explicitly-annotated`).
+  Ein neues fachliches Paket braucht also diese Datei, sonst prüft Modulith es nicht.
+- **Öffentlich ist nur das Hauptpaket** eines Moduls (z. B. `de.vitaplus.einmal.Einmalformulare`). Controller, Repositories und interne
+  Dienste liegen in `<modul>.internal` und sind für andere Module tabu. Ausnahme: `gemeinsam` ist ein offenes Modul.
+- **Keine Kreise:** Braucht ein unteres Modul eine Reaktion von oben, meldet es ein Ereignis (ein `record` im Hauptpaket), und das
+  andere Modul hört mit `@EventListener` zu. Die Zuhörer laufen im selben Ablauf und in derselben Transaktion wie der Aufruf.
+
+  | Ereignis | gemeldet von | gehört von |
+  |---|---|---|
+  | `zugang.AnfrageZugelassen` | Zugangsprüfung jeder Anfrage | `bearbeitung` (Hintergrundverarbeitung nachholen) |
+  | `anmeldung.Angemeldet` | erfolgreiche Anmeldung | `familie`, `krankengeld`, `versicherung`, `einmal` (Fälliges nachholen, in dieser Reihenfolge) |
+  | `vorgaenge.VorgangStatusGeaendert` | Statuswechsel eines Vorgangs | `kommunikation` (Benachrichtigung) |
+  | `familie.BestandspruefungFaellig` | Bestandsprüfung ohne Online-Konto | `einmal` (Fragebogen mit Brief-PIN) |
+  | `versicherung.EinkommensanfrageFaellig` | Einkommensanfrage ohne Online-Konto | `einmal` (Fragebogen, einmal im Jahr) |
+  | `gemeinsam.InternerFehler` | Fehlerantwort HTTP 500 | `betrieb` (Fehlerprotokoll) |
+
+- **Prüfung:** `ApplicationModulesTest` (läuft mit `mvn test`, ohne Datenbank) schlägt fehl, sobald eine Regel verletzt ist, und nennt
+  Klasse und Zeile. Er schreibt außerdem Diagramme nach `target/spring-modulith-docs` (PlantUML, Übersicht und je Modul).
+- Noch nicht abgesichert: Modulith sieht nur Java-Abhängigkeiten, kein SQL. Einige Tabellen werden noch aus mehreren Modulen
+  beschrieben (z. B. `gesundheitskarte`, `datei`, `nachricht`); `startdaten` darf das als Ausnahme.
 
 - Fehler kommen wie in der Simulation als `application/problem+json` mit `code`, `feld` und `details`.
 - Fehlversuche, Sperren und Protokolleinträge bleiben auch bei einer Fehlerantwort gespeichert (kein Rollback bei `ApiFehler`).
