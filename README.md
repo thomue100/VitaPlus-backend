@@ -19,6 +19,7 @@ Es löst das Simulations-Backend des Frontends Bereich für Bereich ab. Grundlag
 | Gesundheit | `/api/bonus/**`, `/api/termine/**`, `/api/kurse/**`, `/api/ziele/**`, `/api/challenges/**`, `/api/vorsorge`, `/api/aerzte/**` (27) | umgesetzt (Phase 5) |
 | Inhalte, Service & Administration | `/api/inhalte/**`, `/api/suche`, `/api/leistungsfinder`, `/api/kontakt`, `/api/chat/**`, `/api/feedback`, `/api/analyse`, `/api/fehler`, `/api/admin/**` (30) | umgesetzt (Phase 5) |
 | Testdaten zurücksetzen | `/api/demo/zuruecksetzen` (1) | umgesetzt (Phase 6), nur im eigenen Testbestand |
+| Fragebögen mit Brief-PIN | `/api/einmalformular/**` (8), `/api/einmalformulare/**` (6), `/api/sb/einmalformulare/**` (4), `/api/demo/einmalformulare` (1) | umgesetzt, siehe [Fragebögen mit Brief-PIN](#fragebögen-mit-brief-pin) |
 
 ## Lokal starten
 
@@ -177,6 +178,45 @@ Die jährlich festgelegten Grenzwerte stehen an einer Stelle: `familie/Grenzwert
 | `POST /api/familie/vorpruefung` | Vorprüfung einer Person nach § 10 SGB V (Versicherte): Einstufung `MOEGLICH`, `PRUEFUNG` oder `NICHT_MOEGLICH` mit Gründen und Feldbezug, Beginn, voraussichtliches Ende, Gesamteinkommen und benötigte Nachweise |
 
 Die Regeln stehen in `familie/Familienregeln.java`. Sie arbeiten ohne Datenbank: Vorhandene Angehörige und das Einkommen des Mitglieds kommen über den Kontext aus `FamilienversicherungController`.
+
+## Fragebögen mit Brief-PIN
+
+Die Kasse schickt einen Fragebogen per Brief mit Vorgangskennung (`FB-XXXX-XXXX`) und Einmal-PIN. Die Person beantwortet ihn ohne Benutzerkonto oder im Online-Konto. Es gibt vier Fragebögen: Bestandsprüfung Familienversicherung, Unfallfragebogen, Einkommensanfrage und Statusklärung. Ihre Felder und Wenn-dann-Regeln kommen aus dem Formularkatalog des Frontends (`resources/formulare/formularkatalog.json`). Wie sie in der Oberfläche aussehen, beschreibt das README des Frontends.
+
+| Klasse | Aufgabe |
+|---|---|
+| `einmal/Einmalformulare.java` | Anstoßen, Brief, Freischalten, Zugang, Zwischenstand, Absenden, Erinnerung, Fristablauf, neuer Brief |
+| `einmal/EinmalPin.java` | PIN erzeugen, normalisieren, hashen und prüfen |
+| `einmal/Fragebogenauswertung.java` | Auswertung der Antwort und fachliche Folge bei Nichtbeantwortung |
+| `einmal/EinmalformularController.java` | Brief-Weg ohne Anmeldung, dazu `POST /api/demo/einmalformulare` (nur mit `VITAPLUS_DEMO=true`) |
+| `einmal/EinmalformularKontoController.java` | derselbe Fragebogen im Online-Konto (Rolle `VERSICHERTER`) |
+| `einmal/EinmalformularSbController.java` | Liste mit Frist-Ampel, anstoßen, neuer Brief, sperren/widerrufen (Rolle `SACHBEARBEITER`) |
+
+Tabellen: `einmalformular` und `einmal_zugang` (Migration `V14`). Tests: `EinmalformularTest`.
+
+**Sicherheit**
+- Die PIN hat 8 Zeichen aus einem Alphabet ohne verwechselbare Zeichen. Gespeichert wird nur ein PBKDF2-Hash (HMAC-SHA256, 60 000 Iterationen, eigenes Salt).
+- Bei der Eingabe zählen Groß-/Kleinschreibung und Trennzeichen nicht.
+- Bei falscher Eingabe kommt immer dieselbe Meldung, auch wenn es die Versichertennummer nicht gibt; die Prüfung dauert dann gleich lang. Nach 5 Fehlversuchen ist der Fragebogen gesperrt.
+- `POST /api/einmalformular/freischalten` liefert einen Zugang für genau diesen Fragebogen. Er wird in der Kopfzeile `X-VP-Einmal` mitgeschickt und gilt 60 Minuten ab der letzten Aktivität. Gespeichert wird nur sein SHA-256-Hash.
+- Nach dem Absenden sind PIN und Zugang verbraucht.
+- `POST /api/einmalformular/neuer-brief` prüft Versichertennummer und Geburtsdatum. Die Antwort ist immer gleich, damit sich nicht erkennen lässt, ob es die Person oder einen offenen Fragebogen gibt. Pro Fragebogen gibt es höchstens 4 Briefe.
+
+**Fristen** (Werktage nach Bundesland, siehe `Kalender`)
+- Zustellung nach der Postlaufzeit von zwei Werktagen, Frist 30 Tage ab Zustellung.
+- 14 Tage nach Zustellung ohne Antwort geht einmal eine Erinnerung mit neuer PIN und neuer Frist raus.
+- Nach Fristablauf wird der Fragebogen `ABGELAUFEN` und es folgt ein Folgebrief samt Vorgang:
+  - Bestandsprüfung: Die Familienversicherung endet zum Monatsende, die Karten werden gesperrt.
+  - Einkommensanfrage: Höchstbeitrag.
+  - Statusklärung: obligatorische Anschlussversicherung mit Höchstbeitrag.
+  - Unfall: Entscheidung nach Aktenlage.
+- Ohne Timer: Fälliges wird bei Anfragen nachgeholt (Online-Konto, Liste der Sachbearbeitung, Demo-Datum).
+
+**Automatisch angestoßen** werden Fragebögen nur für Personen ohne Online-Konto. Die anderen bekommen die Anfrage ins Postfach.
+- Jährliche Bestandsprüfung der Familienversicherung (`familie/Familienfristen.java`)
+- Jährliche Einkommensanfrage für freiwillig Versicherte (`versicherung/FreiwilligeVersicherung.java`)
+
+Pro Person und Fragebogen ist nur ein Brief gleichzeitig unterwegs (HTTP 409).
 
 ## E-Mail-Versand
 
