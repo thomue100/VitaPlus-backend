@@ -95,12 +95,22 @@ public class Verarbeitung {
     private final Postfach postfach;
     private final Formularkatalog katalog;
     private final TransactionTemplate eigeneTransaktion;
+    private final de.vitaplus.versicherung.Bestaende bestaende;
+    private final de.vitaplus.versicherung.Gesundheitskarten karten;
+    private final de.vitaplus.gesundheit.Gesundheitsangebote angebote;
+    private final de.vitaplus.kommunikation.Benachrichtigungen benachrichtigungen;
     /** Letzter Durchlauf je Mandant (Schema). */
     private final java.util.Map<String, AtomicLong> zuletzt = new java.util.concurrent.ConcurrentHashMap<>();
 
     public Verarbeitung(JdbcClient jdbc, JsonMapper json, Zeit zeit, VorgangRepository repo, Vorgaenge vorgaenge, Entscheidungen entscheidungen,
                         BenutzerRepository benutzer, NachrichtRepository nachrichten, Postfach postfach, Formularkatalog katalog,
-                        PlatformTransactionManager transaktionen) {
+                        PlatformTransactionManager transaktionen, de.vitaplus.versicherung.Bestaende bestaende,
+                        de.vitaplus.versicherung.Gesundheitskarten karten, de.vitaplus.gesundheit.Gesundheitsangebote angebote,
+                        de.vitaplus.kommunikation.Benachrichtigungen benachrichtigungen) {
+        this.bestaende = bestaende;
+        this.karten = karten;
+        this.angebote = angebote;
+        this.benachrichtigungen = benachrichtigungen;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -180,12 +190,11 @@ public class Verarbeitung {
     }
 
     private String statusStand() {
-        return String.join(",", jdbc.sql("select id || ':' || status from vorgang order by nr").query(String.class).list());
+        return repo.statusStand();
     }
 
     private List<ObjectNode> inVerarbeitung() {
-        return jdbc.sql("select daten from vorgang where daten -> 'verarbeitung' is not null order by erstellt_am")
-                .query((rs, i) -> (ObjectNode) json.readTree(rs.getString(1))).list();
+        return repo.inVerarbeitung();
     }
 
     private double alterSek(String lokal) {
@@ -195,10 +204,7 @@ public class Verarbeitung {
     // ------------------------------------------------------------------ Zeitgesteuerte Übergänge
 
     void zeitgesteuerteUebergaenge() {
-        List<ObjectNode> genehmigt = jdbc.sql("""
-                        select daten from vorgang where status in ('GENEHMIGT', 'TEILWEISE_GENEHMIGT')
-                        and coalesce(cast(daten ->> 'betragErstattet' as numeric), 0) > 0""")
-                .query((rs, i) -> (ObjectNode) json.readTree(rs.getString(1))).list();
+        List<ObjectNode> genehmigt = repo.genehmigtMitErstattung();
         for (ObjectNode v : genehmigt) {
             if (!AUSZAHLUNGS_TYPEN.contains(v.path("typ").asString())) continue;
             if (zahllauf(v)) continue;
@@ -209,36 +215,21 @@ public class Verarbeitung {
             }
         }
         // Bonusmaßnahmen mit Nachweis werden nach zwei Tagen bestätigt, vergangene Termine gelten als durchgeführt
-        String vorZweiTagen = zeit.lokal(zeit.jetzt().toEpochMilli() - 2L * 86400 * 1000);
-        jdbc.sql("""
-                        update bonusmassnahme set daten = jsonb_set(daten, '{status}', '"BESTAETIGT"')
-                        where daten ->> 'status' = 'ERFASST' and daten ->> 'eingereichtAm' <= ?""")
-                .param(vorZweiTagen).update();
-        jdbc.sql("""
-                        update termin set daten = jsonb_set(daten, '{status}', '"DURCHGEFUEHRT"')
-                        where daten ->> 'status' = 'GEBUCHT' and daten ->> 'datum' < ?""")
-                .param(zeit.heute().toString()).update();
-        jdbc.sql("""
-                        update gesundheitskarte set daten = jsonb_set(daten, '{status}', '"ABGELAUFEN"')
-                        where daten ->> 'status' = 'AKTIV' and daten ->> 'gueltigBis' < ?""")
-                .param(zeit.heute().toString()).update();
+        angebote.zeitgesteuert(zeit.lokal(zeit.jetzt().toEpochMilli() - 2L * 86400 * 1000), zeit.heute());
+        // Abgelaufene Gesundheitskarten
+        karten.abgelaufeneMarkieren(zeit.heute());
         // Löschkonzept: Nachrichten im Papierkorb werden nach 30 Tagen endgültig entfernt
         nachrichten.papierkorbAufraeumen(zeit.lokal(zeit.jetzt().toEpochMilli() - 30L * 86400 * 1000));
         // Rückfragen mit abgelaufener Frist werden erinnert (einmalig)
-        List<ObjectNode> rueckfragen = jdbc.sql("select daten from vorgang where status = 'RUECKFRAGE'")
-                .query((rs, i) -> (ObjectNode) json.readTree(rs.getString(1))).list();
+        List<ObjectNode> rueckfragen = repo.mitStatus("RUECKFRAGE");
         for (ObjectNode v : rueckfragen) {
             String frist = v.path("rueckfrageFrist").asString("");
             if (frist.isEmpty() || !Datum.parse(frist).isBefore(zeit.heute()) || JsWerte.wahr(v.path("daten").path("erinnert"))) continue;
             ((ObjectNode) v.path("daten")).put("erinnert", true);
             repo.speichern(v);
-            jdbc.sql("""
-                            insert into benachrichtigung (id, benutzer_id, zeitpunkt, kategorie, titel, text, link, gelesen)
-                            values (?, ?, ?, 'FRIST', 'Frist abgelaufen', ?, ?, false) on conflict do nothing""")
-                    .params("bn" + v.path("id").asString() + "e", v.path("benutzerId").asString(), zeit.jetztIso(),
-                            "Die Frist für Ihre Unterlagen zu " + v.path("vorgangsnummer").asString() + " ist abgelaufen. Bitte reichen Sie diese umgehend nach.",
-                            "/vorgaenge/" + v.path("id").asString())
-                    .update();
+            benachrichtigungen.einmalig("bn" + v.path("id").asString() + "e", v.path("benutzerId").asString(), "FRIST", "Frist abgelaufen",
+                    "Die Frist für Ihre Unterlagen zu " + v.path("vorgangsnummer").asString() + " ist abgelaufen. Bitte reichen Sie diese umgehend nach.",
+                    "/vorgaenge/" + v.path("id").asString());
         }
     }
 
@@ -410,8 +401,8 @@ public class Verarbeitung {
         }
         switch (typ) {
             case "PFLEGEGRAD" -> {
-                int grad = jdbc.sql("select cast(daten ->> 'pflegegrad' as int) from pflegeakte where benutzer_id = ? order by nr limit 1")
-                        .param(v.path("benutzerId").asString()).query(Integer.class).optional().map(g -> g + 1).orElse(2);
+                int grad = bestaende.pflegeakte(v.path("benutzerId").asString()).filter(a -> a.hasNonNull("pflegegrad"))
+                        .map(a -> a.path("pflegegrad").asInt() + 1).orElse(2);
                 return new Entscheidung("GENEHMIGT", null, null, json.createObjectNode().put("pflegegrad", Math.min(5, grad)));
             }
             case "WIDERSPRUCH" -> {

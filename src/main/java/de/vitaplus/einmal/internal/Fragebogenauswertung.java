@@ -44,9 +44,12 @@ public class Fragebogenauswertung {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final org.springframework.context.ApplicationEventPublisher ereignisse;
 
     public Fragebogenauswertung(FamilieRepository familie, Familienkontext familienkontext, BenutzerRepository benutzer,
-                                ObjectProvider<FreiwilligeVersicherung> freiwillig, JdbcClient jdbc, JsonMapper json, Zeit zeit) {
+                                ObjectProvider<FreiwilligeVersicherung> freiwillig, JdbcClient jdbc, JsonMapper json, Zeit zeit,
+                                org.springframework.context.ApplicationEventPublisher ereignisse) {
+        this.ereignisse = ereignisse;
         this.familie = familie;
         this.familienkontext = familienkontext;
         this.benutzer = benutzer;
@@ -272,7 +275,7 @@ public class Fragebogenauswertung {
                     f.put("abgemeldetAm", ende.toString());
                     f.put("endeGrund", "Ende mangels Nachweis (Bestandsprüfung nicht beantwortet)");
                     familie.speichern(f);
-                    Familienfristen.kartenSperren(jdbc, f.path("id").asString(), ende.toString());
+                    ereignisse.publishEvent(new de.vitaplus.familie.FamilienversicherungBeendet(f.path("id").asString(), ende.toString()));
                     namen.add(f.path("vorname").asString() + " " + f.path("nachname").asString());
                 }
                 daten.put("beendet", String.join(", ", namen));

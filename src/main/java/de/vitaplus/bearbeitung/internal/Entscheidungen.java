@@ -72,10 +72,20 @@ public class Entscheidungen {
     private final Zeit zeit;
     private final de.vitaplus.krankengeld.Krankengeldfaelle krankengeld;
     private final de.vitaplus.konto.Datenkopie datenkopie;
+    private final org.springframework.context.ApplicationEventPublisher ereignisse;
+    private final de.vitaplus.versicherung.Gesundheitskarten karten;
+    private final de.vitaplus.versicherung.Bestaende bestaende;
+    private final de.vitaplus.benutzer.Stammdaten stammdaten;
 
     public Entscheidungen(Vorgaenge vorgaenge, VorgangRepository repo, BenutzerRepository benutzer, FamilieRepository familie, Postfach postfach,
                           Versand versand, SitzungRepository sitzungen, JdbcClient jdbc, JsonMapper json, Zeit zeit,
-                          de.vitaplus.krankengeld.Krankengeldfaelle krankengeld, de.vitaplus.konto.Datenkopie datenkopie) {
+                          de.vitaplus.krankengeld.Krankengeldfaelle krankengeld, de.vitaplus.konto.Datenkopie datenkopie,
+                          org.springframework.context.ApplicationEventPublisher ereignisse, de.vitaplus.versicherung.Gesundheitskarten karten,
+                          de.vitaplus.versicherung.Bestaende bestaende, de.vitaplus.benutzer.Stammdaten stammdaten) {
+        this.ereignisse = ereignisse;
+        this.karten = karten;
+        this.bestaende = bestaende;
+        this.stammdaten = stammdaten;
         this.krankengeld = krankengeld;
         this.datenkopie = datenkopie;
         this.vorgaenge = vorgaenge;
@@ -251,8 +261,7 @@ public class Entscheidungen {
         JsonNode d = v.path("daten");
         if ("MITGLIEDSANTRAG".equals(v.path("typ").asString())) {
             String nr = d.path("versichertennummer").asString();
-            JsonNode st = jdbc.sql("select daten from stammdatensatz where versichertennummer = ?").param(nr)
-                    .query((rs, i) -> json.readTree(rs.getString(1))).optional().orElse(json.createObjectNode());
+            JsonNode st = stammdaten.daten(nr).orElse(json.createObjectNode());
             StringBuilder familieText = new StringBuilder();
             if (st.path("familie").isArray() && !st.path("familie").isEmpty()) {
                 familieText.append("\n\nMitversichert sind ab demselben Tag:");
@@ -277,23 +286,19 @@ public class Entscheidungen {
     }
 
     private Optional<ObjectNode> karte(String id) {
-        return jdbc.sql("select daten from gesundheitskarte where id = ?").param(id).query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional();
+        return karten.finden(id);
     }
 
     private void karteSpeichern(ObjectNode k) {
-        jdbc.sql("update gesundheitskarte set daten = cast(? as jsonb) where id = ?").params(json.writeValueAsString(k), k.path("id").asString()).update();
+        karten.speichern(k);
     }
 
     private Optional<ObjectNode> pflegeakte(String benutzerId) {
-        return jdbc.sql("select daten from pflegeakte where benutzer_id = ? order by nr limit 1").param(benutzerId)
-                .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional();
+        return bestaende.pflegeakte(benutzerId).map(a -> (ObjectNode) a);
     }
 
     private void pflegeakteSpeichern(ObjectNode a) {
-        jdbc.sql("""
-                        insert into pflegeakte (id, benutzer_id, daten) values (?, ?, cast(? as jsonb))
-                        on conflict (id) do update set daten = excluded.daten""")
-                .params(a.path("id").asString(), a.path("benutzerId").asString(), json.writeValueAsString(a)).update();
+        bestaende.pflegeakteSpeichern(a);
     }
 
     /** Angemeldete Personen eines Vorgangs: alle Personen eines Antrags bzw. die eine Person einer Geburtsmeldung */
@@ -333,8 +338,7 @@ public class Entscheidungen {
         k.put("fotoVorhanden", false);
         // Ein Lichtbild ist erst ab 15 Jahren erforderlich
         k.put("lichtbildErforderlich", Datum.alterAm(f.path("geburtsdatum").asString(), zeit.heute()) >= 15);
-        jdbc.sql("insert into gesundheitskarte (id, benutzer_id, familienmitglied_id, daten) values (?, ?, ?, cast(? as jsonb)) on conflict do nothing")
-                .params(k.path("id").asString(), vers.id, f.path("id").asString(), json.writeValueAsString(k)).update();
+        karten.anlegen(k, vers.id, f.path("id").asString());
     }
 
     private Folge nachGenehmigung(ObjectNode v, Benutzer vers, JsonNode zusatz, Double betrag) {
@@ -403,8 +407,7 @@ public class Entscheidungen {
                 if (vers == null) return Folge.KEINE;
                 vers.nachname = JsWerte.text(d.path("neuerName"));
                 benutzer.speichern(vers);
-                jdbc.sql("select daten from gesundheitskarte where benutzer_id = ? and familienmitglied_id is null").param(vers.id)
-                        .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list().stream()
+                karten.eigeneKarten(vers.id).stream()
                         .filter(k -> "AKTIV".equals(k.path("status").asString())).findFirst().ifPresent(k -> {
                             k.put("inhaber", vers.vollerName());
                             karteSpeichern(k);
@@ -587,7 +590,7 @@ public class Entscheidungen {
                         f.put("status", "BEENDET");
                         f.put("abgemeldetAm", zeit.heute().withDayOfMonth(1).plusMonths(1).minusDays(1).toString());
                         familie.speichern(f);
-                        Familienfristen.kartenSperren(jdbc, f.path("id").asString(), f.path("abgemeldetAm").asString());
+                        ereignisse.publishEvent(new de.vitaplus.familie.FamilienversicherungBeendet(f.path("id").asString(), f.path("abgemeldetAm").asString()));
                     });
                     return new Folge(null, "Familienversicherung beendet (Voraussetzungen entfallen)",
                             "nach Prüfung Ihrer Angaben endet die Familienversicherung zum Monatsende. Wir beraten Sie gern zu einer eigenen Versicherung.");
@@ -605,7 +608,7 @@ public class Entscheidungen {
                         f.put("abgemeldetAm", ende);
                         f.put("endeGrund", "Ende nach Bestandsprüfung (Voraussetzungen entfallen)");
                         familie.speichern(f);
-                        Familienfristen.kartenSperren(jdbc, f.path("id").asString(), ende);
+                        ereignisse.publishEvent(new de.vitaplus.familie.FamilienversicherungBeendet(f.path("id").asString(), ende));
                         beendet.add(f.path("vorname").asString() + " " + f.path("nachname").asString());
                     });
                 }
@@ -678,8 +681,7 @@ public class Entscheidungen {
                 n.put("versichertennummer", nr.charAt(0) + String.format("%09d", Long.parseLong(nr.substring(1)) + ++i));
             }
         }
-        jdbc.sql("insert into stammdatensatz (versichertennummer, geburtsdatum, registriert, daten) values (?, ?, false, cast(? as jsonb))")
-                .params(nr, LocalDate.parse(JsWerte.text(d.path("geburtsdatum"))), json.writeValueAsString(st)).update();
+        stammdaten.anlegen(nr, LocalDate.parse(JsWerte.text(d.path("geburtsdatum"))), st);
         d.put("versichertennummer", nr);
         return new Folge(null, "Mitgliedschaft zum " + Datum.format(JsWerte.text(d.path("beginn"))) + " angelegt, Versichertennummer " + nr, null);
     }
@@ -690,8 +692,7 @@ public class Entscheidungen {
         String nr;
         do {
             nr = b + (100000000 + Ids.zahl(0, 899999990));
-        } while (jdbc.sql("select count(*) from stammdatensatz where versichertennummer = ?").param(nr).query(Long.class).single() > 0
-                || benutzer.versichertennummerVergeben(nr));
+        } while (stammdaten.vorhanden(nr) || benutzer.versichertennummerVergeben(nr));
         return nr;
     }
 
@@ -704,7 +705,7 @@ public class Entscheidungen {
             });
         }
         if ("ERSATZKARTE".equals(typ)) {
-            jdbc.sql("delete from gesundheitskarte where id = ?").param(v.path("daten").path("neueKarteId").asString("")).update();
+            karten.loeschen(v.path("daten").path("neueKarteId").asString(""));
         }
     }
 }

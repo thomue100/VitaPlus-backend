@@ -28,6 +28,22 @@ public class Benachrichtigungen {
                 "Neuer Status: " + e.statusText(), "/vorgaenge/" + e.vorgangId());
     }
 
+    /**
+     * Benachrichtigung mit fester ID, höchstens einmal (z. B. „Frist abgelaufen“ je Vorgang); unabhängig von den Einstellungen,
+     * weil es um eine Frist geht.
+     */
+    public void einmalig(String id, String benutzerId, String kategorie, String titel, String text, String link) {
+        jdbc.sql("""
+                        insert into benachrichtigung (id, benutzer_id, zeitpunkt, kategorie, titel, text, link, gelesen)
+                        values (?, ?, ?, ?, ?, ?, ?, false) on conflict do nothing""")
+                .params(id, benutzerId, zeit.jetztIso(), kategorie, titel, text, link).update();
+    }
+
+    /** Nach dem Löschen des Online-Kontos */
+    public void alleLoeschen(String benutzerId) {
+        jdbc.sql("delete from benachrichtigung where benutzer_id = ?").param(benutzerId).update();
+    }
+
     public void benachrichtigen(Benutzer b, String kategorie, String titel, String text, String link) {
         if (b == null || !b.istVersicherter()) return;
         var schalter = b.profil.path("benachrichtigungen").path("kategorien").path(kategorie);

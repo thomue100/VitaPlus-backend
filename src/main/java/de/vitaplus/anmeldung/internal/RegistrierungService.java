@@ -4,15 +4,18 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import de.vitaplus.gemeinsam.Pruefregeln;
+import de.vitaplus.anmeldung.Registriert;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.benutzer.Profilvorgaben;
+import de.vitaplus.benutzer.Stammdaten;
+import de.vitaplus.gemeinsam.Pruefregeln;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Eingabe;
 import de.vitaplus.gemeinsam.Ids;
@@ -45,9 +48,14 @@ public class RegistrierungService {
     private final Protokoll protokoll;
     private final Postfach postfach;
     private final de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften;
+    private final Stammdaten stammdaten;
+    private final ApplicationEventPublisher ereignisse;
 
     public RegistrierungService(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter, Versand versand,
-                                Protokoll protokoll, Postfach postfach, de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften) {
+                                Protokoll protokoll, Postfach postfach, de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften, Stammdaten stammdaten,
+                                ApplicationEventPublisher ereignisse) {
+        this.stammdaten = stammdaten;
+        this.ereignisse = ereignisse;
         this.jdbc = jdbc;
         this.json = json;
         this.benutzer = benutzer;
@@ -77,14 +85,11 @@ public class RegistrierungService {
         }
         ApiFehler nichtGefunden = new ApiFehler(404, "Zu diesen Angaben konnten wir keine Mitgliedschaft finden.");
         LocalDate datum = Pruefregeln.datum(geburtsdatum).orElseThrow(() -> nichtGefunden);
-        var treffer = jdbc.sql("select registriert, daten from stammdatensatz where versichertennummer = ? and geburtsdatum = ?")
-                .params(nr, datum)
-                .query((rs, n) -> Map.entry(rs.getBoolean(1), (ObjectNode) json.readTree(rs.getString(2))))
-                .optional().orElseThrow(() -> nichtGefunden);
-        if (treffer.getKey() || benutzer.versichertennummerVergeben(nr)) {
+        Stammdaten.Mitgliedschaft treffer = stammdaten.finden(nr, datum).orElseThrow(() -> nichtGefunden);
+        if (treffer.registriert() || benutzer.versichertennummerVergeben(nr)) {
             throw new ApiFehler(409, "Für diese Versichertennummer besteht bereits ein Online-Zugang.", null, "BEREITS_REGISTRIERT");
         }
-        return new Treffer(nr, datum, treffer.getValue());
+        return new Treffer(nr, datum, treffer.daten());
     }
 
     public Registrierungsergebnis registrieren(Eingabe e) {
@@ -110,10 +115,11 @@ public class RegistrierungService {
             throw new ApiFehler(400, "Das Passwort darf weder Ihren Namen noch Ihr Geburtsjahr enthalten.", "passwort");
         }
 
-        jdbc.sql("update stammdatensatz set registriert = true where versichertennummer = ?").param(t.versichertennummer()).update();
+        stammdaten.registriert(t.versichertennummer(), true);
         Benutzer b = neuerBenutzer(t, st, email.trim(), passwort, e.text("mobil"));
         benutzer.anlegen(b);
-        kartenUndFamilieAnlegen(b, st);
+        // Gesundheitskarten und familienversicherte Angehörige legt das Modul versicherung an
+        ereignisse.publishEvent(new Registriert(b, st));
 
         if ("POST".equals(identifizierung)) {
             b.konto = "NICHT_AKTIVIERT";
@@ -165,59 +171,6 @@ public class RegistrierungService {
 
     private static void kopieren(ObjectNode von, ObjectNode nach, String... felder) {
         for (String f : felder) if (von.hasNonNull(f)) nach.set(f, von.get(f).deepCopy());
-    }
-
-    private void kartenUndFamilieAnlegen(Benutzer b, ObjectNode st) {
-        String nr = b.versichertennummer;
-        ObjectNode karte = json.createObjectNode();
-        karte.put("id", Ids.neu("k"));
-        karte.put("benutzerId", b.id);
-        karte.put("inhaber", b.vorname + " " + b.nachname);
-        karte.put("kartennummer", "80276 " + nr.substring(1, 6) + " " + nr.substring(6) + "0 0");
-        karte.put("gueltigBis", "2030-12-31");
-        karte.put("status", "AKTIV");
-        karte.put("fotoVorhanden", true);
-        karteSpeichern(karte, null);
-
-        int i = 0;
-        for (JsonNode f : st.path("familie")) {
-            i++;
-            String id = Ids.neu("f");
-            String fnr = f.path("versichertennummer").asString();
-            ObjectNode m = json.createObjectNode();
-            m.put("id", id);
-            m.put("hauptversicherterId", b.id);
-            m.put("vorname", f.path("vorname").asString());
-            m.put("nachname", f.path("nachname").asString());
-            m.put("geburtsdatum", f.path("geburtsdatum").asString());
-            m.put("geschlecht", "D");
-            m.put("beziehung", f.path("beziehung").asString());
-            m.put("status", "AKTIV");
-            m.put("einkommenMonat", 0);
-            m.put("inAusbildung", false);
-            m.put("anderweitigVersichert", false);
-            m.put("beantragtAm", st.path("mitgliedSeit").asString(b.profil.path("mitgliedSeit").asString()));
-            m.put("versichertennummer", fnr);
-            jdbc.sql("insert into familienmitglied (id, hauptversicherter_id, daten) values (?, ?, cast(? as jsonb))")
-                    .params(id, b.id, json.writeValueAsString(m)).update();
-
-            ObjectNode k = json.createObjectNode();
-            k.put("id", "k" + id);
-            k.put("benutzerId", b.id);
-            k.put("familienmitgliedId", id);
-            k.put("inhaber", m.path("vorname").asString() + " " + m.path("nachname").asString());
-            k.put("kartennummer", "80276 " + fnr.substring(1, 6) + " " + fnr.substring(6) + "0 " + i);
-            k.put("gueltigBis", "2030-12-31");
-            k.put("status", "VERSENDET");
-            k.put("fotoVorhanden", false);
-            karteSpeichern(k, id);
-        }
-    }
-
-    private void karteSpeichern(ObjectNode karte, String familienmitgliedId) {
-        jdbc.sql("insert into gesundheitskarte (id, benutzer_id, familienmitglied_id, daten) values (?, ?, ?, cast(? as jsonb))")
-                .params(karte.path("id").asString(), karte.path("benutzerId").asString(), familienmitgliedId, json.writeValueAsString(karte))
-                .update();
     }
 
     public void aktivieren(Eingabe e) {

@@ -161,7 +161,7 @@ public class Familienfristen {
         f.put("abgemeldetAm", ende.toString());
         f.put("endeGrund", "Ende wegen " + grund);
         familie.speichern(f);
-        kartenSperren(jdbc, f.path("id").asString(), ende.toString());
+        ereignisse.publishEvent(new FamilienversicherungBeendet(f.path("id").asString(), ende.toString()));
         vorgaengeRepo.finden(vorgangId).filter(v -> "RUECKFRAGE".equals(v.path("status").asString())).ifPresent(v -> {
             vorgaenge.statusSetzen(v, "ABGELEHNT", "Kein Nachweis eingegangen – Familienversicherung beendet", "Mitgliedschaft & Beiträge");
             v.put("bescheidAm", zeit.heute().toString());
@@ -187,12 +187,6 @@ public class Familienfristen {
         return de.vitaplus.kommunikation.Postfach.anrede(b);
     }
 
-    /** Karten einer Person sperren, deren Familienversicherung endet (keine Ersatzkarte). */
-    public static void kartenSperren(JdbcClient jdbc, String familienmitgliedId, String gesperrtAm) {
-        jdbc.sql("""
-                update gesundheitskarte set daten = daten || jsonb_build_object('status', 'GESPERRT', 'gesperrtAm', ?::text, 'sperrgrund', 'VERSICHERUNGSENDE')
-                where familienmitglied_id = ? and daten->>'status' <> 'GESPERRT'""").params(gesperrtAm, familienmitgliedId).update();
-    }
 
     /** Vom Mitglied gemeldete Angaben (Fragebogen) in die gespeicherte Person übernehmen. */
     public static void uebernehmen(ObjectNode f, JsonNode antwort, LocalDate heute) {

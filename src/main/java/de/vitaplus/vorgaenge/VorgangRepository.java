@@ -44,6 +44,59 @@ public class VorgangRepository {
                 .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
     }
 
+    /** Alle Vorgänge einer Person, älteste zuerst. */
+    public List<ObjectNode> vonBenutzerChronologisch(String benutzerId) {
+        return liste("select daten from vorgang where benutzer_id = ? order by erstellt_am", benutzerId);
+    }
+
+    /** Eingereichte Vorgänge einer Person (ohne Entwürfe), neueste zuerst – z. B. für Bevollmächtigte. */
+    public List<ObjectNode> eingereichteVon(String benutzerId) {
+        return liste("select daten from vorgang where benutzer_id = ? and status <> 'ENTWURF' order by erstellt_am desc", benutzerId);
+    }
+
+    /** Offene Vorgänge einer Person (eingereicht, in Bearbeitung, Rückfrage), neueste zuerst. */
+    public List<ObjectNode> offeneVon(String benutzerId) {
+        return liste("select daten from vorgang where benutzer_id = ? and status in ('EINGEREICHT', 'IN_BEARBEITUNG', 'RUECKFRAGE') order by erstellt_am desc",
+                benutzerId);
+    }
+
+    /** Alle Vorgänge aller Personen, älteste zuerst (Kennzahlen der Administration). */
+    public List<ObjectNode> alle() {
+        return liste("select daten from vorgang order by erstellt_am");
+    }
+
+    /** Alle Vorgänge mit diesem Status (z. B. RUECKFRAGE für Fristerinnerungen). */
+    public List<ObjectNode> mitStatus(String status) {
+        return liste("select daten from vorgang where status = ?", status);
+    }
+
+    /** Vorgänge, deren maschinelle Weiterverarbeitung noch läuft, älteste zuerst. */
+    public List<ObjectNode> inVerarbeitung() {
+        return liste("select daten from vorgang where daten -> 'verarbeitung' is not null order by erstellt_am");
+    }
+
+    /** Genehmigte Vorgänge mit Erstattungsbetrag (Kandidaten für den Zahllauf). */
+    public List<ObjectNode> genehmigtMitErstattung() {
+        return liste("""
+                select daten from vorgang where status in ('GENEHMIGT', 'TEILWEISE_GENEHMIGT')
+                and coalesce(cast(daten ->> 'betragErstattet' as numeric), 0) > 0""");
+    }
+
+    /** Fingerabdruck aller Status (id:status), um Änderungen durch die Hintergrundverarbeitung zu erkennen. */
+    public String statusStand() {
+        return String.join(",", jdbc.sql("select id || ':' || status from vorgang order by nr").query(String.class).list());
+    }
+
+    /** Gibt es gegen diesen Vorgang schon einen (nicht zurückgezogenen) Widerspruch? */
+    public boolean widerspruchGegen(String bezugVorgangId) {
+        return jdbc.sql("select count(*) from vorgang where typ = 'WIDERSPRUCH' and status <> 'STORNIERT' and daten ->> 'bezugVorgangId' = ?")
+                .param(bezugVorgangId).query(Long.class).single() > 0;
+    }
+
+    private List<ObjectNode> liste(String sql, Object... parameter) {
+        return jdbc.sql(sql).params(parameter).query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
+    }
+
     public Optional<ObjectNode> finden(String id) {
         return jdbc.sql("select daten from vorgang where id = ?").param(id).query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional();
     }

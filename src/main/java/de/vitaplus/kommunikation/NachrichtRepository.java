@@ -55,8 +55,50 @@ public class NachrichtRepository {
         jdbc.sql("delete from nachricht where id = ?").param(id).update();
     }
 
-    /** Löschkonzept: Nachrichten im Papierkorb nach 30 Tagen endgültig entfernen (Beitragsbescheide ausgenommen). */
-    public void papierkorbAufraeumen(String grenze) {
-        jdbc.sql("delete from nachricht where daten ->> 'ordner' = 'PAPIERKORB' and datum <= ? and daten ->> 'kategorie' <> 'BEITRAG'").param(grenze).update();
+    /**
+     * Löschkonzept: Nachrichten im Papierkorb nach 30 Tagen endgültig entfernen (Beitragsbescheide ausgenommen).
+     *
+     * @return Anzahl der entfernten Nachrichten
+     */
+    public int papierkorbAufraeumen(String grenze) {
+        return jdbc.sql("delete from nachricht where daten ->> 'ordner' = 'PAPIERKORB' and datum <= ? and coalesce(daten ->> 'kategorie', '') <> 'BEITRAG'")
+                .param(grenze).update();
+    }
+
+    /** Nach dem Löschen des Online-Kontos: alle Nachrichten außer Beitragsbescheiden (Aufbewahrungspflicht) entfernen */
+    public void kontoGeloescht(String benutzerId) {
+        jdbc.sql("delete from nachricht where benutzer_id = ? and coalesce(daten ->> 'kategorie', '') <> 'BEITRAG'").param(benutzerId).update();
+    }
+
+    /** Nachrichten einer Person, älteste zuerst */
+    public List<ObjectNode> vonBenutzerChronologisch(String benutzerId) {
+        return liste("select daten from nachricht where benutzer_id = ? order by datum", benutzerId);
+    }
+
+    /** Nachrichten einer Person außerhalb des Papierkorbs, älteste zuerst (Suche) */
+    public List<ObjectNode> ohnePapierkorb(String benutzerId) {
+        return liste("select daten from nachricht where benutzer_id = ? and daten ->> 'ordner' <> 'PAPIERKORB' order by datum", benutzerId);
+    }
+
+    /** Die neuesten Nachrichten im Posteingang einer Person (z. B. für Bevollmächtigte) */
+    public List<ObjectNode> posteingang(String benutzerId, int hoechstens) {
+        return liste("select daten from nachricht where benutzer_id = ? and daten ->> 'ordner' = 'EINGANG' order by datum desc limit ?", benutzerId, hoechstens);
+    }
+
+    /** Nachrichten zu einem Vorgang außerhalb des Papierkorbs, älteste zuerst */
+    public List<ObjectNode> zumVorgang(String benutzerId, String vorgangId) {
+        return liste("""
+                select daten from nachricht
+                where benutzer_id = ? and daten ->> 'vorgangId' = ? and daten ->> 'ordner' <> 'PAPIERKORB'
+                order by datum""", benutzerId, vorgangId);
+    }
+
+    /** Nachrichten, deren Betreff den Text enthält, älteste zuerst (z. B. Pflegegrad-Bescheide) */
+    public List<ObjectNode> mitBetreff(String benutzerId, String teil) {
+        return liste("select daten from nachricht where benutzer_id = ? and daten ->> 'betreff' like ? order by datum", benutzerId, "%" + teil + "%");
+    }
+
+    private List<ObjectNode> liste(String sql, Object... parameter) {
+        return jdbc.sql(sql).params(parameter).query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
     }
 }

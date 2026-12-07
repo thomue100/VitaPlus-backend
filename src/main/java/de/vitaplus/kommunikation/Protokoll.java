@@ -12,6 +12,12 @@ public class Protokoll {
 
     public enum Stufe { INFO, WARNUNG, KRITISCH }
 
+    /** Ein Protokolleintrag, wie er gespeichert ist (leere Angaben sind {@code null}) */
+    public record Eintrag(String id, String benutzerId, String akteurId, String zeitpunkt, String ereignis, String details, String geraet, String stufe) {
+    }
+
+    private static final String SPALTEN = "id, benutzer_id, akteur_id, zeitpunkt, ereignis, details, geraet, stufe";
+
     private final JdbcClient jdbc;
     private final Zeit zeit;
 
@@ -26,5 +32,26 @@ public class Protokoll {
                         values (?, ?, ?, ?, ?, ?, ?, ?)""")
                 .params(Ids.neu("pr"), benutzerId, akteurId, zeit.jetztIso(), ereignis, details, geraet, stufe.name())
                 .update();
+    }
+
+    /** Alle Einträge, neueste zuerst (Administration) */
+    public java.util.List<Eintrag> alle() {
+        return jdbc.sql("select " + SPALTEN + " from protokolleintrag order by zeitpunkt desc, id desc").query(Protokoll::eintrag).list();
+    }
+
+    /** Einträge einer Person, neueste zuerst; auf Wunsch nur Zugriffe durch andere (DATENZUGRIFF) */
+    public java.util.List<Eintrag> vonBenutzer(String benutzerId, boolean nurZugriffe, int hoechstens) {
+        return jdbc.sql("select " + SPALTEN + " from protokolleintrag where benutzer_id = ? and (not ? or ereignis = 'DATENZUGRIFF') "
+                        + "order by zeitpunkt desc, id desc limit ?")
+                .params(benutzerId, nurZugriffe, hoechstens).query(Protokoll::eintrag).list();
+    }
+
+    /** Alle Einträge einer Person, älteste zuerst (Datenauskunft) */
+    public java.util.List<Eintrag> vonBenutzerChronologisch(String benutzerId) {
+        return jdbc.sql("select " + SPALTEN + " from protokolleintrag where benutzer_id = ? order by zeitpunkt").param(benutzerId).query(Protokoll::eintrag).list();
+    }
+
+    private static Eintrag eintrag(java.sql.ResultSet rs, int n) throws java.sql.SQLException {
+        return new Eintrag(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8));
     }
 }

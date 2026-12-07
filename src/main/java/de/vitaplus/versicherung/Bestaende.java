@@ -35,6 +35,14 @@ public class Bestaende {
         return lesen("pflegeakte", benutzerId).stream().findFirst();
     }
 
+    /** Pflegeakte anlegen oder ersetzen (Sachbearbeitung: Pflegegrad, Leistungen) */
+    public void pflegeakteSpeichern(tools.jackson.databind.node.ObjectNode akte) {
+        jdbc.sql("""
+                        insert into pflegeakte (id, benutzer_id, daten) values (?, ?, cast(? as jsonb))
+                        on conflict (id) do update set daten = excluded.daten""")
+                .params(akte.path("id").asString(), akte.path("benutzerId").asString(), json.writeValueAsString(akte)).update();
+    }
+
     /** Offener Saldo des Beitragskontos (Belastungen minus Zahlungen, nicht negativ). */
     public double offenerBeitrag(String benutzerId) {
         double soll = 0, gezahlt = 0;

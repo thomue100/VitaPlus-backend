@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import de.vitaplus.vorgaenge.VorgangRepository;
+import de.vitaplus.vorgaenge.VorgangZurueckgezogen;
 import de.vitaplus.vorgaenge.Vorgaenge;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -39,8 +40,11 @@ public class VorgangController {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final org.springframework.context.ApplicationEventPublisher ereignisse;
 
-    public VorgangController(VorgangRepository repo, Vorgaenge vorgaenge, JdbcClient jdbc, JsonMapper json, Zeit zeit) {
+    public VorgangController(VorgangRepository repo, Vorgaenge vorgaenge, JdbcClient jdbc, JsonMapper json, Zeit zeit,
+                             org.springframework.context.ApplicationEventPublisher ereignisse) {
+        this.ereignisse = ereignisse;
         this.repo = repo;
         this.vorgaenge = vorgaenge;
         this.jdbc = jdbc;
@@ -124,9 +128,8 @@ public class VorgangController {
         String grund = e.text("grund");
         vorgaenge.statusSetzen(v, "STORNIERT", grund != null && !grund.isEmpty() ? "Zurückgezogen: " + grund : "Vom Versicherten zurückgezogen", b.vollerName());
         repo.speichern(v);
-        if ("FAMILIENVERSICHERUNG".equals(v.path("typ").asString())) {
-            jdbc.sql("delete from familienmitglied where daten ->> 'vorgangId' = ?").param(id).update();
-        }
+        // Vorgemerktes (z. B. beantragte Angehörige im Modul familie) räumen die Bereiche selbst auf
+        ereignisse.publishEvent(new VorgangZurueckgezogen(id, v.path("typ").asString(), b.id));
         return v;
     }
 
@@ -171,24 +174,6 @@ public class VorgangController {
         v.put("archiviert", !v.path("archiviert").asBoolean(false));
         repo.speichern(v);
         return v;
-    }
-
-    @NurRolle("VERSICHERTER")
-    @GetMapping("/{id}/nachrichten")
-    public List<ObjectNode> nachrichten(@PathVariable String id, Anfragekontext k) {
-        return jdbc.sql("""
-                        select daten from nachricht
-                        where benutzer_id = ? and daten ->> 'vorgangId' = ? and daten ->> 'ordner' <> 'PAPIERKORB'
-                        order by datum""")
-                .params(k.angemeldet().id, id)
-                .query((rs, n) -> {
-                    JsonNode d = json.readTree(rs.getString(1));
-                    ObjectNode o = json.createObjectNode();
-                    for (String f : List.of("id", "betreff", "datum", "ordner", "absender", "gelesen", "kategorie")) {
-                        if (d.has(f)) o.set(f, d.get(f));
-                    }
-                    return o;
-                }).list();
     }
 
     private static boolean blank(String s) {

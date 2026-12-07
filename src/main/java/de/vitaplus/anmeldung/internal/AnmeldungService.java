@@ -50,6 +50,7 @@ public class AnmeldungService {
     private final Benachrichtigungen benachrichtigungen;
     private final ZweiterFaktor zweiterFaktor;
     private final ApplicationEventPublisher ereignisse;
+    private final java.util.List<de.vitaplus.anmeldung.GesundheitsIdPruefung> gesundheitsId;
     private final JdbcClient jdbc;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.kommunikation.Versand> versand;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
@@ -61,11 +62,13 @@ public class AnmeldungService {
     public AnmeldungService(BenutzerRepository benutzer, SitzungRepository sitzungen, Systemzustand system, PasswordEncoder passwoerter,
                             Protokoll protokoll, Benachrichtigungen benachrichtigungen, ZweiterFaktor zweiterFaktor, JdbcClient jdbc, Zeit zeit,
                             VitaPlusEigenschaften eigenschaften, ApplicationEventPublisher ereignisse,
+                            java.util.List<de.vitaplus.anmeldung.GesundheitsIdPruefung> gesundheitsId,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.kommunikation.Versand> versand) {
         this.identitaet = identitaet;
         this.versand = versand;
         this.ereignisse = ereignisse;
+        this.gesundheitsId = gesundheitsId;
         this.benutzer = benutzer;
         this.sitzungen = sitzungen;
         this.system = system;
@@ -260,8 +263,8 @@ public class AnmeldungService {
                 .orElseThrow(() -> new ApiFehler(401, "Zu diesem Ausweis gibt es keinen Online-Zugang.", null, "LOGIN_FEHLER"));
         String verfahren = "ANMELDUNG_GESUNDHEITSID".equals(zweck) ? "GESUNDHEITSID" : "EID";
         if ("GESUNDHEITSID".equals(verfahren)) {
-            String gid = jdbc.sql("select gesundheits_id from epa_akte where benutzer_id = ?").param(b.id).query(String.class).optional().orElse(null);
-            if (!"AKTIV".equals(gid)) throw new ApiFehler(409, "Für Sie ist noch keine GesundheitsID eingerichtet.", null, "KEINE_GESUNDHEITSID");
+            // Die GesundheitsID verwaltet das Modul konto (Patientenakte); es prüft über den Erweiterungspunkt
+            if (gesundheitsId.stream().noneMatch(p -> p.aktiv(b.id))) throw new ApiFehler(409, "Für Sie ist noch keine GesundheitsID eingerichtet.", null, "KEINE_GESUNDHEITSID");
         }
         if (b.gesperrt) {
             b.gesperrt = false;
