@@ -19,4 +19,12 @@ class ApplicationModulesTest {
         System.out.println(MODULE);
         new Documenter(MODULE).writeDocumentation();
     }
+
+    /** Übergangsweise: Verstöße nur ausgeben, bis die Module entflochten sind */
+    @Test
+    void verstoesseAnzeigen() {
+        var v = MODULE.detectViolations();
+        System.out.println("VERSTOESSE " + v.getMessages().size());
+        v.getMessages().forEach(m -> System.out.println("VERSTOSS " + m.replace('\n', ' ')));
+    }
 }
