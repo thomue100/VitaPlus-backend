@@ -24,6 +24,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
+import de.vitaplus.mandant.internal.MandantDataSource;
 import de.vitaplus.gemeinsam.Mandant;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;

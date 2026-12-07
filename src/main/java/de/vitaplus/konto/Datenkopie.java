@@ -8,6 +8,7 @@ import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
+import de.vitaplus.konto.internal.Datenexport;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import de.vitaplus.krankengeld.Krankengeldrechner;
+import de.vitaplus.krankengeld.internal.Krankengeldrechner;
 import tools.jackson.databind.JsonNode;
 
 class KrankengeldTest extends TestBasis {

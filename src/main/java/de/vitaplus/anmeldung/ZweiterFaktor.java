@@ -8,6 +8,7 @@ import java.util.OptionalLong;
 
 import org.springframework.stereotype.Component;
 
+import de.vitaplus.anmeldung.internal.Totp;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Hash;

@@ -14,7 +14,7 @@ import de.vitaplus.gemeinsam.ApiFehler;
  */
 public record Anfragekontext(String token, Optional<Benutzer> benutzer, String geraet) {
 
-    static final String ATTRIBUT = Anfragekontext.class.getName();
+    public static final String ATTRIBUT = Anfragekontext.class.getName();
 
     /** Datenbankschlüssel der Sitzung dieser Anfrage (Hash des Tokens), zum Vergleich mit {@link Sitzung#token}. */
     public String sitzungsschluessel() {

@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import com.sun.net.httpserver.HttpServer;
 
-import de.vitaplus.kommunikation.EmailVersand;
+import de.vitaplus.kommunikation.internal.EmailVersand;
 import de.vitaplus.kommunikation.Versand;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;

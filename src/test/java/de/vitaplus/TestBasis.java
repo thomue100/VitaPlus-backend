@@ -193,10 +193,10 @@ public abstract class TestBasis {
     protected String code(String benutzerId, byte[] schluessel) throws InterruptedException {
         long letzter = jdbc.sql("select totp_letzter_schritt from benutzer where id = ?").param(benutzerId).query(Long.class).single();
         while (true) {
-            long jetzt = de.vitaplus.anmeldung.Totp.schritt(System.currentTimeMillis());
+            long jetzt = de.vitaplus.anmeldung.internal.Totp.schritt(System.currentTimeMillis());
             // nicht das vorige Fenster: wechselt das Fenster vor der Anfrage, läge der Code außerhalb der Toleranz
             long s = Math.max(letzter + 1, jetzt);
-            if (s <= jetzt + 1) return de.vitaplus.anmeldung.Totp.code(schluessel, s);
+            if (s <= jetzt + 1) return de.vitaplus.anmeldung.internal.Totp.code(schluessel, s);
             Thread.sleep(1000);
         }
     }

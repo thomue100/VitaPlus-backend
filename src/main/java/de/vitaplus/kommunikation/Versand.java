@@ -5,6 +5,7 @@ import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
+import de.vitaplus.kommunikation.internal.EmailVersand;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.Zeit;
 import tools.jackson.databind.json.JsonMapper;

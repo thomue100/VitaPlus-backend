@@ -16,9 +16,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import de.vitaplus.bearbeitung.internal.SachbearbeitungController;
+import de.vitaplus.bearbeitung.internal.Entscheidungen;
 import de.vitaplus.regelwerk.Fachwerte;
-import de.vitaplus.bearbeitung.Entscheidungen.Akteur;
-import de.vitaplus.bearbeitung.Entscheidungen.Entscheidung;
+import de.vitaplus.bearbeitung.internal.Entscheidungen.Akteur;
+import de.vitaplus.bearbeitung.internal.Entscheidungen.Entscheidung;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.formulare.Formularkatalog;

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import de.vitaplus.anmeldung.Geheimnisse;
-import de.vitaplus.anmeldung.Totp;
+import de.vitaplus.anmeldung.internal.Totp;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
 import tools.jackson.databind.JsonNode;
 

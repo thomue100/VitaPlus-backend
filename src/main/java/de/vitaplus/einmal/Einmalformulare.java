@@ -15,6 +15,8 @@ import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
+import de.vitaplus.einmal.internal.Fragebogenauswertung;
+import de.vitaplus.einmal.internal.EinmalPin;
 import de.vitaplus.anmeldung.Angemeldet;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
