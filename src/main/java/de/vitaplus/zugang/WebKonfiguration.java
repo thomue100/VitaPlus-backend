@@ -23,12 +23,10 @@ public class WebKonfiguration implements WebMvcConfigurer {
 
     private final VitaPlusEigenschaften eigenschaften;
     private final ZugangInterceptor zugang;
-    private final de.vitaplus.betrieb.MessInterceptor messung;
 
-    public WebKonfiguration(VitaPlusEigenschaften eigenschaften, ZugangInterceptor zugang, de.vitaplus.betrieb.MessInterceptor messung) {
+    public WebKonfiguration(VitaPlusEigenschaften eigenschaften, ZugangInterceptor zugang) {
         this.eigenschaften = eigenschaften;
         this.zugang = zugang;
-        this.messung = messung;
     }
 
     @Override
@@ -44,7 +42,7 @@ public class WebKonfiguration implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(messung).addPathPatterns("/api/**");
+        // Die Messung (Modul betrieb) meldet sich selbst an und läuft davor
         registry.addInterceptor(zugang).addPathPatterns("/api/**");
     }
 

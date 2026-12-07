@@ -10,11 +10,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.context.event.EventListener;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
+import de.vitaplus.anmeldung.Angemeldet;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
+import de.vitaplus.familie.BestandspruefungFaellig;
 import de.vitaplus.familie.Familienkontext;
 import de.vitaplus.formulare.Formularkatalog;
 import de.vitaplus.formulare.Formularpruefung;
@@ -26,6 +30,8 @@ import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.kommunikation.Protokoll;
 import de.vitaplus.kommunikation.Protokoll.Stufe;
 import de.vitaplus.kommunikation.Versand;
+import de.vitaplus.versicherung.EinkommensanfrageFaellig;
+import de.vitaplus.versicherung.FreiwilligeVersicherung;
 import de.vitaplus.vorgaenge.Vorgaenge;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -225,6 +231,39 @@ public class Einmalformulare {
                 + "Mit freundlichen Grüßen\nIhre VitaPlus";
         versand.versenden(Versand.Kanal.BRIEF, anschrift(b), (erinnerung ? "Erinnerung: " : "") + def.path("titel").asString(), text,
                 new Versand.Link("Fragebogen online beantworten", "/fragebogen?kennung=" + kennung), b.id, true);
+    }
+
+    // ------------------------------------------------------------------ Anstöße aus anderen Modulen (Ereignisse)
+
+    /** Bei der Anmeldung (Modul anmeldung): Erinnerungen und Fristabläufe nachholen; nach Familie, Krankengeld und Beiträgen */
+    @EventListener
+    @Order(4)
+    public void angemeldet(Angemeldet ereignis) {
+        nachholen(ereignis.benutzer().id);
+    }
+
+    /** Jährliche Bestandsprüfung für Familienversicherte ohne Online-Konto (Modul familie) */
+    @EventListener
+    public void bestandspruefungFaellig(BestandspruefungFaellig ereignis) {
+        try {
+            anstossen(ereignis.versicherter(), "BESTANDSPRUEFUNG_FAMILIE", "Jährliche Bestandsprüfung der Familienversicherung", "Mitgliedschaft & Beiträge");
+        } catch (ApiFehler bereitsOffen) {
+            // ein Fragebogen ist schon unterwegs
+        }
+    }
+
+    /** Jährliche Einkommensanfrage für freiwillige Mitglieder ohne Online-Konto (Modul versicherung), höchstens einmal im Kalenderjahr */
+    @EventListener
+    public void einkommensanfrageFaellig(EinkommensanfrageFaellig ereignis) {
+        Benutzer b = ereignis.versicherter();
+        boolean diesesJahr = jdbc.sql("select count(*) from einmalformular where benutzer_id = ? and typ = 'EINKOMMENSANFRAGE' and extract(year from versendet) = ?")
+                .params(b.id, ereignis.jahr()).query(Long.class).single() > 0;
+        if (diesesJahr) return;
+        try {
+            anstossen(b, "EINKOMMENSANFRAGE", "Jährliche Überprüfung Ihrer Beiträge als freiwilliges Mitglied (§ 240 SGB V)", FreiwilligeVersicherung.BEITRAGSABTEILUNG);
+        } catch (ApiFehler bereitsOffen) {
+            // schon unterwegs
+        }
     }
 
     // ------------------------------------------------------------------ Fristen (ohne Timer, bei Anfragen nachgeholt)

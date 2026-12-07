@@ -113,6 +113,12 @@ public class Verarbeitung {
         this.eigeneTransaktion.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
+    /** Nach der Zugangsprüfung jeder Anfrage (Modul zugang): Fälliges nachholen */
+    @org.springframework.context.event.EventListener
+    public void anfrageZugelassen(de.vitaplus.zugang.AnfrageZugelassen ereignis) {
+        nachholen();
+    }
+
     /** Bei eingehenden Anfragen: Fälliges nachholen (höchstens alle zwei Sekunden, nie gleichzeitig). Fehler brechen die Anfrage nicht ab. */
     public void nachholen() {
         long jetzt = System.currentTimeMillis();

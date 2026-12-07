@@ -39,11 +39,11 @@ public class Familienfristen {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
-    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal;
+    private final org.springframework.context.ApplicationEventPublisher ereignisse;
 
     public Familienfristen(FamilieRepository familie, VorgangRepository vorgaengeRepo, Vorgaenge vorgaenge, Postfach postfach, Versand versand,
-                           JdbcClient jdbc, JsonMapper json, Zeit zeit, org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal) {
-        this.einmal = einmal;
+                           JdbcClient jdbc, JsonMapper json, Zeit zeit, org.springframework.context.ApplicationEventPublisher ereignisse) {
+        this.ereignisse = ereignisse;
         this.familie = familie;
         this.vorgaengeRepo = vorgaengeRepo;
         this.vorgaenge = vorgaenge;
@@ -74,6 +74,13 @@ public class Familienfristen {
         }
         if ("NICHT_ERWERBSTAETIG".equals(f.path("taetigkeit").asString(""))) return Optional.of(new Ende(b23, "des 23. Geburtstags"));
         return Optional.of(new Ende(b18, "des 18. Geburtstags"));
+    }
+
+    /** Bei der Anmeldung (Modul anmeldung): Anfragen, Ende ohne Nachweis, Bestandsprüfung. Reihenfolge wie bisher: zuerst die Familie. */
+    @org.springframework.context.event.EventListener
+    @org.springframework.core.annotation.Order(1)
+    public void angemeldet(de.vitaplus.anmeldung.Angemeldet ereignis) {
+        nachholen(ereignis.benutzer());
     }
 
     /** Holt Fälliges für die Angehörigen eines Mitglieds nach. */
@@ -112,14 +119,8 @@ public class Familienfristen {
             }
             String letzte = f.path("letzteBestandspruefung").asString();
             if (letzte.length() >= 10 && !Datum.parse(letzte).plusYears(1).isAfter(heute) && !offeneAnfrage(b, f) && !"AKTIV".equals(b.konto)) {
-                // Ohne Online-Konto erreicht die Person das Postfach nicht: ein Fragebogen mit Brief-PIN für alle Angehörigen
-                einmal.ifAvailable(e -> {
-                    try {
-                        e.anstossen(b, "BESTANDSPRUEFUNG_FAMILIE", "Jährliche Bestandsprüfung der Familienversicherung", "Mitgliedschaft & Beiträge");
-                    } catch (de.vitaplus.gemeinsam.ApiFehler bereitsOffen) {
-                        // ein Fragebogen ist schon unterwegs
-                    }
-                });
+                // Ohne Online-Konto erreicht die Person das Postfach nicht: ein Fragebogen mit Brief-PIN für alle Angehörigen (Modul einmal)
+                ereignisse.publishEvent(new BestandspruefungFaellig(b));
                 f.put("letzteBestandspruefung", heute.toString());
                 familie.speichern(f);
             } else if (letzte.length() >= 10 && !Datum.parse(letzte).plusYears(1).isAfter(heute) && !offeneAnfrage(b, f)) {

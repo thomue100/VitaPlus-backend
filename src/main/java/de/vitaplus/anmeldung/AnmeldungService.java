@@ -1,6 +1,7 @@
 package de.vitaplus.anmeldung;
 
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -46,10 +47,7 @@ public class AnmeldungService {
     private final Protokoll protokoll;
     private final Benachrichtigungen benachrichtigungen;
     private final ZweiterFaktor zweiterFaktor;
-    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen;
-    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld;
-    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.versicherung.FreiwilligeVersicherung> freiwillig;
-    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal;
+    private final ApplicationEventPublisher ereignisse;
     private final JdbcClient jdbc;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.kommunikation.Versand> versand;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
@@ -60,18 +58,12 @@ public class AnmeldungService {
 
     public AnmeldungService(BenutzerRepository benutzer, SitzungRepository sitzungen, Systemzustand system, PasswordEncoder passwoerter,
                             Protokoll protokoll, Benachrichtigungen benachrichtigungen, ZweiterFaktor zweiterFaktor, JdbcClient jdbc, Zeit zeit,
-                            VitaPlusEigenschaften eigenschaften, org.springframework.beans.factory.ObjectProvider<de.vitaplus.familie.Familienfristen> fristen,
-                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.krankengeld.Krankengeldfaelle> krankengeld,
-                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.versicherung.FreiwilligeVersicherung> freiwillig,
-                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal,
+                            VitaPlusEigenschaften eigenschaften, ApplicationEventPublisher ereignisse,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet,
                             org.springframework.beans.factory.ObjectProvider<de.vitaplus.kommunikation.Versand> versand) {
         this.identitaet = identitaet;
         this.versand = versand;
-        this.fristen = fristen;
-        this.krankengeld = krankengeld;
-        this.freiwillig = freiwillig;
-        this.einmal = einmal;
+        this.ereignisse = ereignisse;
         this.benutzer = benutzer;
         this.sitzungen = sitzungen;
         this.system = system;
@@ -288,12 +280,8 @@ public class AnmeldungService {
         Sitzung s = sitzungen.erstellen(b.id, false, eigenschaften.sitzungMinuten(), geraet);
         b.fehlversuche = 0;
         protokoll.eintragen(b.id, b.id, "ANMELDUNG", "Erfolgreiche Anmeldung (" + methode + ")", s.geraet, Stufe.INFO);
-        // Fristen der Familienversicherung nachholen (Anfragen, Ende ohne Nachweis, Bestandsprüfung)
-        fristen.ifAvailable(f -> f.nachholen(b));
-        // Fällige Krankengeldzahlungen nachholen
-        krankengeld.ifAvailable(f -> f.nachholen(b));
-        freiwillig.ifAvailable(f -> f.nachholen(b));
-        einmal.ifAvailable(f -> f.nachholen(b.id));
+        // Fälliges nachholen: Fristen der Familienversicherung, Krankengeldzahlungen, Beitragskonto, Fragebögen (je in ihrem Modul)
+        ereignisse.publishEvent(new Angemeldet(b));
         if (b.istVersicherter() && !b.bekannteGeraete.contains(s.geraet)) {
             b.bekannteGeraete.add(s.geraet);
             if (b.bekannteGeraete.size() > 1) {

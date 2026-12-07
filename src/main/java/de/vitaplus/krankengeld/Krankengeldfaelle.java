@@ -185,6 +185,13 @@ public class Krankengeldfaelle {
                 + "oder online über Ihren Vorgang bei der VitaPlus.";
     }
 
+    /** Bei der Anmeldung (Modul anmeldung): fällige Krankengeldzahlungen nachholen */
+    @org.springframework.context.event.EventListener
+    @org.springframework.core.annotation.Order(2)
+    public void angemeldet(de.vitaplus.anmeldung.Angemeldet ereignis) {
+        nachholen(ereignis.benutzer());
+    }
+
     /** Fällige Zahlungen (alle 14 Tage nachträglich) und das Ende bei Arbeitsfähigkeit nachholen */
     public void nachholen(Benutzer b) {
         if (b == null || !b.istVersicherter()) return;

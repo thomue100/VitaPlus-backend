@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -30,10 +31,10 @@ public class ProblemAntworten {
 
     private static final Logger LOG = LoggerFactory.getLogger(ProblemAntworten.class);
 
-    private final de.vitaplus.betrieb.Betriebsdaten betrieb;
+    private final ApplicationEventPublisher ereignisse;
 
-    public ProblemAntworten(de.vitaplus.betrieb.Betriebsdaten betrieb) {
-        this.betrieb = betrieb;
+    public ProblemAntworten(ApplicationEventPublisher ereignisse) {
+        this.ereignisse = ereignisse;
     }
 
     private static final Map<Integer, String> TITEL = Map.ofEntries(
@@ -91,8 +92,9 @@ public class ProblemAntworten {
         LOG.error("Interner Fehler bei {} {}", req.getMethod(), req.getRequestURI(), e);
         java.io.StringWriter stack = new java.io.StringWriter();
         e.printStackTrace(new java.io.PrintWriter(stack));
-        betrieb.fehler("BACKEND", String.valueOf(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()), stack.toString(),
-                req.getMethod() + " " + req.getRequestURI());
+        // Fehlerprotokoll der Administration (Modul betrieb)
+        ereignisse.publishEvent(new InternerFehler("BACKEND", String.valueOf(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()),
+                stack.toString(), req.getMethod() + " " + req.getRequestURI()));
         return antwort(req, 500, "Es ist ein technischer Fehler aufgetreten. Bitte versuchen Sie es später erneut.", null, null, null);
     }
 }

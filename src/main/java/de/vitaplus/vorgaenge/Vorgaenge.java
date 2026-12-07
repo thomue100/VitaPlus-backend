@@ -3,6 +3,7 @@ package de.vitaplus.vorgaenge;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
@@ -11,7 +12,6 @@ import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.Benachrichtigungen;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -40,16 +40,16 @@ public class Vorgaenge {
 
     private final VorgangRepository repo;
     private final BenutzerRepository benutzer;
-    private final Benachrichtigungen benachrichtigungen;
+    private final ApplicationEventPublisher ereignisse;
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
 
-    public Vorgaenge(VorgangRepository repo, BenutzerRepository benutzer, Benachrichtigungen benachrichtigungen, JdbcClient jdbc, JsonMapper json,
+    public Vorgaenge(VorgangRepository repo, BenutzerRepository benutzer, ApplicationEventPublisher ereignisse, JdbcClient jdbc, JsonMapper json,
                      Zeit zeit) {
         this.repo = repo;
         this.benutzer = benutzer;
-        this.benachrichtigungen = benachrichtigungen;
+        this.ereignisse = ereignisse;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -102,7 +102,10 @@ public class Vorgaenge {
         return de.vitaplus.gemeinsam.Kalender.frist(zeit.heute(), de.vitaplus.regelwerk.Fachwerte.RUECKFRAGE_FRIST_TAGE, land(v)).toString();
     }
 
-    /** Statuswechsel mit Verlaufseintrag; Versicherte werden benachrichtigt, wenn nicht sie selbst gehandelt haben. */
+    /**
+     * Statuswechsel mit Verlaufseintrag. Haben nicht die Versicherten selbst gehandelt, wird {@link VorgangStatusGeaendert} gemeldet
+     * (daraus macht das Modul kommunikation eine Benachrichtigung).
+     */
     public void statusSetzen(ObjectNode v, String status, String text, String von) {
         String jetzt = zeit.jetztIso();
         v.put("status", status);
@@ -113,8 +116,8 @@ public class Vorgaenge {
         h.put("text", text);
         h.put("von", von);
         benutzer.nachId(v.path("benutzerId").asString()).filter(b -> !von.equals(b.vollerName())).ifPresent(b ->
-                benachrichtigungen.benachrichtigen(b, "RUECKFRAGE".equals(status) ? "FRIST" : "STATUS", "Vorgang " + v.path("vorgangsnummer").asString(),
-                        "Neuer Status: " + STATUS_TEXT.getOrDefault(status, status), "/vorgaenge/" + v.path("id").asString()));
+                ereignisse.publishEvent(new VorgangStatusGeaendert(b, v.path("id").asString(), v.path("vorgangsnummer").asString(), status,
+                        STATUS_TEXT.getOrDefault(status, status))));
     }
 
     /** Legt den Vorgang im Bestand an und startet – außer bei Entwürfen – die maschinelle Weiterverarbeitung. */

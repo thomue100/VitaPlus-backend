@@ -58,8 +58,8 @@ public class FreiwilligeVersicherung {
 
     public FreiwilligeVersicherung(JdbcClient jdbc, JsonMapper json, Zeit zeit, Bestaende bestaende, BenutzerRepository benutzer, VorgangRepository repo,
                                    Vorgaenge vorgaenge, Postfach postfach, Versand versand,
-                                   org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal) {
-        this.einmal = einmal;
+                                   org.springframework.context.ApplicationEventPublisher ereignisse) {
+        this.ereignisse = ereignisse;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -101,6 +101,13 @@ public class FreiwilligeVersicherung {
 
     private String konto(String iban) {
         return iban.length() > 8 ? iban.substring(0, 4) + " **** **** " + iban.substring(iban.length() - 4) : iban;
+    }
+
+    /** Bei der Anmeldung (Modul anmeldung): Beitragskonto und Einkommensanfrage nachholen */
+    @org.springframework.context.event.EventListener
+    @org.springframework.core.annotation.Order(3)
+    public void angemeldet(de.vitaplus.anmeldung.Angemeldet ereignis) {
+        nachholen(ereignis.benutzer());
     }
 
     /** Fälliges nachholen: Sollstellung, Vorabankündigung, Einzug, Mahnstufen, Einkommensanfrage */
@@ -271,22 +278,17 @@ public class FreiwilligeVersicherung {
         return repo.vonBenutzerUndTyp(b.id, TYP).stream().filter(v -> "RUECKFRAGE".equals(v.path("status").asString())).findFirst();
     }
 
-    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.einmal.Einmalformulare> einmal;
+    private final org.springframework.context.ApplicationEventPublisher ereignisse;
+
+    /** Absender der Briefe zur Einkommensanfrage */
+    public static final String BEITRAGSABTEILUNG = ABSENDER;
 
     private void einkommensanfrage(Benutzer b) {
         LocalDate heute = zeit.heute();
         int jahr = heute.getYear();
         if (!"AKTIV".equals(b.konto)) {
-            // Ohne Online-Konto: Einkommensanfrage als Fragebogen mit Brief-PIN (einmal im Jahr)
-            boolean diesesJahr = jdbc.sql("select count(*) from einmalformular where benutzer_id = ? and typ = 'EINKOMMENSANFRAGE' and extract(year from versendet) = ?")
-                    .params(b.id, jahr).query(Long.class).single() > 0;
-            if (!diesesJahr) einmal.ifAvailable(e -> {
-                try {
-                    e.anstossen(b, "EINKOMMENSANFRAGE", "Jährliche Überprüfung Ihrer Beiträge als freiwilliges Mitglied (§ 240 SGB V)", ABSENDER);
-                } catch (ApiFehler bereitsOffen) {
-                    // schon unterwegs
-                }
-            });
+            // Ohne Online-Konto: Einkommensanfrage als Fragebogen mit Brief-PIN, einmal im Jahr (Modul einmal)
+            ereignisse.publishEvent(new EinkommensanfrageFaellig(b, jahr));
             return;
         }
         List<ObjectNode> anfragen = repo.vonBenutzerUndTyp(b.id, TYP);

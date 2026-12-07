@@ -2,12 +2,12 @@ package de.vitaplus.zugang;
 
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.cors.CorsUtils;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import de.vitaplus.bearbeitung.Verarbeitung;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -17,8 +17,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Prüft Sitzung, Rolle, Wartungsmodus und Störung – in derselben Reihenfolge wie das Simulations-Backend – und holt danach
- * die fällige Hintergrundverarbeitung nach.
+ * Prüft Sitzung, Rolle, Wartungsmodus und Störung – in derselben Reihenfolge wie das Simulations-Backend – und meldet danach
+ * {@link AnfrageZugelassen}, damit die fällige Hintergrundverarbeitung nachgeholt wird.
  */
 @Component
 public class ZugangInterceptor implements HandlerInterceptor {
@@ -30,16 +30,16 @@ public class ZugangInterceptor implements HandlerInterceptor {
     private final BenutzerRepository benutzer;
     private final Systemzustand system;
     private final VitaPlusEigenschaften eigenschaften;
-    private final Verarbeitung verarbeitung;
+    private final ApplicationEventPublisher ereignisse;
     private final Drosselung drosselung;
 
     public ZugangInterceptor(SitzungRepository sitzungen, BenutzerRepository benutzer, Systemzustand system, VitaPlusEigenschaften eigenschaften,
-                             Verarbeitung verarbeitung, Drosselung drosselung) {
+                             ApplicationEventPublisher ereignisse, Drosselung drosselung) {
         this.sitzungen = sitzungen;
         this.benutzer = benutzer;
         this.system = system;
         this.eigenschaften = eigenschaften;
-        this.verarbeitung = verarbeitung;
+        this.ereignisse = ereignisse;
         this.drosselung = drosselung;
     }
 
@@ -80,7 +80,7 @@ public class ZugangInterceptor implements HandlerInterceptor {
             throw new ApiFehler(503, STOERUNG, null, "DIENST_NICHT_ERREICHBAR");
         }
         // Keine Dauer-Timer: Fälliges (Entscheidungen, Zahlläufe, Antworten) bei eingehenden Anfragen nachholen
-        verarbeitung.nachholen();
+        ereignisse.publishEvent(new AnfrageZugelassen());
         req.setAttribute(Anfragekontext.ATTRIBUT, new Anfragekontext(token, angemeldet, geraet));
         return true;
     }

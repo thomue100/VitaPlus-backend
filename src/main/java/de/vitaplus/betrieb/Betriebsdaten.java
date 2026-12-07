@@ -6,11 +6,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-import de.vitaplus.gemeinsam.Zeit;
+import de.vitaplus.gemeinsam.InternerFehler;
 import de.vitaplus.gemeinsam.Mandant;
+import de.vitaplus.gemeinsam.Zeit;
 
 /**
  * Messpunkte für das Monitoring (Laufzeit und Status je Endpunkt, im Speicher wie in der Simulation die letzten 800)
@@ -51,6 +53,12 @@ public class Betriebsdaten {
     public synchronized List<Messpunkt> messpunkte() {
         ArrayDeque<Messpunkt> l = messpunkte.get(Mandant.aktuellesSchema());
         return l == null ? List.of() : new ArrayList<>(l);
+    }
+
+    /** Technischer Fehler einer Anfrage (gemeldet von den Fehlerantworten im Modul gemeinsam) */
+    @EventListener
+    public void internerFehler(InternerFehler f) {
+        fehler(f.quelle(), f.meldung(), f.details(), f.pfad());
     }
 
     /** Fehler festhalten; hält höchstens die letzten 300 Einträge. Darf selbst nie scheitern. */
