@@ -23,6 +23,9 @@ spring:
   threads:
     virtual:
       enabled: true
+  modulith:
+    # Nur Pakete mit package-info.java und @ApplicationModule gelten als Modul
+    detection-strategy: explicitly-annotated
 
 server:
   port: ${PORT:8080}
