@@ -28,7 +28,7 @@ public class Zeit {
 
     /** Versatz der Demo-Zeit im aktuellen Bestand (0 = heute) */
     public int versatzTage() {
-        return versatz.computeIfAbsent(de.vitaplus.mandant.Mandant.aktuellesSchema(), s -> {
+        return versatz.computeIfAbsent(de.vitaplus.gemeinsam.Mandant.aktuellesSchema(), s -> {
             try {
                 return jdbc.getObject().sql("select versatz_tage from demo_zeit where id = 1").query(Integer.class).optional().orElse(0);
             } catch (RuntimeException e) {
@@ -40,7 +40,7 @@ public class Zeit {
     /** Demo-Zeit des aktuellen Bestands verschieben (Tage ab dem echten Datum) */
     public void versatzSetzen(int tage) {
         jdbc.getObject().sql("update demo_zeit set versatz_tage = ? where id = 1").param(tage).update();
-        versatz.put(de.vitaplus.mandant.Mandant.aktuellesSchema(), tage);
+        versatz.put(de.vitaplus.gemeinsam.Mandant.aktuellesSchema(), tage);
     }
 
     /** Nach dem Entfernen eines Bestands: gemerkten Versatz vergessen */

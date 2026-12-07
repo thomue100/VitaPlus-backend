@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import de.vitaplus.gemeinsam.Mandant;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.ProblemAntworten;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;

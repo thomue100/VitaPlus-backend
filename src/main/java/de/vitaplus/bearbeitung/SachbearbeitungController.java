@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.vitaplus.antraege.Fachwerte;
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.bearbeitung.Entscheidungen.Akteur;
 import de.vitaplus.bearbeitung.Entscheidungen.Entscheidung;
 import de.vitaplus.anmeldung.ZweiterFaktor;
@@ -27,7 +27,6 @@ import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.kommunikation.Protokoll;
 import de.vitaplus.vorgaenge.VorgangRepository;
@@ -389,7 +388,7 @@ public class SachbearbeitungController {
         vorgaenge.statusSetzen(v, "RUECKFRAGE", "Rückfrage an Versicherten gestellt", sb.vollerName());
         repo.speichern(v);
         benutzer.nachId(v.path("benutzerId").asString()).ifPresent(vers -> postfach.nachricht(vers, "Rückfrage zu Ihrem Antrag " + v.path("vorgangsnummer").asString(),
-                NachrichtController.anrede(vers) + ",\n\n" + text + "\n\nSie können Unterlagen direkt in Ihrem Vorgang nachreichen.\n\nMit freundlichen Grüßen\n" + sb.vollerName(),
+                Postfach.anrede(vers) + ",\n\n" + text + "\n\nSie können Unterlagen direkt in Ihrem Vorgang nachreichen.\n\nMit freundlichen Grüßen\n" + sb.vollerName(),
                 Postfach.Optionen.von("LEISTUNG", "VitaPlus Leistungsabteilung").zumVorgang(v.path("id").asString()).alsWichtig()));
         return detail(id, sb, true);
     }
@@ -449,7 +448,7 @@ public class SachbearbeitungController {
         b.gesperrt = false;
         b.fehlversuche = 0;
         benutzer.speichern(b);
-        postfach.nachricht(b, "Ihr Zugang wurde entsperrt", NachrichtController.anrede(b)
+        postfach.nachricht(b, "Ihr Zugang wurde entsperrt", Postfach.anrede(b)
                         + ",\n\nIhr Zugang zur Online-Geschäftsstelle wurde durch unseren Kundenservice entsperrt.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("SYSTEM", "VitaPlus Sicherheit"));
         return Map.of("ok", true);
@@ -487,7 +486,7 @@ public class SachbearbeitungController {
         sitzungen.alleEntfernenFuer(b.id);
         protokoll.eintragen(b.id, k.angemeldet().id, "ZWEI_FAKTOR_ENTFERNT", "Authenticator-App durch Mitarbeitende zurückgesetzt (Identität geprüft)",
                 null, Protokoll.Stufe.KRITISCH);
-        postfach.nachricht(b, "Ihre Authenticator-App wurde zurückgesetzt", NachrichtController.anrede(b)
+        postfach.nachricht(b, "Ihre Authenticator-App wurde zurückgesetzt", Postfach.anrede(b)
                         + ",\n\nauf Ihren Wunsch haben wir die Anmeldung mit Authenticator-App für Ihren Zugang zurückgesetzt. Bitte richten Sie sie in "
                         + "den Einstellungen unter „Sicherheit“ neu ein. Falls Sie das nicht veranlasst haben, rufen Sie uns bitte sofort an.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("SYSTEM", "VitaPlus Sicherheit"));

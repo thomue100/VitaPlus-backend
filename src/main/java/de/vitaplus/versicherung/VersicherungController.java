@@ -20,9 +20,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.vitaplus.antraege.Berechnungen;
-import de.vitaplus.antraege.Bestaende;
-import de.vitaplus.antraege.Fachwerte;
+import de.vitaplus.regelwerk.Berechnungen;
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.vitaplus.anmeldung.Pruefregeln;
+import de.vitaplus.gemeinsam.Pruefregeln;
 import de.vitaplus.anmeldung.ZweiterFaktor;
 import de.vitaplus.kommunikation.Protokoll;
 import de.vitaplus.zugang.Zugang.Begrenzt;
@@ -30,7 +30,6 @@ import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.kommunikation.Versand;
 import de.vitaplus.vorgaenge.VorgangRepository;
@@ -175,7 +174,7 @@ public class ProfilController {
                 .put("land", "Deutschland");
         benutzer.speichern(b);
         long angehoerige = d.wahr("fuerFamilie") ? familie.aktive(b.id).size() : 0;
-        postfach.nachricht(b, "Bestätigung Ihrer Adressänderung", NachrichtController.anrede(b) + ",\n\nwir haben Ihre neue Anschrift ab " + deutschesDatum(ab)
+        postfach.nachricht(b, "Bestätigung Ihrer Adressänderung", Postfach.anrede(b) + ",\n\nwir haben Ihre neue Anschrift ab " + deutschesDatum(ab)
                         + " gespeichert:\n" + neu.path("strasse").asString() + " " + neu.path("hausnummer").asString() + "\n" + plz + " " + neu.path("ort").asString() + "\n\n"
                         + (angehoerige > 0 ? "Die Anschrift wurde auch für " + angehoerige + " mitversicherte Familienangehörige übernommen.\n\n" : "")
                         + "Ihre bisherige Anschrift: " + alt.path("strasse").asString("") + " " + alt.path("hausnummer").asString("") + ", " + alt.path("plz").asString("")
@@ -228,7 +227,7 @@ public class ProfilController {
         String alt = b.email;
         b.email = neu;
         benutzer.speichern(b);
-        postfach.nachricht(b, "Ihre E-Mail-Adresse wurde geändert", NachrichtController.anrede(b) + ",\n\nIhre E-Mail-Adresse wurde von " + alt + " auf " + neu
+        postfach.nachricht(b, "Ihre E-Mail-Adresse wurde geändert", Postfach.anrede(b) + ",\n\nIhre E-Mail-Adresse wurde von " + alt + " auf " + neu
                         + " geändert. Bitte verwenden Sie die neue Adresse ab sofort für die Anmeldung.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("SYSTEM", "VitaPlus Sicherheit"));
         return profil(b);
@@ -264,7 +263,7 @@ public class ProfilController {
         if (bankname != null) bank.put("bankname", bankname);
         bank.put("sepaMandat", d.wahr("sepaMandat"));
         benutzer.speichern(b);
-        postfach.nachricht(b, "Ihre Bankverbindung wurde geändert", NachrichtController.anrede(b) + ",\n\nab sofort verwenden wir für Erstattungen die IBAN "
+        postfach.nachricht(b, "Ihre Bankverbindung wurde geändert", Postfach.anrede(b) + ",\n\nab sofort verwenden wir für Erstattungen die IBAN "
                         + maskiereIban(n) + "." + (d.wahr("sepaMandat") ? "\n\nDas SEPA-Lastschriftmandat für Ihre Beiträge wurde erteilt." : "") + "\n\nIhre VitaPlus",
                 Postfach.Optionen.von("BEITRAG", "VitaPlus Beitragsabteilung"));
         return profil(b);
@@ -346,7 +345,7 @@ public class ProfilController {
         benutzer.speichern(b);
         protokoll.eintragen(b.id, b.id, "ZWEI_FAKTOR_EINGERICHTET", neu ? "Anmeldung mit Authenticator-App eingerichtet" : "Authenticator-App neu eingerichtet",
                 k.geraet(), Protokoll.Stufe.WARNUNG);
-        postfach.nachricht(b, "Anmeldung mit Authenticator-App eingerichtet", NachrichtController.anrede(b)
+        postfach.nachricht(b, "Anmeldung mit Authenticator-App eingerichtet", Postfach.anrede(b)
                         + ",\n\nab sofort geben Sie bei der Anmeldung zusätzlich den Code aus Ihrer Authenticator-App ein. Bewahren Sie Ihre "
                         + "Wiederherstellungscodes sicher auf. Falls Sie das nicht waren, wenden Sie sich bitte umgehend an uns.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("SYSTEM", "VitaPlus Sicherheit"));

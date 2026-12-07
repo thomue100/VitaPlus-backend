@@ -1,4 +1,4 @@
-package de.vitaplus.gemeinsam;
+package de.vitaplus.betrieb;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -11,6 +11,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import de.vitaplus.gemeinsam.Zeit;
+import de.vitaplus.gemeinsam.Kalender;
+import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
 

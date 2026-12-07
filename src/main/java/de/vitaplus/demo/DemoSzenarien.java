@@ -5,13 +5,12 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import de.vitaplus.antraege.Fachwerte;
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.kommunikation.Protokoll;
 import de.vitaplus.vorgaenge.Vorgaenge;
@@ -55,7 +54,7 @@ public class DemoSzenarien {
                 verarbeitung(v, "SACHBEARBEITUNG").put("rueckfrageGestellt", true);
                 vorgaenge.eingangErfassen(v);
                 postfach.nachricht(b, "Rückfrage zu Ihrem Antrag " + v.path("vorgangsnummer").asString(),
-                        NachrichtController.anrede(b) + ",\n\n" + v.path("rueckfrage").asString() + "\n\nBitte antworten Sie bis zum "
+                        Postfach.anrede(b) + ",\n\n" + v.path("rueckfrage").asString() + "\n\nBitte antworten Sie bis zum "
                                 + Datum.format(v.path("rueckfrageFrist").asString()) + ".\n\nMit freundlichen Grüßen\nSabine Müller\nTeam Leistungen",
                         Postfach.Optionen.von("LEISTUNG", "VitaPlus Leistungen").zumVorgang(v.path("id").asString()).alsWichtig());
             }
@@ -73,7 +72,7 @@ public class DemoSzenarien {
                 bescheid.addObject().put("id", "bs" + v.path("id").asString()).put("name", "Bescheid_" + v.path("vorgangsnummer").asString() + ".pdf")
                         .put("groesseBytes", 52000).put("mimeType", "application/pdf").put("hochgeladenAm", zeit.jetztUtc());
                 postfach.nachricht(b, "Bescheid zu " + v.path("vorgangsnummer").asString(),
-                        NachrichtController.anrede(b) + ",\n\nleider können wir Ihrem Antrag „" + v.path("titel").asString() + "“ nicht entsprechen.\n\nBegründung: "
+                        Postfach.anrede(b) + ",\n\nleider können wir Ihrem Antrag „" + v.path("titel").asString() + "“ nicht entsprechen.\n\nBegründung: "
                                 + v.path("ablehnungsgrund").asString() + "\n\nGegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch "
                                 + "einlegen – direkt online in Ihrem Vorgang.\n\nMit freundlichen Grüßen\nSabine Müller\nTeam Leistungen",
                         Postfach.Optionen.von("LEISTUNG", "VitaPlus Leistungen").zumVorgang(v.path("id").asString()).alsWichtig().mitAnhaengen(bescheid));

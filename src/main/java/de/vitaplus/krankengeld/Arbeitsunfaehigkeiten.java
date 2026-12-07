@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import de.vitaplus.antraege.AntragService;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
@@ -64,7 +63,7 @@ public class Arbeitsunfaehigkeiten {
         if ("RENTNER".equals(beschaeftigung)) {
             throw new ApiFehler(422, "Als Rentnerin oder Rentner müssen Sie uns keine Arbeitsunfähigkeit melden.", null, "NICHT_ERFORDERLICH");
         }
-        for (String f : List.of("von", "bis", "arzt")) AntragService.pflicht(d.path(f), f);
+        for (String f : List.of("von", "bis", "arzt")) JsWerte.pflicht(d.path(f), f);
         LocalDate heute = zeit.heute();
         String vonText = JsWerte.text(d.path("von")), bisText = JsWerte.text(d.path("bis"));
         LocalDate von = Datum.parse(vonText), bis = Datum.parse(bisText);
@@ -136,14 +135,14 @@ public class Arbeitsunfaehigkeiten {
         String vid = v.path("id").asString();
         if (eau) {
             postfach.nachricht(b, (erst ? "Arbeitsunfähigkeitsbescheinigung" : "Folgebescheinigung") + " eingegangen",
-                    de.vitaplus.kommunikation.NachrichtController.anrede(b) + ",\n\nIhre Arztpraxis (" + praxis + ") hat uns Ihre " + (erst ? "Arbeitsunfähigkeitsbescheinigung" : "Folgebescheinigung")
+                    de.vitaplus.kommunikation.Postfach.anrede(b) + ",\n\nIhre Arztpraxis (" + praxis + ") hat uns Ihre " + (erst ? "Arbeitsunfähigkeitsbescheinigung" : "Folgebescheinigung")
                             + " elektronisch übermittelt: arbeitsunfähig vom " + Datum.format(vonText) + " bis " + Datum.format(bisText) + ". Sie müssen nichts weiter tun."
                             + (arbeitgeber != null && !arbeitgeber.isEmpty() ? " Ihr Arbeitgeber ruft die Bescheinigung bei uns elektronisch ab." : "")
                             + "\n\nGute Besserung wünscht\nIhre VitaPlus",
                     Postfach.Optionen.von("LEISTUNG", "VitaPlus Leistungsabteilung").zumVorgang(vid));
         }
         if (arbeitsunfall) {
-            postfach.nachricht(b, "Arbeitsunfall – Zuständigkeit der Berufsgenossenschaft", de.vitaplus.kommunikation.NachrichtController.anrede(b)
+            postfach.nachricht(b, "Arbeitsunfall – Zuständigkeit der Berufsgenossenschaft", de.vitaplus.kommunikation.Postfach.anrede(b)
                             + ",\n\nbei einem Arbeitsunfall ist die gesetzliche Unfallversicherung zuständig. Wir haben Ihre Meldung zur Prüfung weitergeleitet.\n\nIhre VitaPlus",
                     Postfach.Optionen.von("LEISTUNG", null).zumVorgang(vid));
         }

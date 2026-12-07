@@ -12,7 +12,7 @@ import de.vitaplus.familie.Familienregeln;
 import de.vitaplus.familie.Familienregeln.Einstufung;
 import de.vitaplus.familie.Familienregeln.Ergebnis;
 import de.vitaplus.familie.Familienregeln.Kontext;
-import de.vitaplus.familie.Grenzwerte;
+import de.vitaplus.regelwerk.Grenzwerte;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;

@@ -96,4 +96,14 @@ public class Postfach {
         }
         return n;
     }
+
+    /** Briefanrede, z. B. „Sehr geehrte Frau Dr. Schmidt“ */
+    public static String anrede(Benutzer b) {
+        String titel = b.profilText("titel");
+        String t = titel != null && !titel.isEmpty() ? titel + " " : "";
+        String anrede = b.profilText("anrede");
+        if ("FRAU".equals(anrede)) return "Sehr geehrte Frau " + t + b.nachname;
+        if ("HERR".equals(anrede)) return "Sehr geehrter Herr " + t + b.nachname;
+        return "Guten Tag " + b.vorname + " " + b.nachname;
+    }
 }

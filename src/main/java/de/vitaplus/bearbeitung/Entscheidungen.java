@@ -23,7 +23,6 @@ import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.kommunikation.Versand;
 import de.vitaplus.vorgaenge.VorgangRepository;
@@ -181,7 +180,7 @@ public class Entscheidungen {
                         ? "Gegen diesen Widerspruchsbescheid können Sie innerhalb eines Monats Klage beim zuständigen Sozialgericht erheben."
                         : "Gegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen – direkt online in Ihrem Vorgang.";
                 postfach.nachricht(b, ("WIDERSPRUCH".equals(typ) ? "Widerspruchsbescheid" : "Bescheid") + " zu " + v.path("vorgangsnummer").asString(),
-                        NachrichtController.anrede(b) + ",\n\nleider können wir Ihrem Antrag „" + v.path("titel").asString() + "“ nicht entsprechen.\n\nBegründung: "
+                        Postfach.anrede(b) + ",\n\nleider können wir Ihrem Antrag „" + v.path("titel").asString() + "“ nicht entsprechen.\n\nBegründung: "
                                 + v.path("ablehnungsgrund").asString() + "\n\n" + rechtsbehelf + "\n\nMit freundlichen Grüßen\n" + absender,
                         Postfach.Optionen.von("LEISTUNG", "VitaPlus " + zustaendig).zumVorgang(v.path("id").asString()).alsWichtig().mitAnhaengen(bescheid(v, 52000)));
             });
@@ -240,7 +239,7 @@ public class Entscheidungen {
                 inhalt = r.nachricht() != null ? r.nachricht() : "Wir freuen uns, Ihnen mitteilen zu können, dass wir Ihren Antrag genehmigt haben.";
             }
             postfach.nachricht(b, "Entscheidung zu Ihrem Antrag " + v.path("vorgangsnummer").asString(),
-                    NachrichtController.anrede(b) + ",\n\nwir haben Ihren Antrag „" + v.path("titel").asString() + "“ geprüft. " + inhalt
+                    Postfach.anrede(b) + ",\n\nwir haben Ihren Antrag „" + v.path("titel").asString() + "“ geprüft. " + inhalt
                             + "\n\nMit freundlichen Grüßen\n" + absender,
                     Postfach.Optionen.von("LEISTUNG", "VitaPlus " + zustaendig).zumVorgang(v.path("id").asString()).mitAnhaengen(bescheid(v, 48000)));
         }
@@ -449,7 +448,7 @@ public class Entscheidungen {
                     vers.profil.set("arbeitgeber", d.path("arbeitgeber"));
                     vers.profil.put("bruttoMonat", brutto);
                     vers.profil.put("beschaeftigung", "ANGESTELLT");
-                    vers.profil.put("versicherungsart", brutto * 12 > de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze() ? "FREIWILLIG" : "PFLICHT");
+                    vers.profil.put("versicherungsart", brutto * 12 > de.vitaplus.regelwerk.Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze() ? "FREIWILLIG" : "PFLICHT");
                     benutzer.speichern(vers);
                 }
                 return Folge.KEINE;

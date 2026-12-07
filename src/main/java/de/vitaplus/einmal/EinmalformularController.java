@@ -16,7 +16,7 @@ import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Eingabe;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
-import de.vitaplus.mandant.Mandant;
+import de.vitaplus.gemeinsam.Mandant;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.Begrenzt;
 import de.vitaplus.zugang.Zugang.Oeffentlich;

@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import de.vitaplus.regelwerk.Grenzwerte;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.JsWerte;
 import tools.jackson.databind.JsonNode;

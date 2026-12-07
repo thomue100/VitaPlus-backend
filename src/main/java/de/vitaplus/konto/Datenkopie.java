@@ -13,7 +13,6 @@ import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.PdfSchreiber;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.vorgaenge.VorgangRepository;
 import tools.jackson.databind.JsonNode;
@@ -131,7 +130,7 @@ public class Datenkopie {
         ArrayNode anhaenge = json.createArrayNode();
         anhaenge.add(datei(b, "Datenauskunft_" + tag + ".json", "application/json", json.writerWithDefaultPrettyPrinter().writeValueAsBytes(kopie)));
         anhaenge.add(datei(b, "Datenauskunft_" + tag + ".pdf", "application/pdf", pdf(b, kopie)));
-        postfach.nachricht(b, "Ihre Datenauskunft nach Art. 15 DSGVO", NachrichtController.anrede(b) + ",\n\nwie beantragt erhalten Sie eine Kopie Ihrer bei uns "
+        postfach.nachricht(b, "Ihre Datenauskunft nach Art. 15 DSGVO", Postfach.anrede(b) + ",\n\nwie beantragt erhalten Sie eine Kopie Ihrer bei uns "
                         + "gespeicherten Daten: als PDF zum Lesen und als JSON-Datei, die Sie in andere Programme übernehmen können. Bitte bewahren Sie die Dateien "
                         + "sicher auf – sie enthalten Gesundheits- und Sozialdaten.\n\nMit freundlichen Grüßen\nIhre VitaPlus – Datenschutz",
                 Postfach.Optionen.von("SICHERHEIT", "VitaPlus Datenschutz").zumVorgang(vorgang.path("id").asString()).alsWichtig().mitAnhaengen(anhaenge));

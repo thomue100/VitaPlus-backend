@@ -1,4 +1,4 @@
-package de.vitaplus.antraege;
+package de.vitaplus.versicherung;
 
 import static de.vitaplus.gemeinsam.JsWerte.r2;
 
@@ -9,6 +9,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.gemeinsam.Datum;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;

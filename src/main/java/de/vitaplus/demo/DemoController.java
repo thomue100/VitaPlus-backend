@@ -23,7 +23,7 @@ import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.kommunikation.Protokoll;
-import de.vitaplus.mandant.Mandant;
+import de.vitaplus.gemeinsam.Mandant;
 import de.vitaplus.mandant.MandantVerwaltung;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
@@ -275,7 +275,7 @@ public class DemoController {
 
     /** Grobe Schätzung des Nettoentgelts (Steuerklasse I) – nur für die simulierte Entgeltbescheinigung */
     static double demoNetto(double brutto, int kinder) {
-        double sv = Math.min(brutto, de.vitaplus.antraege.Fachwerte.BEMESSUNGSGRENZE_MONAT) * (7.3 + 1.245 + 9.3 + 1.3 + (kinder == 0 ? 2.4 : 1.8)) / 100;
+        double sv = Math.min(brutto, de.vitaplus.regelwerk.Fachwerte.BEMESSUNGSGRENZE_MONAT) * (7.3 + 1.245 + 9.3 + 1.3 + (kinder == 0 ? 2.4 : 1.8)) / 100;
         double steuer = Math.max(0, (brutto - 1300) * 0.19);
         return Math.round((brutto - sv - steuer) * 100) / 100.0;
     }

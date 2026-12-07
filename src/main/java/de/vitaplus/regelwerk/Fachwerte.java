@@ -1,4 +1,4 @@
-package de.vitaplus.antraege;
+package de.vitaplus.regelwerk;
 
 import java.util.List;
 import java.util.Map;

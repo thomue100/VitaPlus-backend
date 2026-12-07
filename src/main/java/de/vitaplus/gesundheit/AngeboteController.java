@@ -30,7 +30,6 @@ import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.NurRolle;
@@ -182,7 +181,7 @@ public class AngeboteController {
         jdbc.sql("insert into termin (id, benutzer_id, daten) values (?, ?, cast(? as jsonb))").params(t.path("id").asString(), b.id, json.writeValueAsString(t)).update();
         String wie = "FILIALE".equals(kanal) ? "in unserer Filiale " + filiale : "TELEFON".equals(kanal) ? "telefonisch unter " + telefon
                 : "per Video (den Link erhalten Sie am Vortag)";
-        postfach.nachricht(b, "Terminbestätigung " + Datum.format(datum) + " " + uhrzeit + " Uhr", NachrichtController.anrede(b)
+        postfach.nachricht(b, "Terminbestätigung " + Datum.format(datum) + " " + uhrzeit + " Uhr", Postfach.anrede(b)
                         + ",\n\nvielen Dank für Ihre Terminbuchung zum Thema „" + thema + "“. Wir beraten Sie am " + Datum.format(datum) + " um " + uhrzeit + " Uhr " + wie
                         + ".\n\nIhre VitaPlus",
                 Postfach.Optionen.von("ALLGEMEIN", null));
@@ -265,7 +264,7 @@ public class AngeboteController {
         jdbc.sql("insert into kursbuchung (id, benutzer_id, kurs_id, daten) values (?, ?, ?, cast(? as jsonb))")
                 .params(buchung.path("id").asString(), b.id, id, json.writeValueAsString(buchung)).update();
         boolean zuschuss = kurs.path("zertifiziert").asBoolean(false) && kurs.path("preis").asDouble() > 0;
-        postfach.nachricht(b, "Kursbuchung: " + kurs.path("titel").asString(), NachrichtController.anrede(b) + ",\n\nSie sind für „" + kurs.path("titel").asString() + "“ ("
+        postfach.nachricht(b, "Kursbuchung: " + kurs.path("titel").asString(), Postfach.anrede(b) + ",\n\nSie sind für „" + kurs.path("titel").asString() + "“ ("
                         + kurs.path("anbieter").asString() + ") ab " + Datum.format(kurs.path("start").asString()) + " angemeldet."
                         + (zuschuss ? " Nach Kursende erstatten wir Ihnen bis zu 80 % der Kursgebühr – reichen Sie dazu die Teilnahmebescheinigung ein." : "") + "\n\nIhre VitaPlus",
                 Postfach.Optionen.von("BONUS", null));

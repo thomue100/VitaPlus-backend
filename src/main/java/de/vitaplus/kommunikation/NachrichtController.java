@@ -227,7 +227,7 @@ public class NachrichtController {
         repo.anlegen(n);
         Postfach.Optionen o = Postfach.Optionen.von("SYSTEM", "VitaPlus Kundenservice").alsAntwortAuf(n.path("id").asString());
         postfach.nachricht(b, "Eingangsbestätigung: " + n.path("betreff").asString(),
-                anrede(b) + ",\n\nvielen Dank für Ihre Nachricht. " + AUTO_ANTWORT.get(kategorie) + "\n\nIhre VitaPlus",
+                Postfach.anrede(b) + ",\n\nvielen Dank für Ihre Nachricht. " + AUTO_ANTWORT.get(kategorie) + "\n\nIhre VitaPlus",
                 bezug != null ? o.zumVorgang(bezug.path("id").asString()) : o);
         return n;
     }
@@ -238,13 +238,5 @@ public class NachrichtController {
         }
     }
 
-    /** Briefanrede wie {@code anrede()} der Simulation. */
-    public static String anrede(Benutzer b) {
-        String titel = b.profilText("titel");
-        String t = titel != null && !titel.isEmpty() ? titel + " " : "";
-        String anrede = b.profilText("anrede");
-        if ("FRAU".equals(anrede)) return "Sehr geehrte Frau " + t + b.nachname;
-        if ("HERR".equals(anrede)) return "Sehr geehrter Herr " + t + b.nachname;
-        return "Guten Tag " + b.vorname + " " + b.nachname;
-    }
+    /** Briefanrede wie {@code Postfach.anrede()} der Simulation. */
 }

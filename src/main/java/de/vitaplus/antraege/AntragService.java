@@ -14,6 +14,9 @@ import java.util.function.Predicate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
+import de.vitaplus.versicherung.Bestaende;
+import de.vitaplus.regelwerk.Berechnungen;
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
@@ -21,7 +24,7 @@ import de.vitaplus.familie.Familienangaben;
 import de.vitaplus.familie.Familienantrag;
 import de.vitaplus.familie.Familienkontext;
 import de.vitaplus.familie.Familienregeln;
-import de.vitaplus.familie.Grenzwerte;
+import de.vitaplus.regelwerk.Grenzwerte;
 import de.vitaplus.formulare.Formularkatalog;
 import de.vitaplus.formulare.Formularpruefung;
 import de.vitaplus.formulare.Formularpruefung.FeldFehler;
@@ -40,6 +43,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.node.StringNode;
+import static de.vitaplus.gemeinsam.JsWerte.pflicht;
 
 /**
  * Online-Anträge nach dem Formularkatalog: formale Prüfung, fachliche Sonderregeln je Formular, Anlegen des Vorgangs
@@ -202,13 +206,6 @@ public class AntragService {
 
     static ApiFehler fehler(String meldung, String feld, int status) {
         return new ApiFehler(status, meldung, feld);
-    }
-
-    /** Pflichtangabe wie {@code pflicht()} der Simulation. */
-    public static void pflicht(JsonNode w, String feld) {
-        if (w == null || w.isMissingNode() || w.isNull() || (w.isString() && w.stringValue().isBlank())) {
-            throw new ApiFehler(400, "Pflichtfeld", feld, "PFLICHTFELD");
-        }
     }
 
     private Ergebnis ergebnis() {
@@ -1079,7 +1076,7 @@ public class AntragService {
     }
 
     static String anrede(Benutzer b) {
-        return de.vitaplus.kommunikation.NachrichtController.anrede(b);
+        return de.vitaplus.kommunikation.Postfach.anrede(b);
     }
 
     // ------------------------------------------------------------------ Website (ohne Konto)

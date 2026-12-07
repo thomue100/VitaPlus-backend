@@ -12,9 +12,8 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
-import de.vitaplus.antraege.Berechnungen;
-import de.vitaplus.antraege.Bestaende;
-import de.vitaplus.antraege.Fachwerte;
+import de.vitaplus.regelwerk.Berechnungen;
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -23,7 +22,6 @@ import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.Kalender;
 import de.vitaplus.gemeinsam.PdfSchreiber;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.kommunikation.Versand;
 import de.vitaplus.vorgaenge.VorgangRepository;
@@ -134,7 +132,7 @@ public class FreiwilligeVersicherung {
             if (!x.path("angekuendigt").asBoolean(false) && !heute.isBefore(faellig.minusDays(VORABANKUENDIGUNG_TAGE)) && !heute.isAfter(faellig)) {
                 ((ObjectNode) x).put("angekuendigt", true);
                 aktualisieren(x);
-                postfach.nachricht(b, "Vorabankündigung: Lastschrift am " + Datum.format(faellig), NachrichtController.anrede(b) + ",\n\nam "
+                postfach.nachricht(b, "Vorabankündigung: Lastschrift am " + Datum.format(faellig), Postfach.anrede(b) + ",\n\nam "
                                 + Datum.format(faellig) + " ziehen wir " + euro(x.path("betrag").asDouble()) + " für Ihren Beitrag " + x.path("text").asString().replace("Beitrag ", "")
                                 + " von Ihrem Konto " + konto(mandat.get().path("iban").asString("")) + " ein.\n\nGläubiger-Identifikationsnummer: " + GLAEUBIGER_ID
                                 + "\nMandatsreferenz: " + mandat.get().path("mandatsreferenz").asString() + "\n\nBitte sorgen Sie für ausreichende Deckung.\n\nIhre VitaPlus",
@@ -188,7 +186,7 @@ public class FreiwilligeVersicherung {
         }
         b.profil.putObject("mahnung").put("stufe", stufe).put("am", zeit.heute().toString());
         benutzer.speichern(b);
-        String voll = NachrichtController.anrede(b) + ",\n\n" + text + "\n\nIhre VitaPlus";
+        String voll = Postfach.anrede(b) + ",\n\n" + text + "\n\nIhre VitaPlus";
         postfach.nachricht(b, betreff, voll, Postfach.Optionen.von("BEITRAG", ABSENDER).alsWichtig());
         if (stufe >= 2) {
             JsonNode adr = b.profil.path("adresse");
@@ -213,7 +211,7 @@ public class FreiwilligeVersicherung {
                 aktualisieren(x);
             }
         }
-        postfach.nachricht(b, "Ihre Lastschrift wurde zurückgegeben", NachrichtController.anrede(b) + ",\n\nIhre Bank hat die Lastschrift über "
+        postfach.nachricht(b, "Ihre Lastschrift wurde zurückgegeben", Postfach.anrede(b) + ",\n\nIhre Bank hat die Lastschrift über "
                         + euro(letzte.path("betrag").asDouble()) + " (Beitrag " + letzte.path("monat").asString() + ") zurückgegeben. Dafür sind uns Bankgebühren von "
                         + euro(RUECKLASTSCHRIFT_GEBUEHR) + " entstanden. Bitte überweisen Sie den offenen Betrag – andernfalls folgt eine Mahnung.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("BEITRAG", ABSENDER).alsWichtig());
@@ -244,7 +242,7 @@ public class FreiwilligeVersicherung {
                 .put("mandatsreferenz", "VP-" + b.versichertennummer + "-" + String.format("%02d", lfd)).put("mandatErteiltAm", zeit.heute().toString());
         bank.remove("mandatWiderrufenAm");
         benutzer.speichern(b);
-        postfach.nachricht(b, "Bestätigung Ihres SEPA-Lastschriftmandats", NachrichtController.anrede(b) + ",\n\nvielen Dank für Ihr SEPA-Lastschriftmandat. "
+        postfach.nachricht(b, "Bestätigung Ihres SEPA-Lastschriftmandats", Postfach.anrede(b) + ",\n\nvielen Dank für Ihr SEPA-Lastschriftmandat. "
                         + "Wir ziehen Ihre Beiträge künftig von Ihrem Konto " + konto(i) + " ein und kündigen jede Lastschrift vorher an.\n\nGläubiger-Identifikationsnummer: "
                         + GLAEUBIGER_ID + "\nMandatsreferenz: " + bank.path("mandatsreferenz").asString() + "\n\nIhre VitaPlus",
                 Postfach.Optionen.von("BEITRAG", ABSENDER));
@@ -324,7 +322,7 @@ public class FreiwilligeVersicherung {
         v.put("rueckfrageFrist", frist.toString());
         vorgaenge.statusSetzen(v, "RUECKFRAGE", "Einkommensnachweis angefordert", ABSENDER);
         repo.anlegen(v);
-        postfach.nachricht(b, "Bitte reichen Sie Ihren Einkommensnachweis ein", NachrichtController.anrede(b) + ",\n\n" + text
+        postfach.nachricht(b, "Bitte reichen Sie Ihren Einkommensnachweis ein", Postfach.anrede(b) + ",\n\n" + text
                         + "\n\nSie können den Bescheid unter „Beiträge“ hochladen.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("BEITRAG", ABSENDER).zumVorgang(v.path("id").asString()).alsWichtig());
     }
@@ -406,7 +404,7 @@ public class FreiwilligeVersicherung {
                 .params(id, name, (long) pdf.length, zeit.jetztUtc(), b.id, pdf).update();
         ArrayNode anhaenge = json.createArrayNode();
         anhaenge.addObject().put("id", id).put("name", name).put("groesseBytes", pdf.length).put("mimeType", "application/pdf").put("hochgeladenAm", zeit.jetztUtc());
-        postfach.nachricht(b, "Ihr Beitragsbescheid ab " + Datum.format(ab), NachrichtController.anrede(b) + ",\n\nab dem " + Datum.format(ab)
+        postfach.nachricht(b, "Ihr Beitragsbescheid ab " + Datum.format(ab), Postfach.anrede(b) + ",\n\nab dem " + Datum.format(ab)
                         + " beträgt Ihr monatlicher Beitrag " + euro(neu) + " (bisher " + euro(vorher) + "). " + grundlage + "\n\nDen Bescheid finden Sie im Anhang.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("BEITRAG", ABSENDER).zumVorgang(v.path("id").asString()).alsWichtig().mitAnhaengen(anhaenge));
     }

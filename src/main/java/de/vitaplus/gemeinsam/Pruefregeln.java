@@ -1,4 +1,4 @@
-package de.vitaplus.anmeldung;
+package de.vitaplus.gemeinsam;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;

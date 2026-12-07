@@ -1,13 +1,14 @@
-package de.vitaplus.antraege;
+package de.vitaplus.regelwerk;
 
-import static de.vitaplus.antraege.Fachwerte.*;
+import static de.vitaplus.regelwerk.Fachwerte.*;
 import static de.vitaplus.gemeinsam.JsWerte.r2;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import de.vitaplus.antraege.Fachwerte.Erstattungsregel;
+import de.vitaplus.regelwerk.Fachwerte;
+import de.vitaplus.regelwerk.Fachwerte.Erstattungsregel;
 
 /** Beitrags-, Erstattungs- und Zuzahlungsrechnung wie {@code util/berechnungen.ts} und {@code backend/fachlogik.ts}. */
 public final class Berechnungen {
@@ -23,7 +24,7 @@ public final class Berechnungen {
 
     public static Beitrag beitrag(String beschaeftigung, double bruttoMonat, int kinder, int alter, boolean krankengeldanspruch, java.time.LocalDate stichtag) {
         List<String> hinweise = new ArrayList<>();
-        de.vitaplus.familie.Grenzwerte.Jahreswerte gw = de.vitaplus.familie.Grenzwerte.fuer(stichtag);
+        de.vitaplus.regelwerk.Grenzwerte.Jahreswerte gw = de.vitaplus.regelwerk.Grenzwerte.fuer(stichtag);
         double ag = PFLEGE_SATZ / 2;
         double an = PFLEGE_SATZ / 2;
         if (kinder == 0 && alter >= 23) an += PFLEGE_KINDERLOS_ZUSCHLAG;

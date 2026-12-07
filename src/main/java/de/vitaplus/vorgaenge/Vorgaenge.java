@@ -99,7 +99,7 @@ public class Vorgaenge {
 
     /** Antwortfrist einer Rückfrage: 14 Tage, Ende nach § 26 SGB X auf den nächsten Arbeitstag verschoben */
     public String rueckfrageFrist(ObjectNode v) {
-        return de.vitaplus.gemeinsam.Kalender.frist(zeit.heute(), de.vitaplus.antraege.Fachwerte.RUECKFRAGE_FRIST_TAGE, land(v)).toString();
+        return de.vitaplus.gemeinsam.Kalender.frist(zeit.heute(), de.vitaplus.regelwerk.Fachwerte.RUECKFRAGE_FRIST_TAGE, land(v)).toString();
     }
 
     /** Statuswechsel mit Verlaufseintrag; Versicherte werden benachrichtigt, wenn nicht sie selbst gehandelt haben. */

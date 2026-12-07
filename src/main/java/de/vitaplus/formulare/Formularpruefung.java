@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import de.vitaplus.anmeldung.Pruefregeln;
-import de.vitaplus.familie.Grenzwerte;
+import de.vitaplus.gemeinsam.Pruefregeln;
+import de.vitaplus.regelwerk.Grenzwerte;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.JsWerte;
 import tools.jackson.databind.JsonNode;

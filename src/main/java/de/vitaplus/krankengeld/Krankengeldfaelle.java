@@ -11,7 +11,6 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
-import de.vitaplus.antraege.AntragService;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
@@ -133,7 +132,7 @@ public class Krankengeldfaelle {
         v.put("rueckfrageFrist", vorgaenge.rueckfrageFrist(v));
         vorgaenge.statusSetzen(v, "RUECKFRAGE", "Entgeltbescheinigung beim Arbeitgeber angefordert", TEAM);
         repo.anlegen(v);
-        postfach.nachricht(b, "Ihr Anspruch auf Krankengeld", de.vitaplus.kommunikation.NachrichtController.anrede(b) + ",\n\n" + text + "\n\nGute Besserung wünscht\nIhre VitaPlus",
+        postfach.nachricht(b, "Ihr Anspruch auf Krankengeld", de.vitaplus.kommunikation.Postfach.anrede(b) + ",\n\n" + text + "\n\nGute Besserung wünscht\nIhre VitaPlus",
                 Postfach.Optionen.von("LEISTUNG", TEAM).zumVorgang(vid).alsWichtig());
     }
 
@@ -149,7 +148,7 @@ public class Krankengeldfaelle {
         vorgaenge.statusSetzen(v, "GENEHMIGT", "Krankengeld bewilligt: " + euro(v.path("daten").path("berechnung").path("auszahlungTag").asDouble())
                 + " je Kalendertag (nach Abzügen)", TEAM);
         repo.speichern(v);
-        postfach.nachricht(b, "Bescheid über Ihr Krankengeld", de.vitaplus.kommunikation.NachrichtController.anrede(b) + ",\n\n" + bescheid + "\n\nIhre VitaPlus",
+        postfach.nachricht(b, "Bescheid über Ihr Krankengeld", de.vitaplus.kommunikation.Postfach.anrede(b) + ",\n\n" + bescheid + "\n\nIhre VitaPlus",
                 Postfach.Optionen.von("LEISTUNG", TEAM).zumVorgang(v.path("id").asString()).alsWichtig());
         nachholen(b);
     }
@@ -174,7 +173,7 @@ public class Krankengeldfaelle {
         v.remove("rueckfrageFrist");
         return "Ab dem " + Datum.format(beginn.toString()) + " erhalten Sie Krankengeld für jeden Kalendertag Ihrer Arbeitsunfähigkeit.\n\n"
                 + "So haben wir es berechnet (§ 47 SGB V):\n"
-                + "- Regelentgelt: " + euro(r.regelentgeltTag()) + " je Kalendertag (" + euro(Math.min(bruttoMonat, de.vitaplus.antraege.Fachwerte.BEMESSUNGSGRENZE_MONAT)) + " ÷ 30)\n"
+                + "- Regelentgelt: " + euro(r.regelentgeltTag()) + " je Kalendertag (" + euro(Math.min(bruttoMonat, de.vitaplus.regelwerk.Fachwerte.BEMESSUNGSGRENZE_MONAT)) + " ÷ 30)\n"
                 + "- Krankengeld brutto: " + euro(r.bruttoTag()) + " (" + r.begrenzung() + ")\n"
                 + "- abzüglich Rentenversicherung " + euro(r.rentenversicherungTag()) + ", Arbeitslosenversicherung " + euro(r.arbeitslosenversicherungTag())
                 + ", Pflegeversicherung " + euro(r.pflegeversicherungTag()) + " (Ihr Anteil, berechnet aus 80 % des Regelentgelts)\n"
@@ -216,7 +215,7 @@ public class Krankengeldfaelle {
                 boolean ausgesteuert = !gedeckt.isBefore(hoechstens);
                 d.put("endeAm", gedeckt.toString());
                 vorgaenge.statusSetzen(v, "AUSGEZAHLT", ausgesteuert ? "Höchstdauer erreicht – Krankengeld beendet" : "Arbeitsfähig – Krankengeld beendet", TEAM);
-                postfach.nachricht(b, "Ende Ihres Krankengeldes", de.vitaplus.kommunikation.NachrichtController.anrede(b) + ",\n\n" + (ausgesteuert
+                postfach.nachricht(b, "Ende Ihres Krankengeldes", de.vitaplus.kommunikation.Postfach.anrede(b) + ",\n\n" + (ausgesteuert
                                 ? "Sie haben Krankengeld für die Höchstdauer von " + Krankengeldrechner.HOECHSTDAUER_WOCHEN + " Wochen erhalten. Der Anspruch endet am "
                                 + Datum.format(gedeckt.toString()) + ". Wir beraten Sie gern zu den nächsten Schritten (z. B. Arbeitslosengeld bei Arbeitsunfähigkeit)."
                                 : "Ihre Arbeitsunfähigkeit endete am " + Datum.format(gedeckt.toString()) + ". Damit endet auch Ihr Krankengeld. "
@@ -244,7 +243,7 @@ public class Krankengeldfaelle {
         String iban = b.profil.path("bank").path("iban").asString("");
         String konto = iban.length() > 8 ? iban.substring(0, 4) + " **** **** " + iban.substring(iban.length() - 4) : "";
         postfach.nachricht(b, "Zahlungsavis Krankengeld " + Datum.format(von.toString()) + " – " + Datum.format(bis.toString()),
-                de.vitaplus.kommunikation.NachrichtController.anrede(b) + ",\n\nwir überweisen Ihnen Krankengeld für " + tage + " Kalendertage (" + Datum.format(von.toString()) + " bis "
+                de.vitaplus.kommunikation.Postfach.anrede(b) + ",\n\nwir überweisen Ihnen Krankengeld für " + tage + " Kalendertage (" + Datum.format(von.toString()) + " bis "
                         + Datum.format(bis.toString()) + "):\n\n- brutto: " + euro(brutto) + "\n- abzüglich Ihrer Beiträge zur Renten-, Arbeitslosen- und Pflegeversicherung: "
                         + euro(abzuege) + "\n- Auszahlung: " + euro(netto) + "\n\n"
                         + (konto.isEmpty() ? "Bitte hinterlegen Sie Ihre Bankverbindung unter „Persönliche Daten“, damit wir überweisen können."

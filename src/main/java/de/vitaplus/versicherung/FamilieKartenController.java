@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.vitaplus.antraege.Fachwerte;
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.familie.FamilieRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -24,7 +24,6 @@ import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.vorgaenge.VorgangRepository;
 import de.vitaplus.vorgaenge.Vorgaenge;
@@ -145,7 +144,7 @@ public class FamilieKartenController {
         double e = JsWerte.zahl(d.path("einkommenMonat"));
         double einkommen = Double.isNaN(e) ? 0 : e;
         boolean minijob = JsWerte.wahr(d.path("minijob"));
-        double grenze = minijob ? de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).minijob() : de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).gesamteinkommen();
+        double grenze = minijob ? de.vitaplus.regelwerk.Grenzwerte.fuer(zeit.heute()).minijob() : de.vitaplus.regelwerk.Grenzwerte.fuer(zeit.heute()).gesamteinkommen();
         if (einkommen > grenze) {
             throw new ApiFehler(422, "Das regelmäßige monatliche Gesamteinkommen darf " + JsWerte.zahlText(grenze) + " € nicht überschreiten.", "einkommenMonat", "EINKOMMEN");
         }
@@ -211,7 +210,7 @@ public class FamilieKartenController {
                 karteSpeichern(karte);
             }
         }
-        postfach.nachricht(b, "Ende der Familienversicherung für " + f.path("vorname").asString(), NachrichtController.anrede(b) + ",\n\ndie Familienversicherung für "
+        postfach.nachricht(b, "Ende der Familienversicherung für " + f.path("vorname").asString(), Postfach.anrede(b) + ",\n\ndie Familienversicherung für "
                         + f.path("vorname").asString() + " " + f.path("nachname").asString() + " endet am " + datum.getDayOfMonth() + "." + datum.getMonthValue() + "."
                         + datum.getYear() + ". " + ("EIGENE_VERSICHERUNG".equals(JsWerte.text(d.path("grund")))
                         ? "Bitte senden Sie uns die Mitgliedsbescheinigung der neuen Krankenkasse." : "")
@@ -266,7 +265,7 @@ public class FamilieKartenController {
         karte.put("gesperrtAm", zeit.heute().toString());
         karteSpeichern(karte);
         if ("DIEBSTAHL".equals(grund) && !JsWerte.wahr(d.path("polizeilichGemeldet"))) {
-            postfach.nachricht(b, "Ihre Gesundheitskarte wurde gesperrt", NachrichtController.anrede(b) + ",\n\nwir haben die Karte " + karte.path("kartennummer").asString()
+            postfach.nachricht(b, "Ihre Gesundheitskarte wurde gesperrt", Postfach.anrede(b) + ",\n\nwir haben die Karte " + karte.path("kartennummer").asString()
                             + " gesperrt. Bitte erstatten Sie bei einem Diebstahl zusätzlich Anzeige bei der Polizei, um Missbrauch vorzubeugen.\n\nIhre VitaPlus",
                     Postfach.Optionen.von("MITGLIEDSCHAFT", null).alsWichtig());
         }
@@ -355,7 +354,7 @@ public class FamilieKartenController {
         karteSpeichern(neu);
         vorgaenge.eingangErfassen(v);
         if (gebuehr > 0) {
-            postfach.nachricht(b, "Gebühr für Ersatzkarte", NachrichtController.anrede(b) + ",\n\nda dies bereits die zweite Ersatzkarte wegen Verlust in diesem Jahr ist, "
+            postfach.nachricht(b, "Gebühr für Ersatzkarte", Postfach.anrede(b) + ",\n\nda dies bereits die zweite Ersatzkarte wegen Verlust in diesem Jahr ist, "
                             + "berechnen wir eine Gebühr von " + gebuehr + ",00 €.\n\nIhre VitaPlus",
                     Postfach.Optionen.von("MITGLIEDSCHAFT", null).zumVorgang(v.path("id").asString()));
         }

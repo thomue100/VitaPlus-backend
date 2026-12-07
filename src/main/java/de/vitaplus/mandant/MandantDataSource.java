@@ -1,5 +1,6 @@
 package de.vitaplus.mandant;
 
+import de.vitaplus.gemeinsam.Mandant;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;

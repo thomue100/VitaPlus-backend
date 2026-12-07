@@ -1,4 +1,4 @@
-package de.vitaplus.familie;
+package de.vitaplus.regelwerk;
 
 import java.time.LocalDate;
 import java.util.List;

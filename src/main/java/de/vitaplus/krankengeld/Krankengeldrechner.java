@@ -1,6 +1,6 @@
 package de.vitaplus.krankengeld;
 
-import de.vitaplus.antraege.Fachwerte;
+import de.vitaplus.regelwerk.Fachwerte;
 
 /**
  * Krankengeld nach § 47 SGB V je Kalendertag: 70 % des Regelentgelts (Brutto bis zur Beitragsbemessungsgrenze, ÷ 30),

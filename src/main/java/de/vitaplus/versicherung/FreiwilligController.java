@@ -68,7 +68,7 @@ public class FreiwilligController {
     @Transactional
     public Map<String, Object> ruecklastschrift(Anfragekontext k) {
         if (!eigenschaften.demo()) throw new ApiFehler(404, "Die angeforderte Ressource wurde nicht gefunden.");
-        if (!de.vitaplus.mandant.Mandant.istSandbox()) throw new ApiFehler(409, "Eine Rücklastschrift lässt sich nur im eigenen Testbestand auslösen.", null, "KEIN_TESTBESTAND");
+        if (!de.vitaplus.gemeinsam.Mandant.istSandbox()) throw new ApiFehler(409, "Eine Rücklastschrift lässt sich nur im eigenen Testbestand auslösen.", null, "KEIN_TESTBESTAND");
         return freiwillig.ruecklastschrift(k.angemeldet());
     }
 }

@@ -14,9 +14,9 @@ import java.util.regex.Pattern;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-import de.vitaplus.antraege.Bestaende;
-import de.vitaplus.antraege.Fachwerte;
-import de.vitaplus.antraege.Fachwerte.Erstattungsregel;
+import de.vitaplus.versicherung.Bestaende;
+import de.vitaplus.regelwerk.Fachwerte;
+import de.vitaplus.regelwerk.Fachwerte.Erstattungsregel;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.formulare.Formularkatalog;
 import de.vitaplus.gemeinsam.JsWerte;
@@ -237,8 +237,8 @@ public class Assistent {
         l.add(new Thema("FAMILIE", List.of("familienversicherung", "familienversichert", "mitversichern", "mitversichert", "kind anmelden", "ehepartner", "ehefrau", "ehemann"),
                 new Link("Familie", "/familie"),
                 "Unter „Familie“ klicken Sie auf „Angehörige anmelden“, geben die Daten ein und bestätigen, dass Ihr Angehöriger nicht anderweitig versichert ist und die Einkommensgrenze einhält.",
-                z -> Teil.text("Ehe- und Lebenspartner sowie Kinder sind beitragsfrei mitversichert, wenn sie höchstens " + JsWerte.zahlText(de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).gesamteinkommen())
-                        + " € im Monat verdienen (Minijob " + JsWerte.zahlText(de.vitaplus.familie.Grenzwerte.fuer(zeit.heute()).minijob())
+                z -> Teil.text("Ehe- und Lebenspartner sowie Kinder sind beitragsfrei mitversichert, wenn sie höchstens " + JsWerte.zahlText(de.vitaplus.regelwerk.Grenzwerte.fuer(zeit.heute()).gesamteinkommen())
+                        + " € im Monat verdienen (Minijob " + JsWerte.zahlText(de.vitaplus.regelwerk.Grenzwerte.fuer(zeit.heute()).minijob())
                         + " €) und nicht selbst versichert sind. Kinder bis 18, nicht erwerbstätig bis 23, in Ausbildung bis 25 Jahre.")
                         .links(new Link("Angehörige anmelden", ziel(z, "/familie")))));
         l.add(new Thema("GEBURT", List.of("baby", "geburt", "schwanger", "entbindung", "mutterschaftsgeld", "neugeboren"), new Link("Geburt melden", "/antraege/neu/GEBURT"), null,

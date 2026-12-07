@@ -10,7 +10,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.mandant.Mandant;
+import de.vitaplus.gemeinsam.Mandant;
 
 /**
  * Messpunkte für das Monitoring (Laufzeit und Status je Endpunkt, im Speicher wie in der Simulation die letzten 800)

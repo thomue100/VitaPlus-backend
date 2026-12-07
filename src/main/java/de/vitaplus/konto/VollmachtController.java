@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.vitaplus.anmeldung.Pruefregeln;
+import de.vitaplus.gemeinsam.Pruefregeln;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
@@ -26,7 +26,6 @@ import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.kommunikation.Protokoll;
 import de.vitaplus.zugang.Anfragekontext;
@@ -193,7 +192,7 @@ public class VollmachtController {
         u.forEach(x -> umfaenge.add(x.asString()));
         protokoll.eintragen(b.id, b.id, "VOLLMACHT_ERTEILT", "Vollmacht für " + v.path("vorname").asString() + " " + v.path("nachname").asString()
                 + " (" + String.join(", ", umfaenge) + ")", k.geraet(), Protokoll.Stufe.WARNUNG);
-        postfach.nachricht(b, "Bestätigung Ihrer Vollmacht", NachrichtController.anrede(b) + ",\n\nSie haben " + v.path("vorname").asString() + " "
+        postfach.nachricht(b, "Bestätigung Ihrer Vollmacht", Postfach.anrede(b) + ",\n\nSie haben " + v.path("vorname").asString() + " "
                         + v.path("nachname").asString() + " bevollmächtigt. "
                         + (online ? "Wir haben eine Einladung an " + email + " gesendet. Die Vollmacht wird wirksam, sobald die Person die Einladung bestätigt."
                         : "Die Vollmacht ist ab sofort wirksam.")
@@ -333,7 +332,7 @@ public class VollmachtController {
         g.put("einwilligungText", EINWILLIGUNG_GESUNDHEITSID);
         aktenSpeichern(e);
         protokoll.eintragen(b.id, b.id, "GESUNDHEITSID_EINGERICHTET", "GesundheitsID mit Online-Ausweis eingerichtet", k.geraet(), Protokoll.Stufe.INFO);
-        postfach.nachricht(b, "Ihre GesundheitsID ist eingerichtet", NachrichtController.anrede(b) + ",\n\nSie haben Ihre GesundheitsID am "
+        postfach.nachricht(b, "Ihre GesundheitsID ist eingerichtet", Postfach.anrede(b) + ",\n\nSie haben Ihre GesundheitsID am "
                         + Datum.format(jetzt) + " mit Ihrem Online-Ausweis eingerichtet. Damit melden Sie sich bei der Online-Geschäftsstelle und in der ePA-App an.\n\n"
                         + "Sie können Ihre Einwilligung jederzeit widerrufen – unter „Elektronische Patientenakte“ → „GesundheitsID“. "
                         + "Haben Sie die GesundheitsID nicht selbst eingerichtet, melden Sie sich bitte sofort bei uns.\n\nIhre VitaPlus",
@@ -356,7 +355,7 @@ public class VollmachtController {
         e.putArray("gesundheitsIdVerlauf").addObject().put("eingerichtetAm", alt.path("eingerichtetAm").asString("")).put("widerrufenAm", zeit.jetztIso());
         aktenSpeichern(e);
         protokoll.eintragen(b.id, b.id, "GESUNDHEITSID_WIDERRUFEN", "Einwilligung zur GesundheitsID widerrufen", k.geraet(), Protokoll.Stufe.INFO);
-        postfach.nachricht(b, "Ihre GesundheitsID wurde gelöscht", NachrichtController.anrede(b) + ",\n\nSie haben Ihre Einwilligung widerrufen. "
+        postfach.nachricht(b, "Ihre GesundheitsID wurde gelöscht", Postfach.anrede(b) + ",\n\nSie haben Ihre Einwilligung widerrufen. "
                         + "Ihre GesundheitsID ist gelöscht, die ePA-App ist abgemeldet. Ihre elektronische Patientenakte bleibt bestehen. "
                         + "Sie können die GesundheitsID jederzeit neu einrichten.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("SICHERHEIT", "VitaPlus Kundenservice"));
@@ -407,7 +406,7 @@ public class VollmachtController {
                 e.put("status", "WIDERSPROCHEN");
                 e.putArray("berechtigungen");
                 e.put("appGekoppelt", false);
-                postfach.nachricht(b, "Ihr Widerspruch gegen die ePA", NachrichtController.anrede(b)
+                postfach.nachricht(b, "Ihr Widerspruch gegen die ePA", Postfach.anrede(b)
                                 + ",\n\nwir haben Ihren Widerspruch gegen die elektronische Patientenakte erhalten. Ihre ePA und alle darin gespeicherten Daten werden gelöscht. "
                                 + "Sie können die ePA jederzeit wieder einrichten lassen.\n\nIhre VitaPlus",
                         Postfach.Optionen.von("ALLGEMEIN", null));

@@ -16,7 +16,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.vitaplus.antraege.Fachwerte.Erstattungsregel;
+import de.vitaplus.regelwerk.Berechnungen;
+import de.vitaplus.regelwerk.Fachwerte;
+import de.vitaplus.regelwerk.Fachwerte.Erstattungsregel;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.familie.FamilieRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -141,7 +143,7 @@ public class ErstattungController {
         if (b.profil.path("bank").isMissingNode() || b.profil.path("bank").isNull()) {
             throw new ApiFehler(422, "Für Erstattungen benötigen wir Ihre Bankverbindung. Bitte hinterlegen Sie diese zuerst in Ihrem Profil.", null, "BANK_FEHLT");
         }
-        for (String f : List.of("leistung", "rechnungsdatum", "rechnungsnummer", "leistungserbringer", "betrag")) AntragService.pflicht(d.path(f), f);
+        for (String f : List.of("leistung", "rechnungsdatum", "rechnungsnummer", "leistungserbringer", "betrag")) JsWerte.pflicht(d.path(f), f);
         double betrag = JsWerte.zahl(d.path("betrag"));
         if (!(betrag > 0)) throw new ApiFehler(400, "Der Rechnungsbetrag muss größer als 0 sein.", "betrag");
         if (betrag > Fachwerte.RECHNUNG_MAX_BETRAG) {

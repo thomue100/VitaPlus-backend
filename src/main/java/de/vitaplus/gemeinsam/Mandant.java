@@ -1,4 +1,4 @@
-package de.vitaplus.mandant;
+package de.vitaplus.gemeinsam;
 
 import java.util.function.Supplier;
 import java.util.regex.Pattern;

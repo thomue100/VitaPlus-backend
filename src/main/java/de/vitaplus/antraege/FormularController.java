@@ -1,4 +1,4 @@
-package de.vitaplus.formulare;
+package de.vitaplus.antraege;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import de.vitaplus.formulare.Formularpruefung;
+import de.vitaplus.formulare.Formularkatalog;
+import de.vitaplus.formulare.Formularbeschreibung;
 import de.vitaplus.antraege.AntragService;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.familie.FamilieRepository;

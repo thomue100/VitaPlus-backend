@@ -107,4 +107,11 @@ public final class JsWerte {
     public static double r2(double d) {
         return Math.floor(d * 100 + 0.5) / 100;
     }
+
+    /** Pflichtangabe wie {@code pflicht()} der Simulation: fehlt, null oder leerer Text ergibt HTTP 400 am Feld. */
+    public static void pflicht(JsonNode w, String feld) {
+        if (w == null || w.isMissingNode() || w.isNull() || (w.isString() && w.stringValue().isBlank())) {
+            throw new ApiFehler(400, "Pflichtfeld", feld, "PFLICHTFELD");
+        }
+    }
 }

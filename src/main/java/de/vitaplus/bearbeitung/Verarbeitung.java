@@ -16,7 +16,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import de.vitaplus.antraege.Fachwerte;
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.bearbeitung.Entscheidungen.Akteur;
 import de.vitaplus.bearbeitung.Entscheidungen.Entscheidung;
 import de.vitaplus.benutzer.Benutzer;
@@ -25,7 +25,6 @@ import de.vitaplus.formulare.Formularkatalog;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.NachrichtRepository;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.vorgaenge.VorgangRepository;
@@ -117,7 +116,7 @@ public class Verarbeitung {
     /** Bei eingehenden Anfragen: Fälliges nachholen (höchstens alle zwei Sekunden, nie gleichzeitig). Fehler brechen die Anfrage nicht ab. */
     public void nachholen() {
         long jetzt = System.currentTimeMillis();
-        AtomicLong letzter = zuletzt.computeIfAbsent(de.vitaplus.mandant.Mandant.aktuellesSchema(), s -> new AtomicLong());
+        AtomicLong letzter = zuletzt.computeIfAbsent(de.vitaplus.gemeinsam.Mandant.aktuellesSchema(), s -> new AtomicLong());
         long vorher = letzter.get();
         if (jetzt - vorher < NACHHOLEN_ABSTAND || !letzter.compareAndSet(vorher, jetzt)) return;
         try {
@@ -249,7 +248,7 @@ public class Verarbeitung {
         vorgaenge.statusSetzen(v, "AUSGEZAHLT", euro(betrag) + " " + (nachzahlung ? "nachgezahlt" : "überwiesen"), "Zahllauf");
         repo.speichern(v);
         vers.ifPresent(b -> postfach.nachricht(b, "Zahlungsavis zu " + v.path("vorgangsnummer").asString(),
-                NachrichtController.anrede(b) + ",\n\nwir haben heute " + euro(betrag) + (nachzahlung ? " (Nachzahlung nach Ihrem Widerspruch)" : "") + " auf " + konto
+                Postfach.anrede(b) + ",\n\nwir haben heute " + euro(betrag) + (nachzahlung ? " (Nachzahlung nach Ihrem Widerspruch)" : "") + " auf " + konto
                         + " überwiesen.\nVerwendungszweck: " + v.path("vorgangsnummer").asString() + " " + v.path("titel").asString()
                         + "\n\nDie Gutschrift erfolgt je nach Bank innerhalb von 1–2 Werktagen.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("LEISTUNG", "VitaPlus Zahlungsverkehr").zumVorgang(v.path("id").asString())));
@@ -351,7 +350,7 @@ public class Verarbeitung {
         vorgaenge.statusSetzen(v, "RUECKFRAGE", "Rückfrage an Versicherten gestellt", von);
         repo.speichern(v);
         benutzer.nachId(v.path("benutzerId").asString()).ifPresent(b -> postfach.nachricht(b, "Rückfrage zu Ihrem Antrag " + v.path("vorgangsnummer").asString(),
-                NachrichtController.anrede(b) + ",\n\n" + text + "\n\nBitte antworten Sie bis zum " + Datum.format(frist) + ".\n\nMit freundlichen Grüßen\n" + von,
+                Postfach.anrede(b) + ",\n\n" + text + "\n\nBitte antworten Sie bis zum " + Datum.format(frist) + ".\n\nMit freundlichen Grüßen\n" + von,
                 Postfach.Optionen.von("LEISTUNG", "VitaPlus " + (v.path("zustaendig").asString("").isEmpty() ? "Leistungsabteilung" : v.path("zustaendig").asString()))
                         .zumVorgang(v.path("id").asString()).alsWichtig()));
     }
@@ -473,7 +472,7 @@ public class Verarbeitung {
             String betreff = n.path("betreff").asString();
             String aw = betreff.startsWith("AW:") ? betreff : ("AW: " + betreff).substring(0, Math.min(100, ("AW: " + betreff).length()));
             Postfach.Optionen o = Postfach.Optionen.von(kategorie, "VitaPlus " + team).alsAntwortAuf(n.path("id").asString());
-            postfach.nachricht(b, aw, NachrichtController.anrede(b) + ",\n\n" + text + "\n\nMit freundlichen Grüßen\n"
+            postfach.nachricht(b, aw, Postfach.anrede(b) + ",\n\n" + text + "\n\nMit freundlichen Grüßen\n"
                             + sb.map(Benutzer::vollerName).orElse("Ihr Kundenservice") + "\nTeam " + team,
                     v.map(x -> o.zumVorgang(x.path("id").asString())).orElse(o));
         }

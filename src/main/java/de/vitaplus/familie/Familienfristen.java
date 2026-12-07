@@ -183,7 +183,7 @@ public class Familienfristen {
     }
 
     private static String anrede(Benutzer b) {
-        return de.vitaplus.kommunikation.NachrichtController.anrede(b);
+        return de.vitaplus.kommunikation.Postfach.anrede(b);
     }
 
     /** Karten einer Person sperren, deren Familienversicherung endet (keine Ersatzkarte). */

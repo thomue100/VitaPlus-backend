@@ -29,7 +29,6 @@ import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
-import de.vitaplus.kommunikation.NachrichtController;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.vorgaenge.Vorgaenge;
 import de.vitaplus.zugang.Anfragekontext;
@@ -255,7 +254,7 @@ public class BonusController {
         vorgaenge.statusSetzen(v, "EINGEREICHT", "Prämie für " + punkte + " Punkte angefordert", b.vollerName());
         vorgaenge.statusSetzen(v, "GENEHMIGT", "Prämie über " + euro(betrag) + " freigegeben", "System");
         vorgaenge.eingangErfassen(v);
-        postfach.nachricht(b, "Ihre Bonusprämie " + jahr, NachrichtController.anrede(b) + ",\n\nherzlichen Glückwunsch! Für " + punkte + " Punkte erhalten Sie " + euro(betrag)
+        postfach.nachricht(b, "Ihre Bonusprämie " + jahr, Postfach.anrede(b) + ",\n\nherzlichen Glückwunsch! Für " + punkte + " Punkte erhalten Sie " + euro(betrag)
                         + ("GESUNDHEITSBUDGET".equals(art) ? " als Gesundheitsbudget, das Sie für zusätzliche Gesundheitsleistungen einsetzen können."
                         : ". Der Betrag wird in den nächsten Tagen überwiesen.") + "\n\nIhr VitaPlus Bonusteam",
                 Postfach.Optionen.von("BONUS", "VitaPlus Bonusprogramm").zumVorgang(v.path("id").asString()));
