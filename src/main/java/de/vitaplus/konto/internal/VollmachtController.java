@@ -52,8 +52,17 @@ public class VollmachtController {
     private final de.vitaplus.ausweis.Identitaetsanbieter identitaet;
     private final de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften;
 
+    private final de.vitaplus.kommunikation.NachrichtRepository nachrichtenRepo;
+    private final de.vitaplus.vorgaenge.VorgangRepository vorgaengeRepo;
+    private final de.vitaplus.versicherung.Bestaende bestaende;
+
     public VollmachtController(JdbcClient jdbc, JsonMapper json, Zeit zeit, BenutzerRepository benutzer, FamilieRepository familie, Postfach postfach,
-                               Protokoll protokoll, de.vitaplus.ausweis.Identitaetsanbieter identitaet, de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften) {
+                               Protokoll protokoll, de.vitaplus.ausweis.Identitaetsanbieter identitaet, de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften,
+                               de.vitaplus.kommunikation.NachrichtRepository nachrichtenRepo, de.vitaplus.vorgaenge.VorgangRepository vorgaengeRepo,
+                               de.vitaplus.versicherung.Bestaende bestaende) {
+        this.nachrichtenRepo = nachrichtenRepo;
+        this.vorgaengeRepo = vorgaengeRepo;
+        this.bestaende = bestaende;
         this.identitaet = identitaet;
         this.eigenschaften = eigenschaften;
         this.jdbc = jdbc;
@@ -245,17 +254,13 @@ public class VollmachtController {
         ObjectNode m = json.createObjectNode();
         m.put("vollmachtgeber", geber.vollerName());
         m.set("umfang", json.valueToTree(umfang));
-        m.set("nachrichten", darf.test("POSTFACH") ? json.valueToTree(jdbc.sql("select daten from nachricht where benutzer_id = ? and daten ->> 'ordner' = 'EINGANG' order by datum desc limit 20")
-                .param(geber.id).query((rs, n) -> json.readTree(rs.getString(1))).list()) : null);
+        m.set("nachrichten", darf.test("POSTFACH") ? json.valueToTree(nachrichtenRepo.posteingang(geber.id, 20)) : null);
         m.set("vorgaenge", darf.test("ANTRAEGE") || darf.test("AUSKUNFT")
-                ? json.valueToTree(jdbc.sql("select daten from vorgang where benutzer_id = ? and status <> 'ENTWURF' order by erstellt_am desc").param(geber.id).query((rs, n) -> {
-            JsonNode x = json.readTree(rs.getString(1));
-            return json.createObjectNode().put("vorgangsnummer", x.path("vorgangsnummer").asString()).put("titel", x.path("titel").asString())
-                    .put("status", x.path("status").asString()).put("geaendertAm", x.path("geaendertAm").asString());
-        }).list()) : null);
+                ? json.valueToTree(vorgaengeRepo.eingereichteVon(geber.id).stream().map(x ->
+                json.createObjectNode().put("vorgangsnummer", x.path("vorgangsnummer").asString()).put("titel", x.path("titel").asString())
+                        .put("status", x.path("status").asString()).put("geaendertAm", x.path("geaendertAm").asString())).toList()) : null);
         m.set("epa", darf.test("EPA") ? akte(geber) : null);
-        m.set("pflege", darf.test("PFLEGE") ? jdbc.sql("select daten from pflegeakte where benutzer_id = ? order by nr limit 1").param(geber.id)
-                .query((rs, n) -> json.readTree(rs.getString(1))).optional().orElse(null) : null);
+        m.set("pflege", darf.test("PFLEGE") ? bestaende.pflegeakte(geber.id).orElse(null) : null);
         return m;
     }
 

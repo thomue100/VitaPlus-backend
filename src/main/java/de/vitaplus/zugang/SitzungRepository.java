@@ -103,6 +103,16 @@ public class SitzungRepository {
         jdbc.sql("delete from sitzung where benutzer_id = ?").param(benutzerId).update();
     }
 
+    /** Sitzungen mehrerer Personen beenden (z. B. aller Versicherten im Wartungsmodus) */
+    public void alleEntfernenFuer(java.util.Collection<String> benutzerIds) {
+        if (!benutzerIds.isEmpty()) jdbc.sql("delete from sitzung where benutzer_id in (:ids)").param("ids", benutzerIds).update();
+    }
+
+    /** Anzahl der gültigen, vollständigen Sitzungen (Kennzahlen) */
+    public long aktiveAnzahl() {
+        return jdbc.sql("select count(*) from sitzung where not vorlaeufig and ablauf > now()").query(Long.class).single();
+    }
+
     private Sitzung zeile(ResultSet rs, int nr) throws SQLException {
         Sitzung s = new Sitzung();
         s.token = rs.getString("token");

@@ -34,7 +34,6 @@ import de.vitaplus.zugang.SitzungRepository;
 import de.vitaplus.zugang.Zugang.NurRolle;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /** Konto & Sicherheit: Sitzungen, Geräte, Protokoll, Sperren und Löschen, Einstellungen, Einwilligungen, Datenexport – wie {@code handler-konto.ts}. */
@@ -65,9 +64,19 @@ public class KontoController {
     private final JsonMapper json;
     private final Datenkopie datenkopie;
     private final Zeit zeit;
+    private final de.vitaplus.konto.Einwilligungen einwilligungen;
+    private final de.vitaplus.kommunikation.NachrichtRepository nachrichten;
+    private final de.vitaplus.kommunikation.Benachrichtigungen benachrichtigungen;
+    private final de.vitaplus.benutzer.Stammdaten stammdaten;
 
     public KontoController(BenutzerRepository benutzer, SitzungRepository sitzungen, VorgangRepository vorgaenge, Protokoll protokoll, PasswordEncoder passwoerter,
-                           JdbcClient jdbc, JsonMapper json, Zeit zeit, Datenkopie datenkopie) {
+                           JdbcClient jdbc, JsonMapper json, Zeit zeit, Datenkopie datenkopie, de.vitaplus.konto.Einwilligungen einwilligungen,
+                           de.vitaplus.kommunikation.NachrichtRepository nachrichten, de.vitaplus.kommunikation.Benachrichtigungen benachrichtigungen,
+                           de.vitaplus.benutzer.Stammdaten stammdaten) {
+        this.einwilligungen = einwilligungen;
+        this.nachrichten = nachrichten;
+        this.benachrichtigungen = benachrichtigungen;
+        this.stammdaten = stammdaten;
         this.datenkopie = datenkopie;
         this.benutzer = benutzer;
         this.sitzungen = sitzungen;
@@ -148,26 +157,24 @@ public class KontoController {
     public List<Map<String, Object>> sicherheitsprotokoll(@RequestParam(required = false) String art, Anfragekontext k) {
         Benutzer b = k.angemeldet();
         boolean nurZugriffe = "ZUGRIFFE".equals(art);
-        return jdbc.sql("select * from protokolleintrag where benutzer_id = ? and (not ? or ereignis = 'DATENZUGRIFF') order by zeitpunkt desc, id desc limit 100")
-                .params(b.id, nurZugriffe)
-                .query((rs, n) -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    m.put("id", rs.getString("id"));
-                    m.put("benutzerId", rs.getString("benutzer_id"));
-                    String akteurId = rs.getString("akteur_id");
-                    if (akteurId != null) m.put("akteurId", akteurId);
-                    m.put("zeitpunkt", rs.getString("zeitpunkt"));
-                    m.put("ereignis", rs.getString("ereignis"));
-                    m.put("details", rs.getString("details"));
-                    if (rs.getString("geraet") != null) m.put("geraet", rs.getString("geraet"));
-                    m.put("stufe", rs.getString("stufe"));
-                    String akteur = "Sie";
-                    if (akteurId != null && !akteurId.equals(b.id)) {
-                        akteur = benutzer.nachId(akteurId).filter(Benutzer::istVersicherter).isPresent() ? "Bevollmächtigte Person" : "Mitarbeitende/r der VitaPlus";
-                    }
-                    m.put("akteur", akteur);
-                    return m;
-                }).list();
+        return protokoll.vonBenutzer(b.id, nurZugriffe, 100).stream().map(e -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", e.id());
+            m.put("benutzerId", e.benutzerId());
+            String akteurId = e.akteurId();
+            if (akteurId != null) m.put("akteurId", akteurId);
+            m.put("zeitpunkt", e.zeitpunkt());
+            m.put("ereignis", e.ereignis());
+            m.put("details", e.details());
+            if (e.geraet() != null) m.put("geraet", e.geraet());
+            m.put("stufe", e.stufe());
+            String akteur = "Sie";
+            if (akteurId != null && !akteurId.equals(b.id)) {
+                akteur = benutzer.nachId(akteurId).filter(Benutzer::istVersicherter).isPresent() ? "Bevollmächtigte Person" : "Mitarbeitende/r der VitaPlus";
+            }
+            m.put("akteur", akteur);
+            return m;
+        }).toList();
     }
 
     @NurRolle("VERSICHERTER")
@@ -206,9 +213,9 @@ public class KontoController {
         kom.put("post", true);
         benutzer.speichern(b);
         sitzungen.alleEntfernenFuer(b.id);
-        jdbc.sql("delete from nachricht where benutzer_id = ? and coalesce(daten ->> 'kategorie', '') <> 'BEITRAG'").param(b.id).update();
-        jdbc.sql("delete from benachrichtigung where benutzer_id = ?").param(b.id).update();
-        if (b.versichertennummer != null) jdbc.sql("update stammdatensatz set registriert = false where versichertennummer = ?").param(b.versichertennummer).update();
+        nachrichten.kontoGeloescht(b.id);
+        benachrichtigungen.alleLoeschen(b.id);
+        if (b.versichertennummer != null) stammdaten.registriert(b.versichertennummer, false);
         protokoll.eintragen(b.id, b.id, "KONTO_GELOESCHT", "Online-Konto gelöscht – Mitgliedschaft besteht fort", k.geraet(), Protokoll.Stufe.WARNUNG);
         return Map.of("ok", true);
     }
@@ -366,32 +373,13 @@ public class KontoController {
         if (!erteilt && "BONUS_DATEN".equals(code) && bonusTeilnahme && !(body != null && JsWerte.wahr(body.path("bonusBeenden")))) {
             throw new ApiFehler(409, "Ohne diese Einwilligung ist keine Teilnahme am Bonusprogramm möglich. Möchten Sie die Teilnahme beenden?", null, "BONUS_TEILNAHME");
         }
-        String jetzt = zeit.jetztIso();
-        ObjectNode e = jdbc.sql("select daten from einwilligung where benutzer_id = ? and code = ?").params(b.id, code)
-                .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional()
-                .orElseGet(() -> {
-                    ObjectNode n = json.createObjectNode().put("id", Ids.neu("ew")).put("benutzerId", b.id).put("code", code);
-                    n.putArray("historie");
-                    return n;
-                });
-        e.put("erteilt", erteilt);
-        e.put("zeitpunkt", jetzt);
-        ((ArrayNode) e.path("historie")).addObject().put("zeitpunkt", jetzt).put("erteilt", erteilt).put("kanal", "Online");
-        jdbc.sql("""
-                        insert into einwilligung (id, benutzer_id, code, daten) values (?, ?, ?, cast(? as jsonb))
-                        on conflict (benutzer_id, code) do update set daten = excluded.daten""")
-                .params(e.path("id").asString(), b.id, code, json.writeValueAsString(e)).update();
+        einwilligungen.setzen(b.id, code, erteilt, "Online");
         if (!erteilt && "BONUS_DATEN".equals(code)) {
             b.profil.remove("bonusTeilnahmeSeit");
             benutzer.speichern(b);
         }
         protokoll.eintragen(b.id, b.id, erteilt ? "EINWILLIGUNG_ERTEILT" : "EINWILLIGUNG_WIDERRUFEN", def.titel(), k.geraet(), Protokoll.Stufe.INFO);
         return einwilligungen(b);
-    }
-
-    private List<JsonNode> dokumente(String tabelle, String spalte, String benutzerId) {
-        return jdbc.sql("select daten from " + tabelle + " where " + spalte + " = ? order by nr").param(benutzerId)
-                .query((rs, n) -> json.readTree(rs.getString(1))).list();
     }
 
     @NurRolle("VERSICHERTER")

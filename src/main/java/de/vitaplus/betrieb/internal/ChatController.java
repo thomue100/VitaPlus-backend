@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 import de.vitaplus.betrieb.internal.Assistent;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
-import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.zugang.Anfragekontext;
@@ -31,7 +30,10 @@ public class ChatController {
     private final JsonMapper json;
     private final Zeit zeit;
 
-    public ChatController(Assistent assistent, JdbcClient jdbc, JsonMapper json, Zeit zeit) {
+    private final de.vitaplus.konto.Einwilligungen einwilligungen;
+
+    public ChatController(Assistent assistent, JdbcClient jdbc, JsonMapper json, Zeit zeit, de.vitaplus.konto.Einwilligungen einwilligungen) {
+        this.einwilligungen = einwilligungen;
         this.assistent = assistent;
         this.jdbc = jdbc;
         this.json = json;
@@ -49,21 +51,11 @@ public class ChatController {
         if (text.length() > 500) throw new ApiFehler(400, "Ihre Nachricht ist zu lang.", "text");
         Benutzer b = k.benutzer().orElse(null);
         if (b != null) {
-            boolean erteilt = jdbc.sql("select coalesce(cast(daten ->> 'erteilt' as boolean), false) from einwilligung where benutzer_id = ? and code = 'DIGITALER_ASSISTENT'")
-                    .param(b.id).query(Boolean.class).optional().orElse(false);
+            boolean erteilt = einwilligungen.erteilt(b.id, "DIGITALER_ASSISTENT");
             if (!erteilt && !JsWerte.wahr(d.path("einwilligung"))) {
                 throw new ApiFehler(428, "Für die Nutzung des digitalen Assistenten benötigen wir Ihre Einwilligung.", null, "EINWILLIGUNG_FEHLT");
             }
-            if (!erteilt) {
-                String jetzt = zeit.jetztIso();
-                ObjectNode e = json.createObjectNode().put("id", Ids.neu("ew")).put("benutzerId", b.id).put("code", "DIGITALER_ASSISTENT").put("erteilt", true)
-                        .put("zeitpunkt", jetzt);
-                e.putArray("historie").addObject().put("zeitpunkt", jetzt).put("erteilt", true).put("kanal", "Chat");
-                jdbc.sql("""
-                                insert into einwilligung (id, benutzer_id, code, daten) values (?, ?, 'DIGITALER_ASSISTENT', cast(? as jsonb))
-                                on conflict (benutzer_id, code) do update set daten = excluded.daten""")
-                        .params(e.path("id").asString(), b.id, json.writeValueAsString(e)).update();
-            }
+            if (!erteilt) einwilligungen.setzen(b.id, "DIGITALER_ASSISTENT", true, "Chat");
         }
         if (JsWerte.wahr(d.path("live"))) return assistent.liveOffen(b) ? assistent.liveAntwort(text, b) : assistent.liveGeschlossen(b);
         return assistent.antworten(text, d.get("kontext"), b);

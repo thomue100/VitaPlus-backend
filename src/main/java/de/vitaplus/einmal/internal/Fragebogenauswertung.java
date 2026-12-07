@@ -8,7 +8,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;

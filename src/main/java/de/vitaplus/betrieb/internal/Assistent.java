@@ -103,7 +103,13 @@ public class Assistent {
     private final Formularkatalog formulare;
     private final List<Thema> themen;
 
-    public Assistent(JdbcClient jdbc, JsonMapper json, Zeit zeit, Bestaende bestaende, Formularkatalog formulare) {
+    private final de.vitaplus.gesundheit.Gesundheitsangebote angebote;
+    private final de.vitaplus.vorgaenge.VorgangRepository vorgaenge;
+
+    public Assistent(JdbcClient jdbc, JsonMapper json, Zeit zeit, Bestaende bestaende, Formularkatalog formulare,
+                     de.vitaplus.gesundheit.Gesundheitsangebote angebote, de.vitaplus.vorgaenge.VorgangRepository vorgaenge) {
+        this.angebote = angebote;
+        this.vorgaenge = vorgaenge;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -260,9 +266,7 @@ public class Assistent {
         l.add(new Thema("BONUS", List.of("bonus", "punkte", "praemie", "bonusprogramm", "vorsorge", "check-up", "checkup"), new Link("Bonusprogramm", "/bonus"), null, z -> {
             int jahr = zeit.heute().getYear();
             if (z.b() != null) {
-                int punkte = jdbc.sql("select daten from bonusmassnahme where benutzer_id = ?").param(z.b().id).query((rs, n) -> json.readTree(rs.getString(1))).list().stream()
-                        .filter(e -> e.path("datum").asString().startsWith(String.valueOf(jahr)) && !"ABGELEHNT".equals(e.path("status").asString()))
-                        .mapToInt(e -> e.path("punkte").asInt()).sum();
+                int punkte = angebote.bonuspunkte(z.b().id, jahr);
                 return Teil.text("Sie haben " + jahr + " bisher " + punkte + " Bonuspunkte gesammelt" + (punkte >= 500 ? " – genug für eine Prämie" : " – noch " + (500 - punkte) + " bis zur ersten Prämie")
                         + ". Jeder Punkt ist 10 Cent wert.").links(new Link("Zum Bonusprogramm", "/bonus"));
             }
@@ -339,8 +343,7 @@ public class Assistent {
 
     private Teil status(Z z) {
         if (z.b() == null) return Teil.text("Den Stand Ihrer Anträge kann ich Ihnen nach der Anmeldung zeigen.").links(ANMELDEN);
-        List<JsonNode> offen = jdbc.sql("select daten from vorgang where benutzer_id = ? and status in ('EINGEREICHT', 'IN_BEARBEITUNG', 'RUECKFRAGE') order by erstellt_am desc")
-                .param(z.b().id).query((rs, n) -> json.readTree(rs.getString(1))).list();
+        List<JsonNode> offen = new java.util.ArrayList<>(vorgaenge.offeneVon(z.b().id));
         if (offen.isEmpty()) {
             return Teil.text("Sie haben derzeit keine offenen Vorgänge. Ihre abgeschlossenen Anträge finden Sie unter „Meine Vorgänge“.").links(new Link("Meine Vorgänge", "/vorgaenge"));
         }

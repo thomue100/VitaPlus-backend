@@ -88,7 +88,11 @@ public class BonusController {
     private final Vorgaenge vorgaenge;
     private final Postfach postfach;
 
-    public BonusController(JdbcClient jdbc, JsonMapper json, Zeit zeit, BenutzerRepository benutzer, Vorgaenge vorgaenge, Postfach postfach) {
+    private final de.vitaplus.konto.Einwilligungen einwilligungen;
+
+    public BonusController(JdbcClient jdbc, JsonMapper json, Zeit zeit, BenutzerRepository benutzer, Vorgaenge vorgaenge, Postfach postfach,
+                           de.vitaplus.konto.Einwilligungen einwilligungen) {
+        this.einwilligungen = einwilligungen;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -272,19 +276,7 @@ public class BonusController {
             if (teilnehmend) throw new ApiFehler(409, "Sie nehmen bereits am Bonusprogramm teil.");
             if (!JsWerte.wahr(d.path("einwilligung"))) throw new ApiFehler(400, "Bitte willigen Sie in die Verarbeitung Ihrer Bonusdaten ein.", "einwilligung");
             b.profil.put("bonusTeilnahmeSeit", zeit.heute().toString());
-            String jetzt = zeit.jetztIso();
-            ObjectNode e = jdbc.sql("select daten from einwilligung where benutzer_id = ? and code = 'BONUS_DATEN'").param(b.id)
-                    .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional().orElseGet(() -> {
-                        ObjectNode n = json.createObjectNode().put("id", Ids.neu("ew")).put("benutzerId", b.id).put("code", "BONUS_DATEN").put("zeitpunkt", jetzt);
-                        n.putArray("historie");
-                        return n;
-                    });
-            e.put("erteilt", true);
-            ((ArrayNode) e.path("historie")).addObject().put("zeitpunkt", jetzt).put("erteilt", true).put("kanal", "Online");
-            jdbc.sql("""
-                            insert into einwilligung (id, benutzer_id, code, daten) values (?, ?, 'BONUS_DATEN', cast(? as jsonb))
-                            on conflict (benutzer_id, code) do update set daten = excluded.daten""")
-                    .params(e.path("id").asString(), b.id, json.writeValueAsString(e)).update();
+            einwilligungen.setzen(b.id, "BONUS_DATEN", true, "Online");
         } else {
             if (!teilnehmend) throw new ApiFehler(409, "Sie nehmen nicht am Bonusprogramm teil.");
             b.profil.remove("bonusTeilnahmeSeit");

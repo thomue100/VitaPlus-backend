@@ -73,6 +73,8 @@ public class AntragService {
     private final FamilieRepository familie;
     private final BenutzerRepository benutzer;
     private final Bestaende bestaende;
+    private final de.vitaplus.konto.Vollmachten vollmachten;
+    private final de.vitaplus.versicherung.Dokumente dokumente;
     private final Postfach postfach;
     private final Protokoll protokoll;
     private final Versand versand;
@@ -83,7 +85,9 @@ public class AntragService {
 
     public AntragService(Formularkatalog katalog, VorgangRepository repo, Vorgaenge vorgaenge, FamilieRepository familie, BenutzerRepository benutzer,
                          Bestaende bestaende, Postfach postfach, Protokoll protokoll, Versand versand, JdbcClient jdbc, JsonMapper json, Zeit zeit,
-                         Familienkontext familienkontext) {
+                         Familienkontext familienkontext, de.vitaplus.konto.Vollmachten vollmachten, de.vitaplus.versicherung.Dokumente dokumente) {
+        this.vollmachten = vollmachten;
+        this.dokumente = dokumente;
         this.familienkontext = familienkontext;
         this.katalog = katalog;
         this.repo = repo;
@@ -841,11 +845,7 @@ public class AntragService {
                     ? benutzer.nachVersichertennummer(k.s("versichertennummerAngehoeriger")) : Optional.empty();
             if (angehoeriger.isEmpty()) throw fehler("Zu dieser Versichertennummer ist keine Person bei der VitaPlus versichert.", "versichertennummerAngehoeriger");
             String name = (k.b.vorname + " " + k.b.nachname).toLowerCase(Locale.ROOT);
-            long vollmachten = jdbc.sql("""
-                            select count(*) from vollmacht where benutzer_id = ? and status = 'AKTIV' and daten -> 'umfang' @> cast('["PFLEGE"]' as jsonb)
-                            and lower((daten ->> 'vorname') || ' ' || (daten ->> 'nachname')) = ?""")
-                    .params(angehoeriger.get().id, name).query(Long.class).single();
-            if (vollmachten == 0) {
+            if (!vollmachten.fuerPflege(angehoeriger.get().id, name)) {
                 r.hinweise.add("Bitte reichen Sie eine Vollmacht der pflegebedürftigen Person nach.");
                 r.daten = objekt().put("vollmachtFehlt", true);
             }
@@ -899,8 +899,7 @@ public class AntragService {
         // Sonntag oder Feiertag, endet die Frist am nächsten Arbeitstag (§ 26 Abs. 3 SGB X)
         LocalDate fristEnde = de.vitaplus.gemeinsam.Kalender.fristende(Datum.plusMonate(Datum.parse(bescheid).plusDays(4), 1), de.vitaplus.gemeinsam.Kalender.bundesland(k.b));
         if (k.heute.isAfter(fristEnde)) throw fehler("Die Widerspruchsfrist ist am " + Datum.format(fristEnde) + " abgelaufen.", "bezugVorgangId");
-        boolean bereits = jdbc.sql("select count(*) from vorgang where typ = 'WIDERSPRUCH' and status <> 'STORNIERT' and daten ->> 'bezugVorgangId' = ?")
-                .param(bezug.path("id").asString()).query(Long.class).single() > 0;
+        boolean bereits = repo.widerspruchGegen(bezug.path("id").asString());
         if (bereits) throw fehler("Gegen diese Entscheidung haben Sie bereits Widerspruch eingelegt.", "bezugVorgangId", 409);
         r.titel = "Widerspruch gegen " + bezug.path("vorgangsnummer").asString();
         r.daten = objekt().put("bezugVorgangsnummer", bezug.path("vorgangsnummer").asString()).put("fristEnde", fristEnde.toString())
@@ -985,8 +984,7 @@ public class AntragService {
             List<String> bereiche = new ArrayList<>();
             daten.path("bereiche").forEach(x -> bereiche.add(JsWerte.text(x)));
             parameter.put("bereiche", String.join(",", bereiche));
-            jdbc.sql("insert into dokument (id, benutzer_id, daten) values (?, ?, cast(? as jsonb))")
-                    .params(dok.path("id").asString(), b.id, json.writeValueAsString(dok)).update();
+            dokumente.anlegen(dok);
         }
         if ("DATENSCHUTZANFRAGE".equals(typ) && "GENEHMIGT".equals(v.path("status").asString())) {
             protokoll.eintragen(b.id, b.id, "DATENAUSKUNFT", "Datenauskunft (" + JsWerte.text(daten.path("recht")) + ") bereitgestellt", null, Protokoll.Stufe.INFO);

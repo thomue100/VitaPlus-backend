@@ -34,6 +34,10 @@ public class Protokoll {
                 .update();
     }
 
+    public long anzahl() {
+        return jdbc.sql("select count(*) from protokolleintrag").query(Long.class).single();
+    }
+
     /** Alle Einträge, neueste zuerst (Administration) */
     public java.util.List<Eintrag> alle() {
         return jdbc.sql("select " + SPALTEN + " from protokolleintrag order by zeitpunkt desc, id desc").query(Protokoll::eintrag).list();

@@ -16,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.familie.FamilieRepository;
 import de.vitaplus.gemeinsam.ApiFehler;

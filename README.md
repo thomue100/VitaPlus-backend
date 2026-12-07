@@ -344,11 +344,26 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
   | `familie.BestandspruefungFaellig` | Bestandsprüfung ohne Online-Konto | `einmal` (Fragebogen mit Brief-PIN) |
   | `versicherung.EinkommensanfrageFaellig` | Einkommensanfrage ohne Online-Konto | `einmal` (Fragebogen, einmal im Jahr) |
   | `gemeinsam.InternerFehler` | Fehlerantwort HTTP 500 | `betrieb` (Fehlerprotokoll) |
+  | `anmeldung.Registriert` | neuer Online-Zugang | `versicherung` (Karten und Angehörige aus den Stammdaten anlegen) |
+  | `familie.FamilienversicherungBeendet` | Ende der Familienversicherung (`familie`, `bearbeitung`, `einmal`) | `versicherung` (Karten sperren) |
+  | `vorgaenge.VorgangZurueckgezogen` | Antrag zurückgezogen | `familie` (vorgemerkte Angehörige entfernen) |
 
-- **Prüfung:** `ApplicationModulesTest` (läuft mit `mvn test`, ohne Datenbank) schlägt fehl, sobald eine Regel verletzt ist, und nennt
-  Klasse und Zeile. Er schreibt außerdem Diagramme nach `target/spring-modulith-docs` (PlantUML, Übersicht und je Modul).
-- Noch nicht abgesichert: Modulith sieht nur Java-Abhängigkeiten, kein SQL. Einige Tabellen werden noch aus mehreren Modulen
-  beschrieben (z. B. `gesundheitskarte`, `datei`, `nachricht`); `startdaten` darf das als Ausnahme.
+- **Erweiterungspunkte:** Braucht ein unteres Modul eine Auskunft von oben, definiert es eine Schnittstelle, und das obere Modul stellt
+  eine Spring-Bean dafür bereit:
+
+  | Schnittstelle | bereitgestellt von | Zweck |
+  |---|---|---|
+  | `dateien.DateiZugriff` | `konto` | Bevollmächtigte mit Online-Zugriff dürfen Dateien abrufen |
+  | `anmeldung.GesundheitsIdPruefung` | `konto` | Anmeldung mit GesundheitsID nur, wenn sie eingerichtet ist |
+  | `gemeinsam.Datenauskunft` | `familie`, `kommunikation`, `gesundheit`, `versicherung` | Bereiche der Datenauskunft (Art. 15 DSGVO), zusammengesetzt von `konto` |
+
+- **Jede Tabelle hat genau ein Besitzer-Modul.** Nur dieses spricht sie per SQL an; andere Module nutzen seine öffentlichen Klassen
+  (z. B. `dateien.Dateiablage`, `versicherung.Gesundheitskarten`, `benutzer.Stammdaten`, `konto.Einwilligungen`, `kommunikation.Postausgang`).
+  Die Zuordnung steht in `TabellenbesitzTest`; eine neue Tabelle braucht dort einen Eintrag. Ausnahme: `startdaten` lädt die Testdaten
+  in alle Tabellen.
+- **Prüfung:** `ApplicationModulesTest` (Java-Abhängigkeiten) und `TabellenbesitzTest` (SQL) laufen mit `mvn test` ohne Datenbank und
+  nennen bei einem Verstoß Datei und Zeile. `ApplicationModulesTest` schreibt außerdem Diagramme nach `target/spring-modulith-docs`
+  (PlantUML, Übersicht und je Modul).
 
 - Fehler kommen wie in der Simulation als `application/problem+json` mit `code`, `feld` und `details`.
 - Fehlversuche, Sperren und Protokolleinträge bleiben auch bei einer Fehlerantwort gespeichert (kein Rollback bei `ApiFehler`).

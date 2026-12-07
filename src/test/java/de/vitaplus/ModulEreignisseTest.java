@@ -72,4 +72,21 @@ class ModulEreignisseTest extends TestBasis {
         assertThat(jdbc.sql("select count(*) from fehlereintrag where meldung = ? and quelle = 'BACKEND'").param(meldung).query(Long.class).single())
                 .isEqualTo(1);
     }
+
+    @Autowired
+    de.vitaplus.konto.Datenkopie datenkopie;
+
+    @Test
+    @DisplayName("Erweiterungspunkt Datenauskunft: alle Bereiche in fester Reihenfolge, Inhalte aus den Besitzer-Modulen")
+    void datenauskunftAusAllenModulen() {
+        Benutzer anna = benutzer.nachId("u1").orElseThrow();
+        var kopie = datenkopie.erstellen(anna);
+        assertThat(kopie.keySet()).containsExactly("erstelltAm", "stammdaten", "familie", "vorgaenge", "nachrichten", "bonus", "gesundheitskarten",
+                "termine", "beitragskonto", "zuzahlungen", "leistungsdaten", "einwilligungen", "vollmachten", "protokoll");
+        // Anna hat laut Startdaten Angehörige, Karten, Nachrichten und Bonusmaßnahmen – je aus einem anderen Modul
+        for (String bereich : java.util.List.of("familie", "gesundheitskarten", "nachrichten", "bonus", "vorgaenge")) {
+            assertThat((java.util.List<?>) kopie.get(bereich)).as(bereich).isNotEmpty();
+        }
+        assertThat(kopie.get("nachrichten").toString()).contains("betreff").doesNotContain("\"text\"");
+    }
 }

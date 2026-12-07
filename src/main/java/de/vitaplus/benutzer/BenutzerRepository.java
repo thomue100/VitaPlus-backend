@@ -60,6 +60,17 @@ public class BenutzerRepository {
         return jdbc.sql("select count(*) from benutzer where versichertennummer = ?").param(nummer).query(Long.class).single() > 0;
     }
 
+    /** E-Mail-Adresse je Benutzer-ID (z. B. für das Protokoll der Administration) */
+    public java.util.Map<String, String> emails() {
+        java.util.Map<String, String> m = new java.util.LinkedHashMap<>();
+        jdbc.sql("select id, email from benutzer").query((rs, n) -> m.put(rs.getString(1), rs.getString(2))).list();
+        return m;
+    }
+
+    public long anzahl() {
+        return jdbc.sql("select count(*) from benutzer").query(Long.class).single();
+    }
+
     public void anlegen(Benutzer b) {
         jdbc.sql("insert into benutzer (" + SPALTEN + ") values (:id, :rolle, :email, :passwortHash, :versichertennummer, :vorname, :nachname,"
                         + " :geburtsdatum, :konto, :gesperrt, :fehlversuche, :zweiFaktorAktiv, :zweiFaktorCode, :aktivierungscode, :letzterLogin,"

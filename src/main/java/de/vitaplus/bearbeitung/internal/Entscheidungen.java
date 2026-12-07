@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
-import de.vitaplus.familie.Familienfristen;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;

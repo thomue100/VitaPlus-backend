@@ -65,9 +65,12 @@ public class VersicherungController {
     private final JsonMapper json;
     private final Zeit zeit;
 
+    private final de.vitaplus.kommunikation.NachrichtRepository nachrichten;
+
     public VersicherungController(BenutzerRepository benutzer, FamilieRepository familie, VorgangRepository vorgaenge, Bestaende bestaende, JdbcClient jdbc,
                                   JsonMapper json, Zeit zeit, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld,
-                                  FreiwilligeVersicherung freiwillig) {
+                                  FreiwilligeVersicherung freiwillig, de.vitaplus.kommunikation.NachrichtRepository nachrichten) {
+        this.nachrichten = nachrichten;
         this.krankengeld = krankengeld;
         this.freiwillig = freiwillig;
         this.benutzer = benutzer;
@@ -314,11 +317,9 @@ public class VersicherungController {
         m.put("sachleistung", SACHLEISTUNG[grad]);
         m.put("entlastung", Bestaende.entlastung(akte.get(), zeit.heute()));
         m.put("budget", Bestaende.gemeinsamesBudget(akte.get(), String.valueOf(zeit.heute().getYear())));
-        m.put("bescheide", jdbc.sql("select daten from nachricht where benutzer_id = ? and daten ->> 'betreff' like '%Pflegegrad%' order by datum").param(b.id)
-                .query((rs, n) -> {
-                    JsonNode x = json.readTree(rs.getString(1));
-                    return json.createObjectNode().put("id", x.path("id").asString()).put("betreff", x.path("betreff").asString()).put("datum", x.path("datum").asString());
-                }).list());
+        m.put("bescheide", nachrichten.mitBetreff(b.id, "Pflegegrad").stream().map(x ->
+                json.createObjectNode().put("id", x.path("id").asString()).put("betreff", x.path("betreff").asString()).put("datum", x.path("datum").asString()))
+                .toList());
         return m;
     }
 

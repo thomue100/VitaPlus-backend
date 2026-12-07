@@ -82,6 +82,10 @@ public class VorgangRepository {
                 and coalesce(cast(daten ->> 'betragErstattet' as numeric), 0) > 0""");
     }
 
+    public long anzahl() {
+        return jdbc.sql("select count(*) from vorgang").query(Long.class).single();
+    }
+
     /** Fingerabdruck aller Status (id:status), um Änderungen durch die Hintergrundverarbeitung zu erkennen. */
     public String statusStand() {
         return String.join(",", jdbc.sql("select id || ':' || status from vorgang order by nr").query(String.class).list());

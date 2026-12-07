@@ -70,8 +70,14 @@ public class InhalteController {
     private final Systemzustand system;
     private final Betriebsdaten betrieb;
 
+    private final de.vitaplus.vorgaenge.VorgangRepository vorgaenge;
+    private final de.vitaplus.kommunikation.NachrichtRepository nachrichten;
+
     public InhalteController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Kataloge kataloge, Formularkatalog formulare, BenutzerRepository benutzer,
-                             Systemzustand system, Betriebsdaten betrieb) {
+                             Systemzustand system, Betriebsdaten betrieb, de.vitaplus.vorgaenge.VorgangRepository vorgaenge,
+                             de.vitaplus.kommunikation.NachrichtRepository nachrichten) {
+        this.vorgaenge = vorgaenge;
+        this.nachrichten = nachrichten;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -191,12 +197,11 @@ public class InhalteController {
         }
         Optional<Benutzer> b = k.benutzer().filter(Benutzer::istVersicherter);
         if (b.isPresent()) {
-            jdbc.sql("select daten from vorgang where benutzer_id = ? order by erstellt_am").param(b.get().id).query((rs, n) -> json.readTree(rs.getString(1))).list().stream()
+            vorgaenge.vonBenutzerChronologisch(b.get().id).stream()
                     .filter(v -> passt.apply(List.of(v.path("vorgangsnummer").asString(), v.path("titel").asString()))).limit(5)
                     .forEach(v -> add.accept(new String[]{"VORGANG", v.path("vorgangsnummer").asString() + " – " + v.path("titel").asString(), "Ihr Vorgang",
                             "/vorgaenge/" + v.path("id").asString()}));
-            jdbc.sql("select daten from nachricht where benutzer_id = ? and daten ->> 'ordner' <> 'PAPIERKORB' order by datum").param(b.get().id)
-                    .query((rs, n) -> json.readTree(rs.getString(1))).list().stream()
+            nachrichten.ohnePapierkorb(b.get().id).stream()
                     .filter(x -> passt.apply(List.of(x.path("betreff").asString()))).limit(5)
                     .forEach(x -> add.accept(new String[]{"NACHRICHT", x.path("betreff").asString(),
                             "Postfach, " + de.vitaplus.gemeinsam.Datum.format(x.path("datum").asString()), "/postfach/" + x.path("id").asString()}));

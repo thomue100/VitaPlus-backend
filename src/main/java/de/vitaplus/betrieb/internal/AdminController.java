@@ -61,9 +61,17 @@ public class AdminController {
     private final Betriebsdaten betrieb;
     private final Formularkatalog formulare;
     private final InhalteController inhalte;
+    private final de.vitaplus.vorgaenge.VorgangRepository vorgaenge;
+    private final de.vitaplus.kommunikation.NachrichtRepository nachrichtenRepo;
+    private final de.vitaplus.anmeldung.Kontopflege kontopflege;
 
     public AdminController(JdbcClient jdbc, JsonMapper json, Zeit zeit, BenutzerRepository benutzer, SitzungRepository sitzungen, Protokoll protokoll,
-                           PasswordEncoder passwoerter, Systemzustand system, Betriebsdaten betrieb, Formularkatalog formulare, InhalteController inhalte) {
+                           PasswordEncoder passwoerter, Systemzustand system, Betriebsdaten betrieb, Formularkatalog formulare, InhalteController inhalte,
+                           de.vitaplus.vorgaenge.VorgangRepository vorgaenge, de.vitaplus.kommunikation.NachrichtRepository nachrichtenRepo,
+                           de.vitaplus.anmeldung.Kontopflege kontopflege) {
+        this.vorgaenge = vorgaenge;
+        this.nachrichtenRepo = nachrichtenRepo;
+        this.kontopflege = kontopflege;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -75,6 +83,15 @@ public class AdminController {
         this.betrieb = betrieb;
         this.formulare = formulare;
         this.inhalte = inhalte;
+    }
+
+    /** Protokolleintrag als Antwort; leere Angaben fallen weg */
+    static Map<String, Object> alsMap(Protokoll.Eintrag e) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        String[][] felder = {{"id", e.id()}, {"benutzerId", e.benutzerId()}, {"akteurId", e.akteurId()}, {"zeitpunkt", e.zeitpunkt()},
+                {"ereignis", e.ereignis()}, {"details", e.details()}, {"geraet", e.geraet()}, {"stufe", e.stufe()}};
+        for (String[] f : felder) if (f[1] != null) m.put(f[0], f[1]);
+        return m;
     }
 
     private static void pflicht(JsonNode d, String f) {
@@ -190,16 +207,8 @@ public class AdminController {
     public List<Map<String, Object>> protokoll(@RequestParam(required = false) String stufe, @RequestParam(required = false) String ereignis,
                                                @RequestParam(required = false) String suche) {
         String q = suche == null ? "" : suche.toLowerCase(Locale.ROOT);
-        Map<String, String> emails = new LinkedHashMap<>();
-        jdbc.sql("select id, email from benutzer").query((rs, n) -> emails.put(rs.getString(1), rs.getString(2))).list();
-        return jdbc.sql("select * from protokolleintrag order by zeitpunkt desc, id desc").query((rs, n) -> {
-                    Map<String, Object> m = new LinkedHashMap<>();
-                    for (String[] s : new String[][]{{"id", "id"}, {"benutzerId", "benutzer_id"}, {"akteurId", "akteur_id"}, {"zeitpunkt", "zeitpunkt"},
-                            {"ereignis", "ereignis"}, {"details", "details"}, {"geraet", "geraet"}, {"stufe", "stufe"}}) {
-                        if (rs.getString(s[1]) != null) m.put(s[0], rs.getString(s[1]));
-                    }
-                    return m;
-                }).list().stream()
+        Map<String, String> emails = benutzer.emails();
+        return protokoll.alle().stream().map(AdminController::alsMap)
                 .filter(p -> stufe == null || stufe.isEmpty() || stufe.equals(p.get("stufe")))
                 .filter(p -> ereignis == null || ereignis.isEmpty() || ereignis.equals(p.get("ereignis")))
                 .filter(p -> q.isEmpty() || String.valueOf(p.get("details")).toLowerCase(Locale.ROOT).contains(q))
@@ -284,7 +293,7 @@ public class AdminController {
     @NurRolle("ADMIN")
     @GetMapping("/kennzahlen")
     public Map<String, Object> kennzahlen() {
-        List<JsonNode> alle = jdbc.sql("select daten from vorgang order by erstellt_am").query((rs, n) -> json.readTree(rs.getString(1))).list();
+        List<JsonNode> alle = new java.util.ArrayList<>(vorgaenge.alle());
         Map<String, long[]> proTyp = new LinkedHashMap<>();
         for (JsonNode v : alle) {
             if (!ABGESCHLOSSEN.contains(v.path("status").asString()) || "extern".equals(v.path("benutzerId").asString())) continue;
@@ -327,7 +336,7 @@ public class AdminController {
             return x;
         }).toList());
         m.put("registrierteNutzer", benutzer.mitRolle("VERSICHERTER").stream().filter(b -> !"GELOESCHT".equals(b.konto)).count());
-        m.put("aktiveSitzungen", jdbc.sql("select count(*) from sitzung where not vorlaeufig and ablauf > now()").query(Long.class).single());
+        m.put("aktiveSitzungen", sitzungen.aktiveAnzahl());
         m.put("nutzungsanalyse", jdbc.sql("select seite, count(*) from seitenaufruf group by seite order by count(*) desc, min(id) limit 15")
                 .query((rs, n) -> Map.of("seite", rs.getString(1), "anzahl", rs.getLong(2))).list());
         return m;
@@ -474,9 +483,10 @@ public class AdminController {
         m.put("stoerung", z.stoerung());
         m.put("speicherKb", jdbc.sql("select pg_database_size(current_database()) / 1024").query(Long.class).single());
         Map<String, Object> d = new LinkedHashMap<>();
-        for (String[] t : new String[][]{{"benutzer", "benutzer"}, {"vorgaenge", "vorgang"}, {"nachrichten", "nachricht"}, {"protokoll", "protokolleintrag"}}) {
-            d.put(t[0], jdbc.sql("select count(*) from " + t[1]).query(Long.class).single());
-        }
+        d.put("benutzer", benutzer.anzahl());
+        d.put("vorgaenge", vorgaenge.anzahl());
+        d.put("nachrichten", nachrichtenRepo.anzahl());
+        d.put("protokoll", protokoll.anzahl());
         m.put("datensaetze", d);
         return m;
     }
@@ -495,16 +505,16 @@ public class AdminController {
         String admin = k.angemeldet().id;
         if (d.has("stoerung") && !d.get("stoerung").isNull()) {
             boolean an = JsWerte.wahr(d.path("stoerung"));
-            jdbc.sql("update systemzustand set stoerung = ? where id = 1").param(an).update();
+            system.stoerungSetzen(an);
             protokoll.eintragen(null, admin, "STOERUNG", an ? "Störung der Antragsannahme simuliert" : "Störungssimulation beendet", k.geraet(), Protokoll.Stufe.WARNUNG);
         }
         if (d.has("wartungsmodus") && !d.get("wartungsmodus").isNull()) {
             boolean an = JsWerte.wahr(d.path("wartungsmodus"));
             String text = JsWerte.wahr(d.path("wartungstext")) ? JsWerte.text(d.path("wartungstext")) : null;
             if (an && (text == null || text.strip().length() < 10)) throw new ApiFehler(400, "Bitte geben Sie einen Hinweistext an.", "wartungstext");
-            jdbc.sql("update systemzustand set wartungsmodus = ? where id = 1").param(an).update();
-            if (text != null) jdbc.sql("update systemzustand set wartungstext = ? where id = 1").param(text).update();
-            if (an) jdbc.sql("delete from sitzung where benutzer_id in (select id from benutzer where rolle = 'VERSICHERTER')").update();
+            system.wartungsmodusSetzen(an, text);
+            // Versicherte abmelden, Mitarbeitende bleiben angemeldet
+            if (an) sitzungen.alleEntfernenFuer(benutzer.mitRolle("VERSICHERTER").stream().map(x -> x.id).toList());
             protokoll.eintragen(null, admin, "WARTUNGSMODUS", an ? "Wartungsmodus aktiviert" : "Wartungsmodus beendet", k.geraet(), Protokoll.Stufe.KRITISCH);
         }
         return systemAntwort();
@@ -515,8 +525,9 @@ public class AdminController {
     @Transactional
     public Map<String, Object> loeschlauf(Anfragekontext k) {
         String grenze = zeit.heute().minusDays(30).toString();
-        int nachrichten = jdbc.sql("delete from nachricht where daten ->> 'ordner' = 'PAPIERKORB' and datum <= ?").param(grenze + "T00:00:00").update();
-        int tokens = jdbc.sql("delete from passwort_reset_token where gueltig_bis <= now()").update();
+        // Beitragsbescheide bleiben wie beim automatischen Aufräumen erhalten (Aufbewahrungspflicht)
+        int nachrichten = nachrichtenRepo.papierkorbAufraeumen(grenze + "T00:00:00");
+        int tokens = kontopflege.abgelaufeneRuecksetzLinksLoeschen();
         protokoll.eintragen(null, k.angemeldet().id, "LOESCHLAUF", "Löschlauf: " + nachrichten + " Nachrichten, " + tokens + " Tokens entfernt", k.geraet(), Protokoll.Stufe.INFO);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("nachrichten", nachrichten);

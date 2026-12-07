@@ -10,9 +10,9 @@ import org.springframework.stereotype.Service;
 
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.dateien.Dateiablage;
+import de.vitaplus.gemeinsam.Datenauskunft;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.PdfSchreiber;
-import de.vitaplus.konto.internal.Datenexport;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.vorgaenge.VorgangRepository;
@@ -34,8 +34,11 @@ public class Datenkopie {
     private final Postfach postfach;
     private final Zeit zeit;
     private final Dateiablage dateien;
+    private final List<Datenauskunft> beitraege;
 
-    public Datenkopie(JdbcClient jdbc, JsonMapper json, VorgangRepository vorgaenge, Postfach postfach, Zeit zeit, Dateiablage dateien) {
+    public Datenkopie(JdbcClient jdbc, JsonMapper json, VorgangRepository vorgaenge, Postfach postfach, Zeit zeit, Dateiablage dateien,
+                      List<Datenauskunft> beitraege) {
+        this.beitraege = beitraege;
         this.dateien = dateien;
         this.jdbc = jdbc;
         this.json = json;
@@ -44,16 +47,20 @@ public class Datenkopie {
         this.zeit = zeit;
     }
 
-    private List<JsonNode> dokumente(String tabelle, String spalte, String benutzerId) {
-        return jdbc.sql("select daten from " + tabelle + " where " + spalte + " = ? order by nr").param(benutzerId)
+    /** Reihenfolge der Bereiche in der Auskunft (wie in der Simulation) */
+    private static final List<String> REIHENFOLGE = List.of("familie", "vorgaenge", "nachrichten", "bonus", "gesundheitskarten", "termine",
+            "beitragskonto", "zuzahlungen", "leistungsdaten", "einwilligungen", "vollmachten", "protokoll");
+
+    /** Eigene Tabellen des Moduls konto */
+    private List<JsonNode> eigene(String tabelle, String benutzerId) {
+        return jdbc.sql("select daten from " + tabelle + " where benutzer_id = ? order by nr").param(benutzerId)
                 .query((rs, n) -> json.readTree(rs.getString(1))).list();
     }
 
     public Map<String, Object> erstellen(Benutzer b) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("erstelltAm", zeit.jetztIso());
-        m.put("stammdaten", b.alsAntwort());
-        m.put("familie", dokumente("familienmitglied", "hauptversicherter_id", b.id));
+        Map<String, List<?>> bereiche = new LinkedHashMap<>();
+        // Die anderen Module liefern ihre Bereiche selbst (gemeinsam.Datenauskunft)
+        beitraege.forEach(d -> bereiche.putAll(d.fuer(b.id)));
         List<JsonNode> vs = new ArrayList<>();
         for (ObjectNode v : vorgaenge.vonBenutzer(b.id)) {
             ArrayNode namen = json.createArrayNode();
@@ -61,20 +68,15 @@ public class Datenkopie {
             v.set("anhaenge", namen);
             vs.add(v);
         }
-        m.put("vorgaenge", vs);
-        m.put("nachrichten", jdbc.sql("select daten from nachricht where benutzer_id = ? order by datum").param(b.id).query((rs, n) -> {
-            JsonNode d = json.readTree(rs.getString(1));
-            return json.createObjectNode().put("datum", d.path("datum").asString()).put("betreff", d.path("betreff").asString()).put("absender", d.path("absender").asString());
-        }).list());
-        for (String[] bereich : Datenexport.WEITERE) m.put(bereich[0], dokumente(bereich[1], "benutzer_id", b.id));
-        m.put("protokoll", jdbc.sql("select * from protokolleintrag where benutzer_id = ? order by zeitpunkt").param(b.id).query((rs, n) -> {
-            Map<String, Object> p = new LinkedHashMap<>();
-            for (String[] s : new String[][]{{"id", "id"}, {"benutzerId", "benutzer_id"}, {"akteurId", "akteur_id"}, {"zeitpunkt", "zeitpunkt"},
-                    {"ereignis", "ereignis"}, {"details", "details"}, {"geraet", "geraet"}, {"stufe", "stufe"}}) {
-                if (rs.getString(s[1]) != null) p.put(s[0], rs.getString(s[1]));
-            }
-            return p;
-        }).list());
+        bereiche.put("vorgaenge", vs);
+        bereiche.put("einwilligungen", eigene("einwilligung", b.id));
+        bereiche.put("vollmachten", eigene("vollmacht", b.id));
+
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("erstelltAm", zeit.jetztIso());
+        m.put("stammdaten", b.alsAntwort());
+        for (String bereich : REIHENFOLGE) m.put(bereich, bereiche.getOrDefault(bereich, List.of()));
+        bereiche.forEach(m::putIfAbsent);
         return m;
     }
 

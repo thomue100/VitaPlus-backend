@@ -70,6 +70,10 @@ public class NachrichtRepository {
         jdbc.sql("delete from nachricht where benutzer_id = ? and coalesce(daten ->> 'kategorie', '') <> 'BEITRAG'").param(benutzerId).update();
     }
 
+    public long anzahl() {
+        return jdbc.sql("select count(*) from nachricht").query(Long.class).single();
+    }
+
     /** Nachrichten einer Person, älteste zuerst */
     public List<ObjectNode> vonBenutzerChronologisch(String benutzerId) {
         return liste("select daten from nachricht where benutzer_id = ? order by datum", benutzerId);
