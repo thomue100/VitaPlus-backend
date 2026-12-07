@@ -41,6 +41,13 @@ class BetriebTest extends TestBasis {
         JsonNode kontakt = get("/api/kontakt", anna).body();
         assertThat(kontakt.path("ansprechpartner").path("name").asString()).isEqualTo("Sabine Müller");
         assertThat(get("/api/kontakt", null).body().path("ansprechpartner").isNull()).isTrue();
+        // Zentrale Kontaktdaten: dieselben Werte wie KONTAKT im Frontend (Footer, Impressum)
+        assertThat(kontakt.path("telefon").path("nummer").asString()).isEqualTo("0800 123 456 0");
+        assertThat(kontakt.path("telefon").path("zeiten").asString()).isEqualTo("Mo–Fr 8–20 Uhr, Sa 9–14 Uhr");
+        assertThat(kontakt.path("chat").path("zeiten").asString()).isEqualTo("Mo–Fr 8–20 Uhr");
+        assertThat(kontakt.path("notfall").path("nummer").asString()).isEqualTo("0800 123 456 9");
+        assertThat(kontakt.path("ausland").asString()).isEqualTo("+49 30 99887 0");
+        assertThat(kontakt.path("aufsicht").toString()).contains("ombudsstelle@vitaplus.de");
     }
 
     @Test

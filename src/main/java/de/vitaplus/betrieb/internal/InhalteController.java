@@ -242,11 +242,11 @@ public class InhalteController {
         Optional<Benutzer> b = k.benutzer();
         Optional<Benutzer> berater = b.map(x -> x.profilText("kundenberaterId")).flatMap(id -> benutzer.nachId(id));
         ObjectNode o = json.createObjectNode();
-        o.putObject("telefon").put("nummer", "0800 123 456 0").put("kostenfrei", true).put("offen", Servicezeiten.telefonOffen(zeit.jetztLokal()))
-                .put("zeiten", "Mo–Fr 8–20 Uhr, Sa 9–14 Uhr");
-        o.putObject("notfall").put("nummer", "0800 123 456 9").put("text", "Medizinische Hotline – rund um die Uhr");
-        o.putObject("chat").put("offen", Servicezeiten.chatOffen(zeit.jetztLokal())).put("zeiten", "Mo–Fr 8–20 Uhr");
-        o.put("ausland", "+49 30 99887 0");
+        o.putObject("telefon").put("nummer", Kontakt.TELEFON).put("kostenfrei", true).put("offen", Servicezeiten.telefonOffen(zeit.jetztLokal()))
+                .put("zeiten", Servicezeiten.telefonText());
+        o.putObject("notfall").put("nummer", Kontakt.MEDIZINISCHE_HOTLINE).put("text", "Medizinische Hotline – rund um die Uhr");
+        o.putObject("chat").put("offen", Servicezeiten.chatOffen(zeit.jetztLokal())).put("zeiten", Servicezeiten.chatText());
+        o.put("ausland", Kontakt.AUSLAND);
         if (berater.isPresent()) {
             Benutzer kb = berater.get();
             String nr = kb.id.substring(1);
@@ -263,7 +263,7 @@ public class InhalteController {
         aufsicht.addObject().put("name", "Die Bundesbeauftragte für den Datenschutz und die Informationsfreiheit").put("aufgabe", "Datenschutzaufsicht")
                 .put("adresse", "Graurheindorfer Straße 153, 53117 Bonn");
         aufsicht.addObject().put("name", "Unabhängige Patientenberatung Deutschland").put("aufgabe", "Kostenlose, unabhängige Beratung").put("adresse", "Telefon 0800 011 77 22");
-        aufsicht.addObject().put("name", "Ombudsperson der VitaPlus").put("aufgabe", "Schlichtung bei Konflikten").put("adresse", "ombudsstelle@vitaplus.de");
+        aufsicht.addObject().put("name", "Ombudsperson der VitaPlus").put("aufgabe", "Schlichtung bei Konflikten").put("adresse", Kontakt.OMBUDSSTELLE_EMAIL);
         return o;
     }
 
