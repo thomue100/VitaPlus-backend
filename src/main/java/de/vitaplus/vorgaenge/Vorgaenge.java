@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.benutzer.BenutzerRepository;
+import de.vitaplus.dateien.Dateiablage;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.Zeit;
@@ -45,8 +46,11 @@ public class Vorgaenge {
     private final JsonMapper json;
     private final Zeit zeit;
 
+    private final Dateiablage dateien;
+
     public Vorgaenge(VorgangRepository repo, BenutzerRepository benutzer, ApplicationEventPublisher ereignisse, JdbcClient jdbc, JsonMapper json,
-                     Zeit zeit) {
+                     Zeit zeit, Dateiablage dateien) {
+        this.dateien = dateien;
         this.repo = repo;
         this.benutzer = benutzer;
         this.ereignisse = ereignisse;
@@ -143,20 +147,15 @@ public class Vorgaenge {
         if (liste.size() > max) throw new ApiFehler(400, "Es sind höchstens " + max + " Dateien erlaubt.", "anhaenge");
         for (JsonNode d : liste) {
             String id = d.path("id").asString("");
-            var original = jdbc.sql("select name, groesse_bytes, mime_type, hochgeladen_am from datei where id = ?").param(id)
-                    .query((rs, n) -> new Object[]{rs.getString(1), rs.getLong(2), rs.getString(3), rs.getString(4)}).optional();
-            if (original.isEmpty()) {
-                throw new ApiFehler(400, "Die Datei „" + d.path("name").asString("ohne Namen") + "“ liegt uns nicht vor. Bitte laden Sie sie erneut hoch.",
-                        "anhaenge", "DATEI_UNBEKANNT");
-            }
-            Object[] o = original.get();
+            Dateiablage.Datei o = dateien.finden(id).orElseThrow(() -> new ApiFehler(400,
+                    "Die Datei „" + d.path("name").asString("ohne Namen") + "“ liegt uns nicht vor. Bitte laden Sie sie erneut hoch.", "anhaenge", "DATEI_UNBEKANNT"));
             ObjectNode a = (ObjectNode) d;
-            a.put("name", (String) o[0]);
-            a.put("groesseBytes", (Long) o[1]);
-            a.put("mimeType", (String) o[2]);
-            a.put("hochgeladenAm", (String) o[3]);
-            if (!ERLAUBTE_TYPEN.contains((String) o[2])) throw new ApiFehler(415, "Der Dateityp von „" + o[0] + "“ wird nicht unterstützt.", "anhaenge");
-            if ((Long) o[1] > MAX_BYTES) throw new ApiFehler(413, "Die Datei „" + o[0] + "“ ist größer als 5 MB.", "anhaenge");
+            a.put("name", o.name());
+            a.put("groesseBytes", o.groesseBytes());
+            a.put("mimeType", o.mimeType());
+            a.put("hochgeladenAm", o.hochgeladenAm());
+            if (!ERLAUBTE_TYPEN.contains(o.mimeType())) throw new ApiFehler(415, "Der Dateityp von „" + o.name() + "“ wird nicht unterstützt.", "anhaenge");
+            if (o.groesseBytes() > MAX_BYTES) throw new ApiFehler(413, "Die Datei „" + o.name() + "“ ist größer als 5 MB.", "anhaenge");
         }
         return liste;
     }

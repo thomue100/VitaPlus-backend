@@ -50,9 +50,11 @@ public class FamilieKartenController {
     private final JsonMapper json;
     private final Zeit zeit;
     private final de.vitaplus.familie.Familienfristen fristen;
+    private final de.vitaplus.dateien.Dateiablage dateien;
 
     public FamilieKartenController(FamilieRepository familie, VorgangRepository vorgaengeRepo, Vorgaenge vorgaenge, Postfach postfach, JdbcClient jdbc,
-                                   JsonMapper json, Zeit zeit, de.vitaplus.familie.Familienfristen fristen) {
+                                   JsonMapper json, Zeit zeit, de.vitaplus.familie.Familienfristen fristen, de.vitaplus.dateien.Dateiablage dateien) {
+        this.dateien = dateien;
         this.fristen = fristen;
         this.familie = familie;
         this.vorgaengeRepo = vorgaengeRepo;
@@ -290,9 +292,7 @@ public class FamilieKartenController {
      */
     private String fotoDateiBinden(ObjectNode foto, Benutzer b) {
         String dateiId = foto.path("id").asString("");
-        int aktualisiert = jdbc.sql("update datei set benutzer_id = ? where id = ? and (benutzer_id is null or benutzer_id = ?)")
-                .params(b.id, dateiId, b.id).update();
-        if (aktualisiert != 1) throw new ApiFehler(404, "Das hochgeladene Foto ist nicht verfügbar. Bitte laden Sie es erneut hoch.", "foto", "DATEI_UNBEKANNT");
+        if (!dateien.zuordnen(dateiId, b.id)) throw new ApiFehler(404, "Das hochgeladene Foto ist nicht verfügbar. Bitte laden Sie es erneut hoch.", "foto", "DATEI_UNBEKANNT");
         return dateiId;
     }
 

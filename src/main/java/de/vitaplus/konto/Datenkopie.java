@@ -8,11 +8,11 @@ import java.util.Map;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
-import de.vitaplus.konto.internal.Datenexport;
 import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.dateien.Dateiablage;
 import de.vitaplus.gemeinsam.Datum;
-import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.PdfSchreiber;
+import de.vitaplus.konto.internal.Datenexport;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.kommunikation.Postfach;
 import de.vitaplus.vorgaenge.VorgangRepository;
@@ -33,8 +33,10 @@ public class Datenkopie {
     private final VorgangRepository vorgaenge;
     private final Postfach postfach;
     private final Zeit zeit;
+    private final Dateiablage dateien;
 
-    public Datenkopie(JdbcClient jdbc, JsonMapper json, VorgangRepository vorgaenge, Postfach postfach, Zeit zeit) {
+    public Datenkopie(JdbcClient jdbc, JsonMapper json, VorgangRepository vorgaenge, Postfach postfach, Zeit zeit, Dateiablage dateien) {
+        this.dateien = dateien;
         this.jdbc = jdbc;
         this.json = json;
         this.vorgaenge = vorgaenge;
@@ -117,11 +119,9 @@ public class Datenkopie {
     }
 
     private ObjectNode datei(Benutzer b, String name, String typ, byte[] inhalt) {
-        String id = Ids.neu("d");
-        String jetzt = zeit.jetztUtc();
-        jdbc.sql("insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt, pruefsumme) values (?, ?, ?, ?, ?, ?, ?, ?)")
-                .params(id, name, (long) inhalt.length, typ, jetzt, b.id, inhalt, de.vitaplus.erstattung.Belegleser.pruefsumme(inhalt)).update();
-        return json.createObjectNode().put("id", id).put("name", name).put("groesseBytes", inhalt.length).put("mimeType", typ).put("hochgeladenAm", jetzt);
+        Dateiablage.Datei d = dateien.ablegen(b.id, name, typ, inhalt);
+        return json.createObjectNode().put("id", d.id()).put("name", d.name()).put("groesseBytes", d.groesseBytes()).put("mimeType", d.mimeType())
+                .put("hochgeladenAm", d.hochgeladenAm());
     }
 
     /** Auskunft bereitstellen: JSON und PDF als Dateien der versicherten Person, Nachricht mit beiden Anhängen */

@@ -7,9 +7,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
+import de.vitaplus.dateien.Dateiablage;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.vorgaenge.VorgangRepository;
 import tools.jackson.databind.JsonNode;
@@ -26,11 +26,11 @@ public class Belegpruefung {
     /** Fotos unter dieser Größe sind für die Prüfung zu klein bzw. zu unscharf */
     static final long MIN_BILD_BYTES = 15 * 1024;
 
-    private final JdbcClient jdbc;
+    private final Dateiablage dateien;
     private final VorgangRepository repo;
 
-    public Belegpruefung(JdbcClient jdbc, VorgangRepository repo) {
-        this.jdbc = jdbc;
+    public Belegpruefung(Dateiablage dateien, VorgangRepository repo) {
+        this.dateien = dateien;
         this.repo = repo;
     }
 
@@ -38,16 +38,8 @@ public class Belegpruefung {
     }
 
     public Optional<Beleg> beleg(String dateiId, String benutzerId) {
-        return jdbc.sql("select id, name, mime_type, groesse_bytes, pruefsumme, inhalt from datei where id = ? and benutzer_id = ?").params(dateiId, benutzerId)
-                .query((rs, i) -> {
-                    byte[] inhalt = rs.getBytes("inhalt");
-                    String summe = rs.getString("pruefsumme");
-                    if (summe == null) {
-                        summe = Belegleser.pruefsumme(inhalt);
-                        jdbc.sql("update datei set pruefsumme = ? where id = ?").params(summe, dateiId).update();
-                    }
-                    return new Beleg(rs.getString("id"), rs.getString("name"), rs.getString("mime_type"), rs.getLong("groesse_bytes"), summe, inhalt);
-                }).optional();
+        return dateien.eigeneMitInhalt(dateiId, benutzerId)
+                .map(m -> new Beleg(m.datei().id(), m.datei().name(), m.datei().mimeType(), m.datei().groesseBytes(), m.pruefsumme(), m.inhalt()));
     }
 
     private List<ObjectNode> erstattungen(String benutzerId) {
@@ -56,8 +48,7 @@ public class Belegpruefung {
 
     /** Dieselbe Datei (Prüfsumme) liegt schon einem anderen Erstattungsantrag bei → Vorgangsnummer */
     public Optional<String> duplikatDatei(String benutzerId, Beleg b) {
-        List<String> gleiche = jdbc.sql("select id from datei where benutzer_id = ? and pruefsumme = ? and id <> ?").params(benutzerId, b.pruefsumme(), b.id())
-                .query(String.class).list();
+        List<String> gleiche = dateien.gleicherInhalt(benutzerId, b.pruefsumme(), b.id());
         for (ObjectNode v : erstattungen(benutzerId)) {
             for (JsonNode a : v.path("anhaenge")) {
                 String id = a.path("id").asString();

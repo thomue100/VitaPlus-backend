@@ -3,7 +3,6 @@ package de.vitaplus.erstattung;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -40,14 +39,6 @@ public final class Belegleser {
             if (rechnungsdatum == null) l.add("Rechnungsdatum");
             if (betrag == null) l.add("Rechnungsbetrag");
             return l;
-        }
-    }
-
-    public static String pruefsumme(byte[] inhalt) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(inhalt));
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
         }
     }
 

@@ -70,10 +70,12 @@ public class Einmalformulare {
     private final de.vitaplus.familie.FamilieRepository familie;
     private final de.vitaplus.vorgaenge.VorgangRepository vorgangRepo;
     private final Fragebogenauswertung auswertung;
+    private final de.vitaplus.dateien.Dateiablage dateien;
 
     public Einmalformulare(JdbcClient jdbc, JsonMapper json, Zeit zeit, BenutzerRepository benutzer, Formularkatalog katalog, Familienkontext familienkontext,
                            Vorgaenge vorgaenge, Versand versand, Protokoll protokoll, de.vitaplus.familie.FamilieRepository familie,
-                           de.vitaplus.vorgaenge.VorgangRepository vorgangRepo, Fragebogenauswertung auswertung) {
+                           de.vitaplus.vorgaenge.VorgangRepository vorgangRepo, Fragebogenauswertung auswertung, de.vitaplus.dateien.Dateiablage dateien) {
+        this.dateien = dateien;
         this.auswertung = auswertung;
         this.familie = familie;
         this.vorgangRepo = vorgangRepo;
@@ -534,12 +536,10 @@ public class Einmalformulare {
             String name = feld.path("name").asString();
             for (JsonNode d : daten.path(name)) {
                 String id = d.path("id").asString("");
-                String eigentuemer = jdbc.sql("select coalesce(benutzer_id, '') from datei where id = ?").param(id).query(String.class).optional()
-                        .orElseThrow(() -> new ApiFehler(400, "Eine Datei liegt uns nicht vor. Bitte laden Sie sie erneut hoch.", name, "DATEI_UNBEKANNT"));
-                if (!eigentuemer.isEmpty() && !eigentuemer.equals(b.id)) {
+                // Uploads ohne Anmeldung gehören noch niemandem und werden jetzt zugeordnet; fremde Dateien sind tabu
+                if (!dateien.zuordnen(id, b.id)) {
                     throw new ApiFehler(400, "Eine Datei liegt uns nicht vor. Bitte laden Sie sie erneut hoch.", name, "DATEI_UNBEKANNT");
                 }
-                if (eigentuemer.isEmpty()) jdbc.sql("update datei set benutzer_id = ? where id = ? and benutzer_id is null").params(b.id, id).update();
                 alle.add(json.createObjectNode().put("id", id).put("feld", name));
             }
         }

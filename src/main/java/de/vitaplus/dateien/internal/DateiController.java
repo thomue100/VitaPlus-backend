@@ -9,7 +9,6 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,9 +19,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.dateien.DateiZugriff;
+import de.vitaplus.dateien.Dateiablage;
 import de.vitaplus.gemeinsam.ApiFehler;
-import de.vitaplus.gemeinsam.Ids;
-import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.Begrenzt;
 import de.vitaplus.zugang.Zugang.Oeffentlich;
@@ -39,19 +38,16 @@ public class DateiController {
     public record Anhang(String id, String name, long groesseBytes, String mimeType, String hochgeladenAm) {
     }
 
-    private record Datei(Anhang anhang, String benutzerId) {
-    }
-
     static final long MAX_BYTES = 5L * 1024 * 1024;
     private static final List<String> ERLAUBT = List.of("application/pdf", "image/jpeg", "image/png");
     private static final String KEIN_ORIGINAL = "Zu diesem Dokument liegt keine digitale Fassung vor.";
 
-    private final JdbcClient jdbc;
-    private final Zeit zeit;
+    private final Dateiablage ablage;
+    private final List<DateiZugriff> weitereZugriffe;
 
-    public DateiController(JdbcClient jdbc, Zeit zeit) {
-        this.jdbc = jdbc;
-        this.zeit = zeit;
+    public DateiController(Dateiablage ablage, List<DateiZugriff> weitereZugriffe) {
+        this.ablage = ablage;
+        this.weitereZugriffe = weitereZugriffe;
     }
 
     @Oeffentlich
@@ -75,37 +71,36 @@ public class DateiController {
             throw new ApiFehler(415, "„" + name + "“ ist keine gültige " + art + "-Datei.", "datei", "DATEITYP");
         }
 
-        Anhang a = new Anhang(Ids.neu("d"), name.length() > 120 ? name.substring(0, 120) : name, datei.getSize(), typ, zeit.jetztUtc());
-        jdbc.sql("insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt, pruefsumme) values (?, ?, ?, ?, ?, ?, ?, ?)")
-                .params(a.id(), a.name(), a.groesseBytes(), a.mimeType(), a.hochgeladenAm(), k.benutzer().map(b -> b.id).orElse(null), inhalt,
-                        de.vitaplus.erstattung.Belegleser.pruefsumme(inhalt))
-                .update();
-        return a;
+        return anhang(ablage.ablegen(k.benutzer().map(b -> b.id).orElse(null), name, typ, inhalt));
     }
 
     @GetMapping("/{id}")
     public Anhang info(@PathVariable String id, Anfragekontext k) {
-        return zugriffPruefen(id, k.angemeldet()).anhang();
+        return anhang(zugriffPruefen(id, k.angemeldet()));
     }
 
     @GetMapping("/{id}/inhalt")
     public ResponseEntity<byte[]> inhalt(@PathVariable String id, Anfragekontext k) {
-        Anhang a = zugriffPruefen(id, k.angemeldet()).anhang();
-        byte[] inhalt = jdbc.sql("select inhalt from datei where id = ?").param(id).query((rs, n) -> rs.getBytes(1)).single();
+        Anhang a = anhang(zugriffPruefen(id, k.angemeldet()));
+        byte[] inhalt = ablage.inhalt(id).orElseThrow();
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(a.mimeType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(a.name(), StandardCharsets.UTF_8).build().toString())
                 .body(inhalt);
     }
 
-    /** Eigene Dateien, Dateien ohne Eigentümer, Mitarbeitende und Bevollmächtigte mit Online-Zugriff. */
-    private Datei zugriffPruefen(String id, Benutzer b) {
-        Datei d = jdbc.sql("select id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id from datei where id = ?").param(id)
-                .query((rs, n) -> new Datei(new Anhang(rs.getString(1), rs.getString(2), rs.getLong(3), rs.getString(4), rs.getString(5)), rs.getString(6)))
-                .optional().orElseThrow(() -> new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL"));
+    private static Anhang anhang(Dateiablage.Datei d) {
+        return new Anhang(d.id(), d.name(), d.groesseBytes(), d.mimeType(), d.hochgeladenAm());
+    }
+
+    /**
+     * Eigene Dateien, Dateien ohne Eigentümer und Mitarbeitende; dazu, wen andere Module über {@link DateiZugriff} zulassen
+     * (Bevollmächtigte mit Online-Zugriff, Modul konto).
+     */
+    private Dateiablage.Datei zugriffPruefen(String id, Benutzer b) {
+        Dateiablage.Datei d = ablage.finden(id).orElseThrow(() -> new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL"));
         boolean berechtigt = d.benutzerId() == null || d.benutzerId().equals(b.id) || !b.istVersicherter()
-                || jdbc.sql("select count(*) from vollmacht where benutzer_id = ? and status = 'AKTIV' and online_zugriff and email = ?")
-                .params(d.benutzerId(), b.email).query(Long.class).single() > 0;
+                || weitereZugriffe.stream().anyMatch(z -> z.erlaubt(d.benutzerId(), b));
         if (!berechtigt) throw new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL");
         return d;
     }

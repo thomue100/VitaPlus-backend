@@ -58,8 +58,9 @@ public class FreiwilligeVersicherung {
 
     public FreiwilligeVersicherung(JdbcClient jdbc, JsonMapper json, Zeit zeit, Bestaende bestaende, BenutzerRepository benutzer, VorgangRepository repo,
                                    Vorgaenge vorgaenge, Postfach postfach, Versand versand,
-                                   org.springframework.context.ApplicationEventPublisher ereignisse) {
+                                   org.springframework.context.ApplicationEventPublisher ereignisse, de.vitaplus.dateien.Dateiablage dateien) {
         this.ereignisse = ereignisse;
+        this.dateien = dateien;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -279,6 +280,7 @@ public class FreiwilligeVersicherung {
     }
 
     private final org.springframework.context.ApplicationEventPublisher ereignisse;
+    private final de.vitaplus.dateien.Dateiablage dateien;
 
     /** Absender der Briefe zur Einkommensanfrage */
     public static final String BEITRAGSABTEILUNG = ABSENDER;
@@ -333,9 +335,7 @@ public class FreiwilligeVersicherung {
     public ObjectNode einkommenMelden(Benutzer b, double jahreseinkommen, String dateiId) {
         ObjectNode v = offeneAnfrage(b).orElseThrow(() -> new ApiFehler(409, "Es liegt keine Einkommensanfrage vor."));
         if (!(jahreseinkommen > 0) || jahreseinkommen > 10_000_000) throw new ApiFehler(400, "Bitte geben Sie Ihre Einkünfte laut Steuerbescheid an.", "jahreseinkommen");
-        JsonNode datei = jdbc.sql("select id, name, mime_type, groesse_bytes, hochgeladen_am from datei where id = ? and benutzer_id = ?").params(dateiId, b.id)
-                .query((rs, i) -> (JsonNode) json.createObjectNode().put("id", rs.getString(1)).put("name", rs.getString(2)).put("mimeType", rs.getString(3))
-                        .put("groesseBytes", rs.getLong(4)).put("hochgeladenAm", rs.getString(5))).optional()
+        JsonNode datei = dateien.eigene(dateiId, b.id).map(d -> (JsonNode) anhang(d))
                 .orElseThrow(() -> new ApiFehler(400, "Bitte laden Sie Ihren Einkommensteuerbescheid hoch.", "dateiId"));
         double vorher = monatsbeitrag(b);
         double monat = r2(jahreseinkommen / 12);
@@ -393,6 +393,11 @@ public class FreiwilligeVersicherung {
         return neu;
     }
 
+    private ObjectNode anhang(de.vitaplus.dateien.Dateiablage.Datei d) {
+        return json.createObjectNode().put("id", d.id()).put("name", d.name()).put("mimeType", d.mimeType()).put("groesseBytes", d.groesseBytes())
+                .put("hochgeladenAm", d.hochgeladenAm());
+    }
+
     private void bescheid(Benutzer b, ObjectNode v, double vorher, double neu, String grundlage) {
         LocalDate ab = zeit.heute().withDayOfMonth(1).plusMonths(1);
         List<String> z = new ArrayList<>(List.of(b.vollerName() + ", Versichertennummer " + b.versichertennummer, "Datum: " + Datum.format(zeit.heute()), "",
@@ -400,12 +405,8 @@ public class FreiwilligeVersicherung {
                 "Bisher: " + euro(vorher), "", "# Begründung", grundlage, "",
                 "# Rechtsbehelfsbelehrung", "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden."));
         byte[] pdf = PdfSchreiber.erzeugen("Beitragsbescheid", z);
-        String id = Ids.neu("d");
-        String name = "Beitragsbescheid_" + ab + ".pdf";
-        jdbc.sql("insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt) values (?, ?, ?, 'application/pdf', ?, ?, ?)")
-                .params(id, name, (long) pdf.length, zeit.jetztUtc(), b.id, pdf).update();
         ArrayNode anhaenge = json.createArrayNode();
-        anhaenge.addObject().put("id", id).put("name", name).put("groesseBytes", pdf.length).put("mimeType", "application/pdf").put("hochgeladenAm", zeit.jetztUtc());
+        anhaenge.add(anhang(dateien.ablegen(b.id, "Beitragsbescheid_" + ab + ".pdf", "application/pdf", pdf)));
         postfach.nachricht(b, "Ihr Beitragsbescheid ab " + Datum.format(ab), Postfach.anrede(b) + ",\n\nab dem " + Datum.format(ab)
                         + " beträgt Ihr monatlicher Beitrag " + euro(neu) + " (bisher " + euro(vorher) + "). " + grundlage + "\n\nDen Bescheid finden Sie im Anhang.\n\nIhre VitaPlus",
                 Postfach.Optionen.von("BEITRAG", ABSENDER).zumVorgang(v.path("id").asString()).alsWichtig().mitAnhaengen(anhaenge));
