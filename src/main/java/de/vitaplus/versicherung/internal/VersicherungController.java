@@ -151,13 +151,12 @@ public class VersicherungController {
         String beschaeftigung = String.valueOf(b.profilText("beschaeftigung"));
         Berechnungen.Beitrag aktuell = Berechnungen.beitrag(beschaeftigung, b.profil.path("bruttoMonat").asDouble(0), b.profil.path("kinderAnzahl").asInt(0),
                 Datum.alterAm(b.geburtsdatum.toString(), zeit.heute()), true, zeit.heute());
-        Map<Integer, Double> zusatz = Map.of(2022, 1.3, 2023, 1.6, 2024, 1.7, 2025, 2.29, 2026, 2.49);
         List<Map<String, Object>> entwicklung = new ArrayList<>();
         for (int j = 2022; j <= 2026; j++) {
-            double faktor = (Fachwerte.ALLGEMEINER_SATZ + zusatz.get(j)) / (Fachwerte.ALLGEMEINER_SATZ + Fachwerte.ZUSATZBEITRAG);
+            double faktor = (Fachwerte.ALLGEMEINER_SATZ + de.vitaplus.regelwerk.Kassenwahlfristen.zusatzbeitrag(j)) / (Fachwerte.ALLGEMEINER_SATZ + Fachwerte.ZUSATZBEITRAG);
             Map<String, Object> e = new LinkedHashMap<>();
             e.put("jahr", j);
-            e.put("zusatzbeitrag", zusatz.get(j));
+            e.put("zusatzbeitrag", de.vitaplus.regelwerk.Kassenwahlfristen.zusatzbeitrag(j));
             e.put("monatsbeitrag", Math.floor(aktuell.summeVersicherter() * faktor * (0.92 + (j - 2022) * 0.02) * 100 + 0.5) / 100);
             entwicklung.add(e);
         }

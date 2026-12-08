@@ -87,7 +87,7 @@ public final class JsWerte {
      * Deutsche Zahlendarstellung ohne Locale-Daten (das Native Image enthält nur die Standard-Locale):
      * Tausenderpunkte, Dezimalkomma, Rundung wie {@code NumberFormat} (kaufmännisch zur geraden Ziffer).
      */
-    static String deutschFormat(double d, int minNachkomma, int maxNachkomma) {
+    public static String deutschFormat(double d, int minNachkomma, int maxNachkomma) {
         if (Double.isNaN(d) || Double.isInfinite(d)) return String.valueOf(d);
         java.math.BigDecimal x = new java.math.BigDecimal(Double.toString(d)).setScale(maxNachkomma, java.math.RoundingMode.HALF_EVEN);
         boolean negativ = x.signum() < 0;

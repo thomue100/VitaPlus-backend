@@ -13,7 +13,8 @@ public final class Fachwerte {
     // Beiträge
     public static final double ALLGEMEINER_SATZ = 14.6;
     public static final double ERMAESSIGTER_SATZ = 14.0;
-    public static final double ZUSATZBEITRAG = 2.49;
+    /** Aktueller Satz laut Verlauf in {@link Kassenwahlfristen} */
+    public static final double ZUSATZBEITRAG = Kassenwahlfristen.ZUSATZBEITRAEGE.getLast().satz();
     public static final double PFLEGE_SATZ = 3.6;
     public static final double PFLEGE_KINDERLOS_ZUSCHLAG = 0.6;
     public static final double PFLEGE_ABSCHLAG_PRO_KIND = 0.25;
@@ -28,7 +29,6 @@ public final class Fachwerte {
     public static final int RECHNUNG_MAX_ALTER_MONATE = 12;
     public static final double RECHNUNG_MAX_BETRAG = 10000;
     public static final int KINDERKRANKENGELD_TAGE_PRO_KIND = 15;
-    public static final int BINDUNGSFRIST_MONATE = 12;
     public static final int RUECKFRAGE_FRIST_TAGE = 14;
     public static final int WIDERSPRUCHSFRIST_TAGE = 31;
 

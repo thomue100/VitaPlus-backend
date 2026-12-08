@@ -166,7 +166,7 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 
 ## Grenzwerte und Familienversicherung
 
-Die jährlich festgelegten Grenzwerte stehen an einer Stelle: `familie/Grenzwerte.java`. Erfasst sind das Gesamteinkommen (ein Siebtel der Bezugsgröße), die Geringfügigkeitsgrenze und die Jahresarbeitsentgeltgrenze.
+Die jährlich festgelegten Grenzwerte stehen an einer Stelle: `regelwerk/Grenzwerte.java`. Erfasst sind das Gesamteinkommen (ein Siebtel der Bezugsgröße), die Geringfügigkeitsgrenze und die Jahresarbeitsentgeltgrenze.
 - Maßgeblich ist das Kalenderjahr des Stichtags, z. B. des Beginns der Familienversicherung.
 - Die Werte für 2027 sind als vorläufig gekennzeichnet.
 - Für spätere Jahre gelten die Werte des letzten Tabellenjahres.
@@ -178,6 +178,29 @@ Die jährlich festgelegten Grenzwerte stehen an einer Stelle: `familie/Grenzwert
 | `POST /api/familie/vorpruefung` | Vorprüfung einer Person nach § 10 SGB V (Versicherte): Einstufung `MOEGLICH`, `PRUEFUNG` oder `NICHT_MOEGLICH` mit Gründen und Feldbezug, Beginn, voraussichtliches Ende, Gesamteinkommen und benötigte Nachweise |
 
 Die Regeln stehen in `familie/Familienregeln.java`. Sie arbeiten ohne Datenbank: Vorhandene Angehörige und das Einkommen des Mitglieds kommen über den Kontext aus `FamilienversicherungController`.
+
+## Kassenwahl (§§ 173–175 SGB V)
+
+Fristen und Grenzen der Kassenwahl stehen an einer Stelle: `regelwerk/Kassenwahlfristen.java`. Dazu gehören Bindungsfrist, Kündigungsfrist, Rückmeldefrist, Wahl- und Beitrittsfristen, Altersgrenzen und der Verlauf des Zusatzbeitrags. Die Beitragsübersicht liest den Zusatzbeitrag ebenfalls dort. Das Frontend hat für die Simulation dieselben Werte (`core/kassenwahlfristen.ts`).
+
+Die Regeln stehen in `kassenwahl/Kassenwahlregeln.java` und arbeiten ohne Datenbank. Drei Sichten teilen sich eine Regelbasis:
+- Mitgliedsbescheinigung
+- Beitritt bzw. Wechsel zur VitaPlus
+- Kündigung bzw. Wechsel weg
+
+Konto- und Testbestandsdaten kommen über `Kassenwahlkontext`. Der Kontext beschreibt immer die abzuwählende Kasse und ihren Zusatzbeitrag.
+
+Einstufungen:
+- `MOEGLICH`
+- `SPAETER`: möglich, aber erst zu einem späteren Termin, z. B. nach Ablauf der Bindungsfrist
+- `PRUEFUNG`
+- `NICHT_MOEGLICH`: mit Gründen und Feldbezug
+
+| Endpunkt | Zweck |
+|---|---|
+| `GET /api/kassenwahl/fristen` | Fristen und Zusatzbeitragsverlauf, ohne Anmeldung |
+| `POST /api/kassenwahl/rechner` | Wechselrechner ohne Konto: `sicht` (`BEITRITT` oder `KUENDIGUNG`), `angaben`, `kontext` |
+| `POST /api/kassenwahl/vorpruefung/{kuendigung\|bescheinigung}` | Vorprüfung mit den Daten des angemeldeten Mitglieds |
 
 ## Fragebögen mit Brief-PIN
 
@@ -303,7 +326,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
 
     de.vitaplus
     ├── gemeinsam      Fehler (Problem Details, RFC 9457), Zeit, Kalender, IDs, Eingabe, Prüfregeln, POST → 201 (offenes Modul)
-    ├── regelwerk      Rechengrößen (Beitragssätze, Grenzwerte je Kalenderjahr), Beitrags- und Erstattungsrechnung
+    ├── regelwerk      Rechengrößen (Beitragssätze, Grenzwerte je Kalenderjahr, Kassenwahlfristen), Beitrags- und Erstattungsrechnung
     ├── benutzer       Benutzerkonten
     ├── zugang         Sitzungen (Bearer-Token, 15 Minuten), Rollen, Wartungsmodus, Störung, CORS
     ├── mandant        Testbestände je Tester (X-VP-Sandbox): Schema je Bestand, Anlegen, Aufräumen
@@ -311,6 +334,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
     ├── vorgaenge      Meine Vorgänge: Liste, Übersicht, Zurückziehen, Nachreichen, Archivieren
     ├── formulare      Formularkatalog, JSON Schema und UI Schema für JSON Forms, formale Prüfung
     ├── familie        Familienversicherung nach § 10 SGB V: Regeln, Antrag, Fristen
+    ├── kassenwahl     Kassenwahl nach §§ 173–175 SGB V: Mitgliedsbescheinigung, Beitritt, Kündigung und Wechsel
     ├── versicherung   Gesundheitskarten, Dokumente, Versicherung, Beiträge, freiwillige Versicherung, Pflege
     ├── krankengeld    Arbeitsunfähigkeit (eAU) und Krankengeld
     ├── erstattung     Belege lesen und auf Duplikate prüfen

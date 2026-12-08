@@ -873,13 +873,13 @@ public class AntragService {
         if (k.ist("grund", "SONDERKUENDIGUNG")) {
             throw fehler("Ein Sonderkündigungsrecht besteht derzeit nicht, da die VitaPlus ihren Zusatzbeitrag nicht erhöht hat.", "grund");
         }
-        LocalDate bindungEnde = Datum.plusMonate(Datum.parse(k.p("mitgliedSeit")), Fachwerte.BINDUNGSFRIST_MONATE);
+        LocalDate bindungEnde = Datum.plusMonate(Datum.parse(k.p("mitgliedSeit")), de.vitaplus.regelwerk.Kassenwahlfristen.BINDUNG_MONATE);
         if (k.ist("grund", "PKV")) {
             boolean versicherungsfrei = "SELBSTSTAENDIG".equals(k.beschaeftigung())
                     || ("ANGESTELLT".equals(k.beschaeftigung()) && bruttoMonat(k) * 12 > Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze());
             if (!versicherungsfrei) throw fehler("Sie sind versicherungspflichtig. Ein Wechsel in die private Krankenversicherung ist nicht möglich.", "grund");
             if (bindungEnde.isAfter(k.heute)) {
-                throw fehler("Sie sind bis " + Datum.format(bindungEnde) + " an die VitaPlus gebunden (Bindungsfrist " + Fachwerte.BINDUNGSFRIST_MONATE + " Monate).", "grund");
+                throw fehler("Sie sind bis " + Datum.format(bindungEnde) + " an die VitaPlus gebunden (Bindungsfrist " + de.vitaplus.regelwerk.Kassenwahlfristen.BINDUNG_MONATE + " Monate).", "grund");
             }
         }
         LocalDate ende = k.heute.withDayOfMonth(1).plusMonths(3).minusDays(1);
@@ -1096,10 +1096,10 @@ public class AntragService {
             if (beginn.getDayOfMonth() != 1) throw fehler("Die Mitgliedschaft kann nur zum Monatsersten beginnen.", "beginn");
             if (beginn.isBefore(heute.withDayOfMonth(1))) throw fehler("Ein rückwirkender Beginn ist nicht möglich.", "beginn");
             if (k.ist("vorversicherung", "GKV") && k.wahr("versichertSeit")) {
-                LocalDate fruehestens = Datum.plusMonate(Datum.parse(k.s("versichertSeit")), Fachwerte.BINDUNGSFRIST_MONATE);
+                LocalDate fruehestens = Datum.plusMonate(Datum.parse(k.s("versichertSeit")), de.vitaplus.regelwerk.Kassenwahlfristen.BINDUNG_MONATE);
                 LocalDate ersterNachBindung = fruehestens.getDayOfMonth() == 1 ? fruehestens : fruehestens.withDayOfMonth(1).plusMonths(1);
                 if (beginn.isBefore(ersterNachBindung)) {
-                    throw fehler("Wegen der Bindungsfrist von " + Fachwerte.BINDUNGSFRIST_MONATE + " Monaten ist ein Wechsel frühestens zum "
+                    throw fehler("Wegen der Bindungsfrist von " + de.vitaplus.regelwerk.Kassenwahlfristen.BINDUNG_MONATE + " Monaten ist ein Wechsel frühestens zum "
                             + Datum.format(ersterNachBindung) + " möglich.", "beginn");
                 }
                 LocalDate kuendigungsfrist = heute.withDayOfMonth(1).plusMonths(3);
