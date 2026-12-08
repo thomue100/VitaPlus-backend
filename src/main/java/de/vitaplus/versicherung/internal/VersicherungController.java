@@ -110,7 +110,7 @@ public class VersicherungController {
         if ("u3".equals(b.id)) zeiten.add(json.createObjectNode().put("von", "1955-11-30").put("bis", "1978-03-31").put("art", "Familienversicherung").put("kasse", "AOK Bayern"));
         zeiten.sort(Comparator.comparing((ObjectNode z) -> z.path("von").asString("")).reversed());
         Optional<ObjectNode> kuendigung = vorgaenge.vonBenutzerUndTyp(b.id, "KUENDIGUNG").stream()
-                .filter(v -> !List.of("ABGELEHNT", "STORNIERT").contains(v.path("status").asString())).findFirst();
+                .filter(v -> !List.of("ABGELEHNT", "STORNIERT").contains(v.path("status").asString()) && !de.vitaplus.gemeinsam.JsWerte.wahr(v.path("daten").path("meldungId"))).findFirst();
         ObjectNode o = json.createObjectNode();
         o.put("status", mitgliedBis != null && Datum.parse(mitgliedBis).isBefore(zeit.heute()) ? "BEENDET" : kuendigung.isPresent() || (mitgliedBis != null && !mitgliedBis.isEmpty()) ? "GEKUENDIGT" : "AKTIV");
         if (art != null) o.put("versicherungsart", art);

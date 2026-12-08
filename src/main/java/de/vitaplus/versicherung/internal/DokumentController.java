@@ -23,6 +23,8 @@ import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
+import de.vitaplus.kassenwahl.Kassenwahlkontext;
+import de.vitaplus.kassenwahl.Kassenwahlregeln;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.NurRolle;
 import tools.jackson.databind.JsonNode;
@@ -45,8 +47,10 @@ public class DokumentController {
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final Kassenwahlkontext kassenwahl;
 
-    public DokumentController(FamilieRepository familie, JdbcClient jdbc, JsonMapper json, Zeit zeit) {
+    public DokumentController(FamilieRepository familie, JdbcClient jdbc, JsonMapper json, Zeit zeit, Kassenwahlkontext kassenwahl) {
+        this.kassenwahl = kassenwahl;
         this.familie = familie;
         this.jdbc = jdbc;
         this.json = json;
@@ -104,13 +108,15 @@ public class DokumentController {
         String titel = verf.bezeichnung();
         List<String> zeilen = new ArrayList<>();
         String voller = b.vollerName();
+        JsonNode ablage = parameter;
+        List<String> hinweise = new ArrayList<>();
         switch (typ) {
             case "MITGLIEDSBESCHEINIGUNG" -> {
-                String tarif = VersicherungController.TARIFE.getOrDefault(String.valueOf(b.profilText("tarif")), VersicherungController.TARIFE.get("BASIS"))[0];
-                zeilen.addAll(List.of("Hiermit bestätigen wir, dass " + voller + ", geboren am " + Datum.format(b.geburtsdatum) + ",",
-                        "seit dem " + Datum.format(b.profilText("mitgliedSeit")) + " Mitglied der VitaPlus Krankenkasse ist.", "",
-                        "Versicherungsart: " + VERSICHERUNGSART.getOrDefault(String.valueOf(b.profilText("beschaeftigung")), "undefined"), "Tarif: " + tarif, "",
-                        "Die Mitgliedschaft besteht ungekündigt fort."));
+                ObjectNode p = mitgliedsbescheinigungPruefen(b, parameter, heute);
+                ablage = p;
+                Kassenwahlregeln.Ergebnis e = Kassenwahlregeln.bescheinigung(p, kassenwahl.mitglied(b));
+                hinweise.addAll(e.hinweise());
+                zeilen.addAll(mitgliedsbescheinigung(b, p));
             }
             case "FAMILIENVERSICHERUNG" -> {
                 String fid = parameter.path("familienmitgliedId").asString("");
@@ -181,7 +187,7 @@ public class DokumentController {
         doc.put("bezeichnung", titel);
         doc.put("angefordertAm", zeit.jetztIso());
         doc.put("dateiname", dateiname);
-        doc.set("parameter", parameter);
+        doc.set("parameter", ablage);
         jdbc.sql("insert into dokument (id, benutzer_id, daten) values (?, ?, cast(? as jsonb))").params(doc.path("id").asString(), b.id, json.writeValueAsString(doc)).update();
         List<String> alle = new ArrayList<>(kopf);
         alle.addAll(zeilen);
@@ -190,6 +196,107 @@ public class DokumentController {
         m.put("titel", titel);
         m.put("dateiname", dateiname);
         m.put("zeilen", alle);
+        m.put("hinweise", hinweise);
         return m;
+    }
+
+    /** Zwecke der Mitgliedsbescheinigung und ihr Text in der Bescheinigung */
+    static final Map<String, String> ZWECKE = Map.of("BEHOERDE", "Vorlage bei einer Behörde", "ARBEITGEBER", "Vorlage beim Arbeitgeber", "HOCHSCHULE",
+            "Vorlage bei der Hochschule", "VERMIETER", "Vorlage bei Vermieter oder Bank", "SONSTIGES", "Sonstiges");
+
+    /**
+     * Angaben zur Mitgliedsbescheinigung je Zweck prüfen; Angaben, die zum Zweck nicht gehören, werden verworfen.
+     * Fehler mit Feldbezug wie im Formular. Gegenstück: mitgliedsbescheinigungPruefen in handler-postfach-dokumente.ts.
+     */
+    private ObjectNode mitgliedsbescheinigungPruefen(Benutzer b, JsonNode p, LocalDate heute) {
+        String zweck = wert(p, "zweck");
+        if (!ZWECKE.containsKey(zweck)) throw new ApiFehler(400, "Bitte wählen Sie, wofür Sie die Bescheinigung benötigen.", "zweck", "PFLICHTFELD");
+        ObjectNode r = json.createObjectNode().put("zweck", zweck);
+        // Zur Vorlage bei: Pflicht für Behörde und Hochschule, sonst freiwillig; beim Arbeitgeber nicht vorgesehen
+        if (!"ARBEITGEBER".equals(zweck)) {
+            String empfaenger = wert(p, "empfaenger").trim();
+            if (empfaenger.isEmpty() && List.of("BEHOERDE", "HOCHSCHULE").contains(zweck)) {
+                throw new ApiFehler(400, "Bitte geben Sie an, wem Sie die Bescheinigung vorlegen.", "empfaenger", "PFLICHTFELD");
+            }
+            if (!empfaenger.isEmpty()) r.put("empfaenger", kuerzen(empfaenger));
+        }
+        if ("BEHOERDE".equals(zweck)) {
+            String az = wert(p, "aktenzeichen").trim();
+            if (!az.isEmpty()) r.put("aktenzeichen", kuerzen(az));
+            if (JsWerte.wahr(p.path("mitFamilie"))) r.put("mitFamilie", true);
+        }
+        if ("HOCHSCHULE".equals(zweck)) {
+            String nr = wert(p, "matrikelnummer").trim();
+            if (!nr.isEmpty()) r.put("matrikelnummer", kuerzen(nr));
+        }
+        if ("SONSTIGES".equals(zweck)) {
+            String text = wert(p, "sonstigerZweck").trim();
+            if (text.isEmpty()) throw new ApiFehler(400, "Bitte beschreiben Sie kurz, wofür Sie die Bescheinigung benötigen.", "sonstigerZweck", "PFLICHTFELD");
+            r.put("sonstigerZweck", kuerzen(text));
+        }
+        String stichtag = wert(p, "stichtag");
+        if (!stichtag.isEmpty()) {
+            if (!stichtag.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}.*")) throw new ApiFehler(400, "Bitte geben Sie ein gültiges Datum an.", "stichtag");
+            LocalDate s = Datum.parse(stichtag);
+            String seitText = b.profilText("mitgliedSeit");
+            LocalDate seit = seitText == null || seitText.isEmpty() ? null : Datum.parse(seitText);
+            String bisText = b.profilText("mitgliedBis");
+            if (s.isAfter(heute)) throw new ApiFehler(400, "Der Stichtag darf nicht in der Zukunft liegen.", "stichtag");
+            if (seit != null && s.isBefore(seit)) throw new ApiFehler(400, "Am Stichtag waren Sie noch nicht Mitglied der VitaPlus (Mitglied seit " + Datum.format(seit) + ").", "stichtag");
+            if (bisText != null && !bisText.isEmpty() && s.isAfter(Datum.parse(bisText))) {
+                throw new ApiFehler(400, "Am Stichtag waren Sie nicht mehr Mitglied der VitaPlus.", "stichtag");
+            }
+            if (!s.equals(heute)) r.put("stichtag", s.toString());
+        }
+        Kassenwahlregeln.Ergebnis e = Kassenwahlregeln.bescheinigung(r, kassenwahl.mitglied(b));
+        e.ausschluss().ifPresent(g -> {
+            throw new ApiFehler(400, g.text(), g.feld() == null ? "zweck" : g.feld());
+        });
+        return r;
+    }
+
+    /** Text eines Felds; fehlend oder leer ergibt „“ */
+    private static String wert(JsonNode p, String feld) {
+        JsonNode n = p.path(feld);
+        return n.isValueNode() && !n.isNull() ? n.asString() : "";
+    }
+
+    private static String kuerzen(String s) {
+        return s.length() > 120 ? s.substring(0, 120) : s;
+    }
+
+    /** Text der Mitgliedsbescheinigung */
+    private List<String> mitgliedsbescheinigung(Benutzer b, JsonNode p) {
+        String voller = b.vollerName();
+        String zweck = p.path("zweck").asString();
+        List<String> z = new ArrayList<>();
+        if (p.hasNonNull("empfaenger")) z.add("Zur Vorlage bei: " + p.path("empfaenger").asString());
+        if (p.hasNonNull("aktenzeichen")) z.add("Ihr Zeichen: " + p.path("aktenzeichen").asString());
+        z.add("Verwendungszweck: " + ("SONSTIGES".equals(zweck) ? p.path("sonstigerZweck").asString() : ZWECKE.get(zweck)));
+        z.add("");
+        z.add("Hiermit bestätigen wir, dass " + voller + ", geboren am " + Datum.format(b.geburtsdatum) + ",");
+        String seit = Datum.format(b.profilText("mitgliedSeit"));
+        z.add(p.hasNonNull("stichtag")
+                ? "am " + Datum.format(p.path("stichtag").asString()) + " Mitglied der VitaPlus Krankenkasse war (Mitglied seit dem " + seit + ")."
+                : "seit dem " + seit + " Mitglied der VitaPlus Krankenkasse ist.");
+        if (p.hasNonNull("matrikelnummer")) z.add("Matrikelnummer: " + p.path("matrikelnummer").asString());
+        String tarif = VersicherungController.TARIFE.getOrDefault(String.valueOf(b.profilText("tarif")), VersicherungController.TARIFE.get("BASIS"))[0];
+        z.addAll(List.of("", "Versicherungsart: " + VERSICHERUNGSART.getOrDefault(String.valueOf(b.profilText("beschaeftigung")), "undefined"), "Tarif: " + tarif));
+        if (p.path("mitFamilie").asBoolean(false)) {
+            List<ObjectNode> angehoerige = familie.alle(b.id).stream().filter(f -> "AKTIV".equals(f.path("status").asString()))
+                    .sorted(Comparator.comparing((ObjectNode f) -> f.path("geburtsdatum").asString())).toList();
+            z.add("");
+            if (angehoerige.isEmpty()) z.add("Über das Mitglied ist niemand familienversichert.");
+            else {
+                z.add("Über das Mitglied beitragsfrei familienversichert:");
+                for (ObjectNode f : angehoerige) {
+                    z.add("- " + f.path("vorname").asString() + " " + f.path("nachname").asString() + ", geboren am " + Datum.format(f.path("geburtsdatum").asString()));
+                }
+            }
+        }
+        z.add("");
+        String bis = b.profilText("mitgliedBis");
+        z.add(bis == null || bis.isEmpty() ? "Die Mitgliedschaft besteht ungekündigt fort." : "Die Mitgliedschaft endet am " + Datum.format(bis) + ".");
+        return z;
     }
 }

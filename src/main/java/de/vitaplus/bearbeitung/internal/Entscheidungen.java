@@ -495,13 +495,22 @@ public class Entscheidungen {
                 return Folge.KEINE;
             }
             case "KUENDIGUNG" -> {
+                String ende = JsWerte.text(d.path("endeZum"));
+                if (JsWerte.wahr(d.path("meldungId"))) {
+                    // Wechsel im Meldeverfahren: Das Ende bestätigt die VitaPlus, sobald die neue Kasse die Aufnahme meldet
+                    String kasse = JsWerte.text(d.path("neueKasse"));
+                    return new Folge(null, "Wechsel zur " + kasse + " im Meldeverfahren",
+                            "Ihr Wechsel zur " + kasse + " (Demo) läuft im elektronischen Meldeverfahren. Sobald die neue Kasse Ihre Aufnahme meldet, bestätigen wir "
+                                    + "das Ende Ihrer Mitgliedschaft zum " + Datum.format(ende) + ". Den Stand sehen Sie unter „Meine Versicherung“.");
+                }
                 if (vers != null) {
                     vers.profil.set("mitgliedBis", d.path("endeZum"));
                     benutzer.speichern(vers);
                 }
-                String ende = JsWerte.text(d.path("endeZum"));
                 return new Folge(null, "Kündigung bestätigt zum " + ende,
-                        "wir bestätigen das Ende Ihrer Mitgliedschaft zum " + Datum.format(ende) + ". Schade, dass Sie gehen!");
+                        "wir bestätigen das Ende Ihrer Mitgliedschaft zum " + Datum.format(ende) + "."
+                                + (JsWerte.wahr(d.path("nachweisBis")) ? " Wirksam wird die Kündigung nur, wenn Sie uns bis " + Datum.format(JsWerte.text(d.path("nachweisBis")))
+                                + " Ihre Anschlussversicherung nachweisen." : "") + " Schade, dass Sie gehen!");
             }
             case "EINKOMMEN" -> {
                 if (vers != null) {

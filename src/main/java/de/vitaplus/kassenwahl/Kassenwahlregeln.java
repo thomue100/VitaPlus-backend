@@ -86,6 +86,27 @@ public final class Kassenwahlregeln {
                            LocalDate kuendigungstermin, LocalDate bindungsfristEnde, LocalDate endeBisher, LocalDate beginnNeu,
                            LocalDate nachweisBis, LocalDate rueckmeldungBis, LocalDate sonderkuendigungBis, boolean meldung, List<String> nachweise) {
 
+        /**
+         * Vorprüfung in Klartext für die Zusammenfassung eines Formulars: Ergebnis, Gründe zur persönlichen Prüfung, Hinweise
+         * und einzureichende Nachweise. Bei „nicht möglich“ nur das Ergebnis (das Formular meldet den Grund am Feld).
+         */
+        public List<String> klartext() {
+            List<String> l = new java.util.ArrayList<>();
+            if (ergebnisText != null && !ergebnisText.isEmpty()) l.add(ergebnisText);
+            if (einstufung == Einstufung.NICHT_MOEGLICH) return l;
+            for (Grund g : gruende) if (g.art() == Einstufung.PRUEFUNG && !l.contains(g.text())) l.add(g.text());
+            for (String h : hinweise) if (!l.contains(h)) l.add(h);
+            if (!nachweise.isEmpty()) {
+                l.add("Bitte reichen Sie ein: " + String.join(", ", nachweise) + (nachweisBis == null ? "." : " – spätestens bis " + d(nachweisBis) + "."));
+            }
+            return l;
+        }
+
+        /** Erster Grund, der den Antrag ausschließt */
+        public java.util.Optional<Grund> ausschluss() {
+            return gruende.stream().filter(g -> g.art() == Einstufung.NICHT_MOEGLICH).findFirst();
+        }
+
         public ObjectNode alsJson(JsonMapper json) {
             ObjectNode o = json.createObjectNode();
             o.put("einstufung", einstufung.name());

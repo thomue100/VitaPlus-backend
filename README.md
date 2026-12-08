@@ -200,7 +200,8 @@ Einstufungen:
 |---|---|
 | `GET /api/kassenwahl/fristen` | Fristen und Zusatzbeitragsverlauf, ohne Anmeldung |
 | `POST /api/kassenwahl/rechner` | Wechselrechner ohne Konto: `sicht` (`BEITRITT` oder `KUENDIGUNG`), `angaben`, `kontext` |
-| `POST /api/kassenwahl/vorpruefung/{kuendigung\| `GET /api/kassenwahl/meldungen` | Kassenwechsel des angemeldeten Mitglieds im Meldeverfahren |
+| `POST /api/kassenwahl/vorpruefung/{kuendigung\|beitritt\|bescheinigung}` | Vorprüfung mit den Daten des angemeldeten Mitglieds |
+| `GET /api/kassenwahl/meldungen` | Kassenwechsel des angemeldeten Mitglieds im Meldeverfahren |
 | `POST /api/kassenwahl/meldungen` | Wechsel zu einer anderen gesetzlichen Kasse anzeigen (`grund`, `neueKasse`, ggf. `wunschBeginn`, `ereignisAm`) |
 | `GET /api/demo/kassenwahl` | Demo: Meldungen des Testbestands und heutiger Zusatzbeitrag |
 | `POST /api/demo/kassenwahl/{id}/antwort` | Demo: Die andere Kasse antwortet (`BESTAETIGEN` oder `ABLEHNEN`) |
@@ -211,7 +212,11 @@ Einstufungen:
 - Abgang: Das Mitglied zeigt den Wechsel an. Sobald die neue Kasse die Aufnahme meldet, bestätigt die VitaPlus das Ende (`mitgliedBis`) mit Kündigungsbestätigung in Postfach und Brief.
 - Status: `GEMELDET` → `BESTAETIGT` → `WIRKSAM` oder `ABGELEHNT`. Antwortet die andere Kasse nicht, antwortet sie am Tag nach Ablauf der Rückmeldefrist von 14 Tagen von selbst; wirksam wird der Wechsel zum Beginn der neuen Mitgliedschaft. Beides wird bei Anfragen und beim Verschieben des Demo-Datums nachgeholt, es gibt keinen Zeitgeber.
 - Zusatzbeitrag: Erhöhungen im Testbestand stehen in `zusatzbeitragsaenderung` und ergänzen den festen Verlauf (`Kassenwahlkontext.verlauf()`). Die Demo-Werkzeuge wirken nur im eigenen Testbestand.
-|bescheinigung}` | Vorprüfung mit den Daten des angemeldeten Mitglieds |
+
+**Formulare** – alle drei nutzen dieselben Regeln, die Zusammenfassung zeigt die Vorprüfung in Klartext (`Ergebnis.klartext()`), ausgeblendete Angaben werden verworfen, Fehler kommen als Problem Details mit `feld`:
+- Kündigung (Formular `KUENDIGUNG`): Grund mit abhängigen Feldern. Ein Wechsel zu einer anderen gesetzlichen Kasse startet nach dem Einreichen das Meldeverfahren (Vorgang mit `meldungId`); das Ende bestätigt dann das Meldeverfahren, nicht die Sachbearbeitung. Ohne neue gesetzliche Mitgliedschaft (private Versicherung, Familienversicherung, Ausland) endet die Mitgliedschaft nur mit Nachweis bis `nachweisBis`. Fälle zur persönlichen Prüfung gehen ohne Meldung an die Sachbearbeitung.
+- Mitgliedsantrag (öffentliches Formular `MITGLIEDSANTRAG`): bisheriger Status, Wechselart (nur die Kasse oder eine neue Versicherung), bisherige Kasse und Datum. `Kassenwahlangaben` übersetzt die Formularfelder in die Angaben der Regeln und Regelfelder zurück. Der Beginn der Mitgliedschaft kommt aus den Regeln; die Meldung an die bisherige Kasse nur bei eindeutigem Ergebnis.
+- Mitgliedsbescheinigung (`POST /api/dokumente`, Typ `MITGLIEDSBESCHEINIGUNG`): Zweck (Behörde, Arbeitgeber, Hochschule, Vermieter oder Bank, Sonstiges) mit abhängigen Angaben und optionalem Stichtag; gespeichert werden nur die zum Zweck gehörenden Angaben. Ergebnis ist ein PDF.
 
 ## Fragebögen mit Brief-PIN
 

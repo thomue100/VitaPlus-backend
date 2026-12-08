@@ -2960,22 +2960,46 @@
           "titel": "Bisherige Versicherung",
           "felder": [
             {
-              "name": "vorversicherung",
-              "label": "Wie waren Sie bisher versichert?",
-              "typ": "radio",
+              "name": "statusBisher",
+              "label": "Wie sind Sie derzeit versichert?",
+              "typ": "auswahl",
               "pflicht": true,
               "optionen": [
                 {
-                  "wert": "GKV",
-                  "text": "Gesetzlich"
+                  "wert": "PFLICHT_ARBEITGEBER",
+                  "text": "Gesetzlich – als Beschäftigte/r über den Arbeitgeber"
                 },
                 {
-                  "wert": "PKV",
-                  "text": "Privat"
+                  "wert": "FREIWILLIG",
+                  "text": "Gesetzlich – freiwillig versichert"
                 },
                 {
-                  "wert": "FAMILIE",
-                  "text": "Familienversichert"
+                  "wert": "SELBSTSTAENDIG",
+                  "text": "Gesetzlich – als Selbstständige/r"
+                },
+                {
+                  "wert": "STUDENT",
+                  "text": "Gesetzlich – als Student/in"
+                },
+                {
+                  "wert": "RENTNER",
+                  "text": "Gesetzlich – als Rentner/in"
+                },
+                {
+                  "wert": "ALG",
+                  "text": "Gesetzlich – mit Arbeitslosengeld"
+                },
+                {
+                  "wert": "BUERGERGELD",
+                  "text": "Gesetzlich – mit Bürgergeld"
+                },
+                {
+                  "wert": "FAMILIENVERSICHERT",
+                  "text": "Gesetzlich familienversichert"
+                },
+                {
+                  "wert": "PRIVAT",
+                  "text": "Privat versichert"
                 },
                 {
                   "wert": "KEINE",
@@ -3124,41 +3148,195 @@
                 {
                   "wert": "andere gesetzliche Krankenkasse",
                   "text": "andere gesetzliche Krankenkasse"
-                },
-                {
-                  "wert": "private Krankenversicherung",
-                  "text": "private Krankenversicherung"
-                },
-                {
-                  "wert": "Krankenversicherung im Ausland",
-                  "text": "Krankenversicherung im Ausland"
                 }
               ],
               "sichtbarWenn": {
-                "feld": "vorversicherung",
+                "feld": "statusBisher",
                 "in": [
-                  "GKV",
-                  "PKV",
-                  "FAMILIE"
+                  "PFLICHT_ARBEITGEBER",
+                  "FREIWILLIG",
+                  "ALG",
+                  "BUERGERGELD",
+                  "RENTNER",
+                  "STUDENT",
+                  "SELBSTSTAENDIG",
+                  "FAMILIENVERSICHERT"
                 ]
               }
             },
             {
-              "name": "versichertSeit",
-              "label": "Dort versichert seit",
+              "name": "wechselart",
+              "label": "Was ändert sich?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "KASSENWECHSEL",
+                  "text": "Nur die Krankenkasse – meine Versicherung bleibt, wie sie ist"
+                },
+                {
+                  "wert": "NEUER_STATUS",
+                  "text": "Meine Versicherung ändert sich – z. B. neue Beschäftigung, Studium, Rente oder Arbeitslosengeld"
+                }
+              ],
+              "sichtbarWenn": {
+                "feld": "statusBisher",
+                "in": [
+                  "PFLICHT_ARBEITGEBER",
+                  "FREIWILLIG",
+                  "ALG",
+                  "BUERGERGELD",
+                  "RENTNER",
+                  "STUDENT",
+                  "SELBSTSTAENDIG"
+                ]
+              }
+            },
+            {
+              "name": "bisherigeKasseSeit",
+              "label": "Bei der bisherigen Kasse versichert seit",
               "typ": "datum",
               "pflicht": true,
               "nichtZukunft": true,
               "sichtbarWenn": {
-                "feld": "vorversicherung",
-                "in": [
-                  "GKV"
+                "alle": [
+                  {
+                    "feld": "statusBisher",
+                    "in": [
+                      "PFLICHT_ARBEITGEBER",
+                      "FREIWILLIG",
+                      "ALG",
+                      "BUERGERGELD",
+                      "RENTNER",
+                      "STUDENT",
+                      "SELBSTSTAENDIG"
+                    ]
+                  },
+                  {
+                    "feld": "wechselart",
+                    "gleich": "KASSENWECHSEL"
+                  }
+                ]
+              },
+              "hilfe": "An die gewählte Kasse sind Sie in der Regel zwölf Monate gebunden."
+            },
+            {
+              "name": "ereignisAm",
+              "label": "Ab wann ändert sich Ihre Versicherung?",
+              "typ": "datum",
+              "pflicht": true,
+              "sichtbarWenn": {
+                "eine": [
+                  {
+                    "feld": "statusBisher",
+                    "in": [
+                      "FAMILIENVERSICHERT",
+                      "PRIVAT",
+                      "KEINE"
+                    ]
+                  },
+                  {
+                    "feld": "wechselart",
+                    "gleich": "NEUER_STATUS"
+                  }
+                ]
+              },
+              "hilfe": "Zum Beispiel der Beginn der Beschäftigung, des Studiums oder der Rente. Ab diesem Tag beginnt die Mitgliedschaft."
+            },
+            {
+              "name": "vorversicherung12",
+              "label": "Ich war die letzten zwölf Monate ununterbrochen gesetzlich versichert",
+              "typ": "checkbox",
+              "sichtbarWenn": {
+                "alle": [
+                  {
+                    "feld": "status",
+                    "in": [
+                      "ANGESTELLT",
+                      "SELBSTSTAENDIG"
+                    ]
+                  },
+                  {
+                    "feld": "statusBisher",
+                    "in": [
+                      "PFLICHT_ARBEITGEBER",
+                      "FREIWILLIG",
+                      "ALG",
+                      "BUERGERGELD",
+                      "RENTNER",
+                      "STUDENT",
+                      "SELBSTSTAENDIG",
+                      "FAMILIENVERSICHERT"
+                    ]
+                  },
+                  {
+                    "eine": [
+                      {
+                        "feld": "statusBisher",
+                        "gleich": "FAMILIENVERSICHERT"
+                      },
+                      {
+                        "feld": "wechselart",
+                        "gleich": "NEUER_STATUS"
+                      }
+                    ]
+                  }
                 ]
               }
             },
             {
-              "name": "info_119",
-              "label": "Bei einem Wechsel innerhalb der gesetzlichen Krankenversicherung müssen Sie nicht selbst kündigen – das übernehmen wir.",
+              "name": "vorversicherung24",
+              "label": "Ich war in den letzten fünf Jahren mindestens 24 Monate gesetzlich versichert",
+              "typ": "checkbox",
+              "sichtbarWenn": {
+                "alle": [
+                  {
+                    "feld": "status",
+                    "in": [
+                      "ANGESTELLT",
+                      "SELBSTSTAENDIG"
+                    ]
+                  },
+                  {
+                    "feld": "statusBisher",
+                    "in": [
+                      "PFLICHT_ARBEITGEBER",
+                      "FREIWILLIG",
+                      "ALG",
+                      "BUERGERGELD",
+                      "RENTNER",
+                      "STUDENT",
+                      "SELBSTSTAENDIG",
+                      "FAMILIENVERSICHERT"
+                    ]
+                  },
+                  {
+                    "eine": [
+                      {
+                        "feld": "statusBisher",
+                        "gleich": "FAMILIENVERSICHERT"
+                      },
+                      {
+                        "feld": "wechselart",
+                        "gleich": "NEUER_STATUS"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "name": "gkvLetzteFuenfJahre",
+              "label": "Ich war in den letzten fünf Jahren zeitweise gesetzlich versichert",
+              "typ": "checkbox",
+              "sichtbarWenn": {
+                "feld": "statusBisher",
+                "gleich": "PRIVAT"
+              }
+            },
+            {
+              "name": "info_193",
+              "label": "Bei einem Wechsel innerhalb der gesetzlichen Krankenversicherung müssen Sie nicht selbst kündigen – wir melden den Wechsel Ihrer bisherigen Kasse. In der Demo ist die bisherige Kasse simuliert.",
               "typ": "info",
               "breit": true
             }
@@ -3171,9 +3349,29 @@
               "name": "beginn",
               "label": "Gewünschter Beginn bei der VitaPlus",
               "typ": "auswahl",
-              "pflicht": true,
+              "pflicht": false,
               "optionenQuelle": "MONATSERSTE",
-              "hilfe": "Eine Mitgliedschaft beginnt immer am Monatsersten. Bei einem Kassenwechsel gilt eine Kündigungsfrist von zwei Monaten zum Monatsende."
+              "sichtbarWenn": {
+                "alle": [
+                  {
+                    "feld": "statusBisher",
+                    "in": [
+                      "PFLICHT_ARBEITGEBER",
+                      "FREIWILLIG",
+                      "ALG",
+                      "BUERGERGELD",
+                      "RENTNER",
+                      "STUDENT",
+                      "SELBSTSTAENDIG"
+                    ]
+                  },
+                  {
+                    "feld": "wechselart",
+                    "gleich": "KASSENWECHSEL"
+                  }
+                ]
+              },
+              "hilfe": "Leer lassen für den frühestmöglichen Termin. Ein Kassenwechsel ist zum Monatsersten nach zwei vollen Kalendermonaten Kündigungsfrist möglich."
             },
             {
               "name": "tarif",
@@ -4006,61 +4204,277 @@
         "JOB",
         "AUSLAND"
       ],
-      "hinweis": "Bei einem Wechsel zu einer anderen gesetzlichen Krankenkasse müssen Sie nicht selbst kündigen – die neue Kasse informiert uns elektronisch.",
+      "hinweis": "Bei einem Wechsel zu einer anderen gesetzlichen Krankenkasse erklären Sie den Wechsel bei der neuen Kasse; sie meldet ihn uns elektronisch. In der Demo übernimmt dieses Formular die Erklärung – die andere Kasse und das Meldeverfahren sind simuliert.",
       "einwilligung": "Mir ist bewusst, dass mit dem Ende der Mitgliedschaft auch die Familienversicherung meiner Angehörigen endet.",
       "schritte": [
         {
-          "titel": "Kündigung",
+          "titel": "Ihr Anliegen",
           "felder": [
             {
               "name": "grund",
-              "label": "Grund",
-              "typ": "auswahl",
+              "label": "Warum beenden Sie Ihre Mitgliedschaft?",
+              "typ": "radio",
               "pflicht": true,
               "optionen": [
                 {
-                  "wert": "PKV",
-                  "text": "Wechsel in die private Krankenversicherung"
-                },
-                {
-                  "wert": "AUSLAND",
-                  "text": "Wegzug ins Ausland"
-                },
-                {
                   "wert": "GKV_WECHSEL",
-                  "text": "Wechsel zu einer anderen gesetzlichen Kasse"
+                  "text": "Ich wechsle zu einer anderen gesetzlichen Krankenkasse"
                 },
                 {
                   "wert": "SONDERKUENDIGUNG",
-                  "text": "Sonderkündigung wegen Erhöhung des Zusatzbeitrags"
+                  "text": "Ich wechsle mit Sonderkündigungsrecht, weil die VitaPlus den Zusatzbeitrag erhöht"
+                },
+                {
+                  "wert": "BESCHAEFTIGUNG",
+                  "text": "Ich beginne eine Beschäftigung und wähle dafür eine andere Krankenkasse"
+                },
+                {
+                  "wert": "PKV",
+                  "text": "Ich wechsle in die private Krankenversicherung"
+                },
+                {
+                  "wert": "FAMILIENVERSICHERUNG",
+                  "text": "Ich werde bei meinem Ehepartner bzw. Elternteil familienversichert"
+                },
+                {
+                  "wert": "AUSLAND",
+                  "text": "Ich ziehe ins Ausland"
                 }
               ]
             },
             {
+              "name": "neueKasse",
+              "label": "Neue Krankenkasse",
+              "typ": "auswahl",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "AOK Baden-Württemberg",
+                  "text": "AOK Baden-Württemberg"
+                },
+                {
+                  "wert": "AOK Bayern",
+                  "text": "AOK Bayern"
+                },
+                {
+                  "wert": "AOK Bremen/Bremerhaven",
+                  "text": "AOK Bremen/Bremerhaven"
+                },
+                {
+                  "wert": "AOK Hessen",
+                  "text": "AOK Hessen"
+                },
+                {
+                  "wert": "AOK Niedersachsen",
+                  "text": "AOK Niedersachsen"
+                },
+                {
+                  "wert": "AOK Nordost",
+                  "text": "AOK Nordost"
+                },
+                {
+                  "wert": "AOK NordWest",
+                  "text": "AOK NordWest"
+                },
+                {
+                  "wert": "AOK PLUS",
+                  "text": "AOK PLUS"
+                },
+                {
+                  "wert": "AOK Rheinland/Hamburg",
+                  "text": "AOK Rheinland/Hamburg"
+                },
+                {
+                  "wert": "AOK Rheinland-Pfalz/Saarland",
+                  "text": "AOK Rheinland-Pfalz/Saarland"
+                },
+                {
+                  "wert": "AOK Sachsen-Anhalt",
+                  "text": "AOK Sachsen-Anhalt"
+                },
+                {
+                  "wert": "Audi BKK",
+                  "text": "Audi BKK"
+                },
+                {
+                  "wert": "BARMER",
+                  "text": "BARMER"
+                },
+                {
+                  "wert": "BIG direkt gesund",
+                  "text": "BIG direkt gesund"
+                },
+                {
+                  "wert": "BKK firmus",
+                  "text": "BKK firmus"
+                },
+                {
+                  "wert": "BKK Mobil Oil",
+                  "text": "BKK Mobil Oil"
+                },
+                {
+                  "wert": "DAK-Gesundheit",
+                  "text": "DAK-Gesundheit"
+                },
+                {
+                  "wert": "Handelskrankenkasse (hkk)",
+                  "text": "Handelskrankenkasse (hkk)"
+                },
+                {
+                  "wert": "HEK – Hanseatische Krankenkasse",
+                  "text": "HEK – Hanseatische Krankenkasse"
+                },
+                {
+                  "wert": "IKK classic",
+                  "text": "IKK classic"
+                },
+                {
+                  "wert": "IKK gesund plus",
+                  "text": "IKK gesund plus"
+                },
+                {
+                  "wert": "IKK – Die Innovationskasse",
+                  "text": "IKK – Die Innovationskasse"
+                },
+                {
+                  "wert": "IKK Südwest",
+                  "text": "IKK Südwest"
+                },
+                {
+                  "wert": "KKH Kaufmännische Krankenkasse",
+                  "text": "KKH Kaufmännische Krankenkasse"
+                },
+                {
+                  "wert": "KNAPPSCHAFT",
+                  "text": "KNAPPSCHAFT"
+                },
+                {
+                  "wert": "mhplus Krankenkasse",
+                  "text": "mhplus Krankenkasse"
+                },
+                {
+                  "wert": "Mobil Krankenkasse",
+                  "text": "Mobil Krankenkasse"
+                },
+                {
+                  "wert": "pronova BKK",
+                  "text": "pronova BKK"
+                },
+                {
+                  "wert": "SBK Siemens-Betriebskrankenkasse",
+                  "text": "SBK Siemens-Betriebskrankenkasse"
+                },
+                {
+                  "wert": "SVLFG Landwirtschaftliche Krankenkasse",
+                  "text": "SVLFG Landwirtschaftliche Krankenkasse"
+                },
+                {
+                  "wert": "Techniker Krankenkasse",
+                  "text": "Techniker Krankenkasse"
+                },
+                {
+                  "wert": "VIACTIV Krankenkasse",
+                  "text": "VIACTIV Krankenkasse"
+                },
+                {
+                  "wert": "andere Betriebskrankenkasse (BKK)",
+                  "text": "andere Betriebskrankenkasse (BKK)"
+                },
+                {
+                  "wert": "andere gesetzliche Krankenkasse",
+                  "text": "andere gesetzliche Krankenkasse"
+                }
+              ],
+              "sichtbarWenn": {
+                "feld": "grund",
+                "in": [
+                  "GKV_WECHSEL",
+                  "SONDERKUENDIGUNG",
+                  "BESCHAEFTIGUNG"
+                ]
+              }
+            },
+            {
+              "name": "wunschBeginn",
+              "label": "Gewünschter Wechseltermin",
+              "typ": "datum",
+              "pflicht": false,
+              "nichtVergangenheit": true,
+              "sichtbarWenn": {
+                "feld": "grund",
+                "in": [
+                  "GKV_WECHSEL",
+                  "SONDERKUENDIGUNG"
+                ]
+              },
+              "hilfe": "Leer lassen für den frühestmöglichen Termin. Ein Wechsel ist immer zum Monatsersten möglich."
+            },
+            {
+              "name": "ereignisAm",
+              "label": "Beginn der Beschäftigung",
+              "typ": "datum",
+              "pflicht": true,
+              "sichtbarWenn": {
+                "feld": "grund",
+                "gleich": "BESCHAEFTIGUNG"
+              }
+            },
+            {
+              "name": "bisherigeEndet",
+              "label": "Endet dadurch Ihre bisherige Versicherung bei der VitaPlus?",
+              "typ": "radio",
+              "pflicht": true,
+              "optionen": [
+                {
+                  "wert": "JA",
+                  "text": "Ja – z. B. Ende des Studiums, des Arbeitslosengelds oder Wechsel des Arbeitgebers"
+                },
+                {
+                  "wert": "NEIN",
+                  "text": "Nein – die bisherige Versicherung läuft weiter"
+                }
+              ],
+              "sichtbarWenn": {
+                "feld": "grund",
+                "gleich": "BESCHAEFTIGUNG"
+              }
+            },
+            {
+              "name": "mehrfachbeschaeftigung",
+              "label": "Ich habe daneben weiterhin eine andere versicherungspflichtige Beschäftigung",
+              "typ": "checkbox",
+              "sichtbarWenn": {
+                "feld": "grund",
+                "gleich": "BESCHAEFTIGUNG"
+              }
+            },
+            {
               "name": "neueVersicherung",
-              "label": "Neue Versicherung",
+              "label": "Name der privaten Krankenversicherung",
               "typ": "text",
               "pflicht": true,
               "maxLaenge": 120,
               "sichtbarWenn": {
                 "feld": "grund",
-                "in": [
-                  "PKV",
-                  "GKV_WECHSEL"
-                ]
+                "gleich": "PKV"
               }
             },
             {
               "name": "anhaenge",
-              "label": "Versicherungsnachweis der privaten Krankenversicherung",
+              "label": "Nachweis der Anschlussversicherung",
               "typ": "datei",
-              "pflicht": true,
+              "pflicht": false,
               "maxDateien": 5,
               "breit": true,
               "sichtbarWenn": {
                 "feld": "grund",
-                "gleich": "PKV"
-              }
+                "in": [
+                  "PKV",
+                  "FAMILIENVERSICHERUNG",
+                  "AUSLAND"
+                ]
+              },
+              "hilfe": "Die Kündigung wird nur wirksam, wenn Sie die Anschlussversicherung innerhalb der Kündigungsfrist nachweisen. Sie können den Nachweis auch später einreichen."
             },
             {
               "name": "anmerkung",

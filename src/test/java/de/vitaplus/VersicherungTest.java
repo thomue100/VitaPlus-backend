@@ -125,7 +125,10 @@ class VersicherungTest extends TestBasis {
         assertThat(get("/api/pflege", anna).body().path("akte").isNull()).isTrue();
         JsonNode typen = get("/api/dokumente", anna).body().path("typen");
         assertThat(typen.size()).isEqualTo(6);
-        Antwort d = post("/api/dokumente", Map.of("typ", "MITGLIEDSBESCHEINIGUNG"), anna);
+        Antwort ohneZweck = post("/api/dokumente", Map.of("typ", "MITGLIEDSBESCHEINIGUNG"), anna);
+        assertThat(ohneZweck.status()).isEqualTo(400);
+        assertThat(ohneZweck.text("feld")).isEqualTo("zweck");
+        Antwort d = post("/api/dokumente", Map.of("typ", "MITGLIEDSBESCHEINIGUNG", "parameter", Map.of("zweck", "VERMIETER")), anna);
         assertThat(d.text("dateiname")).startsWith("Mitgliedsbescheinigung_");
         assertThat(d.body().path("zeilen").toString()).contains("Tarif: VitaPlus Komfort");
         assertThat(post("/api/dokumente", Map.of("typ", "STUDIUM"), anna).status()).isEqualTo(403);

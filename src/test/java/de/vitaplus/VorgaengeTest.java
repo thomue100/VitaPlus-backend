@@ -174,7 +174,7 @@ class VorgaengeTest extends TestBasis {
         Map<String, Object> daten = new java.util.HashMap<>(Map.of("anrede", "FRAU", "vorname", "Lena", "nachname", "Neu", "geburtsdatum", "1960-04-02",
                 "staatsangehoerigkeit", "deutsch", "email", "lena.neu@example.de", "strasse", "Hauptstraße 1", "plz", "10115", "ort", "Berlin",
                 "bundesland", "Berlin"));
-        daten.putAll(Map.of("status", "RENTNER", "vorversicherung", "KEINE", "beginn", beginn.toString(), "tarif", "BASIS", "einwilligung", true));
+        daten.putAll(Map.of("status", "RENTNER", "statusBisher", "KEINE", "ereignisAm", beginn.toString(), "tarif", "BASIS", "einwilligung", true));
         Antwort a = post("/api/oeffentlich/formulare/MITGLIEDSANTRAG", Map.of("daten", daten));
         assertThat(a.status()).isEqualTo(201);
         assertThat(a.text("kontakt")).isEqualTo("lena.neu@example.de");

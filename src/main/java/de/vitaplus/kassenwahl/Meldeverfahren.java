@@ -96,7 +96,13 @@ public class Meldeverfahren {
      */
     @Transactional
     public ObjectNode abgang(Benutzer b, JsonNode angaben) {
-        if (offen(b.id)) throw new ApiFehler(409, "Es läuft bereits ein Kassenwechsel. Warten Sie die Antwort der anderen Krankenkasse ab.", "neueKasse");
+        return abgang(b, angaben, null);
+    }
+
+    /** Wie {@link #abgang(Benutzer, JsonNode)}, aus einem Antrag heraus: die Meldung verweist auf den Vorgang */
+    @Transactional
+    public ObjectNode abgang(Benutzer b, JsonNode angaben, String vorgangId) {
+        if (laufenderWechsel(b.id)) throw new ApiFehler(409, "Es läuft bereits ein Kassenwechsel. Warten Sie die Antwort der anderen Krankenkasse ab.", "neueKasse");
         ObjectNode a = angaben != null && angaben.isObject() ? ((ObjectNode) angaben).deepCopy() : json.createObjectNode();
         a.put("wahlerklaerungAm", zeit.heute().toString());
         Kassenwahlregeln.Ergebnis e = Kassenwahlregeln.kuendigung(a, kontext.mitglied(b));
@@ -111,6 +117,7 @@ public class Meldeverfahren {
         String kasse = JsWerte.text(a.path("neueKasse"));
         ObjectNode m = neu("ABGANG", e, kasse);
         m.put("benutzerId", b.id);
+        if (vorgangId != null) m.put("vorgangId", vorgangId);
         m.put("name", b.vollerName());
         m.put("grund", JsWerte.text(a.path("grund")));
         schritt(m, null, b.vollerName(), "Wechsel zur " + kasse + DEMO + " gewählt (Wahlerklärung vom " + Datum.format(e.eingang()) + ").");
@@ -162,7 +169,8 @@ public class Meldeverfahren {
         return m;
     }
 
-    private boolean offen(String benutzerId) {
+    /** Läuft für das Mitglied schon ein Wechsel (gemeldet oder bestätigt)? */
+    public boolean laufenderWechsel(String benutzerId) {
         return jdbc.sql("select count(*) from kassenwahlmeldung where benutzer_id = ? and status in ('GEMELDET', 'BESTAETIGT')").param(benutzerId)
                 .query(Long.class).single() > 0;
     }

@@ -83,12 +83,14 @@ public class AntragService {
     private final Zeit zeit;
     private final Familienkontext familienkontext;
     private final de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren;
+    private final de.vitaplus.kassenwahl.Kassenwahlkontext kassenwahlkontext;
 
     public AntragService(Formularkatalog katalog, VorgangRepository repo, Vorgaenge vorgaenge, FamilieRepository familie, BenutzerRepository benutzer,
                          Bestaende bestaende, Postfach postfach, Protokoll protokoll, Versand versand, JdbcClient jdbc, JsonMapper json, Zeit zeit,
                          Familienkontext familienkontext, de.vitaplus.konto.Vollmachten vollmachten, de.vitaplus.versicherung.Dokumente dokumente,
-                         de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren) {
+                         de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren, de.vitaplus.kassenwahl.Kassenwahlkontext kassenwahlkontext) {
         this.meldeverfahren = meldeverfahren;
+        this.kassenwahlkontext = kassenwahlkontext;
         this.vollmachten = vollmachten;
         this.dokumente = dokumente;
         this.familienkontext = familienkontext;
@@ -869,28 +871,37 @@ public class AntragService {
         r.titel = k.ist("antragsart", "HOEHER") ? "Höherstufung Pflegegrad" : "Antrag auf Pflegegrad";
     }
 
+    /**
+     * Kündigung bzw. Wechsel weg nach den Kassenwahlregeln (Eingang der Erklärung heute). Ein Wechsel zu einer anderen
+     * gesetzlichen Kasse läuft über das Meldeverfahren (nach dem Einreichen); sonst endet die Mitgliedschaft zum Termin,
+     * wirksam erst mit Nachweis der Anschlussversicherung.
+     */
     private void kuendigung(Kontext k, Ergebnis r) {
-        if (k.ist("grund", "GKV_WECHSEL")) {
-            throw fehler("Bei einem Wechsel zu einer anderen gesetzlichen Krankenkasse ist keine Kündigung erforderlich. Ihre neue Kasse übernimmt die Meldung.", "grund");
+        ObjectNode angaben = k.d.deepCopy();
+        angaben.put("wahlerklaerungAm", k.heute.toString());
+        de.vitaplus.kassenwahl.Kassenwahlregeln.Ergebnis e = de.vitaplus.kassenwahl.Kassenwahlregeln.kuendigung(angaben, kassenwahlkontext.mitglied(k.b));
+        java.util.Optional<de.vitaplus.kassenwahl.Kassenwahlregeln.Grund> nicht = e.ausschluss();
+        if (nicht.isPresent()) throw fehler(nicht.get().text(), formularFeld(k, nicht.get().feld(), "grund"));
+        // Meldeverfahren sofort nur bei eindeutigem Ergebnis; Fälle zur persönlichen Prüfung entscheidet die Sachbearbeitung
+        boolean meldung = e.meldung() && e.einstufung() != de.vitaplus.kassenwahl.Kassenwahlregeln.Einstufung.PRUEFUNG;
+        if (meldung && meldeverfahren.laufenderWechsel(k.b.id)) {
+            throw fehler("Es läuft bereits ein Kassenwechsel. Warten Sie die Antwort der anderen Krankenkasse ab.", "grund", 409);
         }
-        if (k.ist("grund", "SONDERKUENDIGUNG")) {
-            throw fehler("Ein Sonderkündigungsrecht besteht derzeit nicht, da die VitaPlus ihren Zusatzbeitrag nicht erhöht hat.", "grund");
-        }
-        LocalDate bindungEnde = Datum.plusMonate(Datum.parse(k.p("mitgliedSeit")), de.vitaplus.regelwerk.Kassenwahlfristen.BINDUNG_MONATE);
-        if (k.ist("grund", "PKV")) {
-            boolean versicherungsfrei = "SELBSTSTAENDIG".equals(k.beschaeftigung())
-                    || ("ANGESTELLT".equals(k.beschaeftigung()) && bruttoMonat(k) * 12 > Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze());
-            if (!versicherungsfrei) throw fehler("Sie sind versicherungspflichtig. Ein Wechsel in die private Krankenversicherung ist nicht möglich.", "grund");
-            if (bindungEnde.isAfter(k.heute)) {
-                throw fehler("Sie sind bis " + Datum.format(bindungEnde) + " an die VitaPlus gebunden (Bindungsfrist " + de.vitaplus.regelwerk.Kassenwahlfristen.BINDUNG_MONATE + " Monate).", "grund");
-            }
-        }
-        LocalDate ende = k.heute.withDayOfMonth(1).plusMonths(3).minusDays(1);
         double offen = bestaende.offenerBeitrag(k.b.id);
-        r.titel = "Kündigung der Mitgliedschaft";
-        r.daten = objekt().put("endeZum", ende.toString()).put("offeneBeitraege", offen);
-        r.hinweise.add("Ihre Mitgliedschaft endet zum " + Datum.format(ende) + ".");
+        r.hinweise.addAll(e.klartext());
         if (offen > 0) r.hinweise.add("Bitte begleichen Sie offene Beiträge in Höhe von " + euro(offen) + ".");
+        r.titel = e.meldung() ? "Wechsel zur " + k.s("neueKasse") : "Kündigung der Mitgliedschaft";
+        r.daten = objekt().put("art", e.art() == null ? null : e.art().name()).put("einstufung", e.einstufung().name()).put("meldung", meldung)
+                .put("endeZum", e.endeBisher() == null ? null : e.endeBisher().toString())
+                .put("beginnNeu", e.beginnNeu() == null ? null : e.beginnNeu().toString())
+                .put("nachweisBis", e.nachweisBis() == null ? null : e.nachweisBis().toString())
+                .put("offeneBeitraege", offen);
+    }
+
+    /** Feld eines Regelgrunds, wenn das Formular es hat – sonst das Ersatzfeld (der Grund steht dann über dem Formular) */
+    private static String formularFeld(Kontext k, String feld, String ersatz) {
+        if (feld == null) return ersatz;
+        return Formularkatalog.alleFelder(k.def).stream().anyMatch(f -> feld.equals(f.path("name").asString())) ? feld : ersatz;
     }
 
     private void widerspruch(Kontext k, Ergebnis r) {
@@ -932,6 +943,13 @@ public class AntragService {
         v.put("fristBis", de.vitaplus.gemeinsam.Kalender.plusArbeitstage(zeit.heute(), def.path("bearbeitungTage").asInt(), de.vitaplus.gemeinsam.Kalender.bundesland(b)).toString());
         ObjectNode daten = (ObjectNode) v.path("daten");
         String typ = v.path("typ").asString();
+        if ("KUENDIGUNG".equals(typ) && JsWerte.wahr(daten.path("meldung"))) {
+            // Wechsel zu einer anderen gesetzlichen Kasse: Meldeverfahren mit der (simulierten) neuen Kasse
+            ObjectNode m = meldeverfahren.abgang(b, daten, v.path("id").asString());
+            daten.put("meldungId", m.path("id").asString());
+            vorgaenge.statusSetzen(v, "EINGEREICHT", "Wechsel an die " + daten.path("neueKasse").asString() + " (Demo) übermittelt – deren Aufnahmebestätigung steht aus",
+                    "System");
+        }
         if ("GEBURT".equals(typ)) {
             ObjectNode f = objekt();
             f.put("id", Ids.neu("f"));
@@ -1082,39 +1100,40 @@ public class AntragService {
 
     // ------------------------------------------------------------------ Website (ohne Konto)
 
-    /** Fachliche Prüfung des Mitgliedsantrags (Beginn, Fristen, Vorversicherung, Angehörige). Liefert Hinweise oder wirft Fehler. */
-    public List<String> mitgliedsantragPruefen(JsonNode d) {
+    /** Ergebnis der fachlichen Prüfung des Mitgliedsantrags: Hinweise in Klartext und die Termine der Kassenwahlregeln */
+    public record Mitgliedsantragpruefung(List<String> hinweise, ObjectNode termine) {
+    }
+
+    /** Fachliche Prüfung des Mitgliedsantrags (Hinweise oder Fehler mit Feldbezug) */
+    public List<String> mitgliedsantragPruefen(JsonNode roh) {
+        return mitgliedsantragBewerten(roh).hinweise();
+    }
+
+    /**
+     * Fachliche Prüfung des Mitgliedsantrags nach den Kassenwahlregeln (Beitritt) und den Regeln der Familienversicherung.
+     * Ausgeblendete Angaben zählen nicht. Liefert Hinweise und Termine oder wirft Fehler mit Feldbezug.
+     */
+    public Mitgliedsantragpruefung mitgliedsantragBewerten(JsonNode roh) {
         List<String> hinweise = new ArrayList<>();
         LocalDate heute = zeit.heute();
+        JsonNode def = formular("MITGLIEDSANTRAG");
+        ObjectNode d = Formularpruefung.bereinige(def, roh, objekt(), heute, null);
         Kontextlos k = new Kontextlos(d);
-        int alter = k.wahr("geburtsdatum") ? Datum.alterAm(k.s("geburtsdatum"), heute) : 30;
-        if (k.wahr("geburtsdatum") && alter < 15) {
-            throw fehler("Kinder und Jugendliche unter 15 Jahren werden in der Regel über die Familienversicherung eines Elternteils versichert.", "geburtsdatum");
+        de.vitaplus.kassenwahl.Kassenwahlregeln.Ergebnis e = de.vitaplus.kassenwahl.Kassenwahlregeln.beitritt(
+                de.vitaplus.kassenwahl.Kassenwahlangaben.ausMitgliedsantrag(d), kassenwahlkontext.beitritt(List.of()));
+        java.util.Optional<de.vitaplus.kassenwahl.Kassenwahlregeln.Grund> nicht = e.ausschluss();
+        if (nicht.isPresent()) {
+            String feld = de.vitaplus.kassenwahl.Kassenwahlangaben.mitgliedsantragFeld(nicht.get().feld());
+            boolean imFormular = feld != null && Formularkatalog.alleFelder(def).stream().anyMatch(f -> feld.equals(f.path("name").asString()));
+            throw fehler(nicht.get().text(), imFormular ? feld : "statusBisher");
         }
-        if (k.ist("vorversicherung", "PKV") && alter >= 55) {
-            throw fehler("Eine Rückkehr aus der privaten in die gesetzliche Krankenversicherung ist ab 55 Jahren in der Regel nicht möglich.", "vorversicherung");
-        }
-        if (k.wahr("beginn")) {
-            LocalDate beginn = Datum.parse(k.s("beginn"));
-            if (beginn.getDayOfMonth() != 1) throw fehler("Die Mitgliedschaft kann nur zum Monatsersten beginnen.", "beginn");
-            if (beginn.isBefore(heute.withDayOfMonth(1))) throw fehler("Ein rückwirkender Beginn ist nicht möglich.", "beginn");
-            if (k.ist("vorversicherung", "GKV") && k.wahr("versichertSeit")) {
-                LocalDate fruehestens = Datum.plusMonate(Datum.parse(k.s("versichertSeit")), de.vitaplus.regelwerk.Kassenwahlfristen.BINDUNG_MONATE);
-                LocalDate ersterNachBindung = fruehestens.getDayOfMonth() == 1 ? fruehestens : fruehestens.withDayOfMonth(1).plusMonths(1);
-                if (beginn.isBefore(ersterNachBindung)) {
-                    throw fehler("Wegen der Bindungsfrist von " + de.vitaplus.regelwerk.Kassenwahlfristen.BINDUNG_MONATE + " Monaten ist ein Wechsel frühestens zum "
-                            + Datum.format(ersterNachBindung) + " möglich.", "beginn");
-                }
-                LocalDate kuendigungsfrist = heute.withDayOfMonth(1).plusMonths(3);
-                if (beginn.isBefore(kuendigungsfrist)) {
-                    throw fehler("Wegen der Kündigungsfrist von 2 Monaten zum Monatsende ist der früheste Beginn der " + Datum.format(kuendigungsfrist) + ".", "beginn");
-                }
-            }
-        }
-        if (k.ist("status", "ANGESTELLT") && k.n("brutto") * 12 > Grenzwerte.fuer(zeit.heute()).jahresarbeitsentgeltgrenze()) {
-            hinweise.add("Ihr Einkommen liegt über der Versicherungspflichtgrenze – Sie werden als freiwilliges Mitglied versichert.");
-        }
-        if (k.ist("status", "STUDENT") && alter >= 30) hinweise.add("Ab 30 Jahren ist eine studentische Versicherung nur in Ausnahmefällen möglich.");
+        hinweise.addAll(e.klartext());
+        ObjectNode termine = objekt().put("einstufung", e.einstufung().name()).put("art", e.art() == null ? null : e.art().name())
+                .put("beginn", e.beginnNeu() == null ? null : e.beginnNeu().toString())
+                .put("endeBisher", e.endeBisher() == null ? null : e.endeBisher().toString())
+                // Meldung an die bisherige Kasse sofort nur bei eindeutigem Ergebnis
+                .put("meldung", e.meldung() && e.einstufung() != de.vitaplus.kassenwahl.Kassenwahlregeln.Einstufung.PRUEFUNG);
+        String beginn = e.beginnNeu() == null ? (k.wahr("beginn") ? k.s("beginn") : null) : e.beginnNeu().toString();
         if (k.ist("status", "ARBEITSLOS")) hinweise.add("Bitte teilen Sie der Agentur für Arbeit bzw. dem Jobcenter mit, dass Sie zur VitaPlus wechseln.");
         if (k.wahr("email") && benutzer.emailVergeben(k.s("email"))) {
             throw fehler("Zu dieser E-Mail-Adresse besteht bereits eine Mitgliedschaft. Bitte melden Sie sich an.", "email", 409);
@@ -1132,19 +1151,19 @@ public class AntragService {
                 JsonNode f = fam.get(i);
                 if (!JsWerte.wahr(f.path("geburtsdatum")) || !JsWerte.wahr(f.path("beziehung"))) continue;
                 String vorname = JsWerte.text(f.path("vorname"));
-                Familienregeln.Ergebnis e = Familienregeln.pruefen(Familienangaben.ausMitgliedsantrag(f, k.wahr("beginn") ? k.s("beginn") : null, heute), rk);
-                for (Familienregeln.Grund g : e.gruende()) {
+                Familienregeln.Ergebnis fe = Familienregeln.pruefen(Familienangaben.ausMitgliedsantrag(f, beginn, heute), rk);
+                for (Familienregeln.Grund g : fe.gruende()) {
                     if (g.art() == Familienregeln.Einstufung.NICHT_MOEGLICH) details.add(new FeldFehler("familie[" + i + "]." + Familienangaben.mitgliedsantragFeld(g), vorname + ": " + g.text()));
                     else hinweise.add(vorname + ": " + g.text());
                 }
-                if (e.einstufung() != Familienregeln.Einstufung.NICHT_MOEGLICH && e.nachweise().contains("SCHULBESCHEINIGUNG")) {
+                if (fe.einstufung() != Familienregeln.Einstufung.NICHT_MOEGLICH && fe.nachweise().contains("SCHULBESCHEINIGUNG")) {
                     hinweise.add("Für " + vorname + " benötigen wir eine Schul- oder Ausbildungsbescheinigung. Wir melden uns dazu.");
                 }
             }
             if (!details.isEmpty()) throw new ApiFehler(422, details.getFirst().meldung(), details.getFirst().feld(), "FAMILIENVERSICHERUNG", details);
         }
         if (k.wahr("iban") && !k.wahr("kontoinhaber")) throw fehler("Bitte geben Sie den Kontoinhaber an.", "kontoinhaber");
-        return hinweise;
+        return new Mitgliedsantragpruefung(hinweise, termine);
     }
 
     /** Zugriff auf Formulardaten ohne Konto (Website). */
@@ -1184,7 +1203,10 @@ public class AntragService {
         Kontextlos k = new Kontextlos(d);
         String titel = def.path("kurz").asString();
         if ("MITGLIEDSANTRAG".equals(code)) {
-            hinweise.addAll(mitgliedsantragPruefen(d));
+            Mitgliedsantragpruefung p = mitgliedsantragBewerten(daten);
+            hinweise.addAll(p.hinweise());
+            if (JsWerte.wahr(p.termine().path("beginn"))) daten.set("beginn", p.termine().path("beginn"));
+            daten.set("kassenwahl", p.termine());
             titel = "Mitgliedsantrag " + k.s("vorname") + " " + k.s("nachname");
         }
         if ("TODESFALL".equals(code)) titel = "Todesfallmeldung " + k.s("name");
@@ -1212,9 +1234,8 @@ public class AntragService {
         ((ArrayNode) v.putArray("historie")).addObject().put("zeitpunkt", jetzt).put("status", "EINGEREICHT").put("text", "Über die Website eingereicht").put("von", name);
         vorgaenge.eingangErfassen(v);
         // Wechsel aus einer anderen gesetzlichen Kasse: Meldung an die bisherige Kasse im Meldeverfahren
-        if ("MITGLIEDSANTRAG".equals(code) && k.ist("vorversicherung", "GKV") && k.wahr("bisherigeKasse") && k.wahr("beginn")
-                && !List.of("private Krankenversicherung", "Krankenversicherung im Ausland").contains(k.s("bisherigeKasse"))) {
-            meldeverfahren.zugang(v.path("id").asString(), name, email, k.s("bisherigeKasse"), Datum.parse(k.s("beginn")));
+        if ("MITGLIEDSANTRAG".equals(code) && daten.path("kassenwahl").path("meldung").asBoolean(false) && JsWerte.wahr(daten.path("bisherigeKasse"))) {
+            meldeverfahren.zugang(v.path("id").asString(), name, email, JsWerte.text(daten.path("bisherigeKasse")), Datum.parse(JsWerte.text(daten.path("beginn"))));
         }
         if (email != null) {
             versand.versenden(Versand.Kanal.EMAIL, email, "Eingangsbestätigung " + v.path("vorgangsnummer").asString(),

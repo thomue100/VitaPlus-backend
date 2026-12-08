@@ -134,7 +134,7 @@ class BearbeitungTest extends TestBasis {
         Map<String, Object> daten = new HashMap<>(Map.of("anrede", "HERR", "vorname", "Tim", "nachname", "Neumann", "geburtsdatum", "1958-07-01",
                 "staatsangehoerigkeit", "deutsch", "email", "tim.neumann@example.de", "strasse", "Gartenweg 7", "plz", "20095", "ort", "Hamburg",
                 "bundesland", "Hamburg"));
-        daten.putAll(Map.of("status", "RENTNER", "vorversicherung", "KEINE", "beginn", LocalDate.now().withDayOfMonth(1).plusMonths(1).toString(),
+        daten.putAll(Map.of("status", "RENTNER", "statusBisher", "KEINE", "ereignisAm", LocalDate.now().withDayOfMonth(1).plusMonths(1).toString(),
                 "tarif", "KOMFORT", "einwilligung", true));
         assertThat(post("/api/oeffentlich/formulare/MITGLIEDSANTRAG", Map.of("daten", daten)).status()).isEqualTo(201);
         zeitraffer();
