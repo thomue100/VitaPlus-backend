@@ -56,12 +56,15 @@ public class DemoController {
     private final de.vitaplus.benutzer.BenutzerRepository benutzerRepo;
     private final Postausgang postausgang;
     private final de.vitaplus.zugang.Systemzustand system;
+    private final de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren;
 
     public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften, Verarbeitung verarbeitung,
                           DemoSzenarien szenarien, MandantVerwaltung mandanten, de.vitaplus.familie.Familienfristen fristen,
                           de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld,
                           de.vitaplus.versicherung.FreiwilligeVersicherung freiwillig, de.vitaplus.einmal.Einmalformulare einmal,
-                          de.vitaplus.benutzer.BenutzerRepository benutzerRepo, Postausgang postausgang, de.vitaplus.zugang.Systemzustand system) {
+                          de.vitaplus.benutzer.BenutzerRepository benutzerRepo, Postausgang postausgang, de.vitaplus.zugang.Systemzustand system,
+                          de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren) {
+        this.meldeverfahren = meldeverfahren;
         this.postausgang = postausgang;
         this.system = system;
         this.benutzerRepo = benutzerRepo;
@@ -137,6 +140,8 @@ public class DemoController {
         }
         // Fragebögen aller Personen im Testbestand (auch ohne Online-Konto)
         einmal.nachholenAlle();
+        // Kassenwechsel: Antwort der anderen Kasse nach Ablauf der Rückmeldefrist, Wirksamkeit zum Termin
+        meldeverfahren.nachholen();
         return status(k);
     }
 

@@ -82,10 +82,13 @@ public class AntragService {
     private final JsonMapper json;
     private final Zeit zeit;
     private final Familienkontext familienkontext;
+    private final de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren;
 
     public AntragService(Formularkatalog katalog, VorgangRepository repo, Vorgaenge vorgaenge, FamilieRepository familie, BenutzerRepository benutzer,
                          Bestaende bestaende, Postfach postfach, Protokoll protokoll, Versand versand, JdbcClient jdbc, JsonMapper json, Zeit zeit,
-                         Familienkontext familienkontext, de.vitaplus.konto.Vollmachten vollmachten, de.vitaplus.versicherung.Dokumente dokumente) {
+                         Familienkontext familienkontext, de.vitaplus.konto.Vollmachten vollmachten, de.vitaplus.versicherung.Dokumente dokumente,
+                         de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren) {
+        this.meldeverfahren = meldeverfahren;
         this.vollmachten = vollmachten;
         this.dokumente = dokumente;
         this.familienkontext = familienkontext;
@@ -1208,6 +1211,11 @@ public class AntragService {
                 de.vitaplus.gemeinsam.Kalender.ausPlz(daten.path("plz").asString("")).orElse(de.vitaplus.gemeinsam.Kalender.STANDARD)).toString());
         ((ArrayNode) v.putArray("historie")).addObject().put("zeitpunkt", jetzt).put("status", "EINGEREICHT").put("text", "Über die Website eingereicht").put("von", name);
         vorgaenge.eingangErfassen(v);
+        // Wechsel aus einer anderen gesetzlichen Kasse: Meldung an die bisherige Kasse im Meldeverfahren
+        if ("MITGLIEDSANTRAG".equals(code) && k.ist("vorversicherung", "GKV") && k.wahr("bisherigeKasse") && k.wahr("beginn")
+                && !List.of("private Krankenversicherung", "Krankenversicherung im Ausland").contains(k.s("bisherigeKasse"))) {
+            meldeverfahren.zugang(v.path("id").asString(), name, email, k.s("bisherigeKasse"), Datum.parse(k.s("beginn")));
+        }
         if (email != null) {
             versand.versenden(Versand.Kanal.EMAIL, email, "Eingangsbestätigung " + v.path("vorgangsnummer").asString(),
                     "Guten Tag " + name + ",\n\nvielen Dank – wir haben Ihre Angaben „" + def.path("titel").asString() + "“ erhalten. Ihre Vorgangsnummer lautet "

@@ -200,7 +200,18 @@ Einstufungen:
 |---|---|
 | `GET /api/kassenwahl/fristen` | Fristen und Zusatzbeitragsverlauf, ohne Anmeldung |
 | `POST /api/kassenwahl/rechner` | Wechselrechner ohne Konto: `sicht` (`BEITRITT` oder `KUENDIGUNG`), `angaben`, `kontext` |
-| `POST /api/kassenwahl/vorpruefung/{kuendigung\|bescheinigung}` | Vorprüfung mit den Daten des angemeldeten Mitglieds |
+| `POST /api/kassenwahl/vorpruefung/{kuendigung\| `GET /api/kassenwahl/meldungen` | Kassenwechsel des angemeldeten Mitglieds im Meldeverfahren |
+| `POST /api/kassenwahl/meldungen` | Wechsel zu einer anderen gesetzlichen Kasse anzeigen (`grund`, `neueKasse`, ggf. `wunschBeginn`, `ereignisAm`) |
+| `GET /api/demo/kassenwahl` | Demo: Meldungen des Testbestands und heutiger Zusatzbeitrag |
+| `POST /api/demo/kassenwahl/{id}/antwort` | Demo: Die andere Kasse antwortet (`BESTAETIGEN` oder `ABLEHNEN`) |
+| `POST /api/demo/zusatzbeitrag` | Demo: Zusatzbeitrag zum nächsten Monatsersten um 0,3 Punkte erhöhen, Hinweisbriefe |
+
+**Meldeverfahren** (`kassenwahl/Meldeverfahren.java`, Tabelle `kassenwahlmeldung`): Die andere Krankenkasse ist simuliert und überall als „Demo“ gekennzeichnet.
+- Zugang: Ein Mitgliedsantrag mit bisheriger gesetzlicher Kasse meldet die Mitgliedschaft an die bisherige Kasse. Deren Kündigungsbestätigung bestätigt den Wechsel.
+- Abgang: Das Mitglied zeigt den Wechsel an. Sobald die neue Kasse die Aufnahme meldet, bestätigt die VitaPlus das Ende (`mitgliedBis`) mit Kündigungsbestätigung in Postfach und Brief.
+- Status: `GEMELDET` → `BESTAETIGT` → `WIRKSAM` oder `ABGELEHNT`. Antwortet die andere Kasse nicht, antwortet sie am Tag nach Ablauf der Rückmeldefrist von 14 Tagen von selbst; wirksam wird der Wechsel zum Beginn der neuen Mitgliedschaft. Beides wird bei Anfragen und beim Verschieben des Demo-Datums nachgeholt, es gibt keinen Zeitgeber.
+- Zusatzbeitrag: Erhöhungen im Testbestand stehen in `zusatzbeitragsaenderung` und ergänzen den festen Verlauf (`Kassenwahlkontext.verlauf()`). Die Demo-Werkzeuge wirken nur im eigenen Testbestand.
+|bescheinigung}` | Vorprüfung mit den Daten des angemeldeten Mitglieds |
 
 ## Fragebögen mit Brief-PIN
 

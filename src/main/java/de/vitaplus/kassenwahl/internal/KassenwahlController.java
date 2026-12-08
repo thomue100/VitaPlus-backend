@@ -13,6 +13,7 @@ import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Zeit;
 import de.vitaplus.kassenwahl.Kassenwahlkontext;
 import de.vitaplus.kassenwahl.Kassenwahlregeln;
+import de.vitaplus.kassenwahl.Meldeverfahren;
 import de.vitaplus.regelwerk.Kassenwahlfristen;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.NurRolle;
@@ -30,8 +31,10 @@ public class KassenwahlController {
     private final Kassenwahlkontext kontext;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final Meldeverfahren meldeverfahren;
 
-    public KassenwahlController(Kassenwahlkontext kontext, JsonMapper json, Zeit zeit) {
+    public KassenwahlController(Kassenwahlkontext kontext, JsonMapper json, Zeit zeit, Meldeverfahren meldeverfahren) {
+        this.meldeverfahren = meldeverfahren;
         this.kontext = kontext;
         this.json = json;
         this.zeit = zeit;
@@ -49,10 +52,11 @@ public class KassenwahlController {
         o.put("wahlrechtAbJahre", Kassenwahlfristen.WAHLRECHT_AB_JAHRE);
         o.put("vorausMonate", Kassenwahlfristen.VORAUS_MONATE);
         ArrayNode z = o.putArray("zusatzbeitraege");
-        for (Kassenwahlfristen.Zusatzbeitrag x : Kassenwahlfristen.ZUSATZBEITRAEGE) {
+        java.util.List<Kassenwahlfristen.Zusatzbeitrag> verlauf = kontext.verlauf();
+        for (Kassenwahlfristen.Zusatzbeitrag x : verlauf) {
             z.addObject().put("ab", x.ab().toString()).put("satz", x.satz()).put("bekanntgabe", x.bekanntgabe() == null ? null : x.bekanntgabe().toString());
         }
-        o.put("zusatzbeitragAktuell", Kassenwahlfristen.zusatzbeitrag(Kassenwahlfristen.ZUSATZBEITRAEGE, zeit.heute()));
+        o.put("zusatzbeitragAktuell", Kassenwahlfristen.zusatzbeitrag(verlauf, zeit.heute()));
         return o;
     }
 
@@ -83,5 +87,19 @@ public class KassenwahlController {
             default -> throw new ApiFehler(404, "Unbekannte Vorprüfung.", "sicht");
         };
         return Map.of("ergebnis", e.alsJson(json));
+    }
+
+    /** Kassenwechsel des angemeldeten Mitglieds im Meldeverfahren */
+    @NurRolle("VERSICHERTER")
+    @GetMapping("/meldungen")
+    public java.util.List<ObjectNode> meldungen(Anfragekontext k) {
+        return Meldeverfahren.offeneZuerst(meldeverfahren.fuer(k.angemeldet().id));
+    }
+
+    /** Wechsel zu einer anderen gesetzlichen Krankenkasse anzeigen: die neue Kasse meldet die Aufnahme */
+    @NurRolle("VERSICHERTER")
+    @PostMapping("/meldungen")
+    public ObjectNode wechselMelden(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return meldeverfahren.abgang(k.angemeldet(), body == null ? json.createObjectNode() : body);
     }
 }

@@ -41,6 +41,7 @@ class TabellenbesitzTest {
             Map.entry("arbeitgebermeldung", "versicherung"),
             Map.entry("krankengeldzahlung", "krankengeld"),
             Map.entry("einmalformular", "einmal"), Map.entry("einmal_zugang", "einmal"),
+            Map.entry("kassenwahlmeldung", "kassenwahl"), Map.entry("zusatzbeitragsaenderung", "kassenwahl"),
             Map.entry("epa_akte", "konto"), Map.entry("vollmacht", "konto"), Map.entry("einwilligung", "konto"), Map.entry("aenderungshistorie", "konto"),
             Map.entry("bonusmassnahme", "gesundheit"), Map.entry("termin", "gesundheit"), Map.entry("kursbuchung", "gesundheit"),
             Map.entry("gesundheitsziel", "gesundheit"), Map.entry("challengeteilnahme", "gesundheit"),

@@ -112,7 +112,7 @@ public class VersicherungController {
         Optional<ObjectNode> kuendigung = vorgaenge.vonBenutzerUndTyp(b.id, "KUENDIGUNG").stream()
                 .filter(v -> !List.of("ABGELEHNT", "STORNIERT").contains(v.path("status").asString())).findFirst();
         ObjectNode o = json.createObjectNode();
-        o.put("status", mitgliedBis != null && Datum.parse(mitgliedBis).isBefore(zeit.heute()) ? "BEENDET" : kuendigung.isPresent() ? "GEKUENDIGT" : "AKTIV");
+        o.put("status", mitgliedBis != null && Datum.parse(mitgliedBis).isBefore(zeit.heute()) ? "BEENDET" : kuendigung.isPresent() || (mitgliedBis != null && !mitgliedBis.isEmpty()) ? "GEKUENDIGT" : "AKTIV");
         if (art != null) o.put("versicherungsart", art);
         o.set("beschaeftigung", b.profil.path("beschaeftigung"));
         if (b.profil.hasNonNull("arbeitgeber")) o.set("arbeitgeber", b.profil.path("arbeitgeber"));
