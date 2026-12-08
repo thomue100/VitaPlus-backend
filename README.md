@@ -283,8 +283,10 @@ Demo-Werkzeugen) eine zufällige Kennung, speichert sie im Browser und schickt s
   im richtigen Bestand; die Hintergrundverarbeitung und ihre Sperre gelten je Bestand.
 - „Testdaten zurücksetzen“ löscht den Bestand; das Frontend wechselt danach auf eine neue Kennung und bekommt so einen
   frischen Bestand mit den Startdaten.
-- Bestände, die 14 Tage nicht genutzt wurden, löscht das Backend (geprüft bei eingehenden Anfragen, höchstens stündlich;
-  Verzeichnis in `public.mandant`).
+- Bestände, die 14 Tage nicht genutzt wurden, löscht das Backend. Nur kurz benutzte Bestände (zuletzt höchstens eine Stunde
+  nach dem Anlegen genutzt, z. B. Prüfläufe und kurze Besuche) löscht es schon nach 2 Tagen ohne Nutzung. Geprüft wird bei
+  eingehenden Anfragen, höchstens stündlich, und sofort (höchstens alle fünf Minuten), wenn die Obergrenze erreicht ist;
+  Verzeichnis in `public.mandant`.
 - Ohne Header gilt der gemeinsame Bestand im Schema `public`. Er lässt sich nicht über die API zurücksetzen.
 
 Anstelle von Hibernate mit `@TenantId` (eine Spalte je Tabelle) trennt das Backend die Bestände über Schemas, weil es

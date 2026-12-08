@@ -33,13 +33,17 @@ import de.vitaplus.zugang.Drosselung;
 
 /**
  * Legt Mandanten bei der ersten Anfrage an (Schema, Migrationen, Startdaten), hält ihre letzte Nutzung fest und löscht
- * Mandanten nach 14 Tagen ohne Nutzung. Aufgeräumt wird ohne Timer bei eingehenden Anfragen (höchstens stündlich).
+ * Mandanten nach 14 Tagen ohne Nutzung; nur kurz benutzte (Prüfläufe, kurze Besuche) schon nach 2 Tagen. Aufgeräumt wird
+ * ohne Timer bei eingehenden Anfragen (höchstens stündlich) und sofort, wenn die Obergrenze erreicht ist.
  */
 @Service
 public class MandantVerwaltung {
 
     private static final Logger LOG = LoggerFactory.getLogger(MandantVerwaltung.class);
     private static final Duration AUFBEWAHRUNG = Duration.ofDays(14);
+    /** Kurz benutzt: zuletzt weniger als eine Stunde nach dem Anlegen genutzt – solche Bestände nur so lange aufheben */
+    private static final Duration AUFBEWAHRUNG_KURZ = Duration.ofDays(2);
+    private static final Duration KURZE_NUTZUNG = Duration.ofHours(1);
     private static final long NUTZUNG_MERKEN_MS = 10 * 60 * 1000L;
     private static final long AUFRAEUMEN_MS = 60 * 60 * 1000L;
     private static final int NEUE_JE_ADRESSE_UND_STUNDE = 20;
@@ -52,6 +56,7 @@ public class MandantVerwaltung {
     /** Je Kennung ein Sperrobjekt, solange ihr Bestand eingerichtet wird. */
     private final Map<String, Object> sperren = new ConcurrentHashMap<>();
     private final AtomicLong zuletztAufgeraeumt = new AtomicLong();
+    private final AtomicLong zuletztBeiGrenze = new AtomicLong();
 
     private final Flyway vorlage;
     private final VitaPlusEigenschaften eigenschaften;
@@ -124,7 +129,13 @@ public class MandantVerwaltung {
     private synchronized void neuenZulassen() {
         long jetzt = System.currentTimeMillis();
         while (!neuAngelegt.isEmpty() && jetzt - neuAngelegt.peekFirst() > 3_600_000L) neuAngelegt.removeFirst();
-        long anzahl = Mandant.mit(Mandant.STANDARD, () -> jdbc.sql("select count(*) from public.mandant").query(Long.class).single());
+        long anzahl = anzahl();
+        // Grenze erreicht: erst aufräumen (sonst bliebe sie bis zum nächsten stündlichen Aufräumen bestehen) – höchstens alle fünf Minuten
+        long vorher = zuletztBeiGrenze.get();
+        if (anzahl >= eigenschaften.maxTestbestaende() && jetzt - vorher >= 5 * 60 * 1000L && zuletztBeiGrenze.compareAndSet(vorher, jetzt)) {
+            aufraeumen();
+            anzahl = anzahl();
+        }
         if (neuAngelegt.size() >= eigenschaften.neueTestbestaendeProStunde() || anzahl >= eigenschaften.maxTestbestaende()) {
             LOG.warn("Neuer Testbestand abgelehnt: {} in der letzten Stunde, {} insgesamt", neuAngelegt.size(), anzahl);
             throw new ApiFehler(503, "Zurzeit können keine weiteren Testbestände angelegt werden. Bitte versuchen Sie es später erneut.", null,
@@ -186,13 +197,27 @@ public class MandantVerwaltung {
         long jetzt = System.currentTimeMillis();
         long vorher = zuletztAufgeraeumt.get();
         if (jetzt - vorher < AUFRAEUMEN_MS || !zuletztAufgeraeumt.compareAndSet(vorher, jetzt)) return;
+        aufraeumen();
+    }
+
+    private long anzahl() {
+        return Mandant.mit(Mandant.STANDARD, () -> jdbc.sql("select count(*) from public.mandant").query(Long.class).single());
+    }
+
+    /** Löscht Bestände nach 14 Tagen ohne Nutzung; kurz benutzte (zuletzt höchstens eine Stunde nach dem Anlegen) schon nach 2 Tagen */
+    private void aufraeumen() {
         try {
-            List<String> alt = Mandant.mit(Mandant.STANDARD, () -> jdbc.sql("select kennung from public.mandant where zuletzt < ?")
-                    .param(Timestamp.from(Instant.now().minus(AUFBEWAHRUNG))).query(String.class).list());
+            Instant jetzt = Instant.now();
+            List<String> alt = Mandant.mit(Mandant.STANDARD, () -> jdbc.sql("""
+                            select kennung from public.mandant
+                            where zuletzt < ? or (zuletzt < ? and zuletzt < angelegt + make_interval(secs => ?))""")
+                    .params(Timestamp.from(jetzt.minus(AUFBEWAHRUNG)), Timestamp.from(jetzt.minus(AUFBEWAHRUNG_KURZ)), (double) KURZE_NUTZUNG.toSeconds())
+                    .query(String.class).list());
             for (String k : alt) {
                 if (Mandant.gueltig(k)) entfernen(k);
             }
-            if (!alt.isEmpty()) LOG.info("{} Mandanten nach {} Tagen ohne Nutzung gelöscht", alt.size(), AUFBEWAHRUNG.toDays());
+            if (!alt.isEmpty()) LOG.info("{} Mandanten ohne Nutzung gelöscht (nach {} Tagen, kurz benutzte nach {} Tagen)", alt.size(), AUFBEWAHRUNG.toDays(),
+                    AUFBEWAHRUNG_KURZ.toDays());
         } catch (RuntimeException e) {
             LOG.warn("Aufräumen der Mandanten fehlgeschlagen", e);
         }
