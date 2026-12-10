@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import de.vitaplus.familie.Familienregeln;
+import de.vitaplus.familie.Familienantrag;
 import de.vitaplus.familie.Familienkontext;
 import de.vitaplus.regelwerk.Grenzwerte;
 import de.vitaplus.benutzer.Benutzer;
@@ -55,7 +55,12 @@ public class FamilienversicherungController {
     @PostMapping("/familie/vorpruefung")
     public Map<String, Object> vorpruefung(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
         Benutzer b = k.angemeldet();
-        JsonNode person = body == null ? json.createObjectNode() : body;
-        return Map.of("ergebnis", Familienregeln.pruefen(person, familienkontext.regeln(b, null)).alsJson(json));
+        JsonNode person = body == null || !body.isObject() ? json.createObjectNode() : body;
+        // Dieselbe Prüfung wie beim Absenden des Antrags: Regeln, Abgleich mit gespeicherten Angehörigen, Einkommen des Mitglieds
+        ObjectNode antrag = json.createObjectNode();
+        antrag.putArray("personen").add(person);
+        if (person.has("mitgliedEinkommen")) antrag.set("mitgliedEinkommen", person.path("mitgliedEinkommen"));
+        Familienantrag.Pruefung p = Familienantrag.pruefen(antrag, familienkontext.regeln(b, null), familienkontext.laufend(b, null));
+        return Map.of("ergebnis", p.personen().get(0).ergebnis().alsJson(json));
     }
 }
