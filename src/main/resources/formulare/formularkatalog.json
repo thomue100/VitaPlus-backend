@@ -5586,6 +5586,7 @@
                   "name": "versicherungsfreiOderBefreit",
                   "label": "Die Person ist versicherungsfrei (z. B. Beamtin/Beamter) oder von der Versicherungspflicht befreit",
                   "typ": "checkbox",
+                  "hilfe": "Ein Minijob zählt hier nicht: Wer nur wegen eines Minijobs versicherungsfrei ist, kann familienversichert werden. Das Einkommen tragen Sie unten ein.",
                   "sichtbarWenn": {
                     "eine": [
                       {
