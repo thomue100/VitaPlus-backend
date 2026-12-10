@@ -30,6 +30,8 @@ public final class Familienregeln {
     private static final List<String> LEIBLICH_ODER_STIEF = List.of("KIND", "STIEFKIND", "ADOPTIONSPFLEGE");
     public static final List<String> AUSBILDUNG = List.of("SCHULE", "AUSBILDUNG", "STUDIUM", "FREIWILLIGES_JAHR");
 
+    /** Dienste, die die Altersgrenze von 25 Jahren verlängern (Wehrdienst, Freiwilligendienst, Entwicklungsdienst) */
+    public static final List<String> DIENSTARTEN = List.of("WEHRDIENST", "FREIWILLIGENDIENST", "ENTWICKLUNGSDIENST");
     /** Höchstens so viele Tage verlängern Dienstzeiten die Altersgrenze von 25 Jahren (zwölf Monate). */
     static final int VERLAENGERUNG_MAX_TAGE = 365;
     /** Kapitalerträge zählen erst oberhalb des Sparer-Pauschbetrags. */
@@ -148,6 +150,17 @@ public final class Familienregeln {
     /** Bei einem Minijob gilt für das gesamte Einkommen die Geringfügigkeitsgrenze. */
     static boolean mitMinijob(JsonNode person) {
         return betrag(person.path("einkommen"), "minijob") > 0;
+    }
+
+    /** Kalendertage der Dienste unter {@code dienste}; es zählen nur die Dienstarten nach {@link #DIENSTARTEN}. */
+    public static long dienstTage(JsonNode p) {
+        long tage = 0;
+        for (JsonNode dienst : p.path("dienste")) {
+            if (!DIENSTARTEN.contains(text(dienst, "art"))) continue;
+            LocalDate von = datum(dienst, "von"), bis = datum(dienst, "bis");
+            if (von != null && bis != null && !bis.isBefore(von)) tage += ChronoUnit.DAYS.between(von, bis) + 1;
+        }
+        return tage;
     }
 
     // ---------------------------------------------------------------- Prüfung
@@ -282,10 +295,12 @@ public final class Familienregeln {
             // Altersgrenzen
             String taetigkeit = text(p, "taetigkeit");
             LocalDate bis18 = vollendung(geburt, 18), bis23 = vollendung(geburt, 23), bis25 = vollendung(geburt, 25);
-            long dienstTage = 0;
+            long dienstTage = dienstTage(p);
             for (JsonNode dienst : p.path("dienste")) {
-                LocalDate von = datum(dienst, "von"), bis = datum(dienst, "bis");
-                if (von != null && bis != null && !bis.isBefore(von)) dienstTage += ChronoUnit.DAYS.between(von, bis) + 1;
+                if (!DIENSTARTEN.contains(text(dienst, "art"))) {
+                    hinweise.add("Die Altersgrenze verlängern nur Wehrdienst, Freiwilligendienst oder Entwicklungsdienst; andere Zeiten zählen nicht.");
+                    break;
+                }
             }
             long verlaengerung = Math.min(dienstTage, VERLAENGERUNG_MAX_TAGE);
             LocalDate bis25verlaengert = bis25.plusDays(verlaengerung);

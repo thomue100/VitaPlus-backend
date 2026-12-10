@@ -50,7 +50,7 @@
       "anderweitigVersichert": false, "beantragtAm": "@heute-20J", "letzteBestandspruefung": "@heute-6M" },
     { "id": "f42", "hauptversicherterId": "u7", "vorname": "Selin", "nachname": "Yılmaz", "geburtsdatum": "@heute-25J-3M", "geschlecht": "W", "beziehung": "KIND",
       "versichertennummer": "Y998877668", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": true, "taetigkeit": "AUSBILDUNG", "ausbildungEnde": "@heute+9M",
-      "dienstTage": 304, "anderweitigVersichert": false, "beantragtAm": "@heute-20J", "letzteBestandspruefung": "@heute-6M" },
+      "dienstTage": 304, "dienste": [{ "art": "FREIWILLIGENDIENST", "von": "@heute-7J", "bis": "@heute-7J+303T" }], "anderweitigVersichert": false, "beantragtAm": "@heute-20J", "letzteBestandspruefung": "@heute-6M" },
     { "id": "f43", "hauptversicherterId": "u7", "vorname": "Emre", "nachname": "Yılmaz", "geburtsdatum": "@heute-28J-6M", "geschlecht": "M", "beziehung": "KIND",
       "versichertennummer": "Y998877669", "status": "AKTIV", "einkommenMonat": 0, "inAusbildung": false, "behinderung": true, "anderweitigVersichert": false,
       "beantragtAm": "@heute-20J", "letzteBestandspruefung": "@heute-7M" },

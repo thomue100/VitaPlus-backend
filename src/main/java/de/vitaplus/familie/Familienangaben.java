@@ -58,6 +58,26 @@ public final class Familienangaben {
         };
     }
 
+    /** Angaben, die bei der Anmeldung geprüft und gespeichert wurden und die der Fragebogen nicht erneut abfragt */
+    static final List<String> GESPEICHERTE_VORAUSSETZUNGEN = List.of("imHaushalt", "ueberwiegendUnterhalten", "elternteilFamilienversichert",
+            "pflegeLangfristig", "pflegeBerufsmaessig", "adoptionEinwilligung", "adoptionAufnahmedatum", "dienste", "andererElternteil");
+
+    /**
+     * Gespeicherte Voraussetzungen übernehmen: Haushalt und Unterhalt, Pflege- und Adoptionspflegeverhältnis, Dienstzeiten,
+     * anderer Elternteil. Eine gespeicherte Behinderung gilt als festgestellt, innerhalb der Altersgrenzen eingetreten und ohne
+     * Fähigkeit, sich selbst zu unterhalten (so wurde sie bei der Anmeldung geprüft).
+     */
+    static void gespeicherteVoraussetzungen(JsonNode f, ObjectNode p) {
+        for (String feld : GESPEICHERTE_VORAUSSETZUNGEN) {
+            if (f.has(feld) && !f.path(feld).isNull()) p.set(feld, f.path(feld).deepCopy());
+        }
+        if (f.path("behinderung").asBoolean(false)) {
+            p.put("behinderung", true).put("selbstUnterhalt", "NEIN");
+            String seit = f.path("behinderungSeit").asString("");
+            p.put("behinderungSeit", seit.length() >= 10 ? seit : f.path("geburtsdatum").asString(""));
+        }
+    }
+
     /** Fragebogen: gespeicherte Person mit den aktuellen Angaben (Status, Einkommen, Ausland, eigene Versicherung) */
     public static ObjectNode ausFragebogen(JsonNode f, JsonNode d, LocalDate heute) {
         String status = text(d, "status");
@@ -73,6 +93,7 @@ public final class Familienangaben {
         for (String feld : List.of("beziehung", "vorname", "nachname", "geburtsdatum")) p.set(feld, f.path(feld));
         // Nach Scheidung bzw. Aufhebung der Lebenspartnerschaft ist die Person kein Ehe- oder Lebenspartner mehr
         if (d.path("geschieden").asBoolean(false) && Familienregeln.PARTNER.contains(f.path("beziehung").asString())) p.put("beziehung", "GESCHIEDEN");
+        gespeicherteVoraussetzungen(f, p);
         p.put("wohnsitzDeutschland", !(d.path("wohnsitzAusland").isBoolean() && d.path("wohnsitzAusland").booleanValue()));
         // Beschäftigte und anderweitig Versicherte haben eine eigene Versicherung
         p.put("vorversicherung", JsWerte.wahr(d.path("anderweitigVersichert")) || "BESCHAEFTIGT".equals(status) ? "GESETZLICH" : "KEINE");

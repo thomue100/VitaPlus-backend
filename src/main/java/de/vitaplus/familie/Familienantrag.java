@@ -126,12 +126,15 @@ public final class Familienantrag {
         if (!text(p, "ausbildungEnde").isEmpty()) f.put("ausbildungEnde", text(p, "ausbildungEnde"));
         if (!text(p, "taetigkeit").isEmpty()) f.put("taetigkeit", text(p, "taetigkeit"));
         // Ohne Altersgrenze nur bei Behinderung, wenn sich die Person nicht selbst unterhalten kann
-        f.put("behinderung", p.path("behinderung").asBoolean(false) && !"JA".equals(text(p, "selbstUnterhalt")));
-        long tage = 0;
-        for (JsonNode d : p.path("dienste")) {
-            String von = text(d, "von"), bis = text(d, "bis");
-            if (von.length() >= 10 && bis.length() >= 10) tage += Math.max(0, java.time.temporal.ChronoUnit.DAYS.between(de.vitaplus.gemeinsam.Datum.parse(von), de.vitaplus.gemeinsam.Datum.parse(bis)) + 1);
+        JsonNode selbst = p.path("selbstUnterhalt");
+        boolean behinderung = p.path("behinderung").asBoolean(false) && !(selbst.isBoolean() ? selbst.booleanValue() : "JA".equals(text(p, "selbstUnterhalt")));
+        f.put("behinderung", behinderung);
+        if (behinderung && !text(p, "behinderungSeit").isEmpty()) f.put("behinderungSeit", text(p, "behinderungSeit"));
+        // Voraussetzungen für die spätere Bestandsprüfung (Familienangaben.ausFragebogen)
+        for (String feld : Familienangaben.GESPEICHERTE_VORAUSSETZUNGEN) {
+            if (p.has(feld) && !p.path(feld).isNull()) f.set(feld, p.path(feld).deepCopy());
         }
+        long tage = Familienregeln.dienstTage(p);
         if (tage > 0) f.put("dienstTage", tage);
         return f;
     }

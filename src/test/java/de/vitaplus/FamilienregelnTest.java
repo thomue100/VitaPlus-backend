@@ -152,6 +152,37 @@ class FamilienregelnTest {
         // höchstens zwölf Monate
         Map<String, Object> lang = Map.of("taetigkeit", "STUDIUM", "dienste", java.util.List.of(Map.of("art", "WEHRDIENST", "von", "2019-01-01", "bis", "2020-12-31")));
         assertThat(pruefen(person("KIND", "2001-12-20", lang)).endeVoraussichtlich()).isEqualTo(LocalDate.of(2027, 12, 19));
+        // Nur Wehr-, Freiwilligen- oder Entwicklungsdienst verlängert, nicht etwa ein Praktikum
+        Map<String, Object> praktikum = Map.of("taetigkeit", "STUDIUM", "ausbildungEnde", "2028-03-31",
+                "dienste", java.util.List.of(Map.of("art", "PRAKTIKUM", "von", "2020-09-01", "bis", "2021-06-30")));
+        Ergebnis ohne = pruefen(person("KIND", "2001-12-20", praktikum));
+        assertThat(ohne.einstufung()).isEqualTo(Einstufung.NICHT_MOEGLICH);
+        assertThat(ohne.nachweise()).doesNotContain("DIENSTZEIT");
+        assertThat(ohne.hinweise()).anyMatch(h -> h.contains("andere Zeiten zählen nicht"));
+        assertThat(Familienregeln.dienstTage(person("KIND", "2001-12-20", praktikum))).isZero();
+    }
+
+    @Test
+    @DisplayName("Bestandsprüfung: gespeicherte Voraussetzungen (Haushalt, Pflege, Behinderung, Dienstzeit, anderer Elternteil) bleiben erhalten")
+    void bestandspruefung() {
+        JsonNode fragebogen = JSON.createObjectNode().put("status", "SCHULE");
+        ObjectNode stiefkind = person("STIEFKIND", "2014-04-10", Map.of("imHaushalt", true));
+        assertThat(pruefen(de.vitaplus.familie.Familienangaben.ausFragebogen(stiefkind, fragebogen, HEUTE)).einstufung()).isEqualTo(Einstufung.MOEGLICH);
+        ObjectNode pflegekind = person("PFLEGEKIND", "2015-08-01", Map.of("pflegeLangfristig", true));
+        assertThat(pruefen(de.vitaplus.familie.Familienangaben.ausFragebogen(pflegekind, fragebogen, HEUTE)).einstufung()).isEqualTo(Einstufung.MOEGLICH);
+        // Gespeicherte Behinderung (bei der Anmeldung geprüft): weiterhin ohne Altersgrenze
+        ObjectNode behindert = person("KIND", "1998-06-10", Map.of("behinderung", true));
+        Ergebnis b = pruefen(de.vitaplus.familie.Familienangaben.ausFragebogen(behindert, fragebogen, HEUTE));
+        assertThat(b.einstufung()).isNotEqualTo(Einstufung.NICHT_MOEGLICH);
+        assertThat(b.endeVoraussichtlich()).isNull();
+        // Dienstzeit verlängert weiterhin über 25 hinaus
+        ObjectNode dienst = person("KIND", "2001-09-01", Map.of("dienste", java.util.List.of(Map.of("art", "FREIWILLIGENDIENST", "von", "2020-01-01", "bis", "2020-10-30"))));
+        JsonNode ausbildung = JSON.createObjectNode().put("status", "AUSBILDUNG").put("ausbildungEnde", "2027-06-30");
+        assertThat(pruefen(de.vitaplus.familie.Familienangaben.ausFragebogen(dienst, ausbildung, HEUTE)).einstufung()).isEqualTo(Einstufung.MOEGLICH);
+        // Anderer Elternteil bleibt Teil der Prüfung (Abs. 3)
+        ObjectNode kind = person("KIND", "2017-01-01", Map.of("andererElternteil.verheiratetMitMitglied", true, "andererElternteil.versicherung", "PRIVAT",
+                "andererElternteil.einkommenMonat", 9000));
+        assertThat(pruefen(de.vitaplus.familie.Familienangaben.ausFragebogen(kind, fragebogen, HEUTE)).einstufung()).isEqualTo(Einstufung.NICHT_MOEGLICH);
     }
 
     @Test
