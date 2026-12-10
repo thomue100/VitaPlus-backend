@@ -5615,6 +5615,51 @@
                   }
                 },
                 {
+                  "name": "teilrente",
+                  "label": "Die Person bezieht eine Altersrente als Teilrente",
+                  "typ": "checkbox",
+                  "sichtbarWenn": {
+                    "feld": "beziehung",
+                    "in": [
+                      "EHEPARTNER",
+                      "LEBENSPARTNER"
+                    ]
+                  }
+                },
+                {
+                  "name": "vollrenteMonat",
+                  "label": "Monatliche Rente bei Bezug als Vollrente (Zahlbetrag)",
+                  "typ": "betrag",
+                  "pflicht": true,
+                  "min": 0,
+                  "max": 100000,
+                  "sichtbarWenn": {
+                    "feld": "teilrente",
+                    "gleich": true
+                  },
+                  "hilfe": "Steht im Rentenbescheid. Die tatsächlich gezahlte Teilrente tragen Sie unten beim Einkommen ein."
+                },
+                {
+                  "name": "vorTeilrenteGesetzlich",
+                  "label": "War die Person unmittelbar vor Beginn der Teilrente gesetzlich krankenversichert (auch familienversichert)?",
+                  "typ": "radio",
+                  "pflicht": true,
+                  "optionen": [
+                    {
+                      "wert": "JA",
+                      "text": "Ja"
+                    },
+                    {
+                      "wert": "NEIN",
+                      "text": "Nein"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "feld": "teilrente",
+                    "gleich": true
+                  }
+                },
+                {
                   "name": "selbststaendig",
                   "label": "Die Person ist selbstständig tätig",
                   "typ": "checkbox",

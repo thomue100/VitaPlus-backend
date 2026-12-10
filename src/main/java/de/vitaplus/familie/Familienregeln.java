@@ -254,6 +254,15 @@ public final class Familienregeln {
             if (ja(p, "mutterschutzOderElternzeit") && !List.of("GESETZLICH", "FAMILIENVERSICHERT").contains(vorversicherung)) {
                 gruende.add(new Grund(Einstufung.NICHT_MOEGLICH, "Während Mutterschutz oder Elternzeit ist eine Familienversicherung nicht möglich, wenn unmittelbar vorher keine gesetzliche Krankenversicherung bestand.", "mutterschutzOderElternzeit"));
             }
+            // Teilrente wegen Alters: maßgeblich ist das Einkommen mit der Vollrente, wenn vorher keine gesetzliche Krankenversicherung bestand
+            if (ja(p, "teilrente") && !ja(p, "vorTeilrenteGesetzlich")) {
+                double mitVollrente = JsWerte.r2(einkommen - betrag(e, "rente") + betrag(p, "vollrenteMonat"));
+                if (mitVollrente > grenze) {
+                    gruende.add(new Grund(Einstufung.NICHT_MOEGLICH, "Bei einer Teilrente wegen Alters ist eine Familienversicherung nicht möglich, wenn das Einkommen mit der Vollrente ("
+                            + JsWerte.euro(mitVollrente) + ") über der Grenze von " + JsWerte.euro(grenze)
+                            + " läge und unmittelbar vor der Teilrente keine gesetzliche Krankenversicherung bestand.", "vollrenteMonat"));
+                }
+            }
         }
 
         // Kinder

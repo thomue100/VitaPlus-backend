@@ -125,6 +125,14 @@ class FamilienregelnTest {
         assertThat(pruefen(person("EHEPARTNER", "1990-05-05", Map.of("mutterschutzOderElternzeit", true, "vorversicherung", "GESETZLICH", "vorversicherungEnde", "2026-12-31")))
                 .einstufung()).isEqualTo(Einstufung.MOEGLICH);
         assertThat(pruefen(person("EHEPARTNER", "1990-05-05", Map.of())).nachweise()).contains("HEIRATSURKUNDE");
+        // Teilrente wegen Alters: Vollrente über der Grenze (2027: 590 €) und vorher nicht gesetzlich versichert schließt aus
+        Ergebnis teilrente = pruefen(person("EHEPARTNER", "1959-05-05", Map.of("teilrente", true, "vollrenteMonat", 1400, "vorTeilrenteGesetzlich", "NEIN", "einkommen.rente", 480)));
+        assertThat(teilrente.einstufung()).isEqualTo(Einstufung.NICHT_MOEGLICH);
+        assertThat(teilrente.gruende().getFirst().feld()).isEqualTo("vollrenteMonat");
+        assertThat(pruefen(person("EHEPARTNER", "1959-05-05", Map.of("teilrente", true, "vollrenteMonat", 1400, "vorTeilrenteGesetzlich", "JA", "einkommen.rente", 480)))
+                .einstufung()).isEqualTo(Einstufung.MOEGLICH);
+        assertThat(pruefen(person("EHEPARTNER", "1959-05-05", Map.of("teilrente", true, "vollrenteMonat", 570, "vorTeilrenteGesetzlich", "NEIN", "einkommen.rente", 400)))
+                .einstufung()).isEqualTo(Einstufung.MOEGLICH);
     }
 
     @Test
