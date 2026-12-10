@@ -175,7 +175,7 @@ Die jährlich festgelegten Grenzwerte stehen an einer Stelle: `regelwerk/Grenzwe
 | Endpunkt | Zweck |
 |---|---|
 | `GET /api/grenzwerte` | Tabelle aller Jahre, ohne Anmeldung |
-| `POST /api/familie/vorpruefung` | Vorprüfung einer Person nach § 10 SGB V (Versicherte): Einstufung `MOEGLICH`, `PRUEFUNG` oder `NICHT_MOEGLICH` mit Gründen und Feldbezug, Beginn, voraussichtliches Ende, Gesamteinkommen und benötigte Nachweise |
+| `POST /api/familie/vorpruefung` | Vorprüfung einer Person nach § 10 SGB V (Versicherte), dieselbe Prüfung wie beim Absenden des Antrags `FAMILIENVERSICHERUNG` (auch Abgleich mit gespeicherten Angehörigen; Anmeldung nur über diesen Antrag): Einstufung `MOEGLICH`, `PRUEFUNG` oder `NICHT_MOEGLICH` mit Gründen und Feldbezug, Beginn, voraussichtliches Ende, Gesamteinkommen und benötigte Nachweise |
 
 Die Regeln stehen in `familie/Familienregeln.java`. Sie arbeiten ohne Datenbank: Vorhandene Angehörige und das Einkommen des Mitglieds kommen über den Kontext aus `FamilienversicherungController`.
 

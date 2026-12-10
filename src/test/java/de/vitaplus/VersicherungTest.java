@@ -32,10 +32,16 @@ class VersicherungTest extends TestBasis {
         assertThat(liste.size()).isEqualTo(2);
         assertThat(liste.toString()).contains("\"endetAm\"");
 
-        assertThat(post("/api/familie", Map.of("vorname", "Lea", "nachname", "Schmidt", "geburtsdatum", "2000-01-01", "beziehung", "KIND", "geschlecht", "W"), anna)
-                .text("code")).isEqualTo("ALTERSGRENZE");
-        assertThat(post("/api/familie", Map.of("vorname", "Lea", "nachname", "Schmidt", "geburtsdatum", "1980-01-01", "beziehung", "EHEPARTNER", "geschlecht", "W"),
-                anna).status()).isEqualTo(409);
+        // Angemeldet wird nur über den Antrag; die Vorprüfung nutzt dieselben Regeln (Kind 26 ohne Ausbildung, zweiter Ehepartner)
+        Map<String, Object> grund = Map.of("wohnsitzDeutschland", "JA", "vorversicherung", "KEINE", "beginn", LocalDate.now().toString());
+        java.util.HashMap<String, Object> alt = new java.util.HashMap<>(grund);
+        alt.putAll(Map.of("vorname", "Lea", "nachname", "Schmidt", "geburtsdatum", LocalDate.now().minusYears(26).toString(), "beziehung", "KIND", "geschlecht", "W",
+                "taetigkeit", "NICHT_ERWERBSTAETIG"));
+        assertThat(post("/api/familie/vorpruefung", alt, anna).body().path("ergebnis").path("einstufung").asString()).isEqualTo("NICHT_MOEGLICH");
+        java.util.HashMap<String, Object> partner = new java.util.HashMap<>(grund);
+        partner.putAll(Map.of("vorname", "Lea", "nachname", "Schmidt", "geburtsdatum", "1980-01-01", "beziehung", "EHEPARTNER", "geschlecht", "W"));
+        assertThat(post("/api/familie/vorpruefung", partner, anna).body().path("ergebnis").path("gruende").toString()).contains("bereits ein Ehe- bzw. Lebenspartner");
+        assertThat(post("/api/familie", partner, anna).status()).isIn(404, 405);
         // Anmeldung über den Antrag mit Geburtsurkunde: Bearbeitung ohne Rückfrage
         String urkunde = hochladen("Geburtsurkunde.pdf", "application/pdf", "%PDF-1.4\n%Urkunde\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII), anna).text("id");
         Map<String, Object> neu = Map.of("beziehung", "KIND", "vorname", "Lea", "nachname", "Schmidt", "geburtsdatum", LocalDate.now().minusYears(3).toString(),

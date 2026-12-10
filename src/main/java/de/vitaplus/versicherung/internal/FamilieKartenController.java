@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -38,8 +37,6 @@ import tools.jackson.databind.node.ObjectNode;
 @RequestMapping("/api")
 public class FamilieKartenController {
 
-    private static final List<String> KIND_BEZIEHUNGEN = List.of("KIND", "STIEFKIND", "ENKELKIND");
-    private static final List<String> PARTNER = List.of("EHEPARTNER", "LEBENSPARTNER");
 
     private final FamilieRepository familie;
     private final VorgangRepository vorgaengeRepo;
@@ -96,94 +93,6 @@ public class FamilieKartenController {
     private static String voraussichtlichesEnde(JsonNode f) {
         if (!"AKTIV".equals(f.path("status").asString())) return null;
         return de.vitaplus.familie.Familienfristen.ende(f).map(e -> e.datum().toString()).orElse(null);
-    }
-
-    @NurRolle("VERSICHERTER")
-    @PostMapping("/familie")
-    @Transactional
-    public Map<String, Object> anmelden(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
-        Benutzer b = k.angemeldet();
-        JsonNode d = rumpf(body);
-        for (String f : List.of("vorname", "nachname", "geburtsdatum", "beziehung", "geschlecht")) pflicht(d, f);
-        String geburtsdatum = JsWerte.text(d.path("geburtsdatum"));
-        if (Datum.parse(geburtsdatum).isAfter(zeit.heute())) throw new ApiFehler(400, "Das Geburtsdatum darf nicht in der Zukunft liegen.", "geburtsdatum");
-        int alter = Datum.alterAm(geburtsdatum, zeit.heute());
-        String beziehung = JsWerte.text(d.path("beziehung"));
-        String vorname = JsWerte.text(d.path("vorname")).strip();
-        List<ObjectNode> eigene = familie.alle(b.id).stream().filter(f -> !List.of("ABGELEHNT", "BEENDET").contains(f.path("status").asString())).toList();
-        if (eigene.stream().anyMatch(f -> f.path("vorname").asString("").strip().equalsIgnoreCase(vorname) && f.path("geburtsdatum").asString("").equals(geburtsdatum))) {
-            throw new ApiFehler(409, "Diese Person ist bereits bei Ihnen familienversichert oder angemeldet.");
-        }
-        boolean behinderung = JsWerte.wahr(d.path("behinderung")), ausbildung = JsWerte.wahr(d.path("inAusbildung"));
-        if (PARTNER.contains(beziehung)) {
-            if (eigene.stream().anyMatch(f -> PARTNER.contains(f.path("beziehung").asString()))) {
-                throw new ApiFehler(409, "Es ist bereits ein Ehe- bzw. Lebenspartner familienversichert.", "beziehung");
-            }
-            if (alter < 18) throw new ApiFehler(400, "Bitte prüfen Sie das Geburtsdatum.", "geburtsdatum");
-        }
-        if (KIND_BEZIEHUNGEN.contains(beziehung)) {
-            if (alter >= 25 && !behinderung) {
-                throw new ApiFehler(422, "Kinder können nur bis zur Vollendung des 25. Lebensjahres familienversichert werden.", "geburtsdatum", "ALTERSGRENZE");
-            }
-            if (alter >= 18 && !ausbildung && !behinderung) {
-                throw new ApiFehler(422, "Kinder ab 18 Jahren können nur während einer Schul- oder Berufsausbildung oder eines Studiums familienversichert werden.",
-                        "inAusbildung", "ALTERSGRENZE");
-            }
-            if ("ENKELKIND".equals(beziehung) && !JsWerte.wahr(d.path("ueberwiegendUnterhalten"))) {
-                throw new ApiFehler(422, "Enkelkinder können nur familienversichert werden, wenn Sie sie überwiegend unterhalten.", "ueberwiegendUnterhalten");
-            }
-            if ("STIEFKIND".equals(beziehung) && !JsWerte.wahr(d.path("imHaushalt"))) {
-                throw new ApiFehler(422, "Stiefkinder müssen in Ihrem Haushalt leben.", "imHaushalt");
-            }
-        }
-        if (JsWerte.wahr(d.path("anderweitigVersichert"))) {
-            throw new ApiFehler(422, "Wer selbst gesetzlich oder privat versichert ist, kann nicht familienversichert werden.", "anderweitigVersichert");
-        }
-        if (JsWerte.wahr(d.path("hauptberuflichSelbststaendig"))) {
-            throw new ApiFehler(422, "Eine hauptberufliche Selbstständigkeit schließt die Familienversicherung aus.", "hauptberuflichSelbststaendig");
-        }
-        double e = JsWerte.zahl(d.path("einkommenMonat"));
-        double einkommen = Double.isNaN(e) ? 0 : e;
-        boolean minijob = JsWerte.wahr(d.path("minijob"));
-        double grenze = minijob ? de.vitaplus.regelwerk.Grenzwerte.fuer(zeit.heute()).minijob() : de.vitaplus.regelwerk.Grenzwerte.fuer(zeit.heute()).gesamteinkommen();
-        if (einkommen > grenze) {
-            throw new ApiFehler(422, "Das regelmäßige monatliche Gesamteinkommen darf " + JsWerte.zahlText(grenze) + " € nicht überschreiten.", "einkommenMonat", "EINKOMMEN");
-        }
-        ArrayNode anhaenge = alter >= 15 ? vorgaenge.anhaengePruefen(d.path("anhaenge"), false, 2)
-                : d.path("anhaenge").isArray() ? (ArrayNode) d.path("anhaenge").deepCopy() : json.createArrayNode();
-
-        ObjectNode f = json.createObjectNode();
-        f.put("id", Ids.neu("f"));
-        f.put("hauptversicherterId", b.id);
-        f.put("vorname", vorname);
-        f.put("nachname", JsWerte.text(d.path("nachname")).strip());
-        f.put("geburtsdatum", geburtsdatum);
-        f.set("geschlecht", d.path("geschlecht"));
-        f.put("beziehung", beziehung);
-        f.put("status", "BEANTRAGT");
-        f.put("einkommenMonat", einkommen);
-        f.put("inAusbildung", ausbildung);
-        f.put("anderweitigVersichert", false);
-        f.put("beantragtAm", zeit.heute().toString());
-
-        ObjectNode daten = json.createObjectNode();
-        daten.put("familienmitgliedId", f.path("id").asString());
-        daten.put("beziehung", beziehung);
-        daten.put("geburtsdatum", geburtsdatum);
-        daten.put("einkommenMonat", einkommen);
-        daten.put("minijob", minijob);
-        daten.put("inAusbildung", ausbildung);
-        for (String feld : List.of("ausbildungsende", "vorversicherung")) {
-            if (JsWerte.wahr(d.path(feld))) daten.set(feld, d.path(feld));
-            else daten.putNull(feld);
-        }
-        daten.put("beginn", JsWerte.wahr(d.path("beginn")) ? JsWerte.text(d.path("beginn")) : zeit.heute().toString());
-        ObjectNode v = vorgaenge.neu(b, "FAMILIENVERSICHERUNG", "Familienversicherung für " + vorname + " " + f.path("nachname").asString(), daten, anhaenge, null);
-        vorgaenge.statusSetzen(v, "EINGEREICHT", "Anmeldung zur Familienversicherung eingereicht", b.vollerName());
-        f.put("vorgangId", v.path("id").asString());
-        familie.anlegen(f);
-        vorgaenge.eingangErfassen(v);
-        return Map.of("familienmitglied", f, "vorgang", v);
     }
 
     @NurRolle("VERSICHERTER")
