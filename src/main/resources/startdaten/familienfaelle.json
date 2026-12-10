@@ -118,7 +118,18 @@
           { "index": 0, "vorname": "Lisa", "nachname": "Mustermann", "einstufung": "NICHT_MOEGLICH", "beginn": "@heute+1M", "endeVoraussichtlich": null, "nachweise": ["EINKOMMEN", "VORVERSICHERUNG", "HEIRATSURKUNDE"],
             "gruende": [ { "art": "NICHT_MOEGLICH", "text": "Ein Minijob liegt nur bis zur Geringfügigkeitsgrenze vor. Darüber ist die Beschäftigung versicherungspflichtig.", "feld": "einkommen.minijob" } ] },
           { "index": 1, "vorname": "Mia", "nachname": "Mustermann", "einstufung": "MOEGLICH", "beginn": "@heute+1M", "endeVoraussichtlich": null, "nachweise": ["VORVERSICHERUNG", "GEBURTSURKUNDE"], "gruende": [] } ] },
-      "anhaenge": [], "historie": [ { "zeitpunkt": "@heute-3T 21:05", "status": "EINGEREICHT", "text": "Antrag online eingereicht", "von": "Max Mustermann" } ] }
+      "anhaenge": [], "historie": [ { "zeitpunkt": "@heute-3T 21:05", "status": "EINGEREICHT", "text": "Antrag online eingereicht", "von": "Max Mustermann" } ] },
+    { "id": "vf905", "vorgangsnummer": "VP-2026-000905", "zustaendig": "Mitgliedschaft & Beiträge", "benutzerId": "u7", "typ": "FAMILIENVERSICHERUNG",
+      "titel": "Angehörige zur Familienversicherung anmelden", "status": "ENTWURF", "erstelltAm": "@heute-2T 20:15", "geaendertAm": "@heute-2T 20:40",
+      "daten": { "personen": [
+          { "beziehung": "KIND", "vorname": "Deniz", "nachname": "Yılmaz", "geburtsdatum": "@heute-23J-3M", "geschlecht": "M", "beginn": "@heute+1M",
+            "wohnsitzDeutschland": "JA", "taetigkeit": "NICHT_ERWERBSTAETIG", "vorversicherung": "KEINE",
+            "andererElternteil": { "verheiratetMitMitglied": true, "versicherung": "PRIVAT", "einkommenMonat": 5000 } },
+          { "beziehung": "KIND", "vorname": "Can", "nachname": "Yılmaz", "geburtsdatum": "@heute-27J-4M", "geschlecht": "M", "beginn": "@heute+1M",
+            "wohnsitzDeutschland": "JA", "taetigkeit": "NICHT_ERWERBSTAETIG", "behinderung": true, "behinderungSeit": "@heute-19J",
+            "behinderungFeststellung": "SCHWERBEHINDERTENAUSWEIS", "selbstUnterhalt": "JA", "vorversicherung": "KEINE",
+            "andererElternteil": { "verheiratetMitMitglied": true, "versicherung": "PRIVAT", "einkommenMonat": 5000 } } ] },
+      "anhaenge": [], "historie": [ { "zeitpunkt": "@heute-2T 20:15", "status": "ENTWURF", "text": "Entwurf gespeichert", "von": "Ayşe Yılmaz" } ] }
   ],
   "nachrichten": [
     { "id": "nf901", "benutzerId": "u6", "ordner": "EINGANG", "betreff": "Bescheid zu VP-2026-000901", "absender": "VitaPlus Mitgliedschaft & Beiträge", "empfaenger": "Sandra Hoffmann",
