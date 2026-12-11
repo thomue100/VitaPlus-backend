@@ -367,8 +367,9 @@ public class AntragService {
                         .orElseThrow(() -> fehler("Bitte wählen Sie ein mitversichertes Kind aus.", "kindId", 400));
                 LocalDate von = k.datum("von"), bis = k.datum("bis");
                 // Maßgeblich ist das Alter am ersten Tag der Freistellung (§ 45 Abs. 1: Kind unter 12 oder behindert und auf Hilfe angewiesen)
-                if (Datum.alterAm(kind.path("geburtsdatum").asString(), von) >= 12 && !k.wahr("behinderung")) {
-                    throw fehler("Kinderkrankengeld gibt es für Kinder unter 12 Jahren und für Kinder mit Behinderung, die auf Hilfe angewiesen sind.", "kindId");
+                if (Datum.alterAm(kind.path("geburtsdatum").asString(), von) >= Fachwerte.KINDERKRANKENGELD_ALTERSGRENZE && !k.wahr("behinderung")) {
+                    throw fehler("Kinderkrankengeld gibt es für Kinder unter " + Fachwerte.KINDERKRANKENGELD_ALTERSGRENZE
+                            + " Jahren und für Kinder mit Behinderung, die auf Hilfe angewiesen sind.", "kindId");
                 }
                 if (!"ANGESTELLT".equals(k.beschaeftigung())) {
                     throw new ApiFehler(422, "Kinderkrankengeld setzt eine Beschäftigung mit Krankengeldanspruch voraus.", null, "VORAUSSETZUNG");
@@ -403,7 +404,7 @@ public class AntragService {
                 }
                 e.hinweise.add("Beantragt sind " + tage + " Arbeitstage. Danach verbleiben Ihnen " + jahr + " für " + vorname + " noch " + JsWerte.zahlText(restKind - tage)
                         + " und für alle Kinder zusammen noch " + JsWerte.zahlText(restGesamt - tage) + " Arbeitstage Kinderkrankengeld.");
-                // Höhe (§ 45 Abs. 2): 90 % bzw. 100 % des ausgefallenen Nettoarbeitsentgelts, höchstens 70 % der Beitragsbemessungsgrenze je Tag
+                // Höhe (§ 45 Abs. 2): Anteil des ausgefallenen Nettoarbeitsentgelts, gedeckelt aus der Beitragsbemessungsgrenze (Fachwerte, Jahrestabelle)
                 Berechnungen.Kinderkrankengeld kkg = Berechnungen.kinderkrankengeld(k.n("nettoAusfall"), tage, k.wahr("einmalzahlung"), von);
                 e.hinweise.add("Voraussichtliches Kinderkrankengeld: " + euro(kkg.betrag()) + " (" + tage + " Arbeitstage × " + euro(kkg.tagessatz())
                         + (kkg.gedeckelt() ? ", Höchstbetrag je Tag" : ", " + kkg.prozent() + " % von " + euro(kkg.nettoJeTag()) + " Nettoarbeitsentgelt je Tag") + ").");

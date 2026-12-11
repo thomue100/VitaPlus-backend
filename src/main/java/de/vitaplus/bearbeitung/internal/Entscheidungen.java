@@ -19,6 +19,7 @@ import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.familie.FamilieRepository;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
+import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.gemeinsam.Ids;
 import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.Zeit;
@@ -360,8 +361,8 @@ public class Entscheidungen {
                 JsonNode r = d.path("berechnung");
                 double gezahlt = v.path("betragErstattet").asDouble(0);
                 String grundlage = r.path("gedeckelt").asBoolean(false)
-                        ? "dem Höchstbetrag von " + euro(r.path("hoechstbetragTag").asDouble()) + " je Tag (70 % der Beitragsbemessungsgrenze)"
-                        : r.path("prozent").asInt(90) + " % Ihres ausgefallenen Nettoarbeitsentgelts von " + euro(r.path("nettoJeTag").asDouble()) + " je Tag";
+                        ? "dem Höchstbetrag von " + euro(r.path("hoechstbetragTag").asDouble()) + " je Tag (" + Fachwerte.KINDERKRANKENGELD_HOECHST_PROZENT_BBG + " % der Beitragsbemessungsgrenze)"
+                        : r.path("prozent").asInt(Fachwerte.KINDERKRANKENGELD_PROZENT) + " % Ihres ausgefallenen Nettoarbeitsentgelts von " + euro(r.path("nettoJeTag").asDouble()) + " je Tag";
                 return new Folge(null, null, "Wir zahlen Ihnen Kinderkrankengeld für " + d.path("tage").asInt() + " Arbeitstage ("
                         + Datum.format(d.path("von").asString()) + " bis " + Datum.format(d.path("bis").asString()) + "): " + euro(gezahlt) + ". Der Tagessatz von "
                         + euro(r.path("tagessatz").asDouble()) + " entspricht " + grundlage + " (§ 45 Abs. 2 SGB V). Den Betrag überweisen wir in den nächsten Tagen; "

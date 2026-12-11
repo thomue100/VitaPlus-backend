@@ -40,6 +40,16 @@ public final class Fachwerte {
     public static final double MINDESTBEMESSUNG_JAHR = 6741;
     public static final double SAEUMNISZUSCHLAG_PROZENT = 1;
 
+    // Kinderkrankengeld (§ 45 SGB V); Anspruchstage und Beitragsbemessungsgrenze stehen in der Jahrestabelle (Grenzwerte)
+    /** Anspruch für Kinder unter diesem Alter (ohne Altersgrenze bei Behinderung und Hilfebedarf), § 45 Abs. 1 */
+    public static final int KINDERKRANKENGELD_ALTERSGRENZE = 12;
+    /** Prozent des ausgefallenen Nettoarbeitsentgelts, § 45 Abs. 2 Satz 3 */
+    public static final int KINDERKRANKENGELD_PROZENT = 90;
+    /** … bei beitragspflichtiger Einmalzahlung in den letzten zwölf Monaten, § 45 Abs. 2 Satz 3 */
+    public static final int KINDERKRANKENGELD_PROZENT_EINMALZAHLUNG = 100;
+    /** Höchstbetrag je Tag in Prozent der Beitragsbemessungsgrenze (je Kalendertag, Jahr ÷ 360), § 45 Abs. 2 Satz 5 */
+    public static final int KINDERKRANKENGELD_HOECHST_PROZENT_BBG = 70;
+
     // Pflege
     public static final double[] PFLEGEGELD = {0, 0, 347, 599, 800, 990};
     public static final double ENTLASTUNGSBETRAG_MONAT = 131;

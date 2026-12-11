@@ -30,9 +30,10 @@ public final class Grenzwerte {
             return Math.round(jahresarbeitsentgeltgrenze / 12 * 100) / 100.0;
         }
 
-        /** Höchstbetrag des Kinderkrankengeldes je Tag: 70 % der Beitragsbemessungsgrenze, umgerechnet auf den Kalendertag (÷ 360) */
+        /** Höchstbetrag des Kinderkrankengeldes je Tag: Anteil der Beitragsbemessungsgrenze (Fachwerte), umgerechnet auf den Kalendertag (÷ 360) */
         public double kinderkrankengeldHoechstbetragTag() {
-            return java.math.BigDecimal.valueOf(beitragsbemessungsgrenze * 7 / 3600).setScale(2, java.math.RoundingMode.HALF_UP).doubleValue();
+            // erst multiplizieren, dann teilen: 0,7 × 69 750 / 360 ergäbe in Gleitkomma 135,62 statt 135,63
+            return java.math.BigDecimal.valueOf(beitragsbemessungsgrenze * Fachwerte.KINDERKRANKENGELD_HOECHST_PROZENT_BBG / 36000).setScale(2, java.math.RoundingMode.HALF_UP).doubleValue();
         }
     }
 

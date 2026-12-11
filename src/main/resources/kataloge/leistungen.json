@@ -122,7 +122,7 @@
     "titel": "Kinderkrankengeld",
     "bereich": "FAMILIE",
     "kurz": "Wenn Ihr Kind krank ist",
-    "text": "Für die Betreuung eines kranken Kindes unter 12 Jahren erhalten Sie bis zu 15 Arbeitstage pro Kind und Jahr (Alleinerziehende 30 Tage).",
+    "text": "Müssen Sie Ihr krankes Kind unter {kinderkrankengeld.altersgrenze} Jahren zu Hause betreuen, zahlen wir {kinderkrankengeld.jahr} Kinderkrankengeld für bis zu {kinderkrankengeld.tageJeKind} Arbeitstage je Kind, für alle Kinder zusammen höchstens {kinderkrankengeld.tageGesamt} Arbeitstage (Alleinerziehende {kinderkrankengeld.tageJeKindAlleinerziehend} bzw. {kinderkrankengeld.tageGesamtAlleinerziehend}). Es beträgt {kinderkrankengeld.prozent} % des ausgefallenen Nettoarbeitsentgelts, höchstens {kinderkrankengeld.hoechstbetragTag} je Tag.",
     "formular": "KINDERKRANKENGELD",
     "suchbegriffe": [
       "kind krank",
