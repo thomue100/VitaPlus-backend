@@ -40,6 +40,24 @@ class FamilienversicherungTest extends TestBasis {
     }
 
     @Test
+    @DisplayName("Vorprüfung des ganzen Antrags: Ergebnis je Person, doppelt erfasste Person und zweiter Partner im Antrag")
+    void vorpruefungAntrag() throws Exception {
+        String beginn = java.time.LocalDate.now().plusMonths(1).withDayOfMonth(1).toString();
+        Map<String, Object> partnerin = Map.of("beziehung", "EHEPARTNER", "vorname", "Eva", "nachname", "Test", "geburtsdatum", "1990-01-01",
+                "wohnsitzDeutschland", true, "vorversicherung", "KEINE", "beginn", beginn);
+        Map<String, Object> zweite = Map.of("beziehung", "LEBENSPARTNER", "vorname", "Lea", "nachname", "Test", "geburtsdatum", "1991-02-02",
+                "wohnsitzDeutschland", true, "vorversicherung", "KEINE", "beginn", beginn);
+        Antwort a = post("/api/familie/vorpruefung", Map.of("personen", java.util.List.of(partnerin, partnerin, zweite)),
+                anmelden("sandra.hoffmann@example.de", "Sandra#Hoff26"));
+        assertThat(a.status()).isEqualTo(201);
+        assertThat(a.body().path("personen")).hasSize(3);
+        assertThat(a.body().path("personen").get(0).path("ergebnis").path("einstufung").asString()).isEqualTo("MOEGLICH");
+        assertThat(a.body().path("personen").get(1).path("ergebnis").path("gruende").toString()).contains("doppelt erfasst");
+        assertThat(a.body().path("personen").get(2).path("index").asInt()).isEqualTo(2);
+        assertThat(a.body().path("personen").get(2).path("ergebnis").path("gruende").toString()).contains("bereits ein Ehe- bzw. Lebenspartner");
+    }
+
+    @Test
     @DisplayName("Geburt melden prüft nach den Familienregeln: Einkommen des privat versicherten Ehegatten, Wahlrecht bei zwei gesetzlich Versicherten")
     void geburt() throws Exception {
         String anna = anmelden(ANNA, ANNA_PW);

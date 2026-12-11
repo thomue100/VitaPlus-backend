@@ -56,7 +56,17 @@ public class FamilienversicherungController {
     public Map<String, Object> vorpruefung(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
         Benutzer b = k.angemeldet();
         JsonNode person = body == null || !body.isObject() ? json.createObjectNode() : body;
-        // Dieselbe Prüfung wie beim Absenden des Antrags: Regeln, Abgleich mit gespeicherten Angehörigen, Einkommen des Mitglieds
+        // Ganzer Antrag ({"personen": [...]}): Ergebnis je Person wie beim Absenden, auch für Doppelungen und Partner im Antrag
+        if (person.path("personen").isArray()) {
+            Familienantrag.Pruefung p = Familienantrag.pruefen(person, familienkontext.regeln(b, null), familienkontext.laufend(b, null));
+            ArrayNode personen = json.createArrayNode();
+            for (Familienantrag.PersonErgebnis pe : p.personen()) {
+                ObjectNode o = personen.addObject().put("index", pe.index()).put("vorname", pe.vorname()).put("nachname", pe.nachname());
+                o.set("ergebnis", pe.ergebnis().alsJson(json));
+            }
+            return Map.of("personen", personen);
+        }
+        // Eine Person: dieselbe Prüfung wie beim Absenden des Antrags: Regeln, Abgleich mit gespeicherten Angehörigen, Einkommen des Mitglieds
         ObjectNode antrag = json.createObjectNode();
         antrag.putArray("personen").add(person);
         if (person.has("mitgliedEinkommen")) antrag.set("mitgliedEinkommen", person.path("mitgliedEinkommen"));
