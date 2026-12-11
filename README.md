@@ -1,8 +1,8 @@
 # VitaPlus Backend
 
 Java-Backend der VitaPlus Online-Geschäftsstelle (Spring Boot 4.2, Java 25, Maven, PostgreSQL, Flyway).
-Es löst das Simulations-Backend des Frontends Bereich für Bereich ab. Grundlage ist der API-Vertrag im Frontend-Repo
-(`docs/api/openapi.json`): gleiche Pfade, gleiche Antworten, gleiche Fehlermeldungen.
+Es ist das einzige Backend des Frontends und enthält die gesamte Fachlogik. Ausgangspunkt war der API-Vertrag im
+Frontend-Repo (`docs/api/openapi.json`, letzter erzeugter Stand); maßgeblich sind heute die Controller hier.
 
 ## Stand
 
@@ -32,32 +32,16 @@ Ohne `VITAPLUS_DEMO=true` startet das Backend im Echtbetrieb: ohne Demo-Werkzeug
 GesundheitsID (siehe „Sicherheit“).
 
 Beim ersten Start legt Flyway das Schema an, und `StartdatenLader` lädt die Testzugänge aus
-`src/main/resources/startdaten/startdaten.json` (dieselben wie in der Simulation, z. B. `anna.schmidt@example.de` / `VitaPlus2026!`).
+`src/main/resources/startdaten/startdaten.json` (z. B. `anna.schmidt@example.de` / `VitaPlus2026!`).
 Zustand: `GET /actuator/health`.
 
-Frontend dazu im Mischbetrieb (`public/konfiguration.json` im Frontend):
+Frontend dazu (`public/konfiguration.json` im Frontend, nur lokal ändern):
 
 ```json
-{
-  "backend": {
-    "modus": "mischbetrieb",
-    "basisUrl": "http://localhost:8080",
-    "echteRouten": ["/api/auth/**", "/api/registrierung/**", "/api/passwort/**", "/api/dateien/**", "/api/vorgaenge/**",
-      "/api/antraege/**", "/api/formulare/**", "/api/oeffentlich/**", "/api/erstattung/**",
-      "/api/arbeitsunfaehigkeit", "/api/nachrichten/**", "/api/benachrichtigungen/**", "/api/takt", "/api/sb/**",
-      "/api/demo/szenario", "/api/demo/status", "/api/profil/**", "/api/bank/**", "/api/konto/**",
-      "/api/einwilligungen/**", "/api/datenschutz/**", "/api/vollmachten/**", "/api/epa", "/api/familie/**",
-      "/api/karten/**", "/api/dokumente/**", "/api/versicherung", "/api/beitraege", "/api/krankengeld",
-      "/api/zuzahlungen", "/api/leistungsdaten", "/api/pflege/**", "/api/digital", "/api/bonus/**",
-      "/api/termine/**", "/api/kurse/**", "/api/ziele/**", "/api/challenges/**", "/api/vorsorge", "/api/aerzte/**",
-      "/api/inhalte/**", "/api/suche", "/api/leistungsfinder", "/api/kontakt", "/api/chat/**", "/api/feedback",
-      "/api/analyse", "/api/fehler", "/api/admin/**"]
-  },
-  "demo": true
-}
+{ "backend": { "basisUrl": "http://localhost:8080" }, "demo": true }
 ```
 
-Das sind alle Bereiche außer den Demo-Werkzeugen, die das Frontend an beide Backends schickt (siehe „Mischbetrieb und echter Betrieb“).
+`ERLAUBTE_URSPRUENGE` muss dafür den Ursprung des Entwicklungsservers enthalten (Standard: `http://localhost:4200`).
 
 ## Tests
 
@@ -170,7 +154,7 @@ Die jährlich festgelegten Grenzwerte stehen an einer Stelle: `regelwerk/Grenzwe
 - Maßgeblich ist das Kalenderjahr des Stichtags, z. B. des Beginns der Familienversicherung.
 - Die Werte für 2027 sind als vorläufig gekennzeichnet.
 - Für spätere Jahre gelten die Werte des letzten Tabellenjahres.
-- Das Frontend hat für die Simulation dieselbe Tabelle (`core/grenzwerte.ts`).
+- Das Frontend hat dieselbe Tabelle (`core/grenzwerte.ts`) für berechnete Werte in Formularen und lädt sie zusätzlich über `/api/grenzwerte`.
 
 | Endpunkt | Zweck |
 |---|---|
@@ -181,7 +165,7 @@ Die Regeln stehen in `familie/Familienregeln.java`. Sie arbeiten ohne Datenbank:
 
 ## Kassenwahl (§§ 173–175 SGB V)
 
-Fristen und Grenzen der Kassenwahl stehen an einer Stelle: `regelwerk/Kassenwahlfristen.java`. Dazu gehören Bindungsfrist, Kündigungsfrist, Rückmeldefrist, Wahl- und Beitrittsfristen, Altersgrenzen und der Verlauf des Zusatzbeitrags. Die Beitragsübersicht liest den Zusatzbeitrag ebenfalls dort. Das Frontend hat für die Simulation dieselben Werte (`core/kassenwahlfristen.ts`).
+Fristen und Grenzen der Kassenwahl stehen an einer Stelle: `regelwerk/Kassenwahlfristen.java`. Dazu gehören Bindungsfrist, Kündigungsfrist, Rückmeldefrist, Wahl- und Beitrittsfristen, Altersgrenzen und der Verlauf des Zusatzbeitrags. Die Beitragsübersicht liest den Zusatzbeitrag ebenfalls dort. Das Frontend nutzt Bindungsfrist und Verlauf des Zusatzbeitrags für Anzeigen (`core/kassenwahlfristen.ts`).
 
 Die Regeln stehen in `kassenwahl/Kassenwahlregeln.java` und arbeiten ohne Datenbank. Drei Sichten teilen sich eine Regelbasis:
 - Mitgliedsbescheinigung
@@ -278,7 +262,7 @@ als Umgebungsvariablen eintragen.
 
 ## Testbestände je Tester (Mandanten)
 
-Wie in der Simulation arbeitet jede Testerin und jeder Tester mit eigenen Daten. Das Frontend erzeugt dazu (mit
+Jede Testerin und jeder Tester arbeitet mit eigenen Daten. Das Frontend erzeugt dazu (mit
 Demo-Werkzeugen) eine zufällige Kennung, speichert sie im Browser und schickt sie im Header `X-VP-Sandbox` mit.
 
 - Jede Kennung bekommt ein eigenes Datenbankschema `m_<kennung>`. Bei der ersten Anfrage legt das Backend es an, führt
@@ -325,7 +309,7 @@ Einmalig einrichten:
 3. **Render**: Blueprint aus `render.yaml` anlegen (Web Service aus dem Image, Free, Frankfurt). `DB_URL`, `DB_USER`,
    `DB_PASSWORD` und `ERLAUBTE_URSPRUENGE` (Vercel-Adresse und `http://localhost:4200`) eintragen.
 4. Den Deploy-Hook des Dienstes (Render: Settings → Deploy Hook) im GitHub-Repo als Secret `RENDER_DEPLOY_HOOK` hinterlegen.
-5. Im Frontend `public/konfiguration.json` auf `"modus": "echt"` und `basisUrl` auf die Render-Adresse stellen
+5. Im Frontend in `public/konfiguration.json` `backend.basisUrl` auf die Render-Adresse stellen
    (derzeit `https://vitaplus-backend-latest.onrender.com`).
 
 Im Betrieb:
@@ -366,7 +350,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
     ├── dateien        Upload und Abruf von Anhängen
     ├── bearbeitung    Entscheidungen, Hintergrundverarbeitung (Dunkelverarbeitung, Zahllauf, Antworten), Sachbearbeitung
     ├── betrieb        Inhalte (FAQ, Glossar, Meldungen), Suche, Chat-Assistent, Feedback, Monitoring, Administration
-    ├── startdaten     Startdaten aus der Simulation
+    ├── startdaten     Startdaten (Testpersonen, Vorgänge, Familienfälle)
     └── demo           Postausgang, Störung, Zeitraffer, Testszenarien
 
 ### Module (Spring Modulith)
@@ -407,40 +391,27 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
   nennen bei einem Verstoß Datei und Zeile. `ApplicationModulesTest` schreibt außerdem Diagramme nach `target/spring-modulith-docs`
   (PlantUML, Übersicht und je Modul).
 
-- Fehler kommen wie in der Simulation als `application/problem+json` mit `code`, `feld` und `details`.
+- Fehler kommen als `application/problem+json` mit `code`, `feld` und `details`.
 - Fehlversuche, Sperren und Protokolleinträge bleiben auch bei einer Fehlerantwort gespeichert (kein Rollback bei `ApiFehler`).
-- Profilangaben (Adresse, Bank, Einstellungen …) liegen im JSON-Feld `benutzer.profil`, in derselben Form wie in der Simulation.
-- Feste Kataloge (Arztsuche, Gesundheitskurse, Leistungen A–Z) kommen aus dem Frontend: `node werkzeuge/kataloge-export.mjs`.
+- Profilangaben (Adresse, Bank, Einstellungen …) liegen im JSON-Feld `benutzer.profil`, in derselben Form wie im Frontend (`Benutzer` in `core/models.ts`).
+- Feste Kataloge (Arztsuche, Gesundheitskurse, Leistungen A–Z) liegen in `src/main/resources/kataloge/` und werden dort gepflegt.
 - Monitoring misst je Testbestand die letzten 800 Anfragen im Speicher; das Fehlerprotokoll (Backend-Fehler und gemeldete Frontend-Fehler)
   liegt in der Datenbank (`fehlereintrag`, höchstens 300 Einträge).
-- In JSON-Antworten fallen leere Eigenschaften von Java-Objekten weg (wie `undefined` in der Simulation); ausdrückliche
+- In JSON-Antworten fallen leere Eigenschaften von Java-Objekten weg (wie `undefined` in JavaScript); ausdrückliche
   `null`-Werte in Maps bleiben erhalten.
 - Vorgänge sind JSON-Dokumente in derselben Form wie im API-Vertrag (`vorgang.daten`); Status, Typ und Zeitpunkte stehen
   zusätzlich in Spalten. Vorgangsnummern kommen aus der Sequenz `vorgangsnummer_seq` (ab 2000, hinter den Startdaten).
 - Der Formularkatalog (`src/main/resources/formulare/formularkatalog.json`) ist eine Kopie von `docs/api/formularkatalog.json`
-  aus dem Frontend-Repo; nach Änderungen dort `npm run api:vertrag` ausführen und die Datei hierher kopieren.
+  aus dem Frontend-Repo; nach Änderungen dort `npm run formularkatalog` ausführen und die Datei hierher kopieren.
 - Hintergrundverarbeitung ohne Dauer-Timer: Bei eingehenden Anfragen (höchstens alle 2 Sekunden, unter einer
   PostgreSQL-Advisory-Sperre) werden fällige Entscheidungen, Zuweisungen, Rückfragen, Zahlläufe, Antworten des
-  Service-Teams und Fristerinnerungen je Testbestand nachgeholt – mit denselben Wartezeiten wie die Simulation (z. B. Dunkelentscheidung
+  Service-Teams und Fristerinnerungen je Testbestand nachgeholt – mit festen Wartezeiten (z. B. Dunkelentscheidung
   nach 45 Sekunden). So können Render und die Datenbank schlafen.
 - Startdaten werden je Bereich geladen (`startdaten_bereich`); fehlt einer in einer bestehenden Datenbank, ergänzt ihn der Start.
 - Versand (E-Mail, SMS, Brief) landet im Postausgang (`ausgehende_nachricht`); E-Mails an erlaubte Empfänger verschickt zusätzlich Brevo (siehe „E-Mail-Versand“).
 
-## Startdaten aktualisieren
+## Startdaten
 
-Ändern sich die Testdaten der Simulation, im Frontend (Simulationsmodus) in der Browser-Konsole
-`copy(localStorage.getItem('vp_db'))` ausführen, in `store.json` speichern und dann:
-
-    node werkzeuge/startdaten-export.mjs store.json
-
-## Mischbetrieb und echter Betrieb
-
-Das Java-Backend bedient alle Endpunkte des API-Vertrags. Für den echten Betrieb genügt im Frontend `"modus": "echt"`.
-
-Im Mischbetrieb schickt die Konfiguration oben alle Bereiche an das Java-Backend. Bewusst nicht enthalten sind Postausgang,
-Störung, Zeitraffer und „Testdaten zurücksetzen“: Diese Demo-Werkzeuge leitet das Frontend im Mischbetrieb an beide
-Backends weiter. `"/api/**"` würde sie nur an das Java-Backend schicken.
-
-- Die Startdaten sind ein fester Stand der Simulation (Datenstand 6). Relative Termine darin (z. B. Fristen, Beratungstermine)
-  altern deshalb mit der Zeit; `werkzeuge/startdaten-export.mjs` holt einen neuen Stand. Neue Testbestände bekommen ihn sofort,
-  der gemeinsame Bestand ergänzt beim Start nur fehlende Bereiche.
+Die Startdaten werden direkt in `src/main/resources/startdaten/startdaten.json` gepflegt. Relative Termine darin
+(z. B. Fristen, Beratungstermine) altern mit der Zeit. Neue Testbestände bekommen einen geänderten Stand sofort,
+der gemeinsame Bestand ergänzt beim Start nur fehlende Bereiche.
