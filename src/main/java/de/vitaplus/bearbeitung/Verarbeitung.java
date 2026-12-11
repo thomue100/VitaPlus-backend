@@ -60,7 +60,7 @@ public class Verarbeitung {
     private static final long SPERRE = 0x5650_4245L;
 
     private static final List<String> AUSZAHLUNGS_TYPEN = List.of("KOSTENERSTATTUNG", "BONUS_AUSZAHLUNG", "FAHRKOSTEN", "VERHINDERUNGSPFLEGE",
-            "ENTLASTUNGSBETRAG", "ZUZAHLUNGSBEFREIUNG", "KUENSTLICHE_BEFRUCHTUNG");
+            "ENTLASTUNGSBETRAG", "ZUZAHLUNGSBEFREIUNG", "KUENSTLICHE_BEFRUCHTUNG", "KINDERKRANKENGELD");
 
     /** Team → Sachbearbeiter-Kennung, an die das Team neue Vorgänge verteilt. */
     static final Map<String, String> TEAM_ZUWEISUNG = Map.of("Leistungen", "s1", "Mitgliedschaft & Beiträge", "s3", "Pflegekasse", "s4",

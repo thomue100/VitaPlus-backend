@@ -40,9 +40,10 @@ import tools.jackson.databind.node.ObjectNode;
 public class Entscheidungen {
 
     /** Vorgangstypen mit Geldleistung: Feld in {@code daten}, das den maximalen Anspruch enthält. */
-    public static final Map<String, String> BETRAGS_TYPEN = Map.of("KOSTENERSTATTUNG", "voraussichtlich", "ZAHNERSATZ", "festzuschuss",
-            "FAHRKOSTEN", "erstattung", "KIEFERORTHOPAEDIE", "kassenanteil", "KUENSTLICHE_BEFRUCHTUNG", "zuschuss", "VERHINDERUNGSPFLEGE", "erstattbar",
-            "KURZZEITPFLEGE", "erstattbar", "WOHNUMFELD", "zuschuss", "ENTLASTUNGSBETRAG", "erstattbar", "ZUZAHLUNGSBEFREIUNG", "erstattung");
+    public static final Map<String, String> BETRAGS_TYPEN = Map.ofEntries(Map.entry("KOSTENERSTATTUNG", "voraussichtlich"), Map.entry("ZAHNERSATZ", "festzuschuss"),
+            Map.entry("FAHRKOSTEN", "erstattung"), Map.entry("KIEFERORTHOPAEDIE", "kassenanteil"), Map.entry("KUENSTLICHE_BEFRUCHTUNG", "zuschuss"),
+            Map.entry("VERHINDERUNGSPFLEGE", "erstattbar"), Map.entry("KURZZEITPFLEGE", "erstattbar"), Map.entry("WOHNUMFELD", "zuschuss"),
+            Map.entry("ENTLASTUNGSBETRAG", "erstattbar"), Map.entry("ZUZAHLUNGSBEFREIUNG", "erstattung"), Map.entry("KINDERKRANKENGELD", "kinderkrankengeld"));
 
     public record Entscheidung(String entscheidung, Double betrag, String begruendung, JsonNode zusatz) {
         public static Entscheidung genehmigt() {
@@ -240,7 +241,7 @@ public class Entscheidungen {
             Benutzer b = vers.get();
             String inhalt;
             if (v.has("betragErstattet") && istBetragsTyp(typ)) {
-                inhalt = "Wir übernehmen " + euro(v.path("betragErstattet").asDouble()) + "."
+                inhalt = (r.nachricht() != null ? r.nachricht() : "Wir übernehmen " + euro(v.path("betragErstattet").asDouble()) + ".")
                         + ("TEILWEISE_GENEHMIGT".equals(status) ? "\n\nBegründung: " + (e.begruendung() != null && !e.begruendung().isEmpty() ? e.begruendung()
                         : "Die Erstattung richtet sich nach den Satzungsregelungen Ihres Tarifs.") + "\n\nGegen diese Entscheidung können Sie innerhalb eines Monats Widerspruch einlegen." : "");
             } else {
@@ -354,6 +355,17 @@ public class Entscheidungen {
                 if (vers == null) return Folge.KEINE;
                 String bescheid = krankengeld.berechnungSetzen(vers, v, brutto, netto, "Entgeltbescheinigung (eingereicht)");
                 return new Folge(null, "Krankengeld bewilligt: " + euro(d.path("berechnung").path("auszahlungTag").asDouble()) + " je Kalendertag (nach Abzügen)", bescheid);
+            }
+            case "KINDERKRANKENGELD" -> {
+                JsonNode r = d.path("berechnung");
+                double gezahlt = v.path("betragErstattet").asDouble(0);
+                String grundlage = r.path("gedeckelt").asBoolean(false)
+                        ? "dem Höchstbetrag von " + euro(r.path("hoechstbetragTag").asDouble()) + " je Tag (70 % der Beitragsbemessungsgrenze)"
+                        : r.path("prozent").asInt(90) + " % Ihres ausgefallenen Nettoarbeitsentgelts von " + euro(r.path("nettoJeTag").asDouble()) + " je Tag";
+                return new Folge(null, null, "Wir zahlen Ihnen Kinderkrankengeld für " + d.path("tage").asInt() + " Arbeitstage ("
+                        + Datum.format(d.path("von").asString()) + " bis " + Datum.format(d.path("bis").asString()) + "): " + euro(gezahlt) + ". Der Tagessatz von "
+                        + euro(r.path("tagessatz").asDouble()) + " entspricht " + grundlage + " (§ 45 Abs. 2 SGB V). Den Betrag überweisen wir in den nächsten Tagen; "
+                        + "dazu erhalten Sie ein Zahlungsavis.");
             }
             case "ERSATZKARTE" -> {
                 karte(d.path("neueKarteId").asString("")).ifPresent(k -> {

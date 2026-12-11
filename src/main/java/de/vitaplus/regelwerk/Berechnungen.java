@@ -108,6 +108,26 @@ public final class Berechnungen {
         return new Erstattungsvorschau(betrag > 0, r2(betrag), rest, gruende);
     }
 
+    /**
+     * Kinderkrankengeld nach § 45 Abs. 2 SGB V für die beantragten Arbeitstage.
+     *
+     * @param nettoJeTag        ausgefallenes Nettoarbeitsentgelt je Arbeitstag
+     * @param prozent           90, mit beitragspflichtiger Einmalzahlung in den letzten zwölf Monaten 100
+     * @param hoechstbetragTag  70 % der Beitragsbemessungsgrenze je Tag (Jahrestabelle)
+     * @param gedeckelt         true, wenn der Höchstbetrag greift
+     */
+    public record Kinderkrankengeld(long tage, double nettoJeTag, int prozent, double hoechstbetragTag, double tagessatz, boolean gedeckelt, double betrag) {
+    }
+
+    public static Kinderkrankengeld kinderkrankengeld(double nettoAusfall, long tage, boolean einmalzahlung, java.time.LocalDate stichtag) {
+        double nettoJeTag = r2(nettoAusfall / Math.max(1, tage));
+        int prozent = einmalzahlung ? 100 : 90;
+        double hoechst = de.vitaplus.regelwerk.Grenzwerte.fuer(stichtag).kinderkrankengeldHoechstbetragTag();
+        double ungedeckelt = r2(nettoJeTag * prozent / 100);
+        double tagessatz = Math.min(ungedeckelt, hoechst);
+        return new Kinderkrankengeld(tage, nettoJeTag, prozent, hoechst, tagessatz, ungedeckelt > hoechst, r2(tagessatz * tage));
+    }
+
     public static int festzuschussProzent(double bonusheftJahre, boolean haertefall) {
         if (haertefall) return 100;
         if (bonusheftJahre >= 10) return 75;

@@ -403,9 +403,17 @@ public class AntragService {
                 }
                 e.hinweise.add("Beantragt sind " + tage + " Arbeitstage. Danach verbleiben Ihnen " + jahr + " für " + vorname + " noch " + JsWerte.zahlText(restKind - tage)
                         + " und für alle Kinder zusammen noch " + JsWerte.zahlText(restGesamt - tage) + " Arbeitstage Kinderkrankengeld.");
+                // Höhe (§ 45 Abs. 2): 90 % bzw. 100 % des ausgefallenen Nettoarbeitsentgelts, höchstens 70 % der Beitragsbemessungsgrenze je Tag
+                Berechnungen.Kinderkrankengeld kkg = Berechnungen.kinderkrankengeld(k.n("nettoAusfall"), tage, k.wahr("einmalzahlung"), von);
+                e.hinweise.add("Voraussichtliches Kinderkrankengeld: " + euro(kkg.betrag()) + " (" + tage + " Arbeitstage × " + euro(kkg.tagessatz())
+                        + (kkg.gedeckelt() ? ", Höchstbetrag je Tag" : ", " + kkg.prozent() + " % von " + euro(kkg.nettoJeTag()) + " Nettoarbeitsentgelt je Tag") + ").");
+                e.betrag = kkg.betrag();
                 e.titel = "Kinderkrankengeld für " + vorname;
                 e.daten = d.deepCopy();
                 e.daten.put("tage", tage);
+                e.daten.put("kinderkrankengeld", kkg.betrag());
+                e.daten.putObject("berechnung").put("nettoJeTag", kkg.nettoJeTag()).put("prozent", kkg.prozent()).put("hoechstbetragTag", kkg.hoechstbetragTag())
+                        .put("tagessatz", kkg.tagessatz()).put("gedeckelt", kkg.gedeckelt());
                 e.daten.put("kindName", kind.path("vorname").asString() + " " + kind.path("nachname").asString());
             }
             case "HILFSMITTEL" -> {
