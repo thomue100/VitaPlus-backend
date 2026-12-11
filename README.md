@@ -43,15 +43,6 @@ Frontend dazu (`public/konfiguration.json` im Frontend, nur lokal ändern):
 
 `ERLAUBTE_URSPRUENGE` muss dafür den Ursprung des Entwicklungsservers enthalten (Standard: `http://localhost:4200`).
 
-## Tests
-
-    mvn test
-
-Die Tests starten die Anwendung mit einem PostgreSQL in Testcontainers (Docker muss laufen) und rufen sie über echtes HTTP
-auf: Anmeldung samt Sperre und Authenticator-App (`ZweiFaktorTest`), Registrierung mit Aktivierung, Passwort-Rücksetzung, Dateien mit Vollmachten,
-Wartungsmodus, Störung und CORS, alle Fachbereiche sowie getrennte Testbestände je Tester. Sie laufen im Demo-Betrieb
-ohne Drosselung; `EchtbetriebTest` und `SicherheitTest` prüfen die Schutzmaßnahmen (siehe „Sicherheit“).
-
 ## Konfiguration
 
 | Umgebungsvariable | Standard | Bedeutung |
@@ -215,7 +206,7 @@ Die Kasse schickt einen Fragebogen per Brief mit Vorgangskennung (`FB-XXXX-XXXX`
 | `einmal/EinmalformularKontoController.java` | derselbe Fragebogen im Online-Konto (Rolle `VERSICHERTER`) |
 | `einmal/EinmalformularSbController.java` | Liste mit Frist-Ampel, anstoßen, neuer Brief, sperren/widerrufen (Rolle `SACHBEARBEITER`) |
 
-Tabellen: `einmalformular` und `einmal_zugang` (Migration `V14`). Tests: `EinmalformularTest`.
+Tabellen: `einmalformular` und `einmal_zugang` (Migration `V14`).
 
 **Sicherheit**
 - Die PIN hat 8 Zeichen aus einem Alphabet ohne verwechselbare Zeichen. Gespeichert wird nur ein PBKDF2-Hash (HMAC-SHA256, 60 000 Iterationen, eigenes Salt).
@@ -286,15 +277,14 @@ seinen Bestand.
 
 `.github/workflows/auslieferung.yml` läuft bei jedem Push auf `main`:
 
-1. Tests auf der JVM (Testcontainers).
-2. GraalVM Native Image bauen: `mvn -Pnative -DskipTests native:compile` → `target/vitaplus-backend`.
-3. Das Native Image gegen ein PostgreSQL im Workflow starten und mit `werkzeuge/startpruefung.sh` typische Anfragen
+1. GraalVM Native Image bauen: `mvn -Pnative native:compile` → `target/vitaplus-backend`.
+2. Das Native Image gegen ein PostgreSQL im Workflow starten und mit `werkzeuge/startpruefung.sh` typische Anfragen
    prüfen (Reflection, Ressourcen und Migrationen fallen im Native Image erst zur Laufzeit auf).
-4. Image nach `ghcr.io/<besitzer>/vitaplus-backend` (`latest` und Commit-Kürzel) veröffentlichen.
-5. Deploy über den Render-Deploy-Hook mit genau diesem Image (Digest), wenn das Secret `RENDER_DEPLOY_HOOK` gesetzt ist.
+3. Image nach `ghcr.io/<besitzer>/vitaplus-backend` (`latest` und Commit-Kürzel) veröffentlichen.
+4. Deploy über den Render-Deploy-Hook mit genau diesem Image (Digest), wenn das Secret `RENDER_DEPLOY_HOOK` gesetzt ist.
 
 Lokal lässt sich das Native Image mit einer GraalVM (JDK 25) genauso bauen. Ohne GraalVM genügt für die Entwicklung
-`mvn spring-boot:run`; die Hinweise für das Native Image (`NativeHinweise`) prüft `mvn -Pnative -DskipTests compile spring-boot:process-aot`.
+`mvn spring-boot:run`; die Hinweise für das Native Image (`NativeHinweise`) prüft `mvn -Pnative compile spring-boot:process-aot`.
 
 ## Betrieb auf Render und Neon
 
@@ -385,11 +375,8 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
 
 - **Jede Tabelle hat genau ein Besitzer-Modul.** Nur dieses spricht sie per SQL an; andere Module nutzen seine öffentlichen Klassen
   (z. B. `dateien.Dateiablage`, `versicherung.Gesundheitskarten`, `benutzer.Stammdaten`, `konto.Einwilligungen`, `kommunikation.Postausgang`).
-  Die Zuordnung steht in `TabellenbesitzTest`; eine neue Tabelle braucht dort einen Eintrag. Ausnahme: `startdaten` lädt die Testdaten
+  Eine neue Tabelle bekommt ihr Besitzer-Modul mit der Migration, die sie anlegt. Ausnahme: `startdaten` lädt die Testdaten
   in alle Tabellen.
-- **Prüfung:** `ApplicationModulesTest` (Java-Abhängigkeiten) und `TabellenbesitzTest` (SQL) laufen mit `mvn test` ohne Datenbank und
-  nennen bei einem Verstoß Datei und Zeile. `ApplicationModulesTest` schreibt außerdem Diagramme nach `target/spring-modulith-docs`
-  (PlantUML, Übersicht und je Modul).
 
 - Fehler kommen als `application/problem+json` mit `code`, `feld` und `details`.
 - Fehlversuche, Sperren und Protokolleinträge bleiben auch bei einer Fehlerantwort gespeichert (kein Rollback bei `ApiFehler`).

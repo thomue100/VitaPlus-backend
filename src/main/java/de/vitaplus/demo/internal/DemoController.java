@@ -145,7 +145,7 @@ public class DemoController {
         return status(k);
     }
 
-    /** Bereitet für die angemeldete versicherte Person einen typischen Testfall vor. */
+    /** Bereitet für die angemeldete versicherte Person einen typischen Beispielfall vor. */
     @Oeffentlich
     @PostMapping("/szenario")
     public Map<String, Object> szenario(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
