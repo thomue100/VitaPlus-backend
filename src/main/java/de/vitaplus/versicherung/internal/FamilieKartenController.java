@@ -32,7 +32,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Familienversicherung und Gesundheitskarten – wie {@code handler-familie-karten.ts} und die Karten-Erweiterungen in {@code handler-versicherung.ts}. */
+/** Familienversicherung und Gesundheitskarten. */
 @RestController
 @RequestMapping("/api")
 public class FamilieKartenController {

@@ -31,7 +31,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Bescheinigungen zum Selbstausdrucken (Mitgliedschaft, Familienversicherung, Arbeitgeber, Hochschule, Beiträge, EHIC) – wie {@code handler-postfach-dokumente.ts}. */
+/** Bescheinigungen zum Selbstausdrucken (Mitgliedschaft, Familienversicherung, Arbeitgeber, Hochschule, Beiträge, EHIC). */
 @RestController
 @RequestMapping("/api/dokumente")
 public class DokumentController {
@@ -206,7 +206,7 @@ public class DokumentController {
 
     /**
      * Angaben zur Mitgliedsbescheinigung je Zweck prüfen; Angaben, die zum Zweck nicht gehören, werden verworfen.
-     * Fehler mit Feldbezug wie im Formular. Gegenstück: mitgliedsbescheinigungPruefen in handler-postfach-dokumente.ts.
+     * Fehler mit Feldbezug wie im Formular.
      */
     private ObjectNode mitgliedsbescheinigungPruefen(Benutzer b, JsonNode p, LocalDate heute) {
         String zweck = wert(p, "zweck");

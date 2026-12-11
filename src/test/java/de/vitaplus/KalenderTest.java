@@ -24,6 +24,9 @@ class KalenderTest {
         assertThat(Kalender.feiertag(LocalDate.of(2026, 11, 18), "SN")).contains("Buß- und Bettag");
         assertThat(Kalender.feiertag(LocalDate.of(2027, 11, 17), "SN")).contains("Buß- und Bettag");
         assertThat(Kalender.feiertag(LocalDate.of(2026, 9, 20), "TH")).contains("Weltkindertag");
+        assertThat(Kalender.feiertag(LocalDate.of(2026, 4, 5), "BB")).contains("Ostersonntag");
+        assertThat(Kalender.feiertag(LocalDate.of(2026, 5, 24), "BB")).contains("Pfingstsonntag");
+        assertThat(Kalender.feiertag(LocalDate.of(2026, 4, 5), "BE")).isEmpty();
         assertThat(Kalender.ausPlz("80331")).contains("BY");
         assertThat(Kalender.ausPlz("10405")).contains("BE");
         assertThat(Kalender.ausPlz("28195")).contains("HB");

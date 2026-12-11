@@ -38,7 +38,7 @@ public class Familienkontext {
                 "FAMILIENVERSICHERT".equals(b.profilText("versicherungsart")), partner);
     }
 
-    /** Kontextdaten der Formulare („_kontext“) – wie formularKontext der Simulation */
+    /** Kontextdaten der Formulare („_kontext“) */
     public ObjectNode formular(Benutzer b) {
         Familienregeln.Kontext k = regeln(b, null);
         ObjectNode o = json.createObjectNode();

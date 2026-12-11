@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /**
- * Datumsrechnung wie {@code util/datum.ts} der Simulation – bewusst mit den Eigenheiten von JavaScript:
+ * Datumsrechnung wie {@code util/datum.ts} im Frontend – bewusst mit den Eigenheiten von JavaScript:
  * „31.02.“ wird zum 3. März, und ein Monat nach dem 31. Januar ist der 3. März (nicht der 28. Februar).
  */
 public final class Datum {

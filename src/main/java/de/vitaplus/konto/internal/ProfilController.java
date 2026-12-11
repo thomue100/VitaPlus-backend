@@ -42,7 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Persönliche Daten: Anschrift, Kontakt, E-Mail, Bankverbindung, Kommunikation, Passwort, Zwei-Faktor, Name – wie {@code handler-profil.ts}. */
+/** Persönliche Daten: Anschrift, Kontakt, E-Mail, Bankverbindung, Kommunikation, Passwort, Zwei-Faktor, Name. */
 @RestController
 @RequestMapping("/api")
 public class ProfilController {
@@ -108,7 +108,7 @@ public class ProfilController {
         return new Eingaben(body);
     }
 
-    /** Ungetypter JSON-Rumpf mit den Hilfen der Simulation. */
+    /** Ungetypter JSON-Rumpf mit Hilfen zum Lesen der Werte. */
     record Eingaben(JsonNode d) {
         Eingaben {
             d = d == null ? tools.jackson.databind.node.JsonNodeFactory.instance.objectNode() : d;

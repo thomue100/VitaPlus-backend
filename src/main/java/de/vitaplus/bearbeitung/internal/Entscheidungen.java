@@ -34,8 +34,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Fachliche Entscheidung über einen Vorgang – durch Sachbearbeitung oder die automatisierte Prüfung (Dunkelverarbeitung) –
- * samt Bescheid im Postfach und den Folgen für Konto, Familie, Karten und Pflegeakte. Wie {@code entscheidungTreffen}
- * in {@code backend/handler-sachbearbeitung.ts}.
+ * samt Bescheid im Postfach und den Folgen für Konto, Familie, Karten und Pflegeakte.
  */
 @Service
 public class Entscheidungen {

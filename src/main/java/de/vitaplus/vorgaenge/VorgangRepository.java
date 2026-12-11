@@ -130,7 +130,7 @@ public class VorgangRepository {
         jdbc.sql("delete from vorgang where id = ?").param(id).update();
     }
 
-    /** Neue Vorgangsnummer im Format der Simulation, z. B. VP-2026-002001. */
+    /** Neue Vorgangsnummer, z. B. VP-2026-002001. */
     public String neueNummer() {
         long n = jdbc.sql("select nextval('vorgangsnummer_seq')").query(Long.class).single();
         return "VP-%d-%06d".formatted(zeit.heute().getYear(), n);

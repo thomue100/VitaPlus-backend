@@ -39,7 +39,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Meine Versicherung, Beiträge, Zuzahlungen, Leistungsdaten, Krankengeld, Pflege und digitale Angebote – wie {@code handler-versicherung.ts}. */
+/** Meine Versicherung, Beiträge, Zuzahlungen, Leistungsdaten, Krankengeld, Pflege und digitale Angebote. */
 @RestController
 @RequestMapping("/api")
 public class VersicherungController {
@@ -105,7 +105,7 @@ public class VersicherungController {
         haupt.put("art", VERSICHERUNGSARTEN.get(art == null ? "PFLICHT" : art));
         haupt.put("kasse", "VitaPlus");
         zeiten.add(haupt);
-        // Vorversicherungszeiten der Testpersonen wie in der Simulation
+        // Vorversicherungszeiten der Testpersonen
         if ("u1".equals(b.id)) zeiten.add(json.createObjectNode().put("von", "2004-09-01").put("bis", "2008-12-31").put("art", "Familienversicherung / Studierende").put("kasse", "VitaPlus"));
         if ("u3".equals(b.id)) zeiten.add(json.createObjectNode().put("von", "1955-11-30").put("bis", "1978-03-31").put("art", "Familienversicherung").put("kasse", "AOK Bayern"));
         zeiten.sort(Comparator.comparing((ObjectNode z) -> z.path("von").asString("")).reversed());

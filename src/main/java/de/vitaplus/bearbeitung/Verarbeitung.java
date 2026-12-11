@@ -37,8 +37,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Maschinelle Weiterverarbeitung online eingegangener Anliegen – wie {@code backend/verarbeitung.ts} und
- * {@code zeitgesteuerteUebergaenge} der Simulation. Es gibt keinen Dauer-Timer: Fälliges wird bei eingehenden Anfragen
+ * Maschinelle Weiterverarbeitung online eingegangener Anliegen und zeitgesteuerte Übergänge. Es gibt keinen Dauer-Timer: Fälliges wird bei eingehenden Anfragen
  * nachgeholt, damit Server und Datenbank schlafen können.
  *
  * <p>Spur DUNKEL: regelbasierte Entscheidung ohne menschliche Prüfung. Spur SACHBEARBEITUNG: das zuständige Team übernimmt,

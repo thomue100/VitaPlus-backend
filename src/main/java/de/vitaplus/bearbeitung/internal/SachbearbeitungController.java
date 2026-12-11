@@ -40,7 +40,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Arbeitsplatz der Sachbearbeitung: Eingang, Übernahme, Entscheidung, Rückfrage, Notizen, Kontosperren – wie {@code handler-sachbearbeitung.ts}. */
+/** Arbeitsplatz der Sachbearbeitung: Eingang, Übernahme, Entscheidung, Rückfrage, Notizen, Kontosperren. */
 @RestController
 @RequestMapping("/api/sb")
 public class SachbearbeitungController {
@@ -244,7 +244,7 @@ public class SachbearbeitungController {
         repo.vonBenutzer(b.id).stream().filter(x -> !x.path("id").asString().equals(v.path("id").asString()) && !"ENTWURF".equals(x.path("status").asString()))
                 .limit(10).forEach(x -> weitere.addObject().put("id", x.path("id").asString()).put("vorgangsnummer", x.path("vorgangsnummer").asString())
                         .put("titel", x.path("titel").asString()).put("status", x.path("status").asString()).put("erstelltAm", x.path("erstelltAm").asString()));
-        // Reihenfolge der Felder wie in der Simulation: Details vor den Berechtigungsangaben
+        // Reihenfolge der Felder: Details vor den Berechtigungsangaben
         JsonNode darf = o.remove("darfEntscheiden"), limit = o.remove("freigabeLimit");
         o.set("darfEntscheiden", darf);
         o.set("freigabeLimit", limit);

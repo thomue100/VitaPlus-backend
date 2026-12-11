@@ -14,7 +14,7 @@ import de.vitaplus.gemeinsam.Datum;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Lesender Zugriff auf Pflegeakte, Beitragskonto und Zuzahlungen – für Antragsregeln wie in {@code backend/fachlogik.ts}. */
+/** Lesender Zugriff auf Pflegeakte, Beitragskonto und Zuzahlungen – für Antragsregeln. */
 @Component
 public class Bestaende {
 
@@ -122,7 +122,7 @@ public class Bestaende {
         return lesen("beitragsbuchung", benutzerId);
     }
 
-    /** Beitragskonto: Soll, Zahlungen, offen, überfällig, Mahnstufe und Säumniszuschlag – wie {@code kontostand()} der Simulation. */
+    /** Beitragskonto: Soll, Zahlungen, offen, überfällig, Mahnstufe und Säumniszuschlag. */
     public java.util.Map<String, Object> kontostand(String benutzerId, LocalDate heute) {
         List<JsonNode> b = lesen("beitragsbuchung", benutzerId);
         double soll = 0, zahlungen = 0;

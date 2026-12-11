@@ -3,7 +3,7 @@ package de.vitaplus.gemeinsam;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.MissingNode;
 
-/** Locker typisierter JSON-Rumpf: Werte werden wie in der Simulation bei Bedarf in Text umgewandelt. */
+/** Locker typisierter JSON-Rumpf: Werte werden wie in JavaScript bei Bedarf in Text umgewandelt. */
 public final class Eingabe {
 
     private final JsonNode wurzel;

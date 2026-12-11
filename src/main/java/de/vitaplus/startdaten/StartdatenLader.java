@@ -24,8 +24,8 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Füllt eine leere Datenbank mit den Startdaten der Simulation ({@code startdaten/startdaten.json}),
- * damit Testzugänge und Benutzer-IDs in beiden Backends gleich sind.
+ * Füllt eine leere Datenbank mit den Startdaten ({@code startdaten/startdaten.json}): Testzugänge, Beispielvorgänge und
+ * Inhalte für die Demo.
  */
 @Component
 public class StartdatenLader implements ApplicationRunner {
@@ -106,7 +106,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -120,7 +120,7 @@ public class StartdatenLader implements ApplicationRunner {
     private static final java.util.regex.Pattern RELATIV = java.util.regex.Pattern.compile("^@heute((?:[+-]\\d+[JMT])*)(?: (\\d{2}:\\d{2}))?$");
     private static final java.util.regex.Pattern TEIL = java.util.regex.Pattern.compile("([+-])(\\d+)([JMT])");
 
-    /** „@heute-24J-10M+5T“ (optional „ 10:15“) zum Datum relativ zu heute – wie relativesDatum der Simulation */
+    /** „@heute-24J-10M+5T“ (optional „ 10:15“) zum Datum relativ zu heute */
     static String relativesDatum(String wert, LocalDate heute) {
         java.util.regex.Matcher m = RELATIV.matcher(wert);
         if (!m.matches()) return wert;
@@ -152,7 +152,7 @@ public class StartdatenLader implements ApplicationRunner {
         return w;
     }
 
-    /** Testfälle zur Familienversicherung (familienfaelle.json, dieselbe Datei wie in der Simulation), relativ zum heutigen Datum. */
+    /** Testfälle zur Familienversicherung (familienfaelle.json), relativ zum heutigen Datum. */
     private void familienfaelleLaden() {
         JsonNode f;
         try (InputStream in = new ClassPathResource("startdaten/familienfaelle.json").getInputStream()) {
@@ -199,7 +199,7 @@ public class StartdatenLader implements ApplicationRunner {
         identitaet.getObject().testausweiseAnlegen();
     }
 
-    private void bereichLaden(JsonNode s, String bereich) {
+    private void bereichLaden(JsonNode s, String bereich) throws IOException {
         switch (bereich) {
             case "benutzer" -> benutzerLaden(s);
             case "authenticator-app" -> totpNachruesten();
@@ -207,6 +207,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "testausweise" -> identitaet.getObject().testausweiseAnlegen();
             case "testpersonen" -> testpersonenLaden();
             case "vorgaenge" -> vorgaengeLaden(s);
+            case "anhaenge" -> anhaengeLaden(s);
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);
             case "gesundheit" -> gesundheitLaden(s);
@@ -268,6 +269,74 @@ public class StartdatenLader implements ApplicationRunner {
         dokumenteLaden(s, "beitragskonto", "beitragsbuchung");
         dokumenteLaden(s, "zuzahlungen", "zuzahlung");
         dokumenteLaden(s, "dokumente", "dokument");
+    }
+
+    /**
+     * Inhalte zu den Anhängen der Beispielvorgänge, damit sie sich öffnen lassen: Bilder liegen als
+     * {@code startdaten/anhang-<id>.<endung>} bei, PDF-Belege entstehen aus den Angaben des Vorgangs. Die Dateigröße im Vorgang
+     * wird angeglichen, solange die Anhänge noch dem Stand der Startdaten entsprechen.
+     */
+    private void anhaengeLaden(JsonNode s) throws IOException {
+        for (JsonNode v : s.path("vorgaenge")) {
+            if (v.path("anhaenge").isEmpty()) continue;
+            tools.jackson.databind.node.ArrayNode neu = json.createArrayNode();
+            for (JsonNode a : v.path("anhaenge")) {
+                byte[] inhalt = anhangInhalt(v, a);
+                ObjectNode n = ((ObjectNode) a).deepCopy();
+                if (inhalt != null) {
+                    jdbc.sql("""
+                                    insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt, pruefsumme)
+                                    values (?, ?, ?, ?, ?, ?, ?, ?) on conflict do nothing""")
+                            .params(a.path("id").asString(), a.path("name").asString(), inhalt.length, a.path("mimeType").asString(),
+                                    a.path("hochgeladenAm").asString(), v.path("benutzerId").asString(), inhalt, de.vitaplus.gemeinsam.Hash.sha256(inhalt))
+                            .update();
+                    n.put("groesseBytes", inhalt.length);
+                }
+                neu.add(n);
+            }
+            jdbc.sql("update vorgang set daten = jsonb_set(daten, '{anhaenge}', cast(? as jsonb)) where id = ? and daten->'anhaenge' = cast(? as jsonb)")
+                    .params(json.writeValueAsString(neu), v.path("id").asString(), json.writeValueAsString(v.path("anhaenge"))).update();
+        }
+    }
+
+    private byte[] anhangInhalt(JsonNode v, JsonNode a) throws IOException {
+        String name = a.path("name").asString();
+        ClassPathResource beigelegt = new ClassPathResource("startdaten/anhang-" + a.path("id").asString() + name.substring(Math.max(0, name.lastIndexOf('.'))));
+        if (beigelegt.exists()) {
+            try (InputStream in = beigelegt.getInputStream()) {
+                return in.readAllBytes();
+            }
+        }
+        if (!"application/pdf".equals(a.path("mimeType").asString())) return null;
+        return belegPdf(v, name);
+    }
+
+    /** Einfacher Beleg aus den Angaben eines Beispielvorgangs (Rechnung bzw. Heil- und Kostenplan). */
+    static byte[] belegPdf(JsonNode v, String dateiname) {
+        JsonNode d = v.path("daten");
+        boolean hkp = dateiname.startsWith("HKP");
+        String titel = (hkp ? "Heil- und Kostenplan" : "Rechnung " + d.path("rechnungsnummer").asString("")).strip();
+        List<String> z = new ArrayList<>();
+        String aussteller = d.path("leistungserbringer").asString(d.path("zahnarzt").asString(""));
+        if (!aussteller.isBlank()) z.add(aussteller);
+        z.add("");
+        if (d.hasNonNull("rechnungsdatum")) z.add("Rechnungsdatum: " + deutschesDatum(d.path("rechnungsdatum").asString()));
+        if (d.hasNonNull("patient")) z.add("Patient/in: " + d.path("patient").asString());
+        if (d.hasNonNull("geplanterBeginn")) z.add("Geplanter Behandlungsbeginn: " + deutschesDatum(d.path("geplanterBeginn").asString()));
+        z.add("");
+        z.add("Leistung: " + v.path("titel").asString());
+        if (d.hasNonNull("sitzungen")) z.add("Sitzungen: " + d.path("sitzungen").asInt());
+        if (d.hasNonNull("reiseziel")) z.add("Reiseziel: " + d.path("reiseziel").asString());
+        if (d.hasNonNull("festzuschussProzent")) z.add("Festzuschuss: " + d.path("festzuschussProzent").asInt() + " %");
+        z.add((hkp ? "Voraussichtliche Kosten: " : "Gesamtbetrag: ") + de.vitaplus.gemeinsam.JsWerte.euro(v.path("betragBeantragt").asDouble()));
+        z.add("");
+        z.add("Beispielbeleg der VitaPlus-Demo");
+        return de.vitaplus.gemeinsam.PdfSchreiber.erzeugen(titel, z);
+    }
+
+    private static String deutschesDatum(String iso) {
+        String[] t = iso.split("-");
+        return t.length == 3 ? t[2] + "." + t[1] + "." + t[0] : iso;
     }
 
     /** Einwilligungen, Änderungshistorie und Sicherheitsprotokoll. */

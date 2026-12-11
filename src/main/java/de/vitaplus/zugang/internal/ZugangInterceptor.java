@@ -24,7 +24,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Prüft Sitzung, Rolle, Wartungsmodus und Störung – in derselben Reihenfolge wie das Simulations-Backend – und meldet danach
+ * Prüft Sitzung, Rolle, Wartungsmodus und Störung – in dieser Reihenfolge – und meldet danach
  * {@link AnfrageZugelassen}, damit die fällige Hintergrundverarbeitung nachgeholt wird.
  */
 @Component

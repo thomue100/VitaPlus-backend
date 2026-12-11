@@ -44,6 +44,27 @@ class DateienTest extends TestBasis {
     }
 
     @Test
+    @DisplayName("Anhänge der Beispielvorgänge lassen sich öffnen; die Größe im Vorgang stimmt")
+    void anhaengeDerStartdaten() throws Exception {
+        String anna = anmelden(ANNA, ANNA_PW);
+        Antwort pdf = get("/api/dateien/a20/inhalt", anna);
+        assertThat(pdf.status()).isEqualTo(200);
+        assertThat(pdf.kopf("Content-Type")).isEqualTo("application/pdf");
+        assertThat(new String(pdf.roh().body(), StandardCharsets.ISO_8859_1)).startsWith("%PDF").contains("OP-55120");
+        Antwort bild = get("/api/dateien/d3/inhalt", anna);
+        assertThat(bild.status()).isEqualTo(200);
+        assertThat(bild.kopf("Content-Type")).isEqualTo("image/jpeg");
+
+        long groesse = 0;
+        for (var v : get("/api/vorgaenge", anna).body()) {
+            for (var a : v.path("anhaenge")) if ("a20".equals(a.path("id").asString())) groesse = a.path("groesseBytes").asLong();
+        }
+        assertThat(groesse).isEqualTo(pdf.roh().body().length);
+        // Fremde Beispielanhänge bleiben verborgen
+        assertThat(get("/api/dateien/a21/inhalt", anna).status()).isEqualTo(404);
+    }
+
+    @Test
     @DisplayName("Uploads ohne Anmeldung (z. B. Mitgliedsantrag) gehören niemandem")
     void ohneAnmeldung() throws Exception {
         String id = hochladen("Nachweis.png", "image/png", new byte[] {(byte) 0x89, 'P', 'N', 'G'}, null).text("id");

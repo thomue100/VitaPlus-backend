@@ -10,7 +10,7 @@ import java.util.Optional;
 import de.vitaplus.regelwerk.Fachwerte;
 import de.vitaplus.regelwerk.Fachwerte.Erstattungsregel;
 
-/** Beitrags-, Erstattungs- und Zuzahlungsrechnung wie {@code util/berechnungen.ts} und {@code backend/fachlogik.ts}. */
+/** Beitrags-, Erstattungs- und Zuzahlungsrechnung wie {@code util/berechnungen.ts} im Frontend. */
 public final class Berechnungen {
 
     private Berechnungen() {

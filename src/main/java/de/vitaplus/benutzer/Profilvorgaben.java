@@ -3,7 +3,7 @@ package de.vitaplus.benutzer;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Voreinstellungen eines neuen Profils (entspricht {@code mitStandard} der Simulation). */
+/** Voreinstellungen eines neuen Profils. */
 public final class Profilvorgaben {
 
     private Profilvorgaben() {

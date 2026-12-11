@@ -12,7 +12,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Anmeldung zur Familienversicherung: jede Person nach den {@link Familienregeln}, dazu der Abgleich mit gespeicherten
- * Angehörigen und innerhalb des Antrags (wie {@code backend/familienantrag.ts} der Simulation).
+ * Angehörigen und innerhalb des Antrags.
  */
 public final class Familienantrag {
 

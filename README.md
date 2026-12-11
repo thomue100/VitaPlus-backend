@@ -415,3 +415,6 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
 Die Startdaten werden direkt in `src/main/resources/startdaten/startdaten.json` gepflegt. Relative Termine darin
 (z. B. Fristen, Beratungstermine) altern mit der Zeit. Neue Testbestände bekommen einen geänderten Stand sofort,
 der gemeinsame Bestand ergänzt beim Start nur fehlende Bereiche.
+
+Anhänge der Beispielvorgänge bekommen einen Inhalt: PDF-Belege entstehen beim Laden aus den Angaben des Vorgangs,
+Bilder liegen als `startdaten/anhang-<id>.<endung>` bei (z. B. `anhang-d3.jpg`).

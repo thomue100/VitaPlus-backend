@@ -38,7 +38,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Bonusprogramm, Teilnahme und Vorsorge-Übersicht – wie {@code handler-bonus-termine.ts} und {@code handler-versicherung.ts}. */
+/** Bonusprogramm, Teilnahme und Vorsorge-Übersicht. */
 @RestController
 @RequestMapping("/api")
 public class BonusController {

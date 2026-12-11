@@ -39,7 +39,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Beratungstermine, Gesundheitskurse sowie Ziele & Challenges – wie {@code handler-bonus-termine.ts}, {@code handler-versicherung.ts}, {@code handler-postfach-dokumente.ts}. */
+/** Beratungstermine, Gesundheitskurse sowie Ziele & Challenges. */
 @RestController
 @RequestMapping("/api")
 public class AngeboteController {

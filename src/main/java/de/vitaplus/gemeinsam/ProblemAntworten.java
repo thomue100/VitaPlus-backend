@@ -24,7 +24,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Fehlerantworten im Format „Problem Details for HTTP APIs“ (RFC 9457) mit den Erweiterungen
- * {@code code}, {@code feld} und {@code details} – so, wie sie auch das Simulations-Backend liefert.
+ * {@code code}, {@code feld} und {@code details}, die das Frontend auswertet.
  */
 @RestControllerAdvice
 public class ProblemAntworten {

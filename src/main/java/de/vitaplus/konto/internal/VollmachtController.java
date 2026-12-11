@@ -35,7 +35,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Vollmachten & Vertretung sowie die elektronische Patientenakte – wie {@code handler-konto.ts} und {@code handler-versicherung.ts}. */
+/** Vollmachten & Vertretung sowie die elektronische Patientenakte. */
 @RestController
 @RequestMapping("/api")
 public class VollmachtController {

@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Postfach der Online-Geschäftsstelle: Ordner, Lesen, Verschieben, Löschen und Senden – wie {@code handler-postfach-dokumente.ts}. */
+/** Postfach der Online-Geschäftsstelle: Ordner, Lesen, Verschieben, Löschen und Senden. */
 @RestController
 @RequestMapping("/api/nachrichten")
 public class NachrichtController {
@@ -239,6 +239,4 @@ public class NachrichtController {
             throw new ApiFehler(400, "Pflichtfeld", feld, "PFLICHTFELD");
         }
     }
-
-    /** Briefanrede wie {@code Postfach.anrede()} der Simulation. */
 }

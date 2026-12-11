@@ -36,7 +36,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Konto & Sicherheit: Sitzungen, Geräte, Protokoll, Sperren und Löschen, Einstellungen, Einwilligungen, Datenexport – wie {@code handler-konto.ts}. */
+/** Konto & Sicherheit: Sitzungen, Geräte, Protokoll, Sperren und Löschen, Einstellungen, Einwilligungen, Datenexport. */
 @RestController
 @RequestMapping("/api")
 public class KontoController {

@@ -15,7 +15,7 @@ import de.vitaplus.regelwerk.Kassenwahlfristen;
 import de.vitaplus.regelwerk.Kassenwahlfristen.Zusatzbeitrag;
 import tools.jackson.databind.JsonNode;
 
-/** Was die Kassenwahlregeln über Konto und Testbestand wissen müssen – wie kassenwahlKontext der Simulation. */
+/** Was die Kassenwahlregeln über Konto und Testbestand wissen müssen. */
 @Component
 public class Kassenwahlkontext {
 

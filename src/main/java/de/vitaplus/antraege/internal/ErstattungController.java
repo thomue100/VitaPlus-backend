@@ -38,7 +38,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.MissingNode;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Kostenerstattung (Zusatzleistungen nach Tarif) und Krankmeldung – wie {@code backend/handler-vorgaenge.ts}. */
+/** Kostenerstattung (Zusatzleistungen nach Tarif) und Krankmeldung. */
 @RestController
 @RequestMapping("/api")
 public class ErstattungController {

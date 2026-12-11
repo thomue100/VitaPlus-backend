@@ -55,7 +55,7 @@ public final class Formularpruefung {
                 || (w.isBoolean() && !w.booleanValue());
     }
 
-    /** Zahl oder null (fehlend, leer, Wahrheitswert, nicht umwandelbar) – wie {@code zahl()} der Simulation */
+    /** Zahl oder null (fehlend, leer, Wahrheitswert, nicht umwandelbar) */
     static Double zahl(JsonNode w) {
         if (w == null || w.isMissingNode() || w.isNull() || w.isBoolean() || (w.isString() && w.stringValue().isEmpty())) return null;
         double d = JsWerte.zahl(w);

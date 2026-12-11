@@ -13,7 +13,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Feste Kataloge aus der Simulation (Arztsuche, Gesundheitskurse, Leistungen A–Z); Quelle: {@code werkzeuge/kataloge-export.mjs}. */
+/** Feste Kataloge (Arztsuche, Gesundheitskurse, Leistungen A–Z) aus {@code kataloge/}. */
 @Component
 public class Kataloge {
 

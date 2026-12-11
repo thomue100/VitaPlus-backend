@@ -15,7 +15,7 @@ import de.vitaplus.gemeinsam.Mandant;
 import de.vitaplus.gemeinsam.Zeit;
 
 /**
- * Messpunkte für das Monitoring (Laufzeit und Status je Endpunkt, im Speicher wie in der Simulation die letzten 800)
+ * Messpunkte für das Monitoring (Laufzeit und Status je Endpunkt, im Speicher die letzten 800)
  * je Testbestand und das Fehlerprotokoll (Backend-Fehler und gemeldete Fehler des Frontends, dauerhaft in der Datenbank).
  */
 @Component

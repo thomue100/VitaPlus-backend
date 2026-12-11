@@ -87,6 +87,8 @@ public final class Kalender {
 
     // ------------------------------------------------------------------ Feiertage
 
+    /** Brandenburg nennt Oster- und Pfingstsonntag als gesetzliche Feiertage (FTG BB § 2); beide fallen immer auf einen Sonntag. */
+    private static final Set<String> OSTER_UND_PFINGSTSONNTAG = Set.of("BB");
     private static final Set<String> HEILIGE_DREI_KOENIGE = Set.of("BW", "BY", "ST");
     private static final Set<String> FRAUENTAG = Set.of("BE", "MV");
     private static final Set<String> FRONLEICHNAM = Set.of("BW", "BY", "HE", "NW", "RP", "SL");
@@ -107,9 +109,11 @@ public final class Kalender {
         else if (m == 1 && t == 6 && HEILIGE_DREI_KOENIGE.contains(l)) name = "Heilige Drei Könige";
         else if (m == 3 && t == 8 && FRAUENTAG.contains(l)) name = "Internationaler Frauentag";
         else if (o == -2) name = "Karfreitag";
+        else if (o == 0 && OSTER_UND_PFINGSTSONNTAG.contains(l)) name = "Ostersonntag";
         else if (o == 1) name = "Ostermontag";
         else if (m == 5 && t == 1) name = "Tag der Arbeit";
         else if (o == 39) name = "Christi Himmelfahrt";
+        else if (o == 49 && OSTER_UND_PFINGSTSONNTAG.contains(l)) name = "Pfingstsonntag";
         else if (o == 50) name = "Pfingstmontag";
         else if (o == 60 && FRONLEICHNAM.contains(l)) name = "Fronleichnam";
         else if (m == 8 && t == 15 && MARIAE_HIMMELFAHRT.contains(l)) name = "Mariä Himmelfahrt";

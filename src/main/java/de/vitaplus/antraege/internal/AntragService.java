@@ -47,7 +47,7 @@ import static de.vitaplus.gemeinsam.JsWerte.pflicht;
 
 /**
  * Online-Anträge nach dem Formularkatalog: formale Prüfung, fachliche Sonderregeln je Formular, Anlegen des Vorgangs
- * und die Folgen des Einreichens – wie {@code backend/handler-formulare.ts} und {@code antragValidieren} der Simulation.
+ * und die Folgen des Einreichens.
  */
 @Service
 public class AntragService {
@@ -110,7 +110,7 @@ public class AntragService {
 
     // ------------------------------------------------------------------ Kontext
 
-    /** Daten eines Antrags samt Konto und Familie; Hilfen wie in der Simulation. */
+    /** Daten eines Antrags samt Konto und Familie, mit Hilfen zum Lesen der ungetypten Formulardaten. */
     final class Kontext {
         final Benutzer b;
         final ObjectNode d;

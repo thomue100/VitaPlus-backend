@@ -9,8 +9,8 @@ import org.springframework.core.annotation.Order;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Leere Eigenschaften von Java-Objekten fallen weg (wie {@code undefined} in der Simulation), Werte in Maps bleiben dagegen
- * auch als {@code null} erhalten – die Simulation liefert dort ausdrücklich {@code null} (z. B. {@code maxAnzahl: null}).
+ * Leere Eigenschaften von Java-Objekten fallen weg (wie {@code undefined} in JavaScript), Werte in Maps bleiben dagegen
+ * auch als {@code null} erhalten – das Frontend erwartet dort ausdrücklich {@code null} (z. B. {@code maxAnzahl: null}).
  */
 @Configuration
 public class JsonEinstellungen {

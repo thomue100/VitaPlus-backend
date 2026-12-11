@@ -41,7 +41,7 @@ class GesundheitTest extends TestBasis {
         String anna = anmelden(ANNA, ANNA_PW);
         JsonNode tage = get("/api/termine/tage", anna).body();
         assertThat(get("/api/termine/slots?datum=" + LocalDate.now() + "&kanal=TELEFON", anna).text("feld")).isEqualTo("datum");
-        // Manche Tage sind komplett belegt (wie in der Simulation) – den ersten Tag mit freien Zeiten nehmen
+        // Manche Tage sind komplett belegt – den ersten Tag mit freien Zeiten nehmen
         String tag = null, frei = null;
         for (int i = 2; i < tage.size() && frei == null; i++) {
             tag = tage.get(i).asString();

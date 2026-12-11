@@ -2,7 +2,7 @@ package de.vitaplus.betrieb.internal;
 
 /**
  * Kontaktdaten der (fiktiven) VitaPlus – einzige Quelle im Backend für {@code /api/kontakt}. Gleiche Werte wie {@code KONTAKT}
- * in {@code konfiguration.ts} des Frontends (Footer, Impressum, Simulation). Die Servicezeiten-Texte erzeugt
+ * in {@code konfiguration.ts} des Frontends (Footer, Impressum). Die Servicezeiten-Texte erzeugt
  * {@link Servicezeiten} aus denselben Zeiten, mit denen die Erreichbarkeit berechnet wird.
  */
 final class Kontakt {

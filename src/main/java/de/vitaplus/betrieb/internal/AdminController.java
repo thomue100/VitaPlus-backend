@@ -42,7 +42,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Administration: Mitarbeitende und Rechte, Protokoll, Monitoring, Fehler, Kennzahlen, Feedback, Inhalte, Systemzustand, Löschlauf – wie {@code handler-inhalte-admin.ts}. */
+/** Administration: Mitarbeitende und Rechte, Protokoll, Monitoring, Fehler, Kennzahlen, Feedback, Inhalte, Systemzustand, Löschlauf. */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminController {

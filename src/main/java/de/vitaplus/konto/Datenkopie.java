@@ -47,7 +47,7 @@ public class Datenkopie {
         this.zeit = zeit;
     }
 
-    /** Reihenfolge der Bereiche in der Auskunft (wie in der Simulation) */
+    /** Reihenfolge der Bereiche in der Auskunft */
     private static final List<String> REIHENFOLGE = List.of("familie", "vorgaenge", "nachrichten", "bonus", "gesundheitskarten", "termine",
             "beitragskonto", "zuzahlungen", "leistungsdaten", "einwilligungen", "vollmachten", "protokoll");
 

@@ -12,7 +12,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Liefert für ein Formular ein JSON Schema (Datenmodell und Regeln) und ein UI Schema (Schritte, Anordnung,
- * Ein-/Ausblendregeln) für JSON Forms im Frontend – wie {@code backend/formularservice.ts} der Simulation.
+ * Ein-/Ausblendregeln) für JSON Forms im Frontend.
  * Bedingungen werden zu JSON-Schema-Ausdrücken: als Regel im UI Schema (scope „#“, relativ zur Ebene) und als
  * if/then für bedingte Pflichtfelder.
  */
@@ -148,7 +148,7 @@ public final class Formularbeschreibung {
         return s;
     }
 
-    /** Bedingung als JSON Schema (alle/eine/nicht als allOf/anyOf/not) – wie {@code bedingungAlsSchema} der Simulation */
+    /** Bedingung als JSON Schema (alle/eine/nicht als allOf/anyOf/not) */
     public static ObjectNode bedingungAlsSchema(JsonNode b) {
         if (b.has("alle") || b.has("eine")) {
             ObjectNode o = F.objectNode();

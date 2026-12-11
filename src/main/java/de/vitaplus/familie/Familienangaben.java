@@ -11,8 +11,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Angaben aus Geburtsmeldung, Fragebogen und Mitgliedsantrag als Person im Sinne der {@link Familienregeln} – damit
- * alle Formulare zur Familienversicherung nach denselben Regeln und Grenzwerten geprüft werden
- * (wie {@code backend/familienangaben.ts} der Simulation).
+ * alle Formulare zur Familienversicherung nach denselben Regeln und Grenzwerten geprüft werden.
  */
 public final class Familienangaben {
 

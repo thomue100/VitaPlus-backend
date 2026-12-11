@@ -10,7 +10,7 @@ import java.time.temporal.ChronoUnit;
 
 import org.springframework.stereotype.Component;
 
-/** Zeitquelle; angezeigte Zeitpunkte sind lokale ISO-Zeiten ohne Zone, wie in der Simulation. */
+/** Zeitquelle; angezeigte Zeitpunkte sind lokale ISO-Zeiten ohne Zone. */
 @Component
 public class Zeit {
 

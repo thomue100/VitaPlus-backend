@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 import tools.jackson.databind.JsonNode;
 
 /**
- * JSON-Werte so auswerten, wie es die Simulation in JavaScript tut: Wahrheitswert, strikte Gleichheit,
+ * JSON-Werte so auswerten, wie es JavaScript im Frontend tut: Wahrheitswert, strikte Gleichheit,
  * {@code String(x)} und {@code Number(x)}. Formulardaten kommen ungetypt vom Client, deshalb zählt die gleiche Auslegung.
  */
 public final class JsWerte {
@@ -78,7 +78,7 @@ public final class JsWerte {
         return deutschFormat(d, 0, 3);
     }
 
-    /** Betrag wie {@code euro()} der Simulation, z. B. „1.234,50 €“. */
+    /** Betrag, z. B. „1.234,50 €“. */
     public static String euro(double d) {
         return deutschFormat(d, 2, 2) + " €";
     }
@@ -108,7 +108,7 @@ public final class JsWerte {
         return Math.floor(d * 100 + 0.5) / 100;
     }
 
-    /** Pflichtangabe wie {@code pflicht()} der Simulation: fehlt, null oder leerer Text ergibt HTTP 400 am Feld. */
+    /** Pflichtangabe: fehlt, null oder leerer Text ergibt HTTP 400 am Feld. */
     public static void pflicht(JsonNode w, String feld) {
         if (w == null || w.isMissingNode() || w.isNull() || (w.isString() && w.stringValue().isBlank())) {
             throw new ApiFehler(400, "Pflichtfeld", feld, "PFLICHTFELD");

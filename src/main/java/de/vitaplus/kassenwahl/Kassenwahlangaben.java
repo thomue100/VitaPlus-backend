@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * Übersetzt die Angaben des Mitgliedsantrags in die Angaben der Kassenwahlregeln (Beitritt) und Feldnamen der Regeln
- * zurück in Formularfelder. Gegenstück: kassenwahlangaben.ts im Frontend.
+ * zurück in Formularfelder.
  */
 public final class Kassenwahlangaben {
 

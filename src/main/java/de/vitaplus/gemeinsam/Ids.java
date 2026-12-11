@@ -2,7 +2,7 @@ package de.vitaplus.gemeinsam;
 
 import java.security.SecureRandom;
 
-/** Kurze, zufällige Kennungen im Stil der Simulation (Präfix + Kleinbuchstaben/Ziffern). */
+/** Kurze, zufällige Kennungen (Präfix + Kleinbuchstaben/Ziffern). */
 public final class Ids {
 
     private static final SecureRandom ZUFALL = new SecureRandom();

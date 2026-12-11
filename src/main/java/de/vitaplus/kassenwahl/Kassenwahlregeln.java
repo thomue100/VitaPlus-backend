@@ -20,8 +20,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Krankenkassenwahl (§§ 173–175 SGB V): Mitgliedsbescheinigung, Beitritt bzw. Wechsel zur VitaPlus und Kündigung bzw.
- * Wechsel weg von der VitaPlus. Rein rechnerisch – alles aus Konto und Datenbank kommt über den {@link Kontext}. Gleichlautend
- * in {@code core/backend/kassenwahlregeln.ts} der Simulation.
+ * Wechsel weg von der VitaPlus. Rein rechnerisch – alles aus Konto und Datenbank kommt über den {@link Kontext}.
  */
 public final class Kassenwahlregeln {
 

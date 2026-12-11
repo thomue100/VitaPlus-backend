@@ -27,7 +27,7 @@ import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Digitaler Assistent der Online-Geschäftsstelle – wie {@code backend/assistent.ts}. Regelbasiert in drei Stufen:
+ * Digitaler Assistent der Online-Geschäftsstelle. Regelbasiert in drei Stufen:
  * (1) Antwort auf eine offene Rückfrage, (2) Erkennung eines Anliegens mit ggf. geführtem Dialog, (3) Gesprächsführung nach dem
  * ELIZA-Prinzip. Der Gesprächskontext kommt vom Client und geht mit jeder Antwort zurück.
  */
@@ -661,7 +661,7 @@ public class Assistent {
         List<String> worte = Arrays.stream(t.split("\\W+")).filter(w -> w.length() > 3).toList();
         record FaqTreffer(JsonNode f, long p) {
         }
-        // Bei gleicher Trefferzahl gewinnt der zuerst angelegte Eintrag (stabile Sortierung wie in der Simulation)
+        // Bei gleicher Trefferzahl gewinnt der zuerst angelegte Eintrag (stabile Sortierung)
         Optional<FaqTreffer> faq = Optional.empty();
         for (JsonNode f : jdbc.sql("select daten from faq order by cast(daten ->> 'reihenfolge' as numeric), id").query((rs, n) -> json.readTree(rs.getString(1))).list()) {
             if (!f.path("sichtbar").asBoolean(false)) continue;
