@@ -377,7 +377,7 @@ public class AntragService {
                         .filter(v -> kind.path("id").asString().equals(v.path("daten").path("kindId").asString())
                                 && v.path("daten").path("von").asString().startsWith(jahr) && !NICHT_GEZAEHLT.contains(v.path("status").asString()))
                         .mapToDouble(v -> v.path("daten").path("tage").asDouble(0)).sum();
-                int max = k.wahr("alleinerziehend") ? Fachwerte.KINDERKRANKENGELD_TAGE_PRO_KIND * 2 : Fachwerte.KINDERKRANKENGELD_TAGE_PRO_KIND;
+                int max = Grenzwerte.fuer(k.datum("von")).kinderkrankengeld().jeKind(k.wahr("alleinerziehend"));
                 if (bisher + tage > max) {
                     throw fehler("Für " + kind.path("vorname").asString() + " stehen " + jahr + " noch " + JsWerte.zahlText(Math.max(0, max - bisher))
                             + " Tage Kinderkrankengeld zur Verfügung.", "bis");

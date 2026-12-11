@@ -28,7 +28,6 @@ public final class Fachwerte {
     public static final double AUTO_GENEHMIGUNG_BIS = 50;
     public static final int RECHNUNG_MAX_ALTER_MONATE = 12;
     public static final double RECHNUNG_MAX_BETRAG = 10000;
-    public static final int KINDERKRANKENGELD_TAGE_PRO_KIND = 15;
     public static final int RUECKFRAGE_FRIST_TAGE = 14;
     public static final int WIDERSPRUCHSFRIST_TAGE = 31;
 

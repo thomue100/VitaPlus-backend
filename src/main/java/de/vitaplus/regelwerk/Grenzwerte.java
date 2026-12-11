@@ -18,20 +18,53 @@ public final class Grenzwerte {
      * @param gesamteinkommen            Grenze für das regelmäßige monatliche Gesamteinkommen (ein Siebtel der monatlichen Bezugsgröße)
      * @param minijob                    Geringfügigkeitsgrenze im Monat
      * @param jahresarbeitsentgeltgrenze allgemeine Jahresarbeitsentgeltgrenze (Versicherungspflichtgrenze)
+     * @param beitragsbemessungsgrenze   Beitragsbemessungsgrenze der Krankenversicherung im Jahr (§ 223 Abs. 3 SGB V)
+     * @param kinderkrankengeld          Anspruchstage beim Kinderkrankengeld (§ 45 Abs. 2 bzw. 2a SGB V)
      * @param endgueltig                 false, solange die Werte noch nicht amtlich bekannt gemacht sind
      */
-    public record Jahreswerte(int jahr, double gesamteinkommen, double minijob, double jahresarbeitsentgeltgrenze, boolean endgueltig) {
+    public record Jahreswerte(int jahr, double gesamteinkommen, double minijob, double jahresarbeitsentgeltgrenze, double beitragsbemessungsgrenze,
+                              Kinderkrankengeld kinderkrankengeld, boolean endgueltig) {
 
         /** Ein Zwölftel der Jahresarbeitsentgeltgrenze */
         public double jahresarbeitsentgeltgrenzeMonat() {
             return Math.round(jahresarbeitsentgeltgrenze / 12 * 100) / 100.0;
         }
+
+        /** Höchstbetrag des Kinderkrankengeldes je Tag: 70 % der Beitragsbemessungsgrenze, umgerechnet auf den Kalendertag (÷ 360) */
+        public double kinderkrankengeldHoechstbetragTag() {
+            return java.math.BigDecimal.valueOf(beitragsbemessungsgrenze * 7 / 3600).setScale(2, java.math.RoundingMode.HALF_UP).doubleValue();
+        }
     }
 
+    /**
+     * Längste Bezugsdauer des Kinderkrankengeldes in Arbeitstagen je Kalenderjahr und Elternteil: je Kind sowie insgesamt über
+     * alle Kinder, jeweils für Alleinerziehende doppelt.
+     */
+    public record Kinderkrankengeld(int tageJeKind, int tageJeKindAlleinerziehend, int tageGesamt, int tageGesamtAlleinerziehend) {
+
+        public int jeKind(boolean alleinerziehend) {
+            return alleinerziehend ? tageJeKindAlleinerziehend : tageJeKind;
+        }
+
+        public int gesamt(boolean alleinerziehend) {
+            return alleinerziehend ? tageGesamtAlleinerziehend : tageGesamt;
+        }
+    }
+
+    /** 2024 und 2025: § 45 Abs. 2a SGB V in der Fassung des Pflegestudiumstärkungsgesetzes (Dezember 2023); 2026: § 45 Abs. 2a SGB V in der geltenden Fassung. */
+    private static final Kinderkrankengeld KINDERKRANKENGELD_ERHOEHT = new Kinderkrankengeld(15, 30, 35, 70);
+    /** Regelanspruch nach § 45 Abs. 2 Satz 1 und 2 SGB V – gilt nach geltendem Recht wieder ab 2027. */
+    private static final Kinderkrankengeld KINDERKRANKENGELD_REGEL = new Kinderkrankengeld(10, 20, 25, 50);
+
+    /**
+     * Quellen: Sozialversicherungs-Rechengrößenverordnungen 2025, 2026 und 2027 (Bezugsgröße, Jahresarbeitsentgeltgrenze,
+     * Beitragsbemessungsgrenze; 2027 vom Bundesrat am 20.11.2026 gebilligt), § 8 Abs. 1a SGB IV (Geringfügigkeitsgrenze aus dem
+     * Mindestlohn), § 45 SGB V (Kinderkrankengeld).
+     */
     private static final List<Jahreswerte> TABELLE = List.of(
-            new Jahreswerte(2025, 535, 556, 73_800, true),
-            new Jahreswerte(2026, 565, 603, 77_400, true),
-            new Jahreswerte(2027, 590, 633, 84_150, false));
+            new Jahreswerte(2025, 535, 556, 73_800, 66_150, KINDERKRANKENGELD_ERHOEHT, true),
+            new Jahreswerte(2026, 565, 603, 77_400, 69_750, KINDERKRANKENGELD_ERHOEHT, true),
+            new Jahreswerte(2027, 590, 633, 84_150, 76_500, KINDERKRANKENGELD_REGEL, false));
 
     public static List<Jahreswerte> tabelle() {
         return TABELLE;

@@ -42,9 +42,14 @@ public class FamilienversicherungController {
         ObjectNode o = json.createObjectNode();
         ArrayNode jahre = o.putArray("jahre");
         for (Grenzwerte.Jahreswerte w : Grenzwerte.tabelle()) {
-            jahre.addObject().put("jahr", w.jahr()).put("gesamteinkommen", w.gesamteinkommen()).put("minijob", w.minijob())
+            ObjectNode j = jahre.addObject().put("jahr", w.jahr()).put("gesamteinkommen", w.gesamteinkommen()).put("minijob", w.minijob())
                     .put("jahresarbeitsentgeltgrenze", w.jahresarbeitsentgeltgrenze()).put("jahresarbeitsentgeltgrenzeMonat", w.jahresarbeitsentgeltgrenzeMonat())
-                    .put("endgueltig", w.endgueltig());
+                    .put("beitragsbemessungsgrenze", w.beitragsbemessungsgrenze());
+            Grenzwerte.Kinderkrankengeld kkg = w.kinderkrankengeld();
+            j.putObject("kinderkrankengeld").put("tageJeKind", kkg.tageJeKind()).put("tageJeKindAlleinerziehend", kkg.tageJeKindAlleinerziehend())
+                    .put("tageGesamt", kkg.tageGesamt()).put("tageGesamtAlleinerziehend", kkg.tageGesamtAlleinerziehend())
+                    .put("hoechstbetragTag", w.kinderkrankengeldHoechstbetragTag());
+            j.put("endgueltig", w.endgueltig());
         }
         o.put("aktuellesJahr", Grenzwerte.fuer(zeit.heute()).jahr());
         o.put("fortgeschrieben", Grenzwerte.fortgeschrieben(zeit.heute()));
