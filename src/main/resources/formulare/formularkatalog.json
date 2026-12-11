@@ -1038,6 +1038,22 @@
         "FAMILIE",
         "KRANK"
       ],
+      "berechnet": [
+        {
+          "name": "_kindGeburtsdatum",
+          "art": "eintrag",
+          "liste": "_kontext.angehoerige",
+          "schluessel": "id",
+          "wert": "kindId",
+          "feld": "geburtsdatum"
+        },
+        {
+          "name": "_kindAlter",
+          "art": "alter",
+          "geburtsdatum": "_kindGeburtsdatum",
+          "stichtag": "von"
+        }
+      ],
       "schritte": [
         {
           "titel": "Angaben",
@@ -1050,33 +1066,59 @@
             },
             {
               "name": "von",
-              "label": "Erster Tag",
+              "label": "Erster Tag der Freistellung",
               "typ": "datum",
               "pflicht": true,
               "maxTageZurueck": 365
             },
             {
               "name": "bis",
-              "label": "Letzter Tag",
+              "label": "Letzter Tag der Freistellung",
               "typ": "datum",
               "pflicht": true
             },
             {
-              "name": "alleinerziehend",
-              "label": "Ich bin alleinerziehend",
-              "typ": "checkbox"
-            },
-            {
               "name": "behinderung",
               "label": "Das Kind ist behindert und auf Hilfe angewiesen",
+              "typ": "checkbox",
+              "sichtbarWenn": {
+                "feld": "_kindAlter",
+                "mindestens": 12
+              },
+              "hilfe": "Ab dem 12. Geburtstag gibt es Kinderkrankengeld nur noch für Kinder mit Behinderung, die auf Hilfe angewiesen sind."
+            },
+            {
+              "name": "alleinerziehend",
+              "label": "Ich bin alleinerziehend",
+              "typ": "checkbox",
+              "hilfe": "Alleinerziehende haben Anspruch auf doppelt so viele Tage."
+            },
+            {
+              "name": "keineAndereBetreuung",
+              "label": "Keine andere in meinem Haushalt lebende Person kann das Kind beaufsichtigen, betreuen oder pflegen",
+              "typ": "checkbox",
+              "pflicht": true
+            },
+            {
+              "name": "nettoAusfall",
+              "label": "Ausgefallenes Nettoarbeitsentgelt für diese Tage",
+              "typ": "betrag",
+              "pflicht": true,
+              "min": 0.01,
+              "max": 100000,
+              "hilfe": "Den Betrag nennt Ihnen Ihr Arbeitgeber bzw. Ihre Lohnabrechnung für die Tage der unbezahlten Freistellung."
+            },
+            {
+              "name": "einmalzahlung",
+              "label": "In den letzten zwölf Monaten habe ich eine beitragspflichtige Einmalzahlung erhalten (z. B. Urlaubs- oder Weihnachtsgeld)",
               "typ": "checkbox"
             },
             {
               "name": "anhaenge",
-              "label": "Ärztliche Bescheinigung (Muster 21)",
+              "label": "Ärztliches Zeugnis über die Betreuungsbedürftigkeit des Kindes (Muster 21)",
               "typ": "datei",
-              "pflicht": false,
-              "maxDateien": 5,
+              "pflicht": true,
+              "maxDateien": 2,
               "breit": true
             }
           ]

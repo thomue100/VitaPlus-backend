@@ -365,13 +365,14 @@ public class AntragService {
                 pflicht(d.path("bis"), "bis");
                 ObjectNode kind = k.angehoeriger(k.s("kindId")).filter(f -> KIND_BEZIEHUNGEN.contains(f.path("beziehung").asString()))
                         .orElseThrow(() -> fehler("Bitte wählen Sie ein mitversichertes Kind aus.", "kindId", 400));
-                if (Datum.alterAm(kind.path("geburtsdatum").asString(), k.heute) >= 12 && !k.wahr("behinderung")) {
-                    throw fehler("Kinderkrankengeld gibt es für Kinder unter 12 Jahren.", "kindId");
+                LocalDate von = k.datum("von"), bis = k.datum("bis");
+                // Maßgeblich ist das Alter am ersten Tag der Freistellung (§ 45 Abs. 1: Kind unter 12 oder behindert und auf Hilfe angewiesen)
+                if (Datum.alterAm(kind.path("geburtsdatum").asString(), von) >= 12 && !k.wahr("behinderung")) {
+                    throw fehler("Kinderkrankengeld gibt es für Kinder unter 12 Jahren und für Kinder mit Behinderung, die auf Hilfe angewiesen sind.", "kindId");
                 }
                 if (!"ANGESTELLT".equals(k.beschaeftigung())) {
                     throw new ApiFehler(422, "Kinderkrankengeld setzt eine Beschäftigung mit Krankengeldanspruch voraus.", null, "VORAUSSETZUNG");
                 }
-                LocalDate von = k.datum("von"), bis = k.datum("bis");
                 if (bis.isBefore(von)) throw fehler("Das Ende darf nicht vor dem Beginn liegen.", "bis", 400);
                 if (bis.getYear() != von.getYear()) throw fehler("Bitte beantragen Sie Tage in verschiedenen Kalenderjahren getrennt.", "bis", 400);
                 // Gezählt werden Arbeitstage (§ 45 Abs. 2 SGB V): Montag bis Freitag ohne Feiertage im Bundesland der versicherten Person

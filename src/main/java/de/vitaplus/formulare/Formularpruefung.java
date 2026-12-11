@@ -186,6 +186,17 @@ public final class Formularpruefung {
                 JsonNode w = operand(b.path("quelle"), ebene, wurzel);
                 return w == null ? null : w.deepCopy();
             }
+            case "eintrag" -> {
+                JsonNode liste = operand(b.path("liste"), ebene, wurzel), gesucht = operand(b.path("wert"), ebene, wurzel);
+                if (liste == null || !liste.isArray() || gesucht == null || gesucht.isNull() || gesucht.isMissingNode() || "".equals(gesucht.asString(null))) return null;
+                for (JsonNode e : liste) {
+                    if (e != null && gesucht.equals(e.path(b.path("schluessel").asString()))) {
+                        JsonNode w = e.path(b.path("feld").asString());
+                        return w.isMissingNode() ? null : w.deepCopy();
+                    }
+                }
+                return null;
+            }
             default -> {
                 return null;
             }
