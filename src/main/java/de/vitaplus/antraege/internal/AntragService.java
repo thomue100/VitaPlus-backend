@@ -400,13 +400,13 @@ public class AntragService {
                             + JsWerte.zahlText(bisherGesamt) + " genutzt; es verbleiben " + JsWerte.zahlText(restGesamt) + "."
                             : "Für " + vorname + " stehen Ihnen " + jahr + " höchstens " + anspruch.jeKind(alleinerziehend) + " Arbeitstage Kinderkrankengeld zu. Davon haben Sie "
                             + JsWerte.zahlText(bisherKind) + " genutzt; es verbleiben " + JsWerte.zahlText(restKind) + ".";
-                    throw fehler(grund + " Beantragt sind " + tage + " Arbeitstage.", "bis");
+                    throw fehler(grund + (tage == 1 ? " Beantragt ist 1 Arbeitstag." : " Beantragt sind " + tage + " Arbeitstage."), "bis");
                 }
-                e.hinweise.add("Beantragt sind " + tage + " Arbeitstage. Danach verbleiben Ihnen " + jahr + " für " + vorname + " noch " + JsWerte.zahlText(restKind - tage)
-                        + " und für alle Kinder zusammen noch " + JsWerte.zahlText(restGesamt - tage) + " Arbeitstage Kinderkrankengeld.");
+                e.hinweise.add((tage == 1 ? "Beantragt ist 1 Arbeitstag." : "Beantragt sind " + tage + " Arbeitstage.") + " Danach verbleiben Ihnen " + jahr + " für " + vorname + " noch " + JsWerte.zahlText(restKind - tage)
+                        + " und für alle Kinder zusammen noch " + JsWerte.zahlText(restGesamt - tage) + (restGesamt - tage == 1 ? " Arbeitstag" : " Arbeitstage") + " Kinderkrankengeld.");
                 // Höhe (§ 45 Abs. 2): Anteil des ausgefallenen Nettoarbeitsentgelts, gedeckelt aus der Beitragsbemessungsgrenze (Fachwerte, Jahrestabelle)
                 Berechnungen.Kinderkrankengeld kkg = Berechnungen.kinderkrankengeld(k.n("nettoAusfall"), tage, k.wahr("einmalzahlung"), von);
-                e.hinweise.add("Voraussichtliches Kinderkrankengeld: " + euro(kkg.betrag()) + " (" + tage + " Arbeitstage × " + euro(kkg.tagessatz())
+                e.hinweise.add("Voraussichtliches Kinderkrankengeld: " + euro(kkg.betrag()) + " (" + tage + (tage == 1 ? " Arbeitstag × " : " Arbeitstage × ") + euro(kkg.tagessatz())
                         + (kkg.gedeckelt() ? ", Höchstbetrag je Tag" : ", " + kkg.prozent() + " % von " + euro(kkg.nettoJeTag()) + " Nettoarbeitsentgelt je Tag") + ").");
                 e.betrag = kkg.betrag();
                 e.titel = "Kinderkrankengeld für " + vorname;

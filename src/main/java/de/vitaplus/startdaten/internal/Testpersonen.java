@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Random;
 
 import de.vitaplus.gemeinsam.Datum;
+import de.vitaplus.gemeinsam.JsWerte;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -40,7 +41,7 @@ public final class Testpersonen {
                     "64", "01277", "Dresden", "KOMFORT", "ANGESTELLT", "Elbland Kliniken gGmbH", 3900, "PFLICHT", "GESCHIEDEN", 1, "1985-08-01",
                     "DE29850503003120654321", "Ostsächsische Sparkasse Dresden"),
             new Person("u13", "julia.neumann@example.de", "Julia!Neu87", "N871109555", "FRAU", "Julia", "Neumann", "1987-11-09", "Rotebühlstraße", "121",
-                    "70178", "Stuttgart", "KOMFORT", "ANGESTELLT", "Neckar Automotive GmbH", 4100, "PFLICHT", "VERHEIRATET", 2, "2006-09-01",
+                    "70178", "Stuttgart", "KOMFORT", "ANGESTELLT", "Neckar Automotive GmbH", 4100, "PFLICHT", "VERHEIRATET", 3, "2006-09-01",
                     "DE58600501010002345678", "BW-Bank"));
 
     private final JsonMapper json;
@@ -212,6 +213,64 @@ public final class Testpersonen {
         return v;
     }
 
+    /**
+     * Kinderkrankengeld knapp an der Jahresgrenze für alle Kinder zusammen: Paul mit vollem Anspruch je Kind, Mia einen Tag weniger,
+     * Ben bis auf zwei Tage an die Gesamtgrenze (Werte aus der Jahrestabelle). Dazu eine Ablehnung für Ben, weil die beantragten Tage
+     * über die Gesamtgrenze gingen. Die Zeiträume liegen rückwärts ab heute im laufenden Kalenderjahr; reicht das Jahr dafür
+     * noch nicht (Jahresanfang), liegen sie im Vorjahr.
+     */
+    private void kinderkrankengeld(Person p) {
+        String land = de.vitaplus.gemeinsam.Kalender.ausPlz(p.plz()).orElse(de.vitaplus.gemeinsam.Kalender.STANDARD);
+        int jahr = heute.getYear();
+        LocalDate[][] zeitraeume = null;
+        de.vitaplus.regelwerk.Grenzwerte.Kinderkrankengeld anspruch = null;
+        int[] tage = null;
+        for (int versuch = 0; versuch < 2 && zeitraeume == null; versuch++, jahr--) {
+            anspruch = de.vitaplus.regelwerk.Grenzwerte.fuer(LocalDate.of(jahr, 6, 30)).kinderkrankengeld();
+            int jeKind = anspruch.jeKind(false), gesamt = anspruch.gesamt(false);
+            int mia = jeKind - 1, ben = gesamt - 2 - jeKind - mia;
+            // ältester zuerst: Mia, Paul, Mia, Paul, Ben, abgelehnter Antrag für Ben (über den verbleibenden zwei Tagen)
+            tage = new int[]{4, 5, mia - 4, jeKind - 5, ben, 5};
+            LocalDate cursor = versuch == 0 ? heute.minusDays(10) : LocalDate.of(jahr, 12, 20);
+            LocalDate[][] z = new LocalDate[tage.length][];
+            for (int i = tage.length - 1; i >= 0; i--) {
+                LocalDate bis = cursor;
+                while (!de.vitaplus.gemeinsam.Kalender.istArbeitstag(bis, land)) bis = bis.minusDays(1);
+                LocalDate von = bis;
+                for (int n = 1; n < tage[i]; ) {
+                    von = von.minusDays(1);
+                    if (de.vitaplus.gemeinsam.Kalender.istArbeitstag(von, land)) n++;
+                }
+                z[i] = new LocalDate[]{von, bis};
+                cursor = von.minusDays(10);
+            }
+            if (z[0][0].getYear() == jahr) zeitraeume = z;
+        }
+        jahr++;
+        String[][] kind = {{"f60", "Mia"}, {"f61", "Paul"}, {"f60", "Mia"}, {"f61", "Paul"}, {"f62", "Ben"}, {"f62", "Ben"}};
+        int genutzt = 0;
+        for (int i = 0; i < tage.length; i++) {
+            LocalDate von = zeitraeume[i][0], bis = zeitraeume[i][1];
+            de.vitaplus.regelwerk.Berechnungen.Kinderkrankengeld b = de.vitaplus.regelwerk.Berechnungen.kinderkrankengeld(124.40 * tage[i], tage[i], false, von);
+            boolean abgelehnt = i == tage.length - 1;
+            ObjectNode v = vorgang(p, "KINDERKRANKENGELD", "Kinderkrankengeld für " + kind[i][1], abgelehnt ? "ABGELEHNT" : "AUSGEZAHLT", bis.plusDays(1), 4,
+                    b.betrag(), abgelehnt ? null : b.betrag());
+            ObjectNode d = (ObjectNode) v.path("daten");
+            d.put("kindId", kind[i][0]).put("kindName", kind[i][1]).put("von", von.toString()).put("bis", bis.toString()).put("tage", tage[i])
+                    .put("alleinerziehend", false).put("keineAndereBetreuung", true).put("nettoAusfall", JsWerte.r2(124.40 * tage[i])).put("einmalzahlung", false)
+                    .put("kinderkrankengeld", b.betrag());
+            d.putObject("berechnung").put("nettoJeTag", b.nettoJeTag()).put("prozent", b.prozent()).put("hoechstbetragTag", b.hoechstbetragTag())
+                    .put("tagessatz", b.tagessatz()).put("gedeckelt", b.gedeckelt());
+            if (abgelehnt) {
+                int gesamt = anspruch.gesamt(false);
+                v.put("ablehnungsgrund", "Für alle Kinder zusammen stehen Ihnen " + jahr + " höchstens " + gesamt + " Arbeitstage Kinderkrankengeld zu. Davon haben Sie "
+                        + genutzt + " genutzt; es verbleiben " + (gesamt - genutzt) + ". Beantragt waren " + tage[i] + " Arbeitstage.");
+            } else {
+                genutzt += tage[i];
+            }
+        }
+    }
+
     private ObjectNode nachricht(Person p, String kategorie, String betreff, String inhalt, LocalDate d, ObjectNode vorgang) {
         if (d.isAfter(heute)) d = heute;
         String anrede = ("FRAU".equals(p.anrede()) ? "Sehr geehrte Frau " : "Sehr geehrter Herr ") + p.nachname();
@@ -352,7 +411,7 @@ public final class Testpersonen {
                     .put("tage", 4 + i).put("quelle", "EAU").put("arbeitgeber", p.arbeitgeber());
         }
         if ("u13".equals(p.id())) {
-            String[][] kinder = {{"f60", "Mia", "8"}, {"f61", "Paul", "5"}};
+            String[][] kinder = {{"f60", "Mia", "8"}, {"f61", "Paul", "5"}, {"f62", "Ben", "3"}};
             for (String[] k : kinder) {
                 String geb = heute.minusYears(Integer.parseInt(k[2])).minusMonths(3).toString();
                 ObjectNode f = liste("familie").addObject();
@@ -364,8 +423,7 @@ public final class Testpersonen {
                         .put("kartennummer", "80276 87110 9555" + k[0].charAt(2) + " 1").put("gueltigBis", heute.plusYears(3).withMonth(12).withDayOfMonth(31).toString())
                         .put("status", "AKTIV").put("fotoVorhanden", false).put("lichtbildErforderlich", false);
             }
-            ObjectNode kk = vorgang(p, "KINDERKRANKENGELD", "Kinderkrankengeld für Mia", "AUSGEZAHLT", heute.minusMonths(9), 7, 312.0, 312.0);
-            ((ObjectNode) kk.path("daten")).put("kindId", "f60").put("von", heute.minusMonths(9).minusDays(4).toString()).put("bis", heute.minusMonths(9).minusDays(2).toString());
+            kinderkrankengeld(p);
             vorgang(p, "HAUSHALTSHILFE", "Haushaltshilfe nach Operation", "GENEHMIGT", heute.minusMonths(17), 8, null, null);
         }
     }

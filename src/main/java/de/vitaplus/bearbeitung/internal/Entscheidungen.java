@@ -363,7 +363,7 @@ public class Entscheidungen {
                 String grundlage = r.path("gedeckelt").asBoolean(false)
                         ? "dem Höchstbetrag von " + euro(r.path("hoechstbetragTag").asDouble()) + " je Tag (" + Fachwerte.KINDERKRANKENGELD_HOECHST_PROZENT_BBG + " % der Beitragsbemessungsgrenze)"
                         : r.path("prozent").asInt(Fachwerte.KINDERKRANKENGELD_PROZENT) + " % Ihres ausgefallenen Nettoarbeitsentgelts von " + euro(r.path("nettoJeTag").asDouble()) + " je Tag";
-                return new Folge(null, null, "Wir zahlen Ihnen Kinderkrankengeld für " + d.path("tage").asInt() + " Arbeitstage ("
+                return new Folge(null, null, "Wir zahlen Ihnen Kinderkrankengeld für " + d.path("tage").asInt() + (d.path("tage").asInt() == 1 ? " Arbeitstag (" : " Arbeitstage (")
                         + Datum.format(d.path("von").asString()) + " bis " + Datum.format(d.path("bis").asString()) + "): " + euro(gezahlt) + ". Der Tagessatz von "
                         + euro(r.path("tagessatz").asDouble()) + " entspricht " + grundlage + " (§ 45 Abs. 2 SGB V). Den Betrag überweisen wir in den nächsten Tagen; "
                         + "dazu erhalten Sie ein Zahlungsavis.");
