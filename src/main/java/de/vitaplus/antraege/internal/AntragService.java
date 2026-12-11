@@ -24,6 +24,7 @@ import de.vitaplus.familie.Familienangaben;
 import de.vitaplus.familie.Familienantrag;
 import de.vitaplus.familie.Familienkontext;
 import de.vitaplus.familie.Familienregeln;
+import de.vitaplus.gemeinsam.Kalender;
 import de.vitaplus.regelwerk.Grenzwerte;
 import de.vitaplus.formulare.Formularkatalog;
 import de.vitaplus.formulare.Formularpruefung;
@@ -370,19 +371,38 @@ public class AntragService {
                 if (!"ANGESTELLT".equals(k.beschaeftigung())) {
                     throw new ApiFehler(422, "Kinderkrankengeld setzt eine Beschäftigung mit Krankengeldanspruch voraus.", null, "VORAUSSETZUNG");
                 }
-                long tage = Datum.tageZwischen(k.datum("von"), k.datum("bis")) + 1;
-                if (tage < 1) throw fehler("Das Ende darf nicht vor dem Beginn liegen.", "bis", 400);
-                String jahr = String.valueOf(k.datum("von").getYear());
-                double bisher = repo.vonBenutzerUndTyp(k.b.id, "KINDERKRANKENGELD").stream()
-                        .filter(v -> kind.path("id").asString().equals(v.path("daten").path("kindId").asString())
-                                && v.path("daten").path("von").asString().startsWith(jahr) && !NICHT_GEZAEHLT.contains(v.path("status").asString()))
-                        .mapToDouble(v -> v.path("daten").path("tage").asDouble(0)).sum();
-                int max = Grenzwerte.fuer(k.datum("von")).kinderkrankengeld().jeKind(k.wahr("alleinerziehend"));
-                if (bisher + tage > max) {
-                    throw fehler("Für " + kind.path("vorname").asString() + " stehen " + jahr + " noch " + JsWerte.zahlText(Math.max(0, max - bisher))
-                            + " Tage Kinderkrankengeld zur Verfügung.", "bis");
+                LocalDate von = k.datum("von"), bis = k.datum("bis");
+                if (bis.isBefore(von)) throw fehler("Das Ende darf nicht vor dem Beginn liegen.", "bis", 400);
+                if (bis.getYear() != von.getYear()) throw fehler("Bitte beantragen Sie Tage in verschiedenen Kalenderjahren getrennt.", "bis", 400);
+                // Gezählt werden Arbeitstage (§ 45 Abs. 2 SGB V): Montag bis Freitag ohne Feiertage im Bundesland der versicherten Person
+                String land = Kalender.bundesland(k.b);
+                long tage = arbeitstage(von, bis, land);
+                if (tage < 1) throw fehler("Im gewählten Zeitraum liegt kein Arbeitstag. Kinderkrankengeld gibt es nur für Arbeitstage.", "von", 400);
+                int jahr = von.getYear();
+                boolean alleinerziehend = k.wahr("alleinerziehend");
+                Grenzwerte.Kinderkrankengeld anspruch = Grenzwerte.fuer(von).kinderkrankengeld();
+                String kindId = kind.path("id").asString(), vorname = kind.path("vorname").asString();
+                List<ObjectNode> imJahr = repo.vonBenutzerUndTyp(k.b.id, "KINDERKRANKENGELD").stream()
+                        .filter(v -> v.path("daten").path("von").asString().startsWith(jahr + "-") && !NICHT_GEZAEHLT.contains(v.path("status").asString())).toList();
+                // Genutzte Tage aus dem Zeitraum der bisherigen Anträge (auch für ältere Anträge, die noch Kalendertage speicherten)
+                java.util.function.ToDoubleFunction<ObjectNode> genutzt = v -> arbeitstage(Datum.parse(v.path("daten").path("von").asString()),
+                        Datum.parse(v.path("daten").path("bis").asString(v.path("daten").path("von").asString())), land);
+                double bisherKind = imJahr.stream().filter(v -> kindId.equals(v.path("daten").path("kindId").asString())).mapToDouble(genutzt).sum();
+                double bisherGesamt = imJahr.stream().mapToDouble(genutzt).sum();
+                double restKind = Math.max(0, anspruch.jeKind(alleinerziehend) - bisherKind);
+                double restGesamt = Math.max(0, anspruch.gesamt(alleinerziehend) - bisherGesamt);
+                // Beide Grenzen gelten zugleich: je Kind und für alle Kinder zusammen (§ 45 Abs. 2 Satz 1 und 3 bzw. Abs. 2a)
+                if (tage > restKind || tage > restGesamt) {
+                    String grund = restGesamt < restKind
+                            ? "Für alle Kinder zusammen stehen Ihnen " + jahr + " höchstens " + anspruch.gesamt(alleinerziehend) + " Arbeitstage Kinderkrankengeld zu. Davon haben Sie "
+                            + JsWerte.zahlText(bisherGesamt) + " genutzt; es verbleiben " + JsWerte.zahlText(restGesamt) + "."
+                            : "Für " + vorname + " stehen Ihnen " + jahr + " höchstens " + anspruch.jeKind(alleinerziehend) + " Arbeitstage Kinderkrankengeld zu. Davon haben Sie "
+                            + JsWerte.zahlText(bisherKind) + " genutzt; es verbleiben " + JsWerte.zahlText(restKind) + ".";
+                    throw fehler(grund + " Beantragt sind " + tage + " Arbeitstage.", "bis");
                 }
-                e.titel = "Kinderkrankengeld für " + kind.path("vorname").asString();
+                e.hinweise.add("Beantragt sind " + tage + " Arbeitstage. Danach verbleiben Ihnen " + jahr + " für " + vorname + " noch " + JsWerte.zahlText(restKind - tage)
+                        + " und für alle Kinder zusammen noch " + JsWerte.zahlText(restGesamt - tage) + " Arbeitstage Kinderkrankengeld.");
+                e.titel = "Kinderkrankengeld für " + vorname;
                 e.daten = d.deepCopy();
                 e.daten.put("tage", tage);
                 e.daten.put("kindName", kind.path("vorname").asString() + " " + kind.path("nachname").asString());
@@ -810,6 +830,13 @@ public class AntragService {
 
     private static int kinderAnzahl(Kontext k) {
         return k.b.profil.path("kinderAnzahl").asInt(0);
+    }
+
+    /** Arbeitstage von {@code von} bis {@code bis} (beide eingeschlossen): Montag bis Freitag ohne gesetzliche Feiertage im Bundesland */
+    static long arbeitstage(LocalDate von, LocalDate bis, String land) {
+        long n = 0;
+        for (LocalDate d = von; !d.isAfter(bis); d = d.plusDays(1)) if (Kalender.istArbeitstag(d, land)) n++;
+        return n;
     }
 
     private static double bruttoMonat(Kontext k) {
