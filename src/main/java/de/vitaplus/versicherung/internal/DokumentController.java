@@ -29,6 +29,7 @@ import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.NurRolle;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /** Bescheinigungen zum Selbstausdrucken (Mitgliedschaft, Familienversicherung, Arbeitgeber, Hochschule, Beiträge, EHIC). */
@@ -48,8 +49,11 @@ public class DokumentController {
     private final JsonMapper json;
     private final Zeit zeit;
     private final Kassenwahlkontext kassenwahl;
+    private final de.vitaplus.kommunikation.Postfach postfach;
 
-    public DokumentController(FamilieRepository familie, JdbcClient jdbc, JsonMapper json, Zeit zeit, Kassenwahlkontext kassenwahl) {
+    public DokumentController(FamilieRepository familie, JdbcClient jdbc, JsonMapper json, Zeit zeit, Kassenwahlkontext kassenwahl,
+                              de.vitaplus.kommunikation.Postfach postfach) {
+        this.postfach = postfach;
         this.kassenwahl = kassenwahl;
         this.familie = familie;
         this.jdbc = jdbc;
@@ -192,6 +196,12 @@ public class DokumentController {
         List<String> alle = new ArrayList<>(kopf);
         alle.addAll(zeilen);
         alle.addAll(List.of("", "Mit freundlichen Grüßen", "Ihre VitaPlus Krankenkasse"));
+        // Zusätzlich ins Postfach: Der Anhang öffnet die Bescheinigung (PDF aus dem Nachrichtentext)
+        ArrayNode anhang = json.createArrayNode();
+        anhang.addObject().put("id", "bd" + doc.path("id").asString()).put("name", dateiname).put("groesseBytes", 24000)
+                .put("mimeType", "application/pdf").put("hochgeladenAm", zeit.jetztUtc());
+        postfach.nachricht(b, titel, String.join("\n", alle),
+                de.vitaplus.kommunikation.Postfach.Optionen.von("MITGLIEDSCHAFT", "VitaPlus Mitgliedschaft").mitAnhaengen(anhang));
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("titel", titel);
         m.put("dateiname", dateiname);
