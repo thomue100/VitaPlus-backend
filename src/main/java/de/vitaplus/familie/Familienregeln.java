@@ -344,8 +344,9 @@ public final class Familienregeln {
                         gruende.add(new Grund(Einstufung.NICHT_MOEGLICH, "Ohne Altersgrenze mitversichert ist ein Kind mit Behinderung nur, wenn die Behinderung schon bestand, als es wegen seines Alters familienversichert sein konnte.", "behinderungSeit"));
                     }
                 } else {
+                    // § 10 Abs. 2 Nr. 4: keine Altersgrenze – voraussichtlich möglich; die Behinderung wird über den Nachweis belegt
                     if (beginn.isAfter(ende)) {
-                        gruende.add(new Grund(Einstufung.PRUEFUNG, "Ihr Kind ist älter als die Altersgrenze. Wegen der Behinderung prüfen wir die Familienversicherung ohne Altersgrenze persönlich.", "behinderung"));
+                        hinweise.add("Wegen der Behinderung gilt für Ihr Kind keine Altersgrenze. Bitte weisen Sie die Behinderung nach (z. B. Schwerbehindertenausweis oder ärztliches Gutachten).");
                     }
                     ende = null;
                 }
