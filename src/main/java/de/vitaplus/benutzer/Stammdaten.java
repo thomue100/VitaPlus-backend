@@ -49,6 +49,12 @@ public class Stammdaten {
     }
 
     /** Online-Zugang eingerichtet bzw. (nach dem Löschen des Kontos) wieder möglich */
+    /** Mitgliedschaften ohne Online-Zugang (für die Identifizierung bei der Registrierung) */
+    public java.util.List<Mitgliedschaft> ohneZugang() {
+        return jdbc.sql("select versichertennummer, daten from stammdatensatz where not registriert order by versichertennummer")
+                .query((rs, n) -> new Mitgliedschaft(rs.getString(1), false, (ObjectNode) json.readTree(rs.getString(2)))).list();
+    }
+
     public void registriert(String versichertennummer, boolean registriert) {
         jdbc.sql("update stammdatensatz set registriert = ? where versichertennummer = ?").params(registriert, versichertennummer).update();
     }

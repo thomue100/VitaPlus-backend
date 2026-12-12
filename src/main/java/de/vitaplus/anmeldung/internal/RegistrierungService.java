@@ -50,10 +50,13 @@ public class RegistrierungService {
     private final de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften;
     private final Stammdaten stammdaten;
     private final ApplicationEventPublisher ereignisse;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
 
     public RegistrierungService(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter, Versand versand,
                                 Protokoll protokoll, Postfach postfach, de.vitaplus.gemeinsam.VitaPlusEigenschaften eigenschaften, Stammdaten stammdaten,
-                                ApplicationEventPublisher ereignisse) {
+                                ApplicationEventPublisher ereignisse,
+                                org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet) {
+        this.identitaet = identitaet;
         this.stammdaten = stammdaten;
         this.ereignisse = ereignisse;
         this.jdbc = jdbc;
@@ -114,10 +117,12 @@ public class RegistrierungService {
         if (Pruefregeln.enthaeltPersoenlicheDaten(passwort, vorname, nachname, e.getrimmt("geburtsdatum").substring(0, 4))) {
             throw new ApiFehler(400, "Das Passwort darf weder Ihren Namen noch Ihr Geburtsjahr enthalten.", "passwort");
         }
+        if (!"POST".equals(identifizierung)) identitaetPruefen(e, t, identifizierung);
 
         stammdaten.registriert(t.versichertennummer(), true);
         Benutzer b = neuerBenutzer(t, st, email.trim(), passwort, e.text("mobil"));
         benutzer.anlegen(b);
+        identitaet.ifAvailable(i -> i.zuordnen(t.versichertennummer(), b.id));
         // Gesundheitskarten und familienversicherte Angehörige legt das Modul versicherung an
         ereignisse.publishEvent(new Registriert(b, st));
 
@@ -143,6 +148,31 @@ public class RegistrierungService {
                 "Guten Tag " + b.vorname + " " + b.nachname + ",\n\nIhr Online-Zugang ist eingerichtet. Bitte ergänzen Sie in Ihrem Profil Ihre Anrede und Ihre Bankverbindung.\n\nIhre VitaPlus",
                 "SYSTEM", "VitaPlus", false);
         return new Registrierungsergebnis(true, "NICHT_AKTIVIERT".equals(b.konto), eigenschaften.demo() ? b.aktivierungscode : null);
+    }
+
+    /**
+     * Online-Ausweis bzw. GesundheitsID: Die Identität muss über den Identitätsdienst bestätigt sein (einmaliger Code aus dem Rücksprung)
+     * und zur Mitgliedschaft gehören – die bloße Auswahl des Verfahrens genügt nicht.
+     */
+    private void identitaetPruefen(Eingabe e, Treffer t, String verfahren) {
+        if (!eigenschaften.demo() || identitaet.getIfAvailable() == null) {
+            throw new ApiFehler(503, "Die Identifizierung mit Online-Ausweis oder GesundheitsID ist derzeit nicht verfügbar. Bitte wählen Sie den Aktivierungscode per Post.",
+                    "identifizierung", "VERFAHREN_NICHT_VERFUEGBAR");
+        }
+        String code = e.text("identitaetCode");
+        if (code == null || code.isBlank()) {
+            throw new ApiFehler(400, "Bitte bestätigen Sie zuerst Ihre Identität mit dem gewählten Verfahren.", "identifizierung", "IDENTITAET_FEHLT");
+        }
+        de.vitaplus.ausweis.Identitaetsanbieter.Identitaet id = identitaet.getObject().einloesen(code.trim(), "REGISTRIERUNG_" + verfahren);
+        JsonNode d = id.daten();
+        boolean passt = t.versichertennummer().equals(id.versichertennummer())
+                || (d.path("geburtsdatum").asString("").equals(t.geburtsdatum().toString())
+                && d.path("vorname").asString("").equalsIgnoreCase(t.daten().path("vorname").asString())
+                && d.path("nachname").asString("").equalsIgnoreCase(t.daten().path("nachname").asString()));
+        if (!passt) {
+            throw new ApiFehler(403, "Die bestätigte Identität passt nicht zu dieser Mitgliedschaft. Bitte identifizieren Sie sich mit Ihrem eigenen Ausweis.",
+                    "identifizierung", "IDENTITAET_ABWEICHEND");
+        }
     }
 
     private Benutzer neuerBenutzer(Treffer t, ObjectNode st, String email, String passwort, String mobil) {

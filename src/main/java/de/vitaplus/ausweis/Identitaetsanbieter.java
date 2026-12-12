@@ -36,7 +36,9 @@ public class Identitaetsanbieter {
     public static final int MAX_FEHLVERSUCHE = 3;
     static final Duration VORGANG_GUELTIG = Duration.ofMinutes(10);
     static final Duration CODE_GUELTIG = Duration.ofMinutes(2);
-    public static final List<String> ZWECKE = List.of("ANMELDUNG_EID", "ANMELDUNG_GESUNDHEITSID", "GESUNDHEITSID");
+    public static final List<String> ZWECKE = List.of("ANMELDUNG_EID", "ANMELDUNG_GESUNDHEITSID", "GESUNDHEITSID", "REGISTRIERUNG_EID", "REGISTRIERUNG_GESUNDHEITSID");
+    /** Bei der Registrierung folgen nach der Identifizierung noch die Zugangsdaten: der Code gilt dafür länger */
+    static final Duration CODE_GUELTIG_REGISTRIERUNG = Duration.ofMinutes(30);
 
     /** Feste Test-PINs der bekannten Testpersonen (im Demo-Bereich sichtbar); alle anderen erhalten 123456. */
     static final Map<String, String> TEST_PINS = Map.of("u1", "246813", "u2", "135792", "u3", "975312", "u4", "112358", "u5", "864201",
@@ -49,8 +51,11 @@ public class Identitaetsanbieter {
     private final JsonMapper json;
     private final BenutzerRepository benutzer;
     private final Zeit zeit;
+    private final de.vitaplus.benutzer.Stammdaten stammdaten;
 
-    public Identitaetsanbieter(JdbcClient jdbc, PasswordEncoder passwoerter, JsonMapper json, BenutzerRepository benutzer, Zeit zeit) {
+    public Identitaetsanbieter(JdbcClient jdbc, PasswordEncoder passwoerter, JsonMapper json, BenutzerRepository benutzer, Zeit zeit,
+                               de.vitaplus.benutzer.Stammdaten stammdaten) {
+        this.stammdaten = stammdaten;
         this.jdbc = jdbc;
         this.passwoerter = passwoerter;
         this.json = json;
@@ -76,13 +81,41 @@ public class Identitaetsanbieter {
                     + a.path("ort").asString("")).strip());
             d.put("gueltigBis", zeit.heute().plusYears(6).withMonth(12).withDayOfMonth(31).toString());
             d.put("demoPin", pin);
-            jdbc.sql("insert into testausweis (id, benutzer_id, pin_hash, daten) values (?, ?, ?, cast(? as jsonb))")
-                    .params(Ids.neu("ta"), b.id, passwoerter.encode(pin), json.writeValueAsString(d)).update();
+            jdbc.sql("insert into testausweis (id, benutzer_id, versichertennummer, pin_hash, daten) values (?, ?, ?, ?, cast(? as jsonb))")
+                    .params(Ids.neu("ta"), b.id, b.versichertennummer, passwoerter.encode(pin), json.writeValueAsString(d)).update();
         }
+        fuerMitgliedschaftenOhneZugang();
+    }
+
+    /** Testausweise für Mitglieder, die sich noch registrieren können (PIN 123456; Zuordnung über die Versichertennummer) */
+    private void fuerMitgliedschaftenOhneZugang() {
+        for (de.vitaplus.benutzer.Stammdaten.Mitgliedschaft m : stammdaten.ohneZugang()) {
+            boolean vorhanden = jdbc.sql("select exists (select 1 from testausweis where versichertennummer = ?)").param(m.versichertennummer()).query(Boolean.class).single();
+            if (vorhanden) continue;
+            JsonNode st = m.daten();
+            ObjectNode d = json.createObjectNode();
+            d.put("dokument", "Personalausweis (Testausweis)");
+            d.put("nummer", "T" + String.format("%08d", Math.floorMod(m.versichertennummer().hashCode() * 7919L, 100_000_000L)));
+            d.put("vorname", st.path("vorname").asString()).put("nachname", st.path("nachname").asString());
+            d.put("geburtsdatum", st.path("geburtsdatum").asString());
+            JsonNode a = st.path("adresse");
+            d.put("anschrift", (a.path("strasse").asString("") + " " + a.path("hausnummer").asString("") + ", " + a.path("plz").asString("") + " "
+                    + a.path("ort").asString("")).strip());
+            d.put("gueltigBis", zeit.heute().plusYears(6).withMonth(12).withDayOfMonth(31).toString());
+            d.put("demoPin", "123456");
+            jdbc.sql("insert into testausweis (id, benutzer_id, versichertennummer, pin_hash, daten) values (?, null, ?, ?, cast(? as jsonb))")
+                    .params(Ids.neu("ta"), m.versichertennummer(), passwoerter.encode("123456"), json.writeValueAsString(d)).update();
+        }
+    }
+
+    /** Nach der Registrierung gehört der Testausweis zum neuen Online-Zugang (Anmeldung mit Ausweis möglich) */
+    public void zuordnen(String versichertennummer, String benutzerId) {
+        jdbc.sql("update testausweis set benutzer_id = ? where versichertennummer = ? and benutzer_id is null").params(benutzerId, versichertennummer).update();
     }
 
     /** Testausweise für das Lesegerät (ohne PIN) bzw. für den Demo-Bereich (mit PIN) */
     public List<Map<String, Object>> testausweise(boolean mitPin) {
+        fuerMitgliedschaftenOhneZugang();
         return jdbc.sql("select id, benutzer_id, fehlversuche, gesperrt, daten from testausweis order by daten->>'nachname', daten->>'vorname'")
                 .query((rs, i) -> {
                     JsonNode d = json.readTree(rs.getString("daten"));
@@ -187,15 +220,18 @@ public class Identitaetsanbieter {
         ZUFALL.nextBytes(roh);
         String code = HexFormat.of().formatHex(roh);
         jdbc.sql("update ausweis_vorgang set status = 'BESTAETIGT', code_hash = ?, ablauf = ? where id = ?")
-                .params(hash(code), Timestamp.from(jetzt().plus(CODE_GUELTIG)), v.id()).update();
+                .params(hash(code), Timestamp.from(jetzt().plus(v.zweck().startsWith("REGISTRIERUNG_") ? CODE_GUELTIG_REGISTRIERUNG : CODE_GUELTIG)), v.id()).update();
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("code", code);
         m.put("zweck", v.zweck());
         return m;
     }
 
-    /** Bestätigte Identität: Code einlösen (einmalig); liefert die Benutzer-ID des Ausweisinhabers und die bestätigten Daten. */
-    public record Identitaet(String benutzerId, String zweck, JsonNode daten) {
+    /**
+     * Bestätigte Identität: Code einlösen (einmalig); liefert die Benutzer-ID des Ausweisinhabers (null, solange er keinen Online-Zugang hat),
+     * seine Versichertennummer und die bestätigten Daten.
+     */
+    public record Identitaet(String benutzerId, String versichertennummer, String zweck, JsonNode daten) {
     }
 
     public Identitaet einloesen(String code, String zweck) {
@@ -210,6 +246,7 @@ public class Identitaetsanbieter {
         Ausweis a = ausweis(t.ausweisId()).orElseThrow(() -> new ApiFehler(401, "Ausweis nicht gefunden."));
         ObjectNode d = (ObjectNode) a.daten().deepCopy();
         d.remove("demoPin");
-        return new Identitaet(a.benutzerId(), t.zweck(), d);
+        String nr = jdbc.sql("select versichertennummer from testausweis where id = ?").param(a.id()).query(String.class).optional().orElse(null);
+        return new Identitaet(a.benutzerId(), nr, t.zweck(), d);
     }
 }

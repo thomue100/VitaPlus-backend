@@ -275,8 +275,8 @@ public class AnmeldungService {
         }
         String zweck = "GESUNDHEITSID".equals(e.text("verfahren")) ? "ANMELDUNG_GESUNDHEITSID" : "ANMELDUNG_EID";
         de.vitaplus.ausweis.Identitaetsanbieter.Identitaet id = identitaet.getObject().einloesen(e.getrimmt("code"), zweck);
-        Benutzer b = benutzer.nachId(id.benutzerId()).filter(Benutzer::istVersicherter)
-                .orElseThrow(() -> new ApiFehler(401, "Zu diesem Ausweis gibt es keinen Online-Zugang.", null, "LOGIN_FEHLER"));
+        Benutzer b = (id.benutzerId() == null ? java.util.Optional.<Benutzer>empty() : benutzer.nachId(id.benutzerId())).filter(Benutzer::istVersicherter)
+                .orElseThrow(() -> new ApiFehler(401, "Zu diesem Ausweis gibt es keinen Online-Zugang. Bitte registrieren Sie sich zuerst.", null, "LOGIN_FEHLER"));
         String verfahren = "ANMELDUNG_GESUNDHEITSID".equals(zweck) ? "GESUNDHEITSID" : "EID";
         if ("GESUNDHEITSID".equals(verfahren)) {
             // Die GesundheitsID verwaltet das Modul konto (Patientenakte); es prüft über den Erweiterungspunkt
