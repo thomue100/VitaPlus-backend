@@ -117,8 +117,8 @@ public class AnmeldungService {
                         + ". Sie können den Zugang auch über „Passwort vergessen“ oder mit Ihrem Online-Ausweis entsperren.", null, "GESPERRT");
             }
             benutzer.speichern(b);
-            int rest = max - b.fehlversuche;
-            throw new ApiFehler(401, UNBEKANNT + " Noch " + rest + " Versuch" + (rest == 1 ? "" : "e") + ".", null, "LOGIN_FEHLER");
+            // Dieselbe Meldung wie bei unbekannter Kennung – keine Restversuche, sonst verriete die Antwort, dass das Konto existiert
+            throw new ApiFehler(401, UNBEKANNT, null, "LOGIN_FEHLER");
         }
         // Fehlversuche erst nach vollständiger Anmeldung zurücksetzen – sonst ließe sich der Code durch erneutes
         // Anmelden mit dem (bekannten) Passwort beliebig oft durchprobieren
@@ -139,19 +139,24 @@ public class AnmeldungService {
         });
         ZweiterFaktor.Ergebnis ergebnis = zweiterFaktor.pruefen(b, e.getrimmt("code"));
         if (ergebnis == ZweiterFaktor.Ergebnis.FALSCH) {
+            // Jeder falsche Code zählt als Fehlversuch des Kontos (gemeinsamer Zähler mit falschen Passwörtern)
+            int max = eigenschaften.maxLoginFehlversuche();
+            b.fehlversuche++;
             s.codeFehlversuche++;
+            protokoll.eintragen(b.id, null, "ZWEI_FAKTOR_FEHLGESCHLAGEN", "Falscher Code (Fehlversuch " + b.fehlversuche + ")", s.geraet, Stufe.WARNUNG);
+            if (b.fehlversuche >= max) {
+                b.gesperrt = true;
+                String zustellung = entsperrcodeSenden(b);
+                benutzer.speichern(b);
+                sitzungen.entfernen(s.token);
+                protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach " + max + " Fehlversuchen", s.geraet, Stufe.KRITISCH);
+                throw new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt. Zum Entsperren schicken wir Ihnen einen Code per Brief"
+                        + (zustellung == null ? "" : " (Zustellung voraussichtlich am " + zustellung + ")")
+                        + ". Sie können den Zugang auch über „Passwort vergessen“ oder mit Ihrem Online-Ausweis entsperren.", null, "GESPERRT");
+            }
+            benutzer.speichern(b);
             if (s.codeFehlversuche >= 3) {
                 sitzungen.entfernen(s.token);
-                protokoll.eintragen(b.id, null, "ZWEI_FAKTOR_FEHLGESCHLAGEN", "Code dreimal falsch eingegeben", s.geraet, Stufe.WARNUNG);
-                // Jede verbrauchte Code-Abfrage zählt als Fehlversuch des Kontos: nach wenigen Runden ist der Zugang gesperrt
-                int max = eigenschaften.maxLoginFehlversuche();
-                b.fehlversuche++;
-                if (b.fehlversuche >= max) {
-                    b.gesperrt = true;
-                    entsperrcodeSenden(b);
-                    protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach wiederholt falschem Code", s.geraet, Stufe.KRITISCH);
-                }
-                benutzer.speichern(b);
                 throw new ApiFehler(401, "Der Code wurde zu oft falsch eingegeben. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN");
             }
             sitzungen.aktualisieren(s);
