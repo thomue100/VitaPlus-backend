@@ -282,6 +282,16 @@ public class FamilieKartenController {
         }
         karte.put("status", "AKTIV");
         karteSpeichern(karte);
+        // Ersetzt die neue Karte eine noch gültige (z. B. nach Namensänderung), verliert diese mit der Aktivierung ihre Gültigkeit
+        if (karte.hasNonNull("ersetzt")) {
+            jdbc.sql("select daten from gesundheitskarte where id = ? and benutzer_id = ?").params(karte.path("ersetzt").asString(), k.angemeldet().id)
+                    .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional()
+                    .filter(alt -> "AKTIV".equals(alt.path("status").asString()))
+                    .ifPresent(alt -> {
+                        alt.put("status", "ABGELAUFEN");
+                        karteSpeichern(alt);
+                    });
+        }
         return karte;
     }
 

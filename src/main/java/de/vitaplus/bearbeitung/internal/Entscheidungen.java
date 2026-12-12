@@ -418,10 +418,19 @@ public class Entscheidungen {
                 if (vers == null) return Folge.KEINE;
                 vers.nachname = JsWerte.text(d.path("neuerName"));
                 benutzer.speichern(vers);
+                // Neue Karte auf den neuen Namen; die bisherige bleibt gültig, bis die neue aktiviert ist
                 karten.eigeneKarten(vers.id).stream()
-                        .filter(k -> "AKTIV".equals(k.path("status").asString())).findFirst().ifPresent(k -> {
-                            k.put("inhaber", vers.vollerName());
-                            karteSpeichern(k);
+                        .filter(k -> "AKTIV".equals(k.path("status").asString())).findFirst().ifPresent(alt -> {
+                            ObjectNode neu = alt.deepCopy();
+                            String nummer = alt.path("kartennummer").asString();
+                            neu.put("id", Ids.neu("k"));
+                            neu.put("inhaber", vers.vollerName());
+                            neu.put("kartennummer", nummer.substring(0, Math.min(18, nummer.length())) + Ids.zahl(0, 10));
+                            neu.put("gueltigBis", (zeit.heute().getYear() + 5) + "-12-31");
+                            neu.put("status", "VERSENDET");
+                            neu.put("ersetzt", alt.path("id").asString());
+                            neu.remove("sperrgrund");
+                            karten.anlegen(neu, vers.id, null);
                         });
                 String inhaber = vers.profil.path("bank").path("kontoinhaber").asString(null);
                 return new Folge(null, "Name geändert, neue Karte wird automatisch produziert"
