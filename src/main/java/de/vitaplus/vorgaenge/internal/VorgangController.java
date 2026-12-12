@@ -41,9 +41,11 @@ public class VorgangController {
     private final JsonMapper json;
     private final Zeit zeit;
     private final org.springframework.context.ApplicationEventPublisher ereignisse;
+    private final de.vitaplus.benutzer.BenutzerRepository benutzer;
 
     public VorgangController(VorgangRepository repo, Vorgaenge vorgaenge, JdbcClient jdbc, JsonMapper json, Zeit zeit,
-                             org.springframework.context.ApplicationEventPublisher ereignisse) {
+                             org.springframework.context.ApplicationEventPublisher ereignisse, de.vitaplus.benutzer.BenutzerRepository benutzer) {
+        this.benutzer = benutzer;
         this.ereignisse = ereignisse;
         this.repo = repo;
         this.vorgaenge = vorgaenge;
@@ -163,6 +165,17 @@ public class VorgangController {
         ObjectNode daten = (ObjectNode) v.path("daten");
         if (text != null) daten.put("antwortRueckfrage", text);
         else daten.remove("antwortRueckfrage");
+        if (kuendigungsnachweis && !"RUECKFRAGE".equals(v.path("status").asString())) {
+            // Bearbeitungsstand bleibt; ist die Kündigung schon bestätigt, endet die Mitgliedschaft jetzt zum Kündigungstermin
+            if ("GENEHMIGT".equals(v.path("status").asString()) && daten.path("nachweisOffen").asBoolean(false)) {
+                b.profil.set("mitgliedBis", daten.path("endeZum"));
+                benutzer.speichern(b);
+            }
+            daten.remove("nachweisOffen");
+            vorgaenge.statusSetzen(v, v.path("status").asString(), "Nachweis der anderweitigen Absicherung eingereicht", b.vollerName());
+            repo.speichern(v);
+            return v;
+        }
         v.remove("rueckfrageFrist");
         vorgaenge.statusSetzen(v, "IN_BEARBEITUNG",
                 "Unterlagen nachgereicht" + (text != null && !text.isEmpty() ? ": " + text.substring(0, Math.min(80, text.length())) : ""), b.vollerName());
