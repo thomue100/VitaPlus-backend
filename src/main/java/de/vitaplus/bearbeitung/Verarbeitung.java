@@ -98,6 +98,7 @@ public class Verarbeitung {
     private final de.vitaplus.versicherung.Gesundheitskarten karten;
     private final de.vitaplus.gesundheit.Gesundheitsangebote angebote;
     private final de.vitaplus.kommunikation.Benachrichtigungen benachrichtigungen;
+    private final de.vitaplus.kommunikation.Versand versand;
     /** Letzter Durchlauf je Mandant (Schema). */
     private final java.util.Map<String, AtomicLong> zuletzt = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -105,7 +106,8 @@ public class Verarbeitung {
                         BenutzerRepository benutzer, NachrichtRepository nachrichten, Postfach postfach, Formularkatalog katalog,
                         PlatformTransactionManager transaktionen, de.vitaplus.versicherung.Bestaende bestaende,
                         de.vitaplus.versicherung.Gesundheitskarten karten, de.vitaplus.gesundheit.Gesundheitsangebote angebote,
-                        de.vitaplus.kommunikation.Benachrichtigungen benachrichtigungen) {
+                        de.vitaplus.kommunikation.Benachrichtigungen benachrichtigungen, de.vitaplus.kommunikation.Versand versand) {
+        this.versand = versand;
         this.bestaende = bestaende;
         this.karten = karten;
         this.angebote = angebote;
@@ -143,6 +145,14 @@ public class Verarbeitung {
         } catch (RuntimeException e) {
             LOG.warn("Hintergrundverarbeitung fehlgeschlagen", e);
         }
+    }
+
+    /** Nach einem Sprung der Demo-Zeit: Fälliges sofort nachholen (ohne den Mindestabstand von {@link #nachholen()}). */
+    public void sofortNachholen() {
+        eigeneTransaktion.executeWithoutResult(s -> {
+            jdbc.sql("select 1 from (select pg_advisory_xact_lock(?, hashtext(current_schema()))) s").param((int) SPERRE).query(Integer.class).single();
+            durchlauf();
+        });
     }
 
     /** Ein Durchlauf: zeitgesteuerte Übergänge, dann die Weiterverarbeitung. */
@@ -229,6 +239,45 @@ public class Verarbeitung {
             benachrichtigungen.einmalig("bn" + v.path("id").asString() + "e", v.path("benutzerId").asString(), "FRIST", "Frist abgelaufen",
                     "Die Frist für Ihre Unterlagen zu " + v.path("vorgangsnummer").asString() + " ist abgelaufen. Bitte reichen Sie diese umgehend nach.",
                     "/vorgaenge/" + v.path("id").asString());
+        }
+        kuendigungenOhneNachweis();
+    }
+
+    /**
+     * Kündigung ohne neue gesetzliche Mitgliedschaft (§ 175 Abs. 4 SGB V): wirksam nur, wenn die anderweitige Absicherung bis zum
+     * Ende der Kündigungsfrist nachgewiesen ist. Ohne Nachweis bis {@code nachweisBis} ist sie unwirksam, die Mitgliedschaft besteht fort.
+     */
+    private void kuendigungenOhneNachweis() {
+        for (ObjectNode v : repo.vomTyp("KUENDIGUNG")) {
+            JsonNode d = v.path("daten");
+            String bis = d.path("nachweisBis").asString("");
+            if (bis.isEmpty() || JsWerte.wahr(d.path("meldungId")) || JsWerte.wahr(d.path("unwirksam"))) continue;
+            if (List.of("ABGELEHNT", "STORNIERT", "ENTWURF").contains(v.path("status").asString())) continue;
+            if (v.path("anhaenge").isArray() && !v.path("anhaenge").isEmpty()) continue;
+            if (!Datum.parse(bis).isBefore(zeit.heute())) continue;
+            ((ObjectNode) d).put("unwirksam", true);
+            ((ObjectNode) d).remove("nachweisOffen");
+            vorgaenge.statusSetzen(v, "ABGELEHNT", "Kündigung unwirksam: keine anderweitige Absicherung bis " + Datum.format(bis) + " nachgewiesen", "System");
+            repo.speichern(v);
+            benutzer.nachId(v.path("benutzerId").asString()).ifPresent(b -> {
+                String ende = d.path("endeZum").asString("");
+                if (ende.equals(b.profilText("mitgliedBis"))) {
+                    b.profil.remove("mitgliedBis");
+                    benutzer.speichern(b);
+                }
+                String betreff = "Ihre Mitgliedschaft bei der VitaPlus besteht fort";
+                String text = Postfach.anrede(b) + ",\n\nSie haben Ihre Mitgliedschaft " + (ende.isEmpty() ? "" : "zum " + Datum.format(ende) + " ")
+                        + "gekündigt, ohne in eine andere gesetzliche Krankenkasse zu wechseln. Wirksam wird eine solche Kündigung nur, wenn Sie uns bis zum "
+                        + Datum.format(bis) + " nachweisen, dass Sie anderweitig abgesichert sind (z. B. private Krankenversicherung). "
+                        + "Dieser Nachweis liegt uns nicht vor. Ihre Kündigung ist daher unwirksam und Ihre Mitgliedschaft bei der VitaPlus besteht unverändert fort.\n\n"
+                        + "Gegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen – direkt online in Ihrem Vorgang.\n\n"
+                        + "Mit freundlichen Grüßen\nIhre VitaPlus";
+                postfach.nachricht(b, betreff, text, Postfach.Optionen.von("MITGLIEDSCHAFT", "VitaPlus Mitgliedschaft").zumVorgang(v.path("id").asString()));
+                JsonNode a = b.profil.path("adresse");
+                String anschrift = (b.vorname + " " + b.nachname + ", " + a.path("strasse").asString("") + " " + a.path("hausnummer").asString("") + ", "
+                        + a.path("plz").asString("") + " " + a.path("ort").asString("")).replaceAll("\\s+,", ",");
+                versand.versenden(de.vitaplus.kommunikation.Versand.Kanal.BRIEF, anschrift, betreff, text, null, b.id, false);
+            });
         }
     }
 

@@ -532,14 +532,21 @@ public class Entscheidungen {
                             "Ihr Wechsel zur " + kasse + " (Demo) läuft im elektronischen Meldeverfahren. Sobald die neue Kasse Ihre Aufnahme meldet, bestätigen wir "
                                     + "das Ende Ihrer Mitgliedschaft zum " + Datum.format(ende) + ". Den Stand sehen Sie unter „Meine Versicherung“.");
                 }
-                if (vers != null) {
+                // Ohne neue gesetzliche Mitgliedschaft wirksam nur mit Nachweis der anderweitigen Absicherung (§ 175 Abs. 4 SGB V):
+                // ohne Nachweis endet die Mitgliedschaft (noch) nicht – läuft die Frist ab, wird die Kündigung unwirksam (Verarbeitung)
+                boolean nachweisNoetig = JsWerte.wahr(d.path("nachweisBis"));
+                boolean nachweisDa = v.path("anhaenge").isArray() && !v.path("anhaenge").isEmpty();
+                if (vers != null && (!nachweisNoetig || nachweisDa)) {
                     vers.profil.set("mitgliedBis", d.path("endeZum"));
                     benutzer.speichern(vers);
                 }
-                return new Folge(null, "Kündigung bestätigt zum " + ende,
+                if (nachweisNoetig && !nachweisDa) d.put("nachweisOffen", true);
+                else d.remove("nachweisOffen");
+                return new Folge(null, "Kündigung bestätigt zum " + ende + (nachweisNoetig && !nachweisDa ? " (wirksam nur mit Nachweis)" : ""),
                         "wir bestätigen das Ende Ihrer Mitgliedschaft zum " + Datum.format(ende) + "."
-                                + (JsWerte.wahr(d.path("nachweisBis")) ? " Wirksam wird die Kündigung nur, wenn Sie uns bis " + Datum.format(JsWerte.text(d.path("nachweisBis")))
-                                + " Ihre Anschlussversicherung nachweisen." : "") + " Schade, dass Sie gehen!");
+                                + (nachweisNoetig && !nachweisDa ? " Wirksam wird die Kündigung nur, wenn Sie uns bis " + Datum.format(JsWerte.text(d.path("nachweisBis")))
+                                + " Ihre Anschlussversicherung nachweisen – laden Sie den Nachweis einfach in diesem Vorgang hoch. Ohne Nachweis besteht Ihre Mitgliedschaft fort."
+                                : nachweisNoetig ? " Ihren Nachweis der Anschlussversicherung haben wir erhalten." : "") + " Schade, dass Sie gehen!");
             }
             case "EINKOMMEN" -> {
                 if (vers != null) {

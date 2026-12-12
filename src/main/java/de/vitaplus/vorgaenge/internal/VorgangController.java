@@ -140,11 +140,19 @@ public class VorgangController {
     public ObjectNode nachreichen(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
         Benutzer b = k.angemeldet();
         ObjectNode v = vorgaenge.eigener(id, b);
-        if (!"RUECKFRAGE".equals(v.path("status").asString())) throw new ApiFehler(409, "Zu diesem Vorgang besteht keine offene Rückfrage.");
         Eingabe e = Eingabe.von(body);
         String text = e.text("text");
         JsonNode roh = body == null ? null : body.get("anhaenge");
         boolean mitDateien = roh != null && roh.isArray() && !roh.isEmpty();
+        // Kündigung ohne neue gesetzliche Mitgliedschaft: Nachweis der anderweitigen Absicherung bis zur Frist auch ohne Rückfrage
+        String nachweisBis = v.path("daten").path("nachweisBis").asString("");
+        boolean kuendigungsnachweis = "KUENDIGUNG".equals(v.path("typ").asString()) && !nachweisBis.isEmpty() && mitDateien
+                && !de.vitaplus.gemeinsam.JsWerte.wahr(v.path("daten").path("unwirksam"))
+                && !List.of("ABGELEHNT", "STORNIERT", "ENTWURF").contains(v.path("status").asString())
+                && !de.vitaplus.gemeinsam.Datum.parse(nachweisBis).isBefore(zeit.heute());
+        if (!"RUECKFRAGE".equals(v.path("status").asString()) && !kuendigungsnachweis) {
+            throw new ApiFehler(409, "Zu diesem Vorgang besteht keine offene Rückfrage.");
+        }
         if (!mitDateien && !(text != null && text.trim().length() >= 10)) {
             throw new ApiFehler(400, "Bitte laden Sie ein Dokument hoch oder beantworten Sie die Rückfrage (mindestens 10 Zeichen).");
         }

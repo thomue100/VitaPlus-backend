@@ -142,6 +142,8 @@ public class DemoController {
         einmal.nachholenAlle();
         // Kassenwechsel: Antwort der anderen Kasse nach Ablauf der Rückmeldefrist, Wirksamkeit zum Termin
         meldeverfahren.nachholen();
+        // Vorgänge: zeitgesteuerte Übergänge (z. B. abgelaufene Nachweisfristen) sofort zum neuen Datum
+        verarbeitung.sofortNachholen();
         return status(k);
     }
 

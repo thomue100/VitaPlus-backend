@@ -133,6 +133,11 @@ public class VorgangRepository {
                 .optional().orElseGet(json::createArrayNode);
     }
 
+    /** Vorgänge eines Typs über alle Versicherten (ohne Entwürfe) */
+    public List<ObjectNode> vomTyp(String typ) {
+        return liste("select daten from vorgang where typ = ? and status <> 'ENTWURF' order by erstellt_am", typ);
+    }
+
     public void notizHinzufuegen(String id, ObjectNode notiz) {
         jdbc.sql("update vorgang set notizen = notizen || cast(? as jsonb) where id = ?")
                 .params(json.writeValueAsString(json.createArrayNode().add(notiz)), id).update();
