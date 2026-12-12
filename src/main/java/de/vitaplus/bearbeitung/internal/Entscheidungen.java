@@ -113,6 +113,9 @@ public class Entscheidungen {
 
     // ------------------------------------------------------------------ Vier-Augen-Prinzip
 
+    static final String RECHTSBEHELFSBELEHRUNG = "Rechtsbehelfsbelehrung: Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen – "
+            + "schriftlich, zur Niederschrift bei der VitaPlus oder direkt online in Ihrem Vorgang.";
+
     /** Genehmigungen von Erstattungsbeträgen ab dieser Höhe gibt eine zweite Person frei */
     public static final double VIER_AUGEN_AB = 500;
 
@@ -248,6 +251,8 @@ public class Entscheidungen {
             } else {
                 inhalt = r.nachricht() != null ? r.nachricht() : "Wir freuen uns, Ihnen mitteilen zu können, dass wir Ihren Antrag genehmigt haben.";
             }
+            // Jeder Bescheid trägt eine Rechtsbehelfsbelehrung, auch eine volle Genehmigung (z. B. gegen Nebenbestimmungen oder den Leistungsbeginn)
+            if (!inhalt.contains("Widerspruch einlegen")) inhalt += "\n\n" + RECHTSBEHELFSBELEHRUNG;
             postfach.nachricht(b, "Entscheidung zu Ihrem Antrag " + v.path("vorgangsnummer").asString(),
                     Postfach.anrede(b) + ",\n\nwir haben Ihren Antrag „" + v.path("titel").asString() + "“ geprüft. " + inhalt
                             + "\n\nMit freundlichen Grüßen\n" + absender,
