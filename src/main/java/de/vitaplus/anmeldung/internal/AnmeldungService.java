@@ -34,7 +34,7 @@ import tools.jackson.databind.node.ObjectNode;
 public class AnmeldungService {
 
     /**
-     * @param verfahren beim zweiten Faktor: {@code AUTHENTICATOR_APP}
+     * @param verfahren beim zweiten Faktor: {@code AUTHENTICATOR_APP} oder {@code SMS} (Code per SMS verschickt, App-Code gilt ebenso)
      */
     public record Anmeldeergebnis(boolean zweiFaktorErforderlich, String token, ObjectNode benutzer, String letzterLogin, String ziel, String verfahren) {
     }
@@ -124,6 +124,15 @@ public class AnmeldungService {
         // Anmelden mit dem (bekannten) Passwort beliebig oft durchprobieren
         if (ZweiterFaktor.aktiv(b)) {
             Sitzung s = sitzungen.erstellen(b.id, true, CODE_MINUTEN, geraet);
+            if (ZweiterFaktor.smsAktiv(b)) {
+                // Zusätzlich zur App: Code per SMS an die hinterlegte Mobilnummer (in der Demo: Postausgang)
+                String code = zweiterFaktor.smsCode(b);
+                benutzer.speichern(b);
+                versand.ifAvailable(v -> v.versenden(de.vitaplus.kommunikation.Versand.Kanal.SMS, b.profilText("mobil"), "VitaPlus-Sicherheitscode",
+                        "Ihr VitaPlus-Sicherheitscode lautet " + code + ". Er gilt " + ZweiterFaktor.SMS_MINUTEN
+                                + " Minuten. Geben Sie ihn niemals am Telefon weiter – wir fragen nie danach.", null, b.id, true));
+                return new Anmeldeergebnis(true, s.roh, null, null, null, "SMS");
+            }
             return new Anmeldeergebnis(true, s.roh, null, null, null, "AUTHENTICATOR_APP");
         }
         return abschliessen(b, "Passwort", geraet);
@@ -160,7 +169,8 @@ public class AnmeldungService {
                 throw new ApiFehler(401, "Der Code wurde zu oft falsch eingegeben. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN");
             }
             sitzungen.aktualisieren(s);
-            throw new ApiFehler(400, "Der Code ist nicht korrekt. Bitte geben Sie den aktuellen Code aus Ihrer Authenticator-App ein.", "code");
+            throw new ApiFehler(400, ZweiterFaktor.smsAktiv(b) ? "Der Code ist nicht korrekt. Bitte geben Sie den Code aus der SMS oder aus Ihrer Authenticator-App ein."
+                    : "Der Code ist nicht korrekt. Bitte geben Sie den aktuellen Code aus Ihrer Authenticator-App ein.", "code");
         }
         sitzungen.entfernen(s.token);
         if (ergebnis == ZweiterFaktor.Ergebnis.WIEDERHERSTELLUNGSCODE) {
@@ -171,6 +181,7 @@ public class AnmeldungService {
                     "/einstellungen/sicherheit");
             return abschliessen(b, "Passwort + Wiederherstellungscode", geraet);
         }
+        if (ergebnis == ZweiterFaktor.Ergebnis.SMS) return abschliessen(b, "Passwort + SMS-Code", geraet);
         return abschliessen(b, "Passwort + Authenticator-App", geraet);
     }
 

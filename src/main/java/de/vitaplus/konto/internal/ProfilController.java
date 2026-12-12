@@ -352,6 +352,34 @@ public class ProfilController {
         return Map.of("benutzer", profil(b), "wiederherstellungscodes", codes);
     }
 
+    /** SMS-Code zusätzlich zur Authenticator-App ein- oder ausschalten (Code an die hinterlegte Mobilnummer). */
+    @ZweiFaktorEinrichtung
+    @Begrenzt(anzahl = 10)
+    @PutMapping("/profil/zwei-faktor/sms")
+    @Transactional
+    public ObjectNode zweiFaktorSms(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        Benutzer b = k.angemeldet();
+        Eingaben d = e(body);
+        passwortPruefen(b, d.w("passwort"), "passwort", "Das Passwort ist nicht korrekt.");
+        boolean an = d.wahr("aktiv");
+        if (an && !ZweiterFaktor.aktiv(b)) throw new ApiFehler(409, "Bitte richten Sie zuerst die Authenticator-App ein. Die SMS ist ein zusätzlicher Weg zum Code.");
+        if (an && (b.profilText("mobil") == null || b.profilText("mobil").isBlank())) {
+            throw new ApiFehler(400, "Bitte hinterlegen Sie zuerst Ihre Mobilnummer in Ihren persönlichen Daten.", "mobil");
+        }
+        if (an) b.profil.put("smsZweitfaktor", true);
+        else b.profil.remove("smsZweitfaktor");
+        benutzer.speichern(b);
+        protokoll.eintragen(b.id, b.id, an ? "ZWEI_FAKTOR_SMS_EIN" : "ZWEI_FAKTOR_SMS_AUS", an ? "SMS-Code zur Anmeldung eingeschaltet" : "SMS-Code zur Anmeldung ausgeschaltet",
+                k.geraet(), Protokoll.Stufe.WARNUNG);
+        if (an) {
+            postfach.nachricht(b, "Sicherheitscode per SMS eingeschaltet", Postfach.anrede(b)
+                            + ",\n\nbei der Anmeldung schicken wir Ihnen ab sofort zusätzlich einen Code per SMS an Ihre Mobilnummer. Der Code aus Ihrer "
+                            + "Authenticator-App gilt weiterhin. Falls Sie das nicht waren, wenden Sie sich bitte umgehend an uns.\n\nIhre VitaPlus",
+                    Postfach.Optionen.von("SYSTEM", "VitaPlus Sicherheit"));
+        }
+        return profil(b);
+    }
+
     /** Neue Wiederherstellungscodes (die alten werden ungültig). */
     @ZweiFaktorEinrichtung
     @PostMapping("/profil/zwei-faktor/wiederherstellungscodes")

@@ -136,6 +136,7 @@
       "nachname": "Mustermann",
       "geburtsdatum": "2003-02-08",
       "mobil": "0152 9876543",
+      "smsZweitfaktor": true,
       "adresse": {
         "strasse": "Studentenweg",
         "hausnummer": "3",
