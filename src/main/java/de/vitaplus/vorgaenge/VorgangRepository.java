@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import de.vitaplus.gemeinsam.Zeit;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
@@ -124,6 +125,17 @@ public class VorgangRepository {
                 .params(v.path("status").asString(), v.path("erstelltAm").asString(), v.path("geaendertAm").asString(), json.writeValueAsString(v),
                         v.path("id").asString())
                 .update();
+    }
+
+    /** Interne Notizen der Sachbearbeitung (nicht Teil des Vorgangsdokuments, das auch die versicherte Person erhält) */
+    public ArrayNode notizen(String id) {
+        return jdbc.sql("select notizen from vorgang where id = ?").param(id).query((rs, n) -> (ArrayNode) json.readTree(rs.getString(1)))
+                .optional().orElseGet(json::createArrayNode);
+    }
+
+    public void notizHinzufuegen(String id, ObjectNode notiz) {
+        jdbc.sql("update vorgang set notizen = notizen || cast(? as jsonb) where id = ?")
+                .params(json.writeValueAsString(json.createArrayNode().add(notiz)), id).update();
     }
 
     public void loeschen(String id) {

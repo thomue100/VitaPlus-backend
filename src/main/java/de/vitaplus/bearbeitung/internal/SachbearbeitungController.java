@@ -218,6 +218,8 @@ public class SachbearbeitungController {
     private ObjectNode detail(String id, Benutzer sb, boolean protokollieren) {
         ObjectNode v = vorgang(id);
         ObjectNode o = anreichern(v);
+        // Notizen nur in der Sicht der Sachbearbeitung (Oberfläche liest daten.notizen)
+        if (o.path("daten").isObject()) ((ObjectNode) o.path("daten")).set("notizen", repo.notizen(v.path("id").asString()));
         o.put("darfEntscheiden", sb.id.equals(v.path("bearbeiterId").asString()));
         o.put("freigabeLimit", sb.profil.path("freigabeLimit").asDouble(0));
         Optional<Benutzer> vers = benutzer.nachId(v.path("benutzerId").asString());
@@ -402,10 +404,7 @@ public class SachbearbeitungController {
         ObjectNode v = vorgang(id);
         String text = body == null ? "" : JsWerte.wahr(body.path("text")) ? JsWerte.text(body.path("text")).strip() : "";
         if (text.length() < 3) throw new ApiFehler(400, "Die Notiz ist zu kurz.", "text");
-        ObjectNode daten = (ObjectNode) v.path("daten");
-        ArrayNode notizen = daten.path("notizen").isArray() ? (ArrayNode) daten.path("notizen") : daten.putArray("notizen");
-        notizen.addObject().put("zeitpunkt", zeit.jetztUtc()).put("von", sb.vollerName()).put("text", text);
-        repo.speichern(v);
+        repo.notizHinzufuegen(v.path("id").asString(), json.createObjectNode().put("zeitpunkt", zeit.jetztUtc()).put("von", sb.vollerName()).put("text", text));
         return detail(id, sb, true);
     }
 
