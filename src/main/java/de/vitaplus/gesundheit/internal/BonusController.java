@@ -81,6 +81,17 @@ public class BonusController {
             new Vorsorge("AORTA", "Ultraschall Bauchaorta", 65, 120, "einmalig", null, "HERR"),
             new Vorsorge("GRIPPE", "Grippeschutzimpfung", 60, 120, "jährlich im Herbst", "IMPFUNG", null));
 
+    /** Standardimpfungen nach dem Impfkalender der STIKO (Auswahl nach Alter; Indikations- und Reiseimpfungen nicht einzeln) */
+    private static final List<Vorsorge> IMPFUNGEN = List.of(
+            new Vorsorge("IMPF_KIND", "Grundimmunisierung und Auffrischungen nach dem Impfkalender", 0, 17, "nach Impfkalender", "IMPFUNG", null),
+            new Vorsorge("IMPF_HPV", "HPV-Impfung (Humane Papillomviren)", 9, 17, "2 Impfungen, Nachholen bis 17 Jahre", "IMPFUNG", null),
+            new Vorsorge("IMPF_TDAP", "Tetanus, Diphtherie, Keuchhusten (Auffrischung)", 18, 120, "alle 10 Jahre", "IMPFUNG", null),
+            new Vorsorge("IMPF_MASERN", "Masern (bei unklarem Impfstatus, nach 1970 geboren)", 18, 120, "einmalig", "IMPFUNG", null),
+            new Vorsorge("IMPF_ZOSTER", "Gürtelrose (Herpes zoster)", 60, 120, "2 Impfungen im Abstand von 2–6 Monaten", "IMPFUNG", null),
+            new Vorsorge("IMPF_PNEUMO", "Pneumokokken", 60, 120, "einmalig", "IMPFUNG", null),
+            new Vorsorge("IMPF_COVID", "COVID-19 (Auffrischung)", 60, 120, "jährlich im Herbst", "IMPFUNG", null),
+            new Vorsorge("IMPF_RSV", "RSV (Respiratorisches Synzytial-Virus)", 75, 120, "einmalig", "IMPFUNG", null));
+
     private final JdbcClient jdbc;
     private final JsonMapper json;
     private final Zeit zeit;
@@ -295,17 +306,24 @@ public class BonusController {
         String jahr = String.valueOf(zeit.heute().getYear());
         List<ObjectNode> eintraege = eintraege(b.id);
         List<Map<String, Object>> l = new ArrayList<>();
-        for (Vorsorge v : VORSORGE) {
+        List<Vorsorge> alle = new ArrayList<>(VORSORGE);
+        alle.addAll(IMPFUNGEN);
+        for (Vorsorge v : alle) {
             if (alter < v.ab() || alter > v.bis() || (v.geschlecht() != null && !v.geschlecht().equals(b.profilText("anrede")))) continue;
+            if ("IMPF_MASERN".equals(v.code()) && b.geburtsdatum.getYear() <= 1970) continue;
+            boolean impfung = "IMPFUNG".equals(v.bonus());
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("code", v.code());
+            m.put("art", impfung ? "IMPFUNG" : "UNTERSUCHUNG");
             m.put("titel", v.titel());
             m.put("ab", v.ab());
             m.put("bis", v.bis());
             m.put("intervall", v.intervall());
             m.put("bonus", v.bonus());
             if (v.geschlecht() != null) m.put("geschlecht", v.geschlecht());
-            m.put("erledigtImJahr", v.bonus() != null && eintraege.stream().anyMatch(e -> v.bonus().equals(e.path("code").asString()) && e.path("datum").asString().startsWith(jahr)));
+            // Impfungen mit mehrjährigem Abstand lassen sich nicht aus Bonuseinträgen ablesen: Impfstatus prüfen (erledigt nur jährliche Impfungen)
+            boolean jaehrlich = !impfung || v.intervall().startsWith("jährlich");
+            m.put("erledigtImJahr", jaehrlich && v.bonus() != null && eintraege.stream().anyMatch(e -> v.bonus().equals(e.path("code").asString()) && e.path("datum").asString().startsWith(jahr)));
             Optional<Massnahme> mass = v.bonus() == null ? Optional.empty() : KATALOG.stream().filter(x -> x.code().equals(v.bonus())).findFirst();
             m.put("bonuspunkte", mass.map(Massnahme::punkte).orElse(null));
             l.add(m);
