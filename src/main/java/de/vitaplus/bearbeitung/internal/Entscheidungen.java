@@ -440,7 +440,10 @@ public class Entscheidungen {
                     n.put("id", "p" + vers.id);
                     n.put("benutzerId", vers.id);
                     n.put("person", vers.vollerName());
-                    n.put("seit", zeit.heute().toString());
+                    // § 33 Abs. 1 SGB XI: Leistungen ab Beginn des Monats der Antragstellung, nicht erst ab der Entscheidung
+                    long eingang = v.path("verarbeitung").path("eingang").asLong(0);
+                    String antrag = eingang > 0 ? zeit.lokal(eingang) : v.path("erstelltAm").asString(zeit.heute().toString());
+                    n.put("seit", antrag.substring(0, 7) + "-01");
                     n.put("leistungsart", JsWerte.wahr(d.path("leistung")) ? JsWerte.text(d.path("leistung")) : "PFLEGEGELD");
                     ArrayNode personen = n.putArray("pflegepersonen");
                     if (JsWerte.wahr(d.path("pflegeperson"))) {
