@@ -1,4 +1,4 @@
-# Lokale Entwicklung: docker compose up -d   (danach mvn spring-boot:run)
+# Lokale Entwicklung: docker compose up -d   (danach ./mvnw spring-boot:run)
 services:
   postgres:
     image: postgres:17-alpine

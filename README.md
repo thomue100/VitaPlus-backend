@@ -23,10 +23,10 @@ Frontend-Repo (`docs/api/openapi.json`, letzter erzeugter Stand); maßgeblich si
 
 ## Lokal starten
 
-Voraussetzungen: JDK 25, Maven 3.9+, Docker.
+Voraussetzungen: JDK 25 und Docker. Maven muss nicht installiert sein: `./mvnw` (Windows: `mvnw.cmd`) lädt beim ersten Aufruf die im Projekt festgelegte Version (`.mvn/wrapper/maven-wrapper.properties`).
 
     docker compose up -d                       # PostgreSQL auf Port 5432 (vitaplus/vitaplus)
-    VITAPLUS_DEMO=true mvn spring-boot:run     # Backend mit Demo-Werkzeugen auf http://localhost:8080
+    VITAPLUS_DEMO=true ./mvnw spring-boot:run  # Backend mit Demo-Werkzeugen auf http://localhost:8080
 
 Ohne `VITAPLUS_DEMO=true` startet das Backend im Echtbetrieb: ohne Demo-Werkzeuge, Testbestände und simulierte
 GesundheitsID (siehe „Sicherheit“).
@@ -277,14 +277,14 @@ seinen Bestand.
 
 `.github/workflows/auslieferung.yml` läuft bei jedem Push auf `main`:
 
-1. GraalVM Native Image bauen: `mvn -Pnative native:compile` → `target/vitaplus-backend`.
+1. GraalVM Native Image bauen: `./mvnw -Pnative native:compile` → `target/vitaplus-backend`.
 2. Das Native Image gegen ein PostgreSQL im Workflow starten und mit `werkzeuge/startpruefung.sh` typische Anfragen
    prüfen (Reflection, Ressourcen und Migrationen fallen im Native Image erst zur Laufzeit auf).
 3. Image nach `ghcr.io/<besitzer>/vitaplus-backend` (`latest` und Commit-Kürzel) veröffentlichen.
 4. Deploy über den Render-Deploy-Hook mit genau diesem Image (Digest), wenn das Secret `RENDER_DEPLOY_HOOK` gesetzt ist.
 
 Lokal lässt sich das Native Image mit einer GraalVM (JDK 25) genauso bauen. Ohne GraalVM genügt für die Entwicklung
-`mvn spring-boot:run`; die Hinweise für das Native Image (`NativeHinweise`) prüft `mvn -Pnative compile spring-boot:process-aot`.
+`./mvnw spring-boot:run`; die Hinweise für das Native Image (`NativeHinweise`) prüft `./mvnw -Pnative compile spring-boot:process-aot`.
 
 ## Betrieb auf Render und Neon
 
