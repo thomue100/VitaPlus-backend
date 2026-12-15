@@ -93,11 +93,20 @@ public class AnmeldungService {
         }
         Systemzustand.Zustand z = system.lesen();
         if (z.wartungsmodus() && b.istVersicherter()) throw new ApiFehler(503, z.wartungstext(), null, "WARTUNG");
+        if ("NICHT_AKTIVIERT".equals(b.konto) && b.istExtern()) {
+            throw new ApiFehler(423, "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse bzw. nehmen Sie die Einladung über den Link in unserer E-Mail an.", null,
+                    "NICHT_AKTIVIERT");
+        }
         if ("NICHT_AKTIVIERT".equals(b.konto)) {
             throw new ApiFehler(423, "Bitte aktivieren Sie Ihren Zugang zuerst mit dem Aktivierungscode aus unserem Brief.", null, "NICHT_AKTIVIERT");
         }
         if ("SELBST_GESPERRT".equals(b.konto)) {
             throw new ApiFehler(423, "Sie haben Ihren Zugang selbst gesperrt. Zum Entsperren setzen Sie Ihr Passwort zurück oder wenden sich an den Kundenservice.",
+                    null, "GESPERRT");
+        }
+        if (b.gesperrt && b.istExtern()) {
+            throw new ApiFehler(423, b.profil.path("portal").has("gesperrtDurch") ? "Ihr Zugang zum Partnerportal ist gesperrt. Bitte wenden Sie sich an Ihre "
+                    + "Partnerbetreuung bzw. Ihr Partnerunternehmen." : "Ihr Zugang ist nach mehreren Fehlversuchen gesperrt. Über „Passwort vergessen“ entsperren Sie ihn.",
                     null, "GESPERRT");
         }
         if (b.gesperrt) {
@@ -112,7 +121,8 @@ public class AnmeldungService {
                 String zustellung = entsperrcodeSenden(b);
                 benutzer.speichern(b);
                 protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach " + max + " Fehlversuchen", geraet, Stufe.KRITISCH);
-                throw new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt. Zum Entsperren schicken wir Ihnen einen Code per Brief"
+                throw b.istExtern() ? new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt. Über „Passwort vergessen“ "
+                        + "im Partnerportal entsperren Sie ihn.", null, "GESPERRT") : new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt. Zum Entsperren schicken wir Ihnen einen Code per Brief"
                         + (zustellung == null ? "" : " (Zustellung voraussichtlich am " + zustellung + ")")
                         + ". Sie können den Zugang auch über „Passwort vergessen“ oder mit Ihrem Online-Ausweis entsperren.", null, "GESPERRT");
             }
@@ -159,7 +169,8 @@ public class AnmeldungService {
                 benutzer.speichern(b);
                 sitzungen.entfernen(s.token);
                 protokoll.eintragen(b.id, null, "KONTO_GESPERRT", "Automatische Sperre nach " + max + " Fehlversuchen", s.geraet, Stufe.KRITISCH);
-                throw new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt. Zum Entsperren schicken wir Ihnen einen Code per Brief"
+                throw b.istExtern() ? new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt. Über „Passwort vergessen“ "
+                        + "im Partnerportal entsperren Sie ihn.", null, "GESPERRT") : new ApiFehler(423, "Ihr Zugang wurde nach " + max + " fehlgeschlagenen Anmeldeversuchen gesperrt. Zum Entsperren schicken wir Ihnen einen Code per Brief"
                         + (zustellung == null ? "" : " (Zustellung voraussichtlich am " + zustellung + ")")
                         + ". Sie können den Zugang auch über „Passwort vergessen“ oder mit Ihrem Online-Ausweis entsperren.", null, "GESPERRT");
             }

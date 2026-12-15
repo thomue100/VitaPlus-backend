@@ -1,0 +1,75 @@
+{
+ "quelle": "VitaSale Partnerportal: Zugänge externer Partner und Vermittler",
+ "benutzer": [
+  {
+   "id": "pp1",
+   "rolle": "EXTERNER_PARTNER",
+   "email": "c.reuter@finanzberatung-rhein.example",
+   "passwort": "Portal#Claudia1",
+   "vorname": "Claudia",
+   "nachname": "Reuter",
+   "konto": "AKTIV",
+   "gesperrt": false,
+   "fehlversuche": 0,
+   "bekannteGeraete": [],
+   "partnerId": "P-1001",
+   "funktion": "Geschäftsführerin",
+   "portal": {
+    "registriertAm": "2025-01-15T10:00:00"
+   }
+  },
+  {
+   "id": "pv1",
+   "rolle": "EXTERNER_VERMITTLER",
+   "email": "s.lorenz@finanzberatung-rhein.example",
+   "passwort": "Portal#Stefan1",
+   "vorname": "Stefan",
+   "nachname": "Lorenz",
+   "konto": "AKTIV",
+   "gesperrt": false,
+   "fehlversuche": 0,
+   "bekannteGeraete": [],
+   "partnerId": "P-1001",
+   "funktion": "Vermittler",
+   "portal": {
+    "registriertAm": "2025-01-15T10:00:00"
+   },
+   "vermittlerId": "VM-1001"
+  },
+  {
+   "id": "pp2",
+   "rolle": "EXTERNER_PARTNER",
+   "email": "petra.lange@example.de",
+   "passwort": "Portal#Petra1",
+   "vorname": "Petra",
+   "nachname": "Lange",
+   "konto": "AKTIV",
+   "gesperrt": false,
+   "fehlversuche": 0,
+   "bekannteGeraete": [],
+   "partnerId": "P-1008",
+   "funktion": "Empfehlungsgeberin",
+   "portal": {
+    "registriertAm": "2025-01-15T10:00:00"
+   },
+   "vermittlerId": "VM-1013"
+  },
+  {
+   "id": "pp3",
+   "rolle": "EXTERNER_PARTNER",
+   "email": "r.neumann@elbe-vertrieb.example",
+   "passwort": "Portal#Rico1",
+   "vorname": "Rico",
+   "nachname": "Neumann",
+   "konto": "AKTIV",
+   "gesperrt": false,
+   "fehlversuche": 0,
+   "bekannteGeraete": [],
+   "partnerId": "P-1003",
+   "funktion": "Geschäftsführer",
+   "portal": {
+    "registriertAm": "2025-01-15T10:00:00"
+   }
+  }
+ ]
+}

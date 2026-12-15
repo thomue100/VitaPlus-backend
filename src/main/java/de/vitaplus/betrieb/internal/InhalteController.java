@@ -126,7 +126,7 @@ public class InhalteController {
     @GetMapping("/inhalte/meldungen")
     public Map<String, Object> meldungen(Anfragekontext k) {
         String h = zeit.heute().toString();
-        String ziel = k.benutzer().map(b -> b.istVersicherter() ? "VERSICHERTE" : "MITARBEITENDE").orElse("VERSICHERTE");
+        String ziel = k.benutzer().map(b -> b.istMitarbeiter() ? "MITARBEITENDE" : "VERSICHERTE").orElse("VERSICHERTE");
         Systemzustand.Zustand z = system.lesen();
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("wartungsmodus", z.wartungsmodus());

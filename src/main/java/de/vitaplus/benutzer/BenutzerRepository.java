@@ -37,6 +37,12 @@ public class BenutzerRepository {
         return jdbc.sql("select " + SPALTEN + " from benutzer where rolle = ? order by nr").param(rolle).query(this::zeile).list();
     }
 
+    /** Konten mit einem bestimmten Wert im Profil, z. B. die Portalkonten eines Partners ({@code partnerId}). */
+    public java.util.List<Benutzer> mitProfilwert(String feld, String wert) {
+        return jdbc.sql("select " + SPALTEN + " from benutzer where profil ->> :feld = :wert order by nr").param("feld", feld).param("wert", wert)
+                .query(this::zeile).list();
+    }
+
     public Optional<Benutzer> nachKennung(String kennung) {
         String k = kennung == null ? "" : kennung.trim().toLowerCase();
         return jdbc.sql("select " + SPALTEN + " from benutzer where lower(email) = :k or lower(versichertennummer) = :k order by nr limit 1")

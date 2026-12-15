@@ -26,6 +26,11 @@ public class Benutzer {
     public static final String AUDITOR = "AUDITOR";
     /** Vergütung (VitaSale): Abrechnungsmitarbeiter – Vergütungsprüfung, Rechnungsprüfung, Zahlungsfreigabe. */
     public static final String ABRECHNUNG = "ABRECHNUNG";
+    /** Partnerportal (VitaSale): externe Konten eines Partnerunternehmens bzw. eines einzelnen Vermittlers. */
+    public static final String EXTERNER_PARTNER = "EXTERNER_PARTNER";
+    public static final String EXTERNER_VERMITTLER = "EXTERNER_VERMITTLER";
+    /** Externe Konten: nur ausdrücklich freigegebene Endpunkte, zweiter Faktor Pflicht. */
+    public static final java.util.List<String> EXTERNE_ROLLEN = java.util.List.of(EXTERNER_PARTNER, EXTERNER_VERMITTLER);
     /** Rollen mit Zugriff auf das Partnermanagement; der Auditor nur lesend auf Protokolle. */
     public static final java.util.List<String> PARTNERROLLEN = java.util.List.of(PARTNERBETREUER, COMPLIANCE, VERTRIEBSLEITUNG, AUDITOR);
     /** Alle Rollen des internen Bereichs VitaSale. */
@@ -69,6 +74,16 @@ public class Benutzer {
         return VERSICHERTER.equals(rolle);
     }
 
+    /** Externes Konto des Partnerportals (Partnerunternehmen oder Vermittler). */
+    public boolean istExtern() {
+        return EXTERNE_ROLLEN.contains(rolle);
+    }
+
+    /** Mitarbeitende der Krankenkasse (nicht Versicherte, nicht extern). */
+    public boolean istMitarbeiter() {
+        return MITARBEITERROLLEN.contains(rolle);
+    }
+
     public boolean istVertrieb() {
         return VERTRIEBSROLLEN.contains(rolle);
     }
@@ -93,7 +108,7 @@ public class Benutzer {
         if (versichertennummer != null) o.put("versichertennummer", versichertennummer);
         o.put("vorname", vorname);
         o.put("nachname", nachname);
-        o.put("geburtsdatum", geburtsdatum.toString());
+        if (geburtsdatum != null) o.put("geburtsdatum", geburtsdatum.toString());
         o.put("konto", konto);
         o.put("gesperrt", gesperrt);
         o.put("zweiFaktorAktiv", zweiFaktorAktiv);

@@ -99,7 +99,12 @@ public class DateiController {
      */
     private Dateiablage.Datei zugriffPruefen(String id, Benutzer b) {
         Dateiablage.Datei d = ablage.finden(id).orElseThrow(() -> new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL"));
-        boolean berechtigt = d.benutzerId() == null || d.benutzerId().equals(b.id) || !b.istVersicherter()
+        // Externe Konten (Partnerportal) nur eigene Dateien; Dokumente ihres Partners liefert das Portal selbst
+        if (b.istExtern()) {
+            if (!b.id.equals(d.benutzerId())) throw new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL");
+            return d;
+        }
+        boolean berechtigt = d.benutzerId() == null || d.benutzerId().equals(b.id) || b.istMitarbeiter()
                 || weitereZugriffe.stream().anyMatch(z -> z.erlaubt(d.benutzerId(), b));
         if (!berechtigt) throw new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL");
         return d;

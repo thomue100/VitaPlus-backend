@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -61,7 +61,9 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("v4", "VitaPlusDemo-Jan-001"), java.util.Map.entry("v5", "VitaPlusDemo-Petra01"),
             java.util.Map.entry("pb1", "VitaPlusDemo-Svenja1"), java.util.Map.entry("pb2", "VitaPlusDemo-Malte01"), java.util.Map.entry("co1", "VitaPlusDemo-Hanna01"),
             java.util.Map.entry("co2", "VitaPlusDemo-Robert1"), java.util.Map.entry("au1", "VitaPlusDemo-Ingrid1"),
-            java.util.Map.entry("ab1", "VitaPlusDemo-Katrin1"), java.util.Map.entry("ab2", "VitaPlusDemo-Oliver1"));
+            java.util.Map.entry("ab1", "VitaPlusDemo-Katrin1"), java.util.Map.entry("ab2", "VitaPlusDemo-Oliver1"),
+            java.util.Map.entry("pp1", "VitaPlusDemo-Claudia"), java.util.Map.entry("pv1", "VitaPlusDemo-Stefan1"), java.util.Map.entry("pp2", "VitaPlusDemo-PetraL1"),
+            java.util.Map.entry("pp3", "VitaPlusDemo-RicoN01"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -112,7 +114,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -380,6 +382,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "vertrieb" -> vertriebLaden();
             case "partnerzugaenge" -> zugaengeLaden("startdaten/partnerzugaenge.json");
             case "verguetungszugaenge" -> zugaengeLaden("startdaten/verguetungszugaenge.json");
+            case "portalzugaenge" -> zugaengeLaden("startdaten/portalzugaenge.json");
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
@@ -610,7 +613,7 @@ public class StartdatenLader implements ApplicationRunner {
         b.versichertennummer = o.hasNonNull("versichertennummer") ? o.path("versichertennummer").asString() : null;
         b.vorname = o.path("vorname").asString();
         b.nachname = o.path("nachname").asString();
-        b.geburtsdatum = LocalDate.parse(o.path("geburtsdatum").asString());
+        b.geburtsdatum = o.hasNonNull("geburtsdatum") ? LocalDate.parse(o.path("geburtsdatum").asString()) : null;
         b.konto = o.path("konto").asString("AKTIV");
         b.gesperrt = o.path("gesperrt").asBoolean();
         b.fehlversuche = o.path("fehlversuche").asInt();

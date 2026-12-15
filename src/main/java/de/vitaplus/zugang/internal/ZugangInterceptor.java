@@ -71,13 +71,17 @@ public class ZugangInterceptor implements HandlerInterceptor {
                     "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.", null, "SITZUNG_ABGELAUFEN"));
             Benutzer b = benutzer.nachId(s.benutzerId).filter(x -> !x.gesperrt)
                     .orElseThrow(() -> new ApiFehler(401, "Ihr Zugang ist nicht mehr gültig.", null, "SITZUNG_ABGELAUFEN"));
-            // Für Mitarbeitende ist die Authenticator-App Pflicht: ohne sie nur die Einrichtung
+            // Für Mitarbeitende und externe Konten ist die Authenticator-App Pflicht: ohne sie nur die Einrichtung
             if (!b.istVersicherter() && !b.zweiFaktorAktiv && !methode.hasMethodAnnotation(Zugang.ZweiFaktorEinrichtung.class)) {
-                throw new ApiFehler(403, "Für Mitarbeitende ist die Anmeldung mit Authenticator-App Pflicht. Bitte richten Sie sie jetzt ein.", null,
-                        "ZWEI_FAKTOR_EINRICHTEN");
+                throw new ApiFehler(403, b.istExtern() ? "Für das Partnerportal ist die Anmeldung mit Authenticator-App Pflicht. Bitte richten Sie sie jetzt ein."
+                        : "Für Mitarbeitende ist die Anmeldung mit Authenticator-App Pflicht. Bitte richten Sie sie jetzt ein.", null, "ZWEI_FAKTOR_EINRICHTEN");
             }
             Zugang.NurRolle rolle = methode.getMethodAnnotation(Zugang.NurRolle.class);
             if (rolle != null && !java.util.Arrays.asList(rolle.value()).contains(b.rolle)) throw new ApiFehler(403, "Keine Berechtigung für diese Funktion.");
+            // Externe Konten (Partnerportal): nur Endpunkte, die ihre Rolle ausdrücklich nennen, und die Grundfunktionen des Kontos
+            if (b.istExtern() && rolle == null && !methode.hasMethodAnnotation(Zugang.ZweiFaktorEinrichtung.class)) {
+                throw new ApiFehler(403, "Keine Berechtigung für diese Funktion.");
+            }
             Systemzustand.Zustand z = system.lesen();
             if (z.wartungsmodus() && b.istVersicherter()) throw new ApiFehler(503, z.wartungstext(), null, "WARTUNG");
             if (!methode.hasMethodAnnotation(Zugang.Hintergrund.class)) sitzungen.verlaengern(s, eigenschaften.sitzungMinuten());

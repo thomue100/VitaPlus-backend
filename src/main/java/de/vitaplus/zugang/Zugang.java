@@ -47,7 +47,8 @@ public final class Zugang {
 
     /**
      * Auch für Mitarbeitende erreichbar, die die Authenticator-App noch nicht eingerichtet haben (alle anderen Endpunkte
-     * antworten ihnen mit 403 {@code ZWEI_FAKTOR_EINRICHTEN}).
+     * antworten ihnen mit 403 {@code ZWEI_FAKTOR_EINRICHTEN}). Zugleich die Grundfunktionen des Kontos, die externe Konten des
+     * Partnerportals nutzen dürfen; alle übrigen Endpunkte ohne {@link NurRolle} mit ihrer Rolle sind für sie gesperrt.
      */
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)

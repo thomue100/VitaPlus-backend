@@ -263,6 +263,72 @@ public class Partnerverwaltung {
         return l;
     }
 
+    // ------------------------------------------------------------------ Partnerportal: Online-Registrierung
+
+    /** Partnertypen, bei denen die registrierende Person zugleich der einzige Vermittler ist (Art des Vermittlers). */
+    static final Map<String, String> EINZELPERSON = Map.of("SELBSTSTAENDIG", "SELBSTSTAENDIG", "EINZELWERBER", "LAIE", "LAIENWERBER", "LAIE");
+
+    public record Registrierung(ObjectNode partner, String vermittlerId) {
+    }
+
+    /**
+     * Online-Registrierung über das Partnerportal: Partner im Status „Registrierung begonnen“ mit der registrierenden Person als
+     * Ansprechpartner, Betreuung nach Region. Bei Einzelpersonen entsteht zugleich der Vermittler. Prüfung, Nachweise und Freigabe
+     * laufen wie bei intern angelegten Partnern; vermitteln lässt sich erst nach der Freigabe.
+     *
+     * @param weitere Feldfehler der Kontoangaben (Person, Passwort), die zusammen mit denen des Partners gemeldet werden
+     * @param nurPruefen nur prüfen, nichts anlegen (liefert dann {@code null})
+     */
+    Registrierung portalRegistrierung(JsonNode e, Benutzer b, List<FeldFehler> weitere, boolean nurPruefen) {
+        JsonNode person = e.path("person");
+        ObjectNode eingabe = json.createObjectNode();
+        for (String f : List.of("typ", "name", "rechtsform", "telefon", "website")) if (e.has(f)) eingabe.set(f, e.get(f));
+        eingabe.put("email", t(person, "email"));
+        eingabe.set("anschrift", e.path("anschrift").isObject() ? e.get("anschrift") : json.createObjectNode());
+        eingabe.putArray("ansprechpartner").addObject().put("name", (t(person, "vorname") + " " + t(person, "nachname")).strip())
+                .put("funktion", t(person, "funktion")).put("email", t(person, "email")).put("telefon", t(person, "telefon"));
+        ObjectNode p = json.createObjectNode();
+        partnerUebernehmen(p, eingabe);
+        List<FeldFehler> f = new ArrayList<>(weitere);
+        ObjectNode typ = t(p, "typ").isEmpty() ? null : repo.typ(t(p, "typ")).filter(x -> x.path("aktiv").asBoolean(true)).orElse(null);
+        if (typ == null) f.add(new FeldFehler("typ", "Bitte wählen Sie, in welcher Form Sie vermitteln möchten."));
+        // Die E-Mail-Adresse gehört hier zur Person (Feld der Kontoangaben)
+        Partnerregeln.partnerFormal(p, typ == null ? json.createObjectNode() : typ).stream().filter(x -> !"email".equals(x.feld())).forEach(f::add);
+        if (t(p.path("anschrift"), "strasse").isEmpty()) f.add(new FeldFehler("strasse", "Bitte geben Sie die Straße an."));
+        if (t(p.path("anschrift"), "ort").isEmpty()) f.add(new FeldFehler("ort", "Bitte geben Sie den Ort an."));
+        if (typ != null && typ.path("rechtsformPflicht").asBoolean(false) && t(p, "rechtsform").isEmpty()) {
+            f.add(new FeldFehler("rechtsform", "Bitte geben Sie die Rechtsform an."));
+        }
+        if (!f.isEmpty()) throw validierung(f);
+        if (nurPruefen) return null;
+        String region = Vertriebsgebiete.ausPlz(t(p.path("anschrift"), "plz")).orElse(null);
+        p.put("id", repo.neuePartnernummer());
+        p.put("status", "REGISTRIERUNG_BEGONNEN");
+        p.put("region", region);
+        p.put("herkunft", "PORTAL");
+        benutzer.mitRolle(Benutzer.PARTNERBETREUER).stream().filter(x -> !x.gesperrt && region != null)
+                .filter(x -> { for (JsonNode g : x.profil.path("gebiete")) if (region.equals(g.asString())) return true; return false; })
+                .findFirst().ifPresent(x -> p.put("betreuerId", x.id));
+        p.putObject("nachweise");
+        p.putArray("vertraege");
+        p.put("erstelltAm", zeit.jetztIso());
+        p.put("erstelltVon", b.vollerName() + " (Partnerportal)");
+        repo.partnerAnlegen(p);
+        ObjectNode pr = protokoll(t(p, "id"), "PARTNER", t(p, "id"), "ANGELEGT", b, "Online-Registrierung über das Partnerportal: " + t(p, "name") + " ("
+                + typ.path("name").asString() + ")" + (p.has("betreuerId") ? "" : " – keine Partnerbetreuung für die Region, bitte zuordnen"));
+        pr.put("nachStatus", "REGISTRIERUNG_BEGONNEN");
+        repo.protokollieren(pr);
+        String vermittlerId = null;
+        String art = EINZELPERSON.get(t(p, "typ"));
+        if (art != null) {
+            ObjectNode ve = json.createObjectNode().put("vorname", t(person, "vorname")).put("nachname", t(person, "nachname")).put("email", t(person, "email"))
+                    .put("telefon", t(person, "telefon")).put("typ", art).put("berechtigungVon", zeit.heute().toString());
+            ve.set("anschrift", p.path("anschrift").deepCopy());
+            vermittlerId = t(vermittlerAnlegenIntern(p, ve, b), "id");
+        }
+        return new Registrierung(p, vermittlerId);
+    }
+
     // ------------------------------------------------------------------ Partner anlegen und ändern
 
     public ObjectNode partnerAnlegen(JsonNode e, Benutzer b) {
@@ -299,7 +365,12 @@ public class Partnerverwaltung {
 
     public ObjectNode partnerAendern(String id, JsonNode e, Benutzer b) {
         if (!Partnerregeln.darfPflegen(b)) throw keinRecht();
-        ObjectNode p = sichtbarerPartner(id, b);
+        return partnerAendernIntern(sichtbarerPartner(id, b), e, b);
+    }
+
+    /** Änderung ohne Rollenprüfung – die Aufrufer prüfen Recht und Sichtbarkeit (VitaSale bzw. Partnerportal). */
+    ObjectNode partnerAendernIntern(ObjectNode p, JsonNode e, Benutzer b) {
+        String id = t(p, "id");
         String status = t(p, "status");
         if ("INAKTIV".equals(status)) throw new ApiFehler(409, "Ein inaktiver Partner kann nicht mehr geändert werden.", null, "INAKTIV");
         ObjectNode vorher = p.deepCopy();
@@ -484,7 +555,12 @@ public class Partnerverwaltung {
 
     public ObjectNode vermittlerAnlegen(String partnerId, JsonNode e, Benutzer b) {
         if (!Partnerregeln.darfPflegen(b)) throw keinRecht();
-        ObjectNode p = sichtbarerPartner(partnerId, b);
+        return vermittlerAnlegenIntern(sichtbarerPartner(partnerId, b), e, b);
+    }
+
+    /** Vermittler zuordnen ohne Rollenprüfung (siehe {@link #partnerAendernIntern}). */
+    ObjectNode vermittlerAnlegenIntern(ObjectNode p, JsonNode e, Benutzer b) {
+        String partnerId = t(p, "id");
         if (List.of("VERTRAGSBEENDIGUNG", "INAKTIV", "GESPERRT").contains(t(p, "status"))) {
             throw new ApiFehler(409, "Einem Partner im Status „" + Partnerregeln.STATUS.get(t(p, "status")) + "“ lassen sich keine Vermittler zuordnen.", null, "STATUS");
         }
@@ -512,7 +588,12 @@ public class Partnerverwaltung {
 
     public ObjectNode vermittlerAendern(String id, JsonNode e, Benutzer b) {
         if (!Partnerregeln.darfPflegen(b)) throw keinRecht();
-        ObjectNode v = sichtbarerVermittler(id, b);
+        return vermittlerAendernIntern(sichtbarerVermittler(id, b), e, b);
+    }
+
+    /** Vermittler ändern ohne Rollenprüfung (siehe {@link #partnerAendernIntern}). */
+    ObjectNode vermittlerAendernIntern(ObjectNode v, JsonNode e, Benutzer b) {
+        String id = t(v, "id");
         String status = t(v, "status");
         if ("INAKTIV".equals(status)) throw new ApiFehler(409, "Ein inaktiver Vermittler kann nicht mehr geändert werden.", null, "INAKTIV");
         ObjectNode vorher = v.deepCopy();
@@ -597,8 +678,13 @@ public class Partnerverwaltung {
     /** Nachweis zu Partner ({@code objekt = PARTNER}) oder Vermittler erfassen: hochgeladene Datei und ggf. Gültigkeit. */
     public ObjectNode nachweisErfassen(String objekt, String id, JsonNode e, Benutzer b) {
         if (!Partnerregeln.darfPflegen(b)) throw keinRecht();
+        return nachweisErfassenIntern(objekt, "PARTNER".equals(objekt) ? sichtbarerPartner(id, b) : sichtbarerVermittler(id, b), e, b);
+    }
+
+    /** Nachweis erfassen ohne Rollenprüfung (siehe {@link #partnerAendernIntern}). */
+    ObjectNode nachweisErfassenIntern(String objekt, ObjectNode d, JsonNode e, Benutzer b) {
         boolean partner = "PARTNER".equals(objekt);
-        ObjectNode d = partner ? sichtbarerPartner(id, b) : sichtbarerVermittler(id, b);
+        String id = t(d, "id");
         if ("INAKTIV".equals(t(d, "status"))) throw new ApiFehler(409, "Für Inaktive werden keine Nachweise mehr erfasst.", null, "INAKTIV");
         String art = t(e, "art");
         List<FeldFehler> f = new ArrayList<>();
@@ -958,7 +1044,7 @@ public class Partnerverwaltung {
         return m;
     }
 
-    private ObjectNode protokoll(String partnerId, String objekt, String objektId, String aktion, Benutzer b, String text) {
+    ObjectNode protokoll(String partnerId, String objekt, String objektId, String aktion, Benutzer b, String text) {
         ObjectNode e = json.createObjectNode();
         e.put("zeitpunkt", zeit.jetztIso());
         if (partnerId != null) e.put("partnerId", partnerId);
