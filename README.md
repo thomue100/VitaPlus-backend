@@ -20,7 +20,7 @@ Frontend-Repo (`docs/api/openapi.json`, letzter erzeugter Stand); maßgeblich si
 | Inhalte, Service & Administration | `/api/inhalte/**`, `/api/suche`, `/api/leistungsfinder`, `/api/kontakt`, `/api/chat/**`, `/api/feedback`, `/api/analyse`, `/api/fehler`, `/api/admin/**` (30) | umgesetzt (Phase 5) |
 | Testdaten zurücksetzen | `/api/demo/zuruecksetzen` (1) | umgesetzt (Phase 6), nur im eigenen Testbestand |
 | Fragebögen mit Brief-PIN | `/api/einmalformular/**` (8), `/api/einmalformulare/**` (6), `/api/sb/einmalformulare/**` (4), `/api/demo/einmalformulare` (1) | umgesetzt, siehe [Fragebögen mit Brief-PIN](#fragebögen-mit-brief-pin) |
-| VitaSale (Vertrieb) | `/api/vertrieb/**` (34), `/api/oeffentlich/einladung/{token}` (1) | Leads & Pipeline und Partnermanagement, siehe [VitaSale](#vitasale-vertrieb) |
+| VitaSale (Vertrieb) | `/api/vertrieb/**` (56), `/api/oeffentlich/einladung/{token}` (1) | Leads & Pipeline, Partnermanagement und Vergütung, siehe [VitaSale](#vitasale-vertrieb) |
 
 ## Lokal starten
 
@@ -322,6 +322,40 @@ Regeln in `vertrieb/Partnerregeln.java`, Abläufe in `vertrieb/Partnerverwaltung
 Die Startdaten (`startdaten/partnerzugaenge.json`, `startdaten/partner.json`) enthalten zwei Personen in der Partnerbetreuung, zwei in der
 Compliance und eine in der Revision, außerdem 11 Partner aller Typen und Status mit 15 Vermittlern. Darunter sind ein gesperrter Partner,
 ein Vertrag, der in zehn Tagen endet, ein Vermittler ohne Schulungsnachweis und ein geprüfter Onlinepartner, der auf die zweite Freigabe wartet.
+
+### Vergütung
+
+Vergütung von Vermittlungen nach § 4a Abs. 4 Nr. 4 SGB V. Zugang haben `ABRECHNUNG`, `COMPLIANCE` und `VERTRIEBSLEITUNG`; die
+Partnerbetreuung liest nur die Vergütung ihrer sichtbaren Partner. Regeln in `vertrieb/Verguetungsregeln.java`, Abläufe in
+`vertrieb/Verguetung.java`, Tabellen `verguetungsmodell`, `vermittlung`, `verguetungsbuchung`, `abrechnung`, `verguetung_einstellung` (V23).
+Beträge in Cent.
+
+- **Vermittlung:** Jeder Lead mit Vermittler-ID erhält genau eine Vermittlung mit dem Stand zum Übermittlungszeitpunkt. Danach ändert
+  nur die Compliance die Zuordnung (mit Grund, einmal); Mehrfachmeldungen und bestehende Interessentenbeziehungen gehen in die Klärung.
+- **Höchstbeträge:** gewerbliche Vermittler höchstens 3 %, Laienwerber höchstens 0,7 % (auf durch 5 teilbare Euro aufgerundet) der
+  monatlichen Bezugsgröße des Jahres (`Grenzwerte.bezugsgroesse()`). Gewerbliche brauchen den Nachweis der Erlaubnis nach § 34d GewO.
+- **Modelle:** je Partnertyp ein Festbetrag mit Haftungszeit und Abrechnungsweg; wirksam erst nach Freigabe durch eine andere Person der
+  Compliance.
+- **Ablauf:** Mitgliedschaft begonnen → vergütungsfähig (oder Mängel) → geprüft → freigegeben (zweite Person) → am Ersten des
+  Folgemonats Abrechnung je Partner → Rechnung prüfen oder Gutschrift → Zahlung freigeben (zweite Person, Bankverbindung freigegeben) →
+  bezahlt. Endet die Mitgliedschaft in der Haftungszeit, wird storniert und Abgerechnetes zurückgefordert. Alles ohne Timer beim Nachholen.
+- **Protokoll:** jeder Schritt im Revisionsprotokoll des Partnermanagements.
+
+| Methode und Pfad | Zweck |
+|---|---|
+| `GET /api/vertrieb/verguetung/kataloge` | Status, Buchungsarten, Abrechnungswege, Klassen, eigene Rolle |
+| `GET /api/vertrieb/verguetung/vermittlungen`, `…/{id}` | Vermittlungen (Filter `status`, `partner`, `suche`), Detail mit Grundlage, Buchungen, Verlauf |
+| `POST …/vermittlungen/{id}/aktion`, `…/zuordnung`, `…/bewerten` | Prüfen, Freigeben, Zurückweisen, Stornieren; Zuordnung klären; neu bewerten |
+| `GET …/regelwerk`, `POST …/modelle`, `POST …/modelle/{id}/entscheidung` | Grenzen und Modelle; Modellantrag; Freigeben, Ablehnen, Zurückziehen |
+| `GET …/buchungen`, `POST …/korrekturen`, `POST …/korrekturen/{nr}/entscheidung` | Buchungen; Korrekturbuchung beantragen und entscheiden |
+| `GET …/abrechnungen`, `…/{id}`, `POST …/abrechnungen/{id}/schritt` | Abrechnungen; Rechnung, Gutschrift, Prüfen, Zurückweisen, Zahlung freigeben, Bezahlt |
+| `GET …/bankfreigaben`, `POST …/bankfreigaben/{partnerId}` | geänderte Bankverbindungen freigeben |
+| `GET …/export?periode=JJJJ-MM` | CSV für die Finanzbuchhaltung |
+| `GET`/`POST …/kontrollen`, `PUT …/werbebudget` | Auffälligkeiten, Kennzahlen, Werbebudget; Prüfung dokumentieren; Mitgliederzahl |
+| `GET /api/vertrieb/partner/{id}/verguetung` | Vermittlungen und Abrechnungen eines Partners |
+
+Die Startdaten (`startdaten/verguetung.json`, `startdaten/verguetungszugaenge.json`) enthalten zwei Personen in der Abrechnung, fünf
+freigegebene Modelle, einen offenen Modellantrag und vier Vermittlungen.
 
 ## E-Mail-Versand
 
