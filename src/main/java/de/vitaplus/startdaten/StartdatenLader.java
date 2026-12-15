@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -54,8 +54,11 @@ public class StartdatenLader implements ApplicationRunner {
      * Schlüssel der Authenticator-App für die Testzugänge mit Zwei-Faktor-Anmeldung. Sie sind öffentlich (README), damit
      * Testende und Testwerkzeuge die Codes berechnen können – es sind erfundene Konten.
      */
-    public static final java.util.Map<String, String> DEMO_TOTP = java.util.Map.of("u2", "VitaPlusDemo-Max-001", "s1", "VitaPlusDemo-Sabine1",
-            "s2", "VitaPlusDemo-Kai-001", "s3", "VitaPlusDemo-Nicole1", "s4", "VitaPlusDemo-Oemer01", "a1", "VitaPlusDemo-Admin01");
+    public static final java.util.Map<String, String> DEMO_TOTP = java.util.Map.ofEntries(java.util.Map.entry("u2", "VitaPlusDemo-Max-001"),
+            java.util.Map.entry("s1", "VitaPlusDemo-Sabine1"), java.util.Map.entry("s2", "VitaPlusDemo-Kai-001"), java.util.Map.entry("s3", "VitaPlusDemo-Nicole1"),
+            java.util.Map.entry("s4", "VitaPlusDemo-Oemer01"), java.util.Map.entry("a1", "VitaPlusDemo-Admin01"),
+            java.util.Map.entry("v1", "VitaPlusDemo-Lena-01"), java.util.Map.entry("v2", "VitaPlusDemo-Tobias1"), java.util.Map.entry("v3", "VitaPlusDemo-Miriam1"),
+            java.util.Map.entry("v4", "VitaPlusDemo-Jan-001"), java.util.Map.entry("v5", "VitaPlusDemo-Petra01"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -106,7 +109,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -171,6 +174,47 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /**
+     * VitaSale: Zugänge des Vertriebs (mit Authenticator-App) und Leads über alle Quellen und Status, relativ zum heutigen Datum
+     * ({@code startdaten/vertrieb.json}). Dazu die Mitgliedsanträge, aus denen Web-Leads stammen.
+     */
+    private void vertriebLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/vertrieb.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode b : f.path("benutzer")) {
+            if (benutzer.nachId(b.path("id").asString()).isPresent()) continue;
+            benutzer.anlegen(benutzerAus((ObjectNode) b));
+        }
+        vorgaengeLaden(f);
+        int nr = 1001;
+        for (JsonNode l : f.path("leads")) {
+            ObjectNode lead = ((ObjectNode) l).deepCopy();
+            JsonNode historie = lead.remove("historie");
+            lead.put("nummer", "L-" + nr++);
+            if (!lead.has("notizen")) lead.putArray("notizen");
+            if (!lead.has("geaendertAm")) lead.put("geaendertAm", lead.path("erstelltAm").asString());
+            String wv = lead.path("wiedervorlage").path("datum").asString("");
+            jdbc.sql("""
+                    insert into lead (id, nummer, status, zustaendig_id, gebiet, quelle, vorgang_id, einladung, wiedervorlage, erstellt, daten)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing""")
+                    .params(lead.path("id").asString(), lead.path("nummer").asString(), lead.path("status").asString(), lead.path("zustaendigId").asString(null),
+                            lead.path("gebiet").asString(null), lead.path("quelle").asString(), lead.path("vorgangId").asString(null),
+                            lead.path("einladung").path("token").asString(null), wv.isEmpty() ? null : LocalDate.parse(wv),
+                            java.sql.Timestamp.from(java.time.Instant.ofEpochMilli(zeit.millis(lead.path("erstelltAm").asString()))), json.writeValueAsString(lead))
+                    .update();
+            for (JsonNode e : historie == null ? json.createArrayNode() : historie) {
+                jdbc.sql("insert into lead_ereignis (lead_id, zeitpunkt, daten) values (?, ?, cast(? as jsonb))")
+                        .params(lead.path("id").asString(), java.sql.Timestamp.from(java.time.Instant.ofEpochMilli(zeit.millis(e.path("zeitpunkt").asString()))),
+                                json.writeValueAsString(e))
+                        .update();
+            }
+        }
+    }
+
     /** Weitere Testpersonen mit zwei Jahren Vorgeschichte (siehe {@link Testpersonen}), dazu ihre Testausweise */
     private void testpersonenLaden() {
         JsonNode t = new Testpersonen(json, zeit.heute()).erzeugen();
@@ -208,6 +252,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "testpersonen" -> testpersonenLaden();
             case "vorgaenge" -> vorgaengeLaden(s);
             case "anhaenge" -> anhaengeLaden(s);
+            case "vertrieb" -> vertriebLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);
             case "gesundheit" -> gesundheitLaden(s);

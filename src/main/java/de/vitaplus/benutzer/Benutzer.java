@@ -14,6 +14,13 @@ import tools.jackson.databind.node.ObjectNode;
 public class Benutzer {
 
     public static final String VERSICHERTER = "VERSICHERTER";
+    /** Vertrieb (VitaSale): Innendienst, Außendienst und Vertriebsleitung. */
+    public static final String VERTRIEB = "VERTRIEB";
+    public static final String AUSSENDIENST = "AUSSENDIENST";
+    public static final String VERTRIEBSLEITUNG = "VERTRIEBSLEITUNG";
+    public static final java.util.List<String> VERTRIEBSROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG);
+    /** Alle Rollen für Mitarbeitende (zweiter Faktor Pflicht). */
+    public static final java.util.List<String> MITARBEITERROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN", VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG);
 
     public String id;
     public String rolle;
@@ -46,6 +53,10 @@ public class Benutzer {
 
     public boolean istVersicherter() {
         return VERSICHERTER.equals(rolle);
+    }
+
+    public boolean istVertrieb() {
+        return VERTRIEBSROLLEN.contains(rolle);
     }
 
     public String profilText(String feld) {

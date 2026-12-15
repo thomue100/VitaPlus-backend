@@ -20,6 +20,7 @@ Frontend-Repo (`docs/api/openapi.json`, letzter erzeugter Stand); maßgeblich si
 | Inhalte, Service & Administration | `/api/inhalte/**`, `/api/suche`, `/api/leistungsfinder`, `/api/kontakt`, `/api/chat/**`, `/api/feedback`, `/api/analyse`, `/api/fehler`, `/api/admin/**` (30) | umgesetzt (Phase 5) |
 | Testdaten zurücksetzen | `/api/demo/zuruecksetzen` (1) | umgesetzt (Phase 6), nur im eigenen Testbestand |
 | Fragebögen mit Brief-PIN | `/api/einmalformular/**` (8), `/api/einmalformulare/**` (6), `/api/sb/einmalformulare/**` (4), `/api/demo/einmalformulare` (1) | umgesetzt, siehe [Fragebögen mit Brief-PIN](#fragebögen-mit-brief-pin) |
+| VitaSale (Vertrieb) | `/api/vertrieb/**` (12), `/api/oeffentlich/einladung/{token}` (1) | Phase 1: Leads & Pipeline, siehe [VitaSale](#vitasale-vertrieb) |
 
 ## Lokal starten
 
@@ -138,6 +139,11 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | nicole.hartmann@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TTJMNXWYZJR` |
 | oemer.arslan@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2T3FNVSXEMBR` |
 | admin@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2QLENVUW4MBR` |
+| lena.vogt@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TDFNZQS2MBR` |
+| tobias.brandt@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2VDPMJUWC4ZR` |
+| miriam.schaefer@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TLJOJUWC3JR` |
+| jan.kowalski@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2STBNYWTAMBR` |
+| petra.albrecht@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCMBR` |
 
 ## Grenzwerte und Familienversicherung
 
@@ -231,6 +237,43 @@ Tabellen: `einmalformular` und `einmal_zugang` (Migration `V14`).
 - Jährliche Einkommensanfrage für freiwillig Versicherte (`versicherung/FreiwilligeVersicherung.java`)
 
 Pro Person und Fragebogen ist nur ein Brief gleichzeitig unterwegs (HTTP 409).
+
+## VitaSale (Vertrieb)
+
+Internes Vertriebswerkzeug für Mitarbeitende mit den Rollen `VERTRIEB` (Innendienst), `AUSSENDIENST` und `VERTRIEBSLEITUNG`.
+Alle drei melden sich immer mit zweitem Faktor an. `/api/vertrieb/**` ist nur für diese Rollen erreichbar, alle anderen erhalten 403.
+Die Fachregeln stehen ohne Datenbank in `vertrieb/Leadregeln.java`, die Abläufe in `vertrieb/Vertriebstrichter.java`.
+
+- **Sichtbarkeit:** Die Leitung sieht alle Leads. Der Vertrieb sieht die eigenen, der Außendienst die eigenen und alle seiner Gebiete
+  (Gebiet aus der ersten Ziffer der PLZ: 0–1 Ost, 2–3 Nord, 4–5 West, 6–9 Süd). Fremde Leads antworten mit 404.
+- **Pipeline:** Neu → Kontaktiert → Qualifiziert → Antrag läuft → Gewonnen | Verloren (mit Grund). Von Hand geht nur ein Schritt vorwärts oder
+  „Verloren“. „Antrag läuft“ entsteht über den verknüpften Mitgliedsantrag, „Gewonnen“ automatisch, sobald die Mitgliedschaft
+  begonnen hat. Ein abgelehnter oder zurückgezogener Antrag macht den Lead „Verloren“. Jede Änderung steht in der Historie (`lead_ereignis`).
+- **Einwilligung:** Kontakt, Statuswechsel nach „Kontaktiert“ und Einladung sind nur mit dokumentierter Werbeeinwilligung (Datum und
+  Nachweis) oder einer Rechtsgrundlage (eigene Anfrage, gestellter Antrag) möglich. Sonst antwortet das Backend mit 409
+  `KONTAKT_NICHT_ZULAESSIG` (Feld `einwilligung`) und protokolliert den Versuch.
+- **Dubletten:** Gleiche E-Mail, gleiche Telefonnummer oder gleicher Name mit gleichem Geburtsdatum → 409 `DUBLETTE`.
+  Gleicher Name mit gleicher PLZ → 409 `DUBLETTE_MOEGLICH`; mit `dubletteBestaetigt: true` wird trotzdem angelegt.
+- **Web-Lead:** Ein Mitgliedsantrag über „Mitglied werden“ meldet `antraege.MitgliedsantragEingegangen`. Das Modul löst daraufhin die
+  Einladung ein, verknüpft einen offenen Lead derselben Person oder legt einen Lead mit Quelle „Website“ an.
+- **Einladung:** Für einen qualifizierten Lead schickt `POST /api/vertrieb/leads/{id}/antrag` mit `{"einladen": true}` eine E-Mail mit
+  `/mitglied-werden?einladung=<token>`. `GET /api/oeffentlich/einladung/{token}` liefert die Vorbelegung. Das Token geht beim
+  Einreichen mit und verfällt danach.
+- **Ohne Timer:** Wiedervorlagen (Fristen-Ampel), Ergebnisse verknüpfter Anträge und der Beginn der Mitgliedschaft werden bei Anfragen
+  (`zugang.AnfrageZugelassen`, gedrosselt) sowie im Zeitraffer und bei Demo-Zeit nachgeholt.
+
+| Methode und Pfad | Zweck |
+|---|---|
+| `GET /api/vertrieb/kataloge` | Status, Quellen, Kanäle, Gebiete, Verlustgründe, Mitarbeitende, eigene Rolle, heutiges Datum |
+| `GET /api/vertrieb/leads` | sichtbare Leads; Filter `status` (kommagetrennt), `quelle`, `zustaendig` (`ohne`), `gebiet`, `von`, `bis`, `einwilligung`, `suche` |
+| `GET /api/vertrieb/leads/{id}` | Lead mit Historie, Ampel und `kontaktErlaubt` |
+| `POST /api/vertrieb/leads`, `PUT …/{id}` | anlegen (mit Dublettenprüfung) bzw. Angaben ändern |
+| `POST …/{id}/status`, `…/kontakte`, `…/notizen`, `PUT …/{id}/wiedervorlage` | Pipeline, Kontakt, Notiz, Wiedervorlage |
+| `POST …/{id}/antrag` | `{"vorgangsnummer": …}` verknüpfen oder `{"einladen": true}` |
+| `GET /api/vertrieb/cockpit` | Kennzahlen über die sichtbaren Leads |
+
+Die Startdaten (`startdaten/vertrieb.json`) enthalten fünf Mitarbeitende: drei im Vertrieb, eine Person im Außendienst und die Leitung (Zugänge siehe Frontend-README).
+Dazu kommen 26 Leads, darunter ein Web-Lead, ein Lead ohne Einwilligung und einer, der niemandem zugeordnet ist.
 
 ## E-Mail-Versand
 
@@ -340,7 +383,8 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
     ├── dateien        Upload und Abruf von Anhängen
     ├── bearbeitung    Entscheidungen, Hintergrundverarbeitung (Dunkelverarbeitung, Zahllauf, Antworten), Sachbearbeitung
     ├── betrieb        Inhalte (FAQ, Glossar, Meldungen), Suche, Chat-Assistent, Feedback, Monitoring, Administration
-    ├── startdaten     Startdaten (Testpersonen, Vorgänge, Familienfälle)
+    ├── vertrieb       VitaSale: Leads, Pipeline, Einwilligung, Dubletten, Wiedervorlagen, Conversion (nur Vertriebsrollen)
+    ├── startdaten     Startdaten (Testpersonen, Vorgänge, Familienfälle, Vertrieb)
     └── demo           Postausgang, Störung, Zeitraffer, Testszenarien
 
 ### Module (Spring Modulith)
@@ -354,7 +398,8 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
 
   | Ereignis | gemeldet von | gehört von |
   |---|---|---|
-  | `zugang.AnfrageZugelassen` | Zugangsprüfung jeder Anfrage | `bearbeitung` (Hintergrundverarbeitung nachholen) |
+  | `zugang.AnfrageZugelassen` | Zugangsprüfung jeder Anfrage | `bearbeitung` (Hintergrundverarbeitung nachholen), `vertrieb` (Wiedervorlagen und Antragsergebnisse nachholen) |
+  | `antraege.MitgliedsantragEingegangen` | Mitgliedsantrag über „Mitglied werden“ | `vertrieb` (Einladung einlösen, Lead verknüpfen oder Web-Lead anlegen) |
   | `anmeldung.Angemeldet` | erfolgreiche Anmeldung | `familie`, `krankengeld`, `versicherung`, `einmal` (Fälliges nachholen, in dieser Reihenfolge) |
   | `vorgaenge.VorgangStatusGeaendert` | Statuswechsel eines Vorgangs | `kommunikation` (Benachrichtigung) |
   | `familie.BestandspruefungFaellig` | Bestandsprüfung ohne Online-Konto | `einmal` (Fragebogen mit Brief-PIN) |

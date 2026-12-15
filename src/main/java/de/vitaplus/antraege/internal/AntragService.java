@@ -86,10 +86,14 @@ public class AntragService {
     private final de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren;
     private final de.vitaplus.kassenwahl.Kassenwahlkontext kassenwahlkontext;
 
+    private final org.springframework.context.ApplicationEventPublisher ereignisse;
+
     public AntragService(Formularkatalog katalog, VorgangRepository repo, Vorgaenge vorgaenge, FamilieRepository familie, BenutzerRepository benutzer,
                          Bestaende bestaende, Postfach postfach, Protokoll protokoll, Versand versand, JdbcClient jdbc, JsonMapper json, Zeit zeit,
                          Familienkontext familienkontext, de.vitaplus.konto.Vollmachten vollmachten, de.vitaplus.versicherung.Dokumente dokumente,
-                         de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren, de.vitaplus.kassenwahl.Kassenwahlkontext kassenwahlkontext) {
+                         de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren, de.vitaplus.kassenwahl.Kassenwahlkontext kassenwahlkontext,
+                         org.springframework.context.ApplicationEventPublisher ereignisse) {
+        this.ereignisse = ereignisse;
         this.meldeverfahren = meldeverfahren;
         this.kassenwahlkontext = kassenwahlkontext;
         this.vollmachten = vollmachten;
@@ -1273,6 +1277,11 @@ public class AntragService {
         // Wechsel aus einer anderen gesetzlichen Kasse: Meldung an die bisherige Kasse im Meldeverfahren
         if ("MITGLIEDSANTRAG".equals(code) && daten.path("kassenwahl").path("meldung").asBoolean(false) && JsWerte.wahr(daten.path("bisherigeKasse"))) {
             meldeverfahren.zugang(v.path("id").asString(), name, email, JsWerte.text(daten.path("bisherigeKasse")), Datum.parse(JsWerte.text(daten.path("beginn"))));
+        }
+        if ("MITGLIEDSANTRAG".equals(code)) {
+            String einladung = body == null ? null : body.path("einladung").asString(null);
+            ereignisse.publishEvent(new de.vitaplus.antraege.MitgliedsantragEingegangen(v.path("id").asString(), v.path("vorgangsnummer").asString(),
+                    daten.deepCopy(), einladung == null || einladung.isBlank() ? null : einladung));
         }
         if (email != null) {
             versand.versenden(Versand.Kanal.EMAIL, email, "Eingangsbestätigung " + v.path("vorgangsnummer").asString(),

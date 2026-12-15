@@ -17,11 +17,11 @@ public final class Zugang {
     public @interface Oeffentlich {
     }
 
-    /** Nur für die angegebene Rolle. */
+    /** Nur für die angegebene Rolle bzw. eine der angegebenen Rollen. */
     @Target(ElementType.METHOD)
     @Retention(RetentionPolicy.RUNTIME)
     public @interface NurRolle {
-        String value();
+        String[] value();
     }
 
     /** Hintergrundabfrage: verlängert die Sitzung nicht. */

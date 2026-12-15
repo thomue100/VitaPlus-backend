@@ -57,13 +57,15 @@ public class DemoController {
     private final Postausgang postausgang;
     private final de.vitaplus.zugang.Systemzustand system;
     private final de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren;
+    private final de.vitaplus.vertrieb.Vertriebstrichter trichter;
 
     public DemoController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Protokoll protokoll, VitaPlusEigenschaften eigenschaften, Verarbeitung verarbeitung,
                           DemoSzenarien szenarien, MandantVerwaltung mandanten, de.vitaplus.familie.Familienfristen fristen,
                           de.vitaplus.krankengeld.Arbeitsunfaehigkeiten arbeitsunfaehigkeiten, de.vitaplus.krankengeld.Krankengeldfaelle krankengeld,
                           de.vitaplus.versicherung.FreiwilligeVersicherung freiwillig, de.vitaplus.einmal.Einmalformulare einmal,
                           de.vitaplus.benutzer.BenutzerRepository benutzerRepo, Postausgang postausgang, de.vitaplus.zugang.Systemzustand system,
-                          de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren) {
+                          de.vitaplus.kassenwahl.Meldeverfahren meldeverfahren, de.vitaplus.vertrieb.Vertriebstrichter trichter) {
+        this.trichter = trichter;
         this.meldeverfahren = meldeverfahren;
         this.postausgang = postausgang;
         this.system = system;
@@ -105,7 +107,7 @@ public class DemoController {
         demoPruefen();
         nurImTestbestand("Der Zeitraffer");
         java.util.Optional<String> ausserhalb = verarbeitung.ausserhalbServicezeit();
-        int schritte = verarbeitung.zeitraffer();
+        int schritte = verarbeitung.zeitraffer() + trichter.nachholen();
         // Außerhalb der Servicezeit springt der Zeitraffer zum nächsten Arbeitsbeginn der Sachbearbeitung
         return ausserhalb.<Map<String, Object>>map(n -> Map.of("ok", true, "schritte", schritte, "hinweis",
                 "Außerhalb der Servicezeit (Mo–Fr 8–20 Uhr, ohne Feiertage) – vorgespult bis " + n + ".")).orElse(Map.of("ok", true, "schritte", schritte));
@@ -144,6 +146,8 @@ public class DemoController {
         meldeverfahren.nachholen();
         // Vorgänge: zeitgesteuerte Übergänge (z. B. abgelaufene Nachweisfristen) sofort zum neuen Datum
         verarbeitung.sofortNachholen();
+        // Vertrieb: Ergebnis verknüpfter Anträge, Beginn der Mitgliedschaft, fällige Wiedervorlagen
+        trichter.nachholen();
         return status(k);
     }
 

@@ -199,7 +199,7 @@ public class SachbearbeitungController {
         m.put("ueberfaellig", offen.stream().filter(this::ueberfaellig).count());
         m.put("meine", offen.stream().filter(v -> sb.id.equals(v.path("bearbeiterId").asString())).count());
         m.put("meinTeam", offen.stream().filter(v -> v.path("zustaendig").asString("").equals(sb.profil.path("team").asString(null))).count());
-        m.put("gesperrteKonten", List.of("VERSICHERTER", "SACHBEARBEITER", "ADMIN").stream()
+        m.put("gesperrteKonten", java.util.stream.Stream.concat(java.util.stream.Stream.of("VERSICHERTER"), Benutzer.MITARBEITERROLLEN.stream())
                 .mapToLong(r -> benutzer.mitRolle(r).stream().filter(b -> b.gesperrt).count()).sum());
         return m;
     }

@@ -1,0 +1,1977 @@
+{
+  "benutzer": [
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2019-01-01",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "id": "v1",
+      "rolle": "VERTRIEB",
+      "email": "lena.vogt@vitaplus.de",
+      "passwort": "Vertrieb#Lena1",
+      "anrede": "FRAU",
+      "vorname": "Lena",
+      "nachname": "Vogt",
+      "geburtsdatum": "1992-05-14",
+      "gebiete": [
+        "OST"
+      ]
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2019-01-01",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "id": "v2",
+      "rolle": "VERTRIEB",
+      "email": "tobias.brandt@vitaplus.de",
+      "passwort": "Vertrieb#Tobias1",
+      "anrede": "HERR",
+      "vorname": "Tobias",
+      "nachname": "Brandt",
+      "geburtsdatum": "1988-11-02",
+      "gebiete": [
+        "NORD",
+        "WEST"
+      ]
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2019-01-01",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "id": "v3",
+      "rolle": "VERTRIEB",
+      "email": "miriam.schaefer@vitaplus.de",
+      "passwort": "Vertrieb#Miriam1",
+      "anrede": "FRAU",
+      "vorname": "Miriam",
+      "nachname": "Schäfer",
+      "geburtsdatum": "1990-07-23",
+      "gebiete": [
+        "SUED"
+      ]
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2019-01-01",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "id": "v4",
+      "rolle": "AUSSENDIENST",
+      "email": "jan.kowalski@vitaplus.de",
+      "passwort": "Aussendienst#Jan1",
+      "anrede": "HERR",
+      "vorname": "Jan",
+      "nachname": "Kowalski",
+      "geburtsdatum": "1985-02-09",
+      "gebiete": [
+        "OST"
+      ]
+    },
+    {
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2019-01-01",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      },
+      "id": "v5",
+      "rolle": "VERTRIEBSLEITUNG",
+      "email": "petra.albrecht@vitaplus.de",
+      "passwort": "Vertriebsleitung#1",
+      "anrede": "FRAU",
+      "vorname": "Petra",
+      "nachname": "Albrecht",
+      "geburtsdatum": "1979-09-30",
+      "gebiete": []
+    }
+  ],
+  "vorgaenge": [
+    {
+      "id": "vg-vs01",
+      "vorgangsnummer": "VP-2026-001901",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Jana Wolff",
+      "status": "EINGEREICHT",
+      "erstelltAm": "@heute-1T 09:12",
+      "geaendertAm": "@heute-1T 09:12",
+      "daten": {
+        "vorname": "Jana",
+        "nachname": "Wolff",
+        "geburtsdatum": "1996-04-18",
+        "email": "jana.wolff@example.de",
+        "telefon": "0176 1122334",
+        "strasse": "Kastanienallee 12",
+        "plz": "10437",
+        "ort": "Berlin",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute+1M",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute+1M",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Jana Wolff",
+        "email": "jana.wolff@example.de"
+      },
+      "fristBis": "@heute-1T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-1T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Jana Wolff"
+        }
+      ]
+    },
+    {
+      "id": "vg-vs02",
+      "vorgangsnummer": "VP-2026-001902",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Tim Engel",
+      "status": "GENEHMIGT",
+      "erstelltAm": "@heute-10T 09:12",
+      "geaendertAm": "@heute-7T 11:30",
+      "daten": {
+        "vorname": "Tim",
+        "nachname": "Engel",
+        "geburtsdatum": "1991-12-01",
+        "email": "tim.engel@example.de",
+        "telefon": "0421 778899",
+        "strasse": "Am Wall 3",
+        "plz": "28195",
+        "ort": "Bremen",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute+20T",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute+20T",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true,
+        "versichertennummer": "E781234560"
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Tim Engel",
+        "email": "tim.engel@example.de"
+      },
+      "fristBis": "@heute-10T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-10T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Tim Engel"
+        },
+        {
+          "zeitpunkt": "@heute-7T 11:30",
+          "status": "GENEHMIGT",
+          "text": "Mitgliedschaft bestätigt",
+          "von": "Nicole Wagner"
+        }
+      ]
+    },
+    {
+      "id": "vg-vs03",
+      "vorgangsnummer": "VP-2026-001903",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Elif Kaya",
+      "status": "EINGEREICHT",
+      "erstelltAm": "@heute-2T 09:12",
+      "geaendertAm": "@heute-2T 09:12",
+      "daten": {
+        "vorname": "Elif",
+        "nachname": "Kaya",
+        "geburtsdatum": "1994-08-09",
+        "email": "elif.kaya@example.de",
+        "telefon": "0201 665544",
+        "strasse": "Rüttenscheider Str. 40",
+        "plz": "45127",
+        "ort": "Essen",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute+1M",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute+1M",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Elif Kaya",
+        "email": "elif.kaya@example.de"
+      },
+      "fristBis": "@heute-2T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-2T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Elif Kaya"
+        }
+      ]
+    },
+    {
+      "id": "vg-vs04",
+      "vorgangsnummer": "VP-2026-001904",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Moritz Haas",
+      "status": "GENEHMIGT",
+      "erstelltAm": "@heute-38T 09:12",
+      "geaendertAm": "@heute-35T 11:30",
+      "daten": {
+        "vorname": "Moritz",
+        "nachname": "Haas",
+        "geburtsdatum": "1993-03-27",
+        "email": "moritz.haas@example.de",
+        "telefon": "0911 223344",
+        "strasse": "Königstr. 8",
+        "plz": "90402",
+        "ort": "Nürnberg",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute-10T",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute-10T",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true,
+        "versichertennummer": "H112233440"
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Moritz Haas",
+        "email": "moritz.haas@example.de"
+      },
+      "fristBis": "@heute-38T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-38T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Moritz Haas"
+        },
+        {
+          "zeitpunkt": "@heute-35T 11:30",
+          "status": "GENEHMIGT",
+          "text": "Mitgliedschaft bestätigt",
+          "von": "Nicole Wagner"
+        }
+      ]
+    },
+    {
+      "id": "vg-vs05",
+      "vorgangsnummer": "VP-2026-001905",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Laura Böhm",
+      "status": "GENEHMIGT",
+      "erstelltAm": "@heute-58T 09:12",
+      "geaendertAm": "@heute-55T 11:30",
+      "daten": {
+        "vorname": "Laura",
+        "nachname": "Böhm",
+        "geburtsdatum": "1989-06-15",
+        "email": "laura.boehm@example.de",
+        "telefon": "0351 889900",
+        "strasse": "Schandauer Str. 21",
+        "plz": "01309",
+        "ort": "Dresden",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute-30T",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute-30T",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true,
+        "versichertennummer": "B223344550"
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Laura Böhm",
+        "email": "laura.boehm@example.de"
+      },
+      "fristBis": "@heute-58T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-58T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Laura Böhm"
+        },
+        {
+          "zeitpunkt": "@heute-55T 11:30",
+          "status": "GENEHMIGT",
+          "text": "Mitgliedschaft bestätigt",
+          "von": "Nicole Wagner"
+        }
+      ]
+    },
+    {
+      "id": "vg-vs06",
+      "vorgangsnummer": "VP-2026-001906",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Jonas Weiß",
+      "status": "GENEHMIGT",
+      "erstelltAm": "@heute-73T 09:12",
+      "geaendertAm": "@heute-70T 11:30",
+      "daten": {
+        "vorname": "Jonas",
+        "nachname": "Weiß",
+        "geburtsdatum": "1990-01-20",
+        "email": "jonas.weiss@example.de",
+        "telefon": "040 7788990",
+        "strasse": "Ottenser Hauptstr. 5",
+        "plz": "22765",
+        "ort": "Hamburg",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute-45T",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute-45T",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true,
+        "versichertennummer": "W334455660"
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Jonas Weiß",
+        "email": "jonas.weiss@example.de"
+      },
+      "fristBis": "@heute-73T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-73T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Jonas Weiß"
+        },
+        {
+          "zeitpunkt": "@heute-70T 11:30",
+          "status": "GENEHMIGT",
+          "text": "Mitgliedschaft bestätigt",
+          "von": "Nicole Wagner"
+        }
+      ]
+    },
+    {
+      "id": "vg-vs07",
+      "vorgangsnummer": "VP-2026-001907",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Aylin Şahin",
+      "status": "GENEHMIGT",
+      "erstelltAm": "@heute-48T 09:12",
+      "geaendertAm": "@heute-45T 11:30",
+      "daten": {
+        "vorname": "Aylin",
+        "nachname": "Şahin",
+        "geburtsdatum": "1997-10-03",
+        "email": "aylin.sahin@example.de",
+        "telefon": "0721 445566",
+        "strasse": "Kaiserstr. 100",
+        "plz": "76133",
+        "ort": "Karlsruhe",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute-20T",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute-20T",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true,
+        "versichertennummer": "S445566770"
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Aylin Şahin",
+        "email": "aylin.sahin@example.de"
+      },
+      "fristBis": "@heute-48T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-48T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Aylin Şahin"
+        },
+        {
+          "zeitpunkt": "@heute-45T 11:30",
+          "status": "GENEHMIGT",
+          "text": "Mitgliedschaft bestätigt",
+          "von": "Nicole Wagner"
+        }
+      ]
+    },
+    {
+      "id": "vg-vs08",
+      "vorgangsnummer": "VP-2026-001908",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Daniel Krause",
+      "status": "GENEHMIGT",
+      "erstelltAm": "@heute-33T 09:12",
+      "geaendertAm": "@heute-30T 11:30",
+      "daten": {
+        "vorname": "Daniel",
+        "nachname": "Krause",
+        "geburtsdatum": "1986-05-11",
+        "email": "daniel.krause@example.de",
+        "telefon": "0345 112233",
+        "strasse": "Große Ulrichstr. 7",
+        "plz": "06108",
+        "ort": "Halle (Saale)",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute-5T",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute-5T",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true,
+        "versichertennummer": "K556677880"
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Daniel Krause",
+        "email": "daniel.krause@example.de"
+      },
+      "fristBis": "@heute-33T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-33T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Daniel Krause"
+        },
+        {
+          "zeitpunkt": "@heute-30T 11:30",
+          "status": "GENEHMIGT",
+          "text": "Mitgliedschaft bestätigt",
+          "von": "Nicole Wagner"
+        }
+      ]
+    },
+    {
+      "id": "vg-vs09",
+      "vorgangsnummer": "VP-2026-001909",
+      "benutzerId": "extern",
+      "typ": "MITGLIEDSANTRAG",
+      "titel": "Mitgliedsantrag Nadine Graf",
+      "status": "STORNIERT",
+      "erstelltAm": "@heute-20T 09:12",
+      "geaendertAm": "@heute-17T 11:30",
+      "daten": {
+        "vorname": "Nadine",
+        "nachname": "Graf",
+        "geburtsdatum": "1992-02-29",
+        "email": "nadine.graf@example.de",
+        "telefon": "0228 990011",
+        "strasse": "Poststr. 4",
+        "plz": "53111",
+        "ort": "Bonn",
+        "status": "ANGESTELLT",
+        "arbeitgeber": "Muster GmbH",
+        "brutto": 3600,
+        "tarif": "BASIS",
+        "beginn": "@heute+1M",
+        "kassenwahl": {
+          "einstufung": "MOEGLICH",
+          "art": "WECHSEL",
+          "beginn": "@heute+1M",
+          "meldung": false
+        },
+        "bisherigeKasse": "Andere Krankenkasse (Demo)",
+        "einwilligung": true
+      },
+      "anhaenge": [],
+      "zustaendig": "Mitgliedschaft & Beiträge",
+      "externKontakt": {
+        "name": "Nadine Graf",
+        "email": "nadine.graf@example.de"
+      },
+      "fristBis": "@heute-20T+14T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-20T 09:12",
+          "status": "EINGEREICHT",
+          "text": "Über die Website eingereicht",
+          "von": "Nadine Graf"
+        },
+        {
+          "zeitpunkt": "@heute-17T 11:30",
+          "status": "STORNIERT",
+          "text": "Zurückgezogen: Bleibt doch bei der bisherigen Kasse",
+          "von": "Nadine Graf"
+        }
+      ]
+    }
+  ],
+  "leads": [
+    {
+      "id": "ld001",
+      "vorname": "Sophie",
+      "nachname": "Krüger",
+      "email": "sophie.krueger@example.de",
+      "telefon": "0151 2345 6701",
+      "plz": "10115",
+      "ort": "Berlin",
+      "quelle": "EVENT",
+      "kanal": "AUSSENDIENST",
+      "gebiet": "OST",
+      "zustaendigId": "v4",
+      "status": "NEU",
+      "herkunft": "Gesundheitstage Berlin, Kontaktkarte am Stand",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-2T",
+      "einwilligungNachweis": "Kontaktkarte mit Einwilligung (Telefon, E-Mail), unterschrieben am Stand",
+      "erstelltAm": "@heute-2T 09:30",
+      "notizen": [],
+      "wiedervorlage": {
+        "datum": "@heute+1T",
+        "text": "Erstanruf"
+      },
+      "historie": [
+        {
+          "zeitpunkt": "@heute-2T 09:30",
+          "art": "ANGELEGT",
+          "von": "Jan Kowalski",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        }
+      ]
+    },
+    {
+      "id": "ld002",
+      "vorname": "Hannes",
+      "nachname": "Richter",
+      "email": "hannes.richter@example.de",
+      "telefon": "0341 998877",
+      "plz": "04109",
+      "ort": "Leipzig",
+      "quelle": "KAMPAGNE",
+      "kanal": "POST",
+      "gebiet": "OST",
+      "zustaendigId": "v1",
+      "status": "NEU",
+      "herkunft": "Antwortkarte der Kampagne „Gesund ins neue Jahr“",
+      "einwilligung": "NEIN",
+      "kampagne": "Gesund ins neue Jahr",
+      "erstelltAm": "@heute-1T 09:30",
+      "notizen": [
+        {
+          "zeitpunkt": "@heute-1T 09:45",
+          "von": "Lena Vogt",
+          "text": "Antwortkarte ohne angekreuzte Werbeeinwilligung – vor einem Anruf schriftlich Einwilligung einholen."
+        }
+      ],
+      "historie": [
+        {
+          "zeitpunkt": "@heute-1T 09:30",
+          "art": "ANGELEGT",
+          "von": "Lena Vogt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-1T 09:45",
+          "art": "NOTIZ",
+          "von": "Lena Vogt",
+          "text": "Antwortkarte ohne angekreuzte Werbeeinwilligung – vor einem Anruf schriftlich Einwilligung einholen."
+        },
+        {
+          "zeitpunkt": "@heute-0T 08:50",
+          "art": "BLOCKIERT",
+          "von": "Lena Vogt",
+          "text": "Kontaktaufnahme blockiert: keine Werbeeinwilligung und keine Rechtsgrundlage"
+        }
+      ]
+    },
+    {
+      "id": "ld003",
+      "vorname": "Nina",
+      "nachname": "Hoffmeister",
+      "email": "nina.hoffmeister@example.de",
+      "telefon": "0172 4455661",
+      "plz": "01067",
+      "ort": "Dresden",
+      "quelle": "EMPFEHLUNG",
+      "kanal": "TELEFON",
+      "gebiet": "OST",
+      "zustaendigId": "v1",
+      "status": "KONTAKTIERT",
+      "herkunft": "Empfehlung eines Mitglieds mit Einverständnis der Person (Rückruf erbeten)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-6T",
+      "einwilligungNachweis": "Telefonisch erteilt, Gesprächsnotiz vom Erstkontakt",
+      "empfohlenVon": "Anna Schmidt (Mitglied)",
+      "erstelltAm": "@heute-6T 09:30",
+      "notizen": [],
+      "wiedervorlage": {
+        "datum": "@heute-2T",
+        "text": "Unterlagen zum Bonusprogramm nachgefragt"
+      },
+      "letzterKontakt": "@heute-4T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-6T 09:30",
+          "art": "ANGELEGT",
+          "von": "Lena Vogt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-4T 14:15",
+          "art": "KONTAKT",
+          "von": "Lena Vogt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        }
+      ]
+    },
+    {
+      "id": "ld004",
+      "vorname": "Ole",
+      "nachname": "Petersen",
+      "telefon": "040 3344556",
+      "plz": "20095",
+      "ort": "Hamburg",
+      "quelle": "DIREKT",
+      "kanal": "GESCHAEFTSSTELLE",
+      "gebiet": "NORD",
+      "zustaendigId": "v2",
+      "status": "KONTAKTIERT",
+      "herkunft": "Persönlich in der Geschäftsstelle Hamburg, Rückrufwunsch",
+      "einwilligung": "RECHTSGRUNDLAGE",
+      "rechtsgrundlage": "ANFRAGE",
+      "erstelltAm": "@heute-8T 09:30",
+      "notizen": [],
+      "wiedervorlage": {
+        "datum": "@heute+6T",
+        "text": "Beitragsvergleich besprechen"
+      },
+      "letzterKontakt": "@heute-6T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-8T 09:30",
+          "art": "ANGELEGT",
+          "von": "Tobias Brandt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-6T 14:15",
+          "art": "KONTAKT",
+          "von": "Tobias Brandt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Rückruf wie gewünscht, Fragen zum Zusatzbeitrag beantwortet."
+        }
+      ]
+    },
+    {
+      "id": "ld005",
+      "vorname": "Fatma",
+      "nachname": "Demir",
+      "email": "fatma.demir@example.de",
+      "telefon": "0221 556677",
+      "plz": "50667",
+      "ort": "Köln",
+      "quelle": "VERMITTLER",
+      "kanal": "TELEFON",
+      "gebiet": "WEST",
+      "zustaendigId": "v2",
+      "status": "QUALIFIZIERT",
+      "herkunft": "Übermittelt von Finanzberatung Rhein GmbH (Vermittlervertrag)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-13T",
+      "einwilligungNachweis": "Einwilligungserklärung beim Vermittler, Kopie liegt vor",
+      "vermittler": "Finanzberatung Rhein GmbH",
+      "erstelltAm": "@heute-12T 09:30",
+      "notizen": [],
+      "wiedervorlage": {
+        "datum": "@heute+2T",
+        "text": "Antrag anstoßen"
+      },
+      "letzterKontakt": "@heute-10T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-12T 09:30",
+          "art": "ANGELEGT",
+          "von": "Tobias Brandt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-10T 14:15",
+          "art": "KONTAKT",
+          "von": "Tobias Brandt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-8T 14:15",
+          "art": "STATUS",
+          "von": "Tobias Brandt",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        }
+      ]
+    },
+    {
+      "id": "ld006",
+      "vorname": "Lukas",
+      "nachname": "Brenner",
+      "email": "lukas.brenner@example.de",
+      "telefon": "089 2233445",
+      "plz": "80331",
+      "ort": "München",
+      "quelle": "EVENT",
+      "kanal": "AUSSENDIENST",
+      "gebiet": "SUED",
+      "zustaendigId": "v3",
+      "status": "QUALIFIZIERT",
+      "herkunft": "Firmenlauf München, Gewinnspielkarte mit separater Werbeeinwilligung",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-15T",
+      "einwilligungNachweis": "Gesondert angekreuzte Einwilligung auf der Karte",
+      "erstelltAm": "@heute-15T 09:30",
+      "notizen": [],
+      "wiedervorlage": {
+        "datum": "@heute+10T",
+        "text": "Nach dem Urlaub melden"
+      },
+      "letzterKontakt": "@heute-13T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-15T 09:30",
+          "art": "ANGELEGT",
+          "von": "Miriam Schäfer",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-13T 14:15",
+          "art": "KONTAKT",
+          "von": "Miriam Schäfer",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-11T 14:15",
+          "art": "STATUS",
+          "von": "Miriam Schäfer",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        }
+      ]
+    },
+    {
+      "id": "ld007",
+      "vorname": "Clara",
+      "nachname": "Seidel",
+      "email": "clara.seidel@example.de",
+      "plz": "70173",
+      "ort": "Stuttgart",
+      "quelle": "KAMPAGNE",
+      "kanal": "EMAIL",
+      "gebiet": "SUED",
+      "zustaendigId": "v3",
+      "status": "KONTAKTIERT",
+      "herkunft": "Anmeldung zur Kampagne „Azubi-Start“ (Double-Opt-in)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-5T",
+      "einwilligungNachweis": "Double-Opt-in bestätigt",
+      "kampagne": "Azubi-Start",
+      "erstelltAm": "@heute-5T 09:30",
+      "notizen": [],
+      "letzterKontakt": "@heute-3T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-5T 09:30",
+          "art": "ANGELEGT",
+          "von": "Miriam Schäfer",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-3T 14:15",
+          "art": "KONTAKT",
+          "von": "Miriam Schäfer",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "E-Mail: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        }
+      ]
+    },
+    {
+      "id": "ld008",
+      "vorname": "Mehmet",
+      "nachname": "Aydın",
+      "email": "mehmet.aydin@example.de",
+      "telefon": "030 6677889",
+      "plz": "12043",
+      "ort": "Berlin",
+      "quelle": "DIREKT",
+      "kanal": "TELEFON",
+      "gebiet": "OST",
+      "zustaendigId": "v1",
+      "status": "QUALIFIZIERT",
+      "herkunft": "Anruf beim Servicetelefon mit Bitte um Beratung zum Wechsel",
+      "einwilligung": "RECHTSGRUNDLAGE",
+      "rechtsgrundlage": "ANFRAGE",
+      "erstelltAm": "@heute-9T 09:30",
+      "notizen": [],
+      "wiedervorlage": {
+        "datum": "@heute-1T",
+        "text": "Zugesagten Rückruf erledigen"
+      },
+      "letzterKontakt": "@heute-7T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-9T 09:30",
+          "art": "ANGELEGT",
+          "von": "Lena Vogt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-7T 14:15",
+          "art": "KONTAKT",
+          "von": "Lena Vogt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-5T 14:15",
+          "art": "STATUS",
+          "von": "Lena Vogt",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        }
+      ]
+    },
+    {
+      "id": "ld009",
+      "vorname": "Greta",
+      "nachname": "Lindner",
+      "email": "greta.lindner@example.de",
+      "plz": "39104",
+      "ort": "Magdeburg",
+      "quelle": "EMPFEHLUNG",
+      "kanal": "EMAIL",
+      "gebiet": "NORD",
+      "zustaendigId": "v2",
+      "status": "NEU",
+      "herkunft": "Empfehlungsformular eines Mitglieds, Person hat selbst zugestimmt",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-0T",
+      "einwilligungNachweis": "Bestätigung per E-Mail (Double-Opt-in)",
+      "empfohlenVon": "Leon Hartmann (Mitglied)",
+      "erstelltAm": "@heute-0T 09:30",
+      "notizen": [],
+      "historie": [
+        {
+          "zeitpunkt": "@heute-0T 09:30",
+          "art": "ANGELEGT",
+          "von": "Tobias Brandt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        }
+      ]
+    },
+    {
+      "id": "ld010",
+      "vorname": "Paul",
+      "nachname": "Zimmer",
+      "telefon": "069 4455667",
+      "plz": "60311",
+      "ort": "Frankfurt am Main",
+      "quelle": "VERMITTLER",
+      "kanal": "TELEFON",
+      "gebiet": "SUED",
+      "zustaendigId": "v3",
+      "status": "NEU",
+      "herkunft": "Übermittelt von Vorsorgeberatung Main OHG (Vermittlervertrag)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-4T",
+      "einwilligungNachweis": "Einwilligungserklärung beim Vermittler, Kopie liegt vor",
+      "vermittler": "Vorsorgeberatung Main OHG",
+      "erstelltAm": "@heute-3T 09:30",
+      "notizen": [],
+      "wiedervorlage": {
+        "datum": "@heute+3T",
+        "text": "Nachfassen"
+      },
+      "historie": [
+        {
+          "zeitpunkt": "@heute-3T 09:30",
+          "art": "ANGELEGT",
+          "von": "Miriam Schäfer",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        }
+      ]
+    },
+    {
+      "id": "ld011",
+      "vorname": "Jana",
+      "nachname": "Wolff",
+      "email": "jana.wolff@example.de",
+      "telefon": "0176 1122334",
+      "plz": "10437",
+      "ort": "Berlin",
+      "geburtsdatum": "1996-04-18",
+      "quelle": "WEB",
+      "kanal": "ONLINE",
+      "gebiet": "OST",
+      "zustaendigId": "v1",
+      "status": "ANTRAG_LAEUFT",
+      "herkunft": "Mitgliedsantrag über die Website, Vorgang VP-2026-001901",
+      "einwilligung": "RECHTSGRUNDLAGE",
+      "rechtsgrundlage": "ANTRAG",
+      "erstelltAm": "@heute-1T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs01",
+      "vorgangsnummer": "VP-2026-001901",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-1T 09:30",
+          "art": "ANGELEGT",
+          "von": "Online-Geschäftsstelle",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Web-Lead aus Mitgliedsantrag VP-2026-001901"
+        }
+      ]
+    },
+    {
+      "id": "ld012",
+      "vorname": "Tim",
+      "nachname": "Engel",
+      "email": "tim.engel@example.de",
+      "telefon": "0421 778899",
+      "plz": "28195",
+      "ort": "Bremen",
+      "geburtsdatum": "1991-12-01",
+      "quelle": "WEB",
+      "kanal": "ONLINE",
+      "gebiet": "NORD",
+      "zustaendigId": "v2",
+      "status": "ANTRAG_LAEUFT",
+      "herkunft": "Mitgliedsantrag über die Website, Vorgang VP-2026-001902",
+      "einwilligung": "RECHTSGRUNDLAGE",
+      "rechtsgrundlage": "ANTRAG",
+      "versichertennummer": "E781234560",
+      "erstelltAm": "@heute-10T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs02",
+      "vorgangsnummer": "VP-2026-001902",
+      "mitgliedAb": "@heute+20T",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-10T 09:30",
+          "art": "ANGELEGT",
+          "von": "Online-Geschäftsstelle",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Web-Lead aus Mitgliedsantrag VP-2026-001902"
+        },
+        {
+          "zeitpunkt": "@heute-1T 07:00",
+          "art": "SYSTEM",
+          "von": "System",
+          "text": "Antrag genehmigt – Mitgliedschaft beginnt in Kürze"
+        }
+      ]
+    },
+    {
+      "id": "ld013",
+      "vorname": "Elif",
+      "nachname": "Kaya",
+      "email": "elif.kaya@example.de",
+      "telefon": "0201 665544",
+      "plz": "45127",
+      "ort": "Essen",
+      "geburtsdatum": "1994-08-09",
+      "quelle": "VERMITTLER",
+      "kanal": "TELEFON",
+      "gebiet": "WEST",
+      "zustaendigId": "v2",
+      "status": "ANTRAG_LAEUFT",
+      "herkunft": "Übermittelt von Finanzberatung Rhein GmbH (Vermittlervertrag)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-15T",
+      "einwilligungNachweis": "Einwilligungserklärung beim Vermittler, Kopie liegt vor",
+      "vermittler": "Finanzberatung Rhein GmbH",
+      "erstelltAm": "@heute-14T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs03",
+      "vorgangsnummer": "VP-2026-001903",
+      "letzterKontakt": "@heute-12T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-14T 09:30",
+          "art": "ANGELEGT",
+          "von": "Tobias Brandt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-12T 14:15",
+          "art": "KONTAKT",
+          "von": "Tobias Brandt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-10T 14:15",
+          "art": "STATUS",
+          "von": "Tobias Brandt",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        },
+        {
+          "zeitpunkt": "@heute-8T 14:15",
+          "art": "ANTRAG",
+          "von": "Tobias Brandt",
+          "vonStatus": "QUALIFIZIERT",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Mitgliedsantrag VP-2026-001903 über die Einladung gestellt"
+        }
+      ]
+    },
+    {
+      "id": "ld014",
+      "vorname": "Moritz",
+      "nachname": "Haas",
+      "email": "moritz.haas@example.de",
+      "telefon": "0911 223344",
+      "plz": "90402",
+      "ort": "Nürnberg",
+      "geburtsdatum": "1993-03-27",
+      "quelle": "WEB",
+      "kanal": "ONLINE",
+      "gebiet": "SUED",
+      "zustaendigId": "v3",
+      "status": "GEWONNEN",
+      "herkunft": "Mitgliedsantrag über die Website, Vorgang VP-2026-001904",
+      "einwilligung": "RECHTSGRUNDLAGE",
+      "rechtsgrundlage": "ANTRAG",
+      "erstelltAm": "@heute-40T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs04",
+      "vorgangsnummer": "VP-2026-001904",
+      "mitgliedAb": "@heute-10T",
+      "versichertennummer": "H112233440",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-40T 09:30",
+          "art": "ANGELEGT",
+          "von": "Online-Geschäftsstelle",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Web-Lead aus Mitgliedsantrag VP-2026-001904"
+        },
+        {
+          "zeitpunkt": "@heute-39T 06:00",
+          "art": "STATUS",
+          "von": "System",
+          "vonStatus": "ANTRAG_LAEUFT",
+          "nachStatus": "GEWONNEN",
+          "text": "Mitgliedschaft wirksam seit Beginn laut Antrag – Versichertennummer H112233440"
+        }
+      ]
+    },
+    {
+      "id": "ld015",
+      "vorname": "Laura",
+      "nachname": "Böhm",
+      "email": "laura.boehm@example.de",
+      "telefon": "0351 889900",
+      "plz": "01309",
+      "ort": "Dresden",
+      "geburtsdatum": "1989-06-15",
+      "quelle": "EMPFEHLUNG",
+      "kanal": "TELEFON",
+      "gebiet": "OST",
+      "zustaendigId": "v1",
+      "status": "GEWONNEN",
+      "herkunft": "Empfehlung eines Mitglieds, Rückruf erbeten",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-61T",
+      "einwilligungNachweis": "Telefonisch erteilt, Gesprächsnotiz",
+      "empfohlenVon": "Julia Neumann (Mitglied)",
+      "erstelltAm": "@heute-60T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs05",
+      "vorgangsnummer": "VP-2026-001905",
+      "mitgliedAb": "@heute-30T",
+      "versichertennummer": "B223344550",
+      "letzterKontakt": "@heute-58T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-60T 09:30",
+          "art": "ANGELEGT",
+          "von": "Lena Vogt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-58T 14:15",
+          "art": "KONTAKT",
+          "von": "Lena Vogt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-56T 14:15",
+          "art": "STATUS",
+          "von": "Lena Vogt",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        },
+        {
+          "zeitpunkt": "@heute-54T 14:15",
+          "art": "ANTRAG",
+          "von": "Lena Vogt",
+          "vonStatus": "QUALIFIZIERT",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Mitgliedsantrag VP-2026-001905 verknüpft"
+        },
+        {
+          "zeitpunkt": "@heute-53T 06:00",
+          "art": "STATUS",
+          "von": "System",
+          "vonStatus": "ANTRAG_LAEUFT",
+          "nachStatus": "GEWONNEN",
+          "text": "Mitgliedschaft wirksam seit Beginn laut Antrag – Versichertennummer B223344550"
+        }
+      ]
+    },
+    {
+      "id": "ld016",
+      "vorname": "Jonas",
+      "nachname": "Weiß",
+      "email": "jonas.weiss@example.de",
+      "telefon": "040 7788990",
+      "plz": "22765",
+      "ort": "Hamburg",
+      "geburtsdatum": "1990-01-20",
+      "quelle": "EVENT",
+      "kanal": "AUSSENDIENST",
+      "gebiet": "NORD",
+      "zustaendigId": "v2",
+      "status": "GEWONNEN",
+      "herkunft": "Hochschulmesse Hamburg, Kontaktkarte",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-75T",
+      "einwilligungNachweis": "Kontaktkarte mit Einwilligung, unterschrieben",
+      "erstelltAm": "@heute-75T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs06",
+      "vorgangsnummer": "VP-2026-001906",
+      "mitgliedAb": "@heute-45T",
+      "versichertennummer": "W334455660",
+      "letzterKontakt": "@heute-73T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-75T 09:30",
+          "art": "ANGELEGT",
+          "von": "Tobias Brandt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-73T 14:15",
+          "art": "KONTAKT",
+          "von": "Tobias Brandt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-71T 14:15",
+          "art": "STATUS",
+          "von": "Tobias Brandt",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        },
+        {
+          "zeitpunkt": "@heute-69T 14:15",
+          "art": "ANTRAG",
+          "von": "Tobias Brandt",
+          "vonStatus": "QUALIFIZIERT",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Mitgliedsantrag VP-2026-001906 verknüpft"
+        },
+        {
+          "zeitpunkt": "@heute-68T 06:00",
+          "art": "STATUS",
+          "von": "System",
+          "vonStatus": "ANTRAG_LAEUFT",
+          "nachStatus": "GEWONNEN",
+          "text": "Mitgliedschaft wirksam seit Beginn laut Antrag – Versichertennummer W334455660"
+        }
+      ]
+    },
+    {
+      "id": "ld017",
+      "vorname": "Aylin",
+      "nachname": "Şahin",
+      "email": "aylin.sahin@example.de",
+      "telefon": "0721 445566",
+      "plz": "76133",
+      "ort": "Karlsruhe",
+      "geburtsdatum": "1997-10-03",
+      "quelle": "KAMPAGNE",
+      "kanal": "EMAIL",
+      "gebiet": "SUED",
+      "zustaendigId": "v3",
+      "status": "GEWONNEN",
+      "herkunft": "Anmeldung zur Kampagne „Azubi-Start“ (Double-Opt-in)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-51T",
+      "einwilligungNachweis": "Double-Opt-in bestätigt",
+      "kampagne": "Azubi-Start",
+      "erstelltAm": "@heute-50T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs07",
+      "vorgangsnummer": "VP-2026-001907",
+      "mitgliedAb": "@heute-20T",
+      "versichertennummer": "S445566770",
+      "letzterKontakt": "@heute-48T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-50T 09:30",
+          "art": "ANGELEGT",
+          "von": "Miriam Schäfer",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-48T 14:15",
+          "art": "KONTAKT",
+          "von": "Miriam Schäfer",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "E-Mail: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-46T 14:15",
+          "art": "STATUS",
+          "von": "Miriam Schäfer",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        },
+        {
+          "zeitpunkt": "@heute-44T 14:15",
+          "art": "ANTRAG",
+          "von": "Miriam Schäfer",
+          "vonStatus": "QUALIFIZIERT",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Mitgliedsantrag VP-2026-001907 verknüpft"
+        },
+        {
+          "zeitpunkt": "@heute-43T 06:00",
+          "art": "STATUS",
+          "von": "System",
+          "vonStatus": "ANTRAG_LAEUFT",
+          "nachStatus": "GEWONNEN",
+          "text": "Mitgliedschaft wirksam seit Beginn laut Antrag – Versichertennummer S445566770"
+        }
+      ]
+    },
+    {
+      "id": "ld018",
+      "vorname": "Daniel",
+      "nachname": "Krause",
+      "email": "daniel.krause@example.de",
+      "telefon": "0345 112233",
+      "plz": "06108",
+      "ort": "Halle (Saale)",
+      "geburtsdatum": "1986-05-11",
+      "quelle": "DIREKT",
+      "kanal": "AUSSENDIENST",
+      "gebiet": "OST",
+      "zustaendigId": "v4",
+      "status": "GEWONNEN",
+      "herkunft": "Beratungstermin vor Ort auf Wunsch der Person",
+      "einwilligung": "RECHTSGRUNDLAGE",
+      "rechtsgrundlage": "ANFRAGE",
+      "erstelltAm": "@heute-35T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs08",
+      "vorgangsnummer": "VP-2026-001908",
+      "mitgliedAb": "@heute-5T",
+      "versichertennummer": "K556677880",
+      "letzterKontakt": "@heute-33T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-35T 09:30",
+          "art": "ANGELEGT",
+          "von": "Jan Kowalski",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-33T 14:15",
+          "art": "KONTAKT",
+          "von": "Jan Kowalski",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-31T 14:15",
+          "art": "STATUS",
+          "von": "Jan Kowalski",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        },
+        {
+          "zeitpunkt": "@heute-29T 14:15",
+          "art": "ANTRAG",
+          "von": "Jan Kowalski",
+          "vonStatus": "QUALIFIZIERT",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Mitgliedsantrag VP-2026-001908 verknüpft"
+        },
+        {
+          "zeitpunkt": "@heute-28T 06:00",
+          "art": "STATUS",
+          "von": "System",
+          "vonStatus": "ANTRAG_LAEUFT",
+          "nachStatus": "GEWONNEN",
+          "text": "Mitgliedschaft wirksam seit Beginn laut Antrag – Versichertennummer K556677880"
+        }
+      ]
+    },
+    {
+      "id": "ld019",
+      "vorname": "Sarah",
+      "nachname": "Busch",
+      "email": "sarah.busch@example.de",
+      "plz": "10999",
+      "ort": "Berlin",
+      "quelle": "KAMPAGNE",
+      "kanal": "EMAIL",
+      "gebiet": "OST",
+      "zustaendigId": "v1",
+      "status": "VERLOREN",
+      "herkunft": "Anmeldung zur Kampagne „Gesund ins neue Jahr“ (Double-Opt-in)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-30T",
+      "einwilligungNachweis": "Double-Opt-in bestätigt",
+      "kampagne": "Gesund ins neue Jahr",
+      "verlustgrund": "KEIN_INTERESSE",
+      "erstelltAm": "@heute-30T 09:30",
+      "notizen": [],
+      "letzterKontakt": "@heute-28T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-30T 09:30",
+          "art": "ANGELEGT",
+          "von": "Lena Vogt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-28T 14:15",
+          "art": "KONTAKT",
+          "von": "Lena Vogt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "E-Mail: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-27T 16:40",
+          "art": "STATUS",
+          "von": "Lena Vogt",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "VERLOREN",
+          "text": "Verloren: Kein Interesse"
+        }
+      ]
+    },
+    {
+      "id": "ld020",
+      "vorname": "Stefan",
+      "nachname": "Roth",
+      "telefon": "0511 223344",
+      "plz": "30159",
+      "ort": "Hannover",
+      "quelle": "VERMITTLER",
+      "kanal": "TELEFON",
+      "gebiet": "NORD",
+      "zustaendigId": "v2",
+      "status": "VERLOREN",
+      "herkunft": "Übermittelt von Finanzberatung Rhein GmbH (Vermittlervertrag)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-46T",
+      "einwilligungNachweis": "Einwilligungserklärung beim Vermittler, Kopie liegt vor",
+      "vermittler": "Finanzberatung Rhein GmbH",
+      "verlustgrund": "BLEIBT_BEI_KASSE",
+      "erstelltAm": "@heute-45T 09:30",
+      "notizen": [],
+      "letzterKontakt": "@heute-43T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-45T 09:30",
+          "art": "ANGELEGT",
+          "von": "Tobias Brandt",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-43T 14:15",
+          "art": "KONTAKT",
+          "von": "Tobias Brandt",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-41T 14:15",
+          "art": "STATUS",
+          "von": "Tobias Brandt",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "QUALIFIZIERT",
+          "text": "Wahlberechtigt (gesetzlich versichert, Bindungsfrist abgelaufen), möchte wechseln."
+        },
+        {
+          "zeitpunkt": "@heute-40T 16:40",
+          "art": "STATUS",
+          "von": "Tobias Brandt",
+          "vonStatus": "QUALIFIZIERT",
+          "nachStatus": "VERLOREN",
+          "text": "Verloren: Bleibt bei der bisherigen Kasse"
+        }
+      ]
+    },
+    {
+      "id": "ld021",
+      "vorname": "Marie",
+      "nachname": "Fuchs",
+      "email": "marie.fuchs@example.de",
+      "plz": "81667",
+      "ort": "München",
+      "quelle": "EVENT",
+      "kanal": "AUSSENDIENST",
+      "gebiet": "SUED",
+      "zustaendigId": "v3",
+      "status": "VERLOREN",
+      "herkunft": "Firmenlauf München, Gewinnspielkarte mit separater Werbeeinwilligung",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-25T",
+      "einwilligungNachweis": "Gesondert angekreuzte Einwilligung auf der Karte",
+      "verlustgrund": "KEIN_WAHLRECHT",
+      "erstelltAm": "@heute-25T 09:30",
+      "notizen": [],
+      "letzterKontakt": "@heute-23T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-25T 09:30",
+          "art": "ANGELEGT",
+          "von": "Miriam Schäfer",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-23T 14:15",
+          "art": "KONTAKT",
+          "von": "Miriam Schäfer",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Beamtin, privat versichert – kein Wahlrecht für die GKV."
+        },
+        {
+          "zeitpunkt": "@heute-22T 16:40",
+          "art": "STATUS",
+          "von": "Miriam Schäfer",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "VERLOREN",
+          "text": "Verloren: Kein Wahlrecht (z. B. privat versichert oder Bindungsfrist)"
+        }
+      ]
+    },
+    {
+      "id": "ld022",
+      "vorname": "Kevin",
+      "nachname": "Lorenz",
+      "telefon": "0341 556677",
+      "plz": "04315",
+      "ort": "Leipzig",
+      "quelle": "DIREKT",
+      "kanal": "AUSSENDIENST",
+      "gebiet": "OST",
+      "zustaendigId": "v4",
+      "status": "VERLOREN",
+      "herkunft": "Gespräch beim Betriebsbesuch, Rückruf erbeten",
+      "einwilligung": "RECHTSGRUNDLAGE",
+      "rechtsgrundlage": "ANFRAGE",
+      "verlustgrund": "NICHT_ERREICHBAR",
+      "erstelltAm": "@heute-40T 09:30",
+      "notizen": [],
+      "letzterKontakt": "@heute-38T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-40T 09:30",
+          "art": "ANGELEGT",
+          "von": "Jan Kowalski",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-38T 14:15",
+          "art": "KONTAKT",
+          "von": "Jan Kowalski",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Mailbox, Rückrufbitte hinterlassen."
+        },
+        {
+          "zeitpunkt": "@heute-37T 16:40",
+          "art": "STATUS",
+          "von": "Jan Kowalski",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "VERLOREN",
+          "text": "Verloren: Nicht erreichbar"
+        }
+      ]
+    },
+    {
+      "id": "ld023",
+      "vorname": "Nadine",
+      "nachname": "Graf",
+      "email": "nadine.graf@example.de",
+      "telefon": "0228 990011",
+      "plz": "53111",
+      "ort": "Bonn",
+      "geburtsdatum": "1992-02-29",
+      "quelle": "WEB",
+      "kanal": "ONLINE",
+      "gebiet": "WEST",
+      "zustaendigId": "v2",
+      "status": "VERLOREN",
+      "herkunft": "Mitgliedsantrag über die Website, Vorgang VP-2026-001909",
+      "einwilligung": "RECHTSGRUNDLAGE",
+      "rechtsgrundlage": "ANTRAG",
+      "verlustgrund": "ANTRAG_ZURUECKGEZOGEN",
+      "erstelltAm": "@heute-20T 09:30",
+      "notizen": [],
+      "vorgangId": "vg-vs09",
+      "vorgangsnummer": "VP-2026-001909",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-20T 09:30",
+          "art": "ANGELEGT",
+          "von": "Online-Geschäftsstelle",
+          "nachStatus": "ANTRAG_LAEUFT",
+          "text": "Web-Lead aus Mitgliedsantrag VP-2026-001909"
+        },
+        {
+          "zeitpunkt": "@heute-19T 16:40",
+          "art": "STATUS",
+          "von": "System",
+          "vonStatus": "ANTRAG_LAEUFT",
+          "nachStatus": "VERLOREN",
+          "text": "Verloren: Antrag zurückgezogen"
+        }
+      ]
+    },
+    {
+      "id": "ld024",
+      "vorname": "Ben",
+      "nachname": "Hartwig",
+      "email": "ben.hartwig@example.de",
+      "plz": "68159",
+      "ort": "Mannheim",
+      "quelle": "EMPFEHLUNG",
+      "kanal": "EMAIL",
+      "gebiet": "SUED",
+      "zustaendigId": "v3",
+      "status": "VERLOREN",
+      "herkunft": "Empfehlungsformular eines Mitglieds, Person hat selbst zugestimmt",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-18T",
+      "einwilligungNachweis": "Bestätigung per E-Mail (Double-Opt-in)",
+      "empfohlenVon": "Markus Becker (Mitglied)",
+      "verlustgrund": "SONSTIGES",
+      "verlustText": "Zieht im Frühjahr dauerhaft ins Ausland",
+      "erstelltAm": "@heute-18T 09:30",
+      "notizen": [],
+      "letzterKontakt": "@heute-16T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-18T 09:30",
+          "art": "ANGELEGT",
+          "von": "Miriam Schäfer",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-16T 14:15",
+          "art": "KONTAKT",
+          "von": "Miriam Schäfer",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "E-Mail: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        },
+        {
+          "zeitpunkt": "@heute-15T 16:40",
+          "art": "STATUS",
+          "von": "Miriam Schäfer",
+          "vonStatus": "KONTAKTIERT",
+          "nachStatus": "VERLOREN",
+          "text": "Verloren: Sonstiges – Zieht im Frühjahr dauerhaft ins Ausland"
+        }
+      ]
+    },
+    {
+      "id": "ld025",
+      "vorname": "Lea",
+      "nachname": "Schulte",
+      "email": "lea.schulte@example.de",
+      "plz": "48143",
+      "ort": "Münster",
+      "quelle": "KAMPAGNE",
+      "kanal": "EMAIL",
+      "gebiet": "WEST",
+      "status": "NEU",
+      "herkunft": "Anmeldung zur Kampagne „Azubi-Start“ (Double-Opt-in)",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-0T",
+      "einwilligungNachweis": "Double-Opt-in bestätigt",
+      "kampagne": "Azubi-Start",
+      "erstelltAm": "@heute-0T 09:30",
+      "notizen": [],
+      "historie": [
+        {
+          "zeitpunkt": "@heute-0T 09:30",
+          "art": "ANGELEGT",
+          "von": "Petra Albrecht",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        }
+      ]
+    },
+    {
+      "id": "ld026",
+      "vorname": "Rolf",
+      "nachname": "Günther",
+      "telefon": "03641 778899",
+      "plz": "07743",
+      "ort": "Jena",
+      "quelle": "EVENT",
+      "kanal": "AUSSENDIENST",
+      "gebiet": "OST",
+      "zustaendigId": "v4",
+      "status": "KONTAKTIERT",
+      "herkunft": "Gesundheitstag bei der Stadtwerke Jena GmbH, Kontaktkarte",
+      "einwilligung": "JA",
+      "einwilligungAm": "@heute-4T",
+      "einwilligungNachweis": "Kontaktkarte mit Einwilligung (Telefon), unterschrieben",
+      "erstelltAm": "@heute-4T 09:30",
+      "notizen": [],
+      "wiedervorlage": {
+        "datum": "@heute+0T",
+        "text": "Termin vor Ort vereinbaren"
+      },
+      "letzterKontakt": "@heute-2T 14:15",
+      "historie": [
+        {
+          "zeitpunkt": "@heute-4T 09:30",
+          "art": "ANGELEGT",
+          "von": "Jan Kowalski",
+          "nachStatus": "NEU",
+          "text": "Lead angelegt"
+        },
+        {
+          "zeitpunkt": "@heute-2T 14:15",
+          "art": "KONTAKT",
+          "von": "Jan Kowalski",
+          "vonStatus": "NEU",
+          "nachStatus": "KONTAKTIERT",
+          "text": "Anruf: Erstgespräch geführt, Interesse an Bonusprogramm und Zusatzleistungen."
+        }
+      ]
+    }
+  ]
+}

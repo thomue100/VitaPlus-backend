@@ -77,7 +77,7 @@ public class ZugangInterceptor implements HandlerInterceptor {
                         "ZWEI_FAKTOR_EINRICHTEN");
             }
             Zugang.NurRolle rolle = methode.getMethodAnnotation(Zugang.NurRolle.class);
-            if (rolle != null && !rolle.value().equals(b.rolle)) throw new ApiFehler(403, "Keine Berechtigung für diese Funktion.");
+            if (rolle != null && !java.util.Arrays.asList(rolle.value()).contains(b.rolle)) throw new ApiFehler(403, "Keine Berechtigung für diese Funktion.");
             Systemzustand.Zustand z = system.lesen();
             if (z.wartungsmodus() && b.istVersicherter()) throw new ApiFehler(503, z.wartungstext(), null, "WARTUNG");
             if (!methode.hasMethodAnnotation(Zugang.Hintergrund.class)) sitzungen.verlaengern(s, eigenschaften.sitzungMinuten());
