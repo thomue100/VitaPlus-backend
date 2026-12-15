@@ -18,9 +18,21 @@ public class Benutzer {
     public static final String VERTRIEB = "VERTRIEB";
     public static final String AUSSENDIENST = "AUSSENDIENST";
     public static final String VERTRIEBSLEITUNG = "VERTRIEBSLEITUNG";
+    /** Rollen mit Zugriff auf Leads und Pipeline (VitaSale). */
     public static final java.util.List<String> VERTRIEBSROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG);
+    /** Partnermanagement (VitaSale): Betreuung der Partner, Compliance (Prüfung und Freigabe) und Revision (nur Protokolle lesen). */
+    public static final String PARTNERBETREUER = "PARTNERBETREUER";
+    public static final String COMPLIANCE = "COMPLIANCE";
+    public static final String AUDITOR = "AUDITOR";
+    /** Rollen mit Zugriff auf das Partnermanagement; der Auditor nur lesend auf Protokolle. */
+    public static final java.util.List<String> PARTNERROLLEN = java.util.List.of(PARTNERBETREUER, COMPLIANCE, VERTRIEBSLEITUNG, AUDITOR);
+    /** Alle Rollen des internen Bereichs VitaSale. */
+    public static final java.util.List<String> VITASALE_ROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG, PARTNERBETREUER, COMPLIANCE, AUDITOR);
+    /** Rollen, die in Vertriebsgebieten arbeiten (mindestens ein Gebiet Pflicht). */
+    public static final java.util.List<String> GEBIETSROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, PARTNERBETREUER);
     /** Alle Rollen für Mitarbeitende (zweiter Faktor Pflicht). */
-    public static final java.util.List<String> MITARBEITERROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN", VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG);
+    public static final java.util.List<String> MITARBEITERROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN", VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG,
+            PARTNERBETREUER, COMPLIANCE, AUDITOR);
 
     public String id;
     public String rolle;

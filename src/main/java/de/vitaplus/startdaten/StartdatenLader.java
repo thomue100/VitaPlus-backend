@@ -58,7 +58,9 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("s1", "VitaPlusDemo-Sabine1"), java.util.Map.entry("s2", "VitaPlusDemo-Kai-001"), java.util.Map.entry("s3", "VitaPlusDemo-Nicole1"),
             java.util.Map.entry("s4", "VitaPlusDemo-Oemer01"), java.util.Map.entry("a1", "VitaPlusDemo-Admin01"),
             java.util.Map.entry("v1", "VitaPlusDemo-Lena-01"), java.util.Map.entry("v2", "VitaPlusDemo-Tobias1"), java.util.Map.entry("v3", "VitaPlusDemo-Miriam1"),
-            java.util.Map.entry("v4", "VitaPlusDemo-Jan-001"), java.util.Map.entry("v5", "VitaPlusDemo-Petra01"));
+            java.util.Map.entry("v4", "VitaPlusDemo-Jan-001"), java.util.Map.entry("v5", "VitaPlusDemo-Petra01"),
+            java.util.Map.entry("pb1", "VitaPlusDemo-Svenja1"), java.util.Map.entry("pb2", "VitaPlusDemo-Malte01"), java.util.Map.entry("co1", "VitaPlusDemo-Hanna01"),
+            java.util.Map.entry("co2", "VitaPlusDemo-Robert1"), java.util.Map.entry("au1", "VitaPlusDemo-Ingrid1"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -109,7 +111,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -215,6 +217,20 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /** Zugänge aus einer eigenen Datei (vorhandene Konten bleiben unverändert). */
+    private void zugaengeLaden(String datei) {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource(datei).getInputStream()) {
+            f = json.readTree(in);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode b : f.path("benutzer")) {
+            if (benutzer.nachId(b.path("id").asString()).isPresent()) continue;
+            benutzer.anlegen(benutzerAus((ObjectNode) b));
+        }
+    }
+
     /** Weitere Testpersonen mit zwei Jahren Vorgeschichte (siehe {@link Testpersonen}), dazu ihre Testausweise */
     private void testpersonenLaden() {
         JsonNode t = new Testpersonen(json, zeit.heute()).erzeugen();
@@ -253,6 +269,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "vorgaenge" -> vorgaengeLaden(s);
             case "anhaenge" -> anhaengeLaden(s);
             case "vertrieb" -> vertriebLaden();
+            case "partnerzugaenge" -> zugaengeLaden("startdaten/partnerzugaenge.json");
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);
             case "gesundheit" -> gesundheitLaden(s);

@@ -120,12 +120,12 @@ public class AdminController {
         return String.join(",", g);
     }
 
-    /** Vertriebsgebiete für Innendienst und Außendienst (mindestens eines); die Vertriebsleitung sieht alle Gebiete. */
+    /** Vertriebsgebiete für Innendienst, Außendienst und Partnerbetreuung (mindestens eines); Leitung, Compliance und Revision sehen alle. */
     private static List<String> gebiete(JsonNode d, String rolle) {
         List<String> g = new ArrayList<>();
         d.path("gebiete").forEach(x -> g.add(x.asString("")));
         if (!g.stream().allMatch(de.vitaplus.vertrieb.Vertriebsgebiete.ALLE::contains)) throw new ApiFehler(400, "Ungültiges Vertriebsgebiet", "gebiete");
-        if (List.of(Benutzer.VERTRIEB, Benutzer.AUSSENDIENST).contains(rolle) && g.isEmpty()) {
+        if (Benutzer.GEBIETSROLLEN.contains(rolle) && g.isEmpty()) {
             throw new ApiFehler(400, "Bitte wählen Sie mindestens ein Vertriebsgebiet.", "gebiete");
         }
         return g;
@@ -153,7 +153,7 @@ public class AdminController {
         if (benutzer.emailVergeben(email)) throw new ApiFehler(409, "Diese E-Mail-Adresse ist bereits vergeben.", "email");
         String rolle = d.path("rolle").asString("");
         if (!Benutzer.MITARBEITERROLLEN.contains(rolle)) throw new ApiFehler(400, "Bitte wählen Sie eine Rolle.", "rolle");
-        List<String> gebiete = Benutzer.VERTRIEBSROLLEN.contains(rolle) ? gebiete(d, rolle) : List.of();
+        List<String> gebiete = Benutzer.VITASALE_ROLLEN.contains(rolle) ? gebiete(d, rolle) : List.of();
         String team = d.path("team").asString(null);
         if ("SACHBEARBEITER".equals(rolle) && !TEAMS.contains(String.valueOf(team))) throw new ApiFehler(400, "Bitte wählen Sie ein Team.", "team");
         String start = "Start-" + Ids.zufall(6) + "!9A";
@@ -171,8 +171,8 @@ public class AdminController {
         p.put("tarif", "BASIS");
         p.put("beschaeftigung", "ANGESTELLT");
         p.put("mitgliedSeit", zeit.heute().toString());
-        if (team != null && !Benutzer.VERTRIEBSROLLEN.contains(rolle)) p.put("team", team);
-        if (Benutzer.VERTRIEBSROLLEN.contains(rolle)) gebiete.forEach(p.putArray("gebiete")::add);
+        if (team != null && !Benutzer.VITASALE_ROLLEN.contains(rolle)) p.put("team", team);
+        if (Benutzer.VITASALE_ROLLEN.contains(rolle)) gebiete.forEach(p.putArray("gebiete")::add);
         p.put("teamleitung", JsWerte.wahr(d.path("teamleitung")));
         double limit = JsWerte.zahl(d.path("freigabeLimit"));
         p.put("freigabeLimit", Double.isNaN(limit) || limit == 0 ? 1000 : limit);
@@ -198,7 +198,7 @@ public class AdminController {
         }
         if (rolle != null && !Benutzer.MITARBEITERROLLEN.contains(rolle)) throw new ApiFehler(400, "Ungültige Rolle", "rolle");
         String neueRolle = rolle != null ? rolle : b.rolle;
-        List<String> neueGebiete = d.has("gebiete") || (rolle != null && Benutzer.VERTRIEBSROLLEN.contains(rolle) && !b.profil.has("gebiete"))
+        List<String> neueGebiete = d.has("gebiete") || (rolle != null && Benutzer.VITASALE_ROLLEN.contains(rolle) && !b.profil.has("gebiete"))
                 ? gebiete(d, neueRolle) : null;
         if (d.has("team") && JsWerte.wahr(d.path("team")) && !TEAMS.contains(JsWerte.text(d.path("team")))) throw new ApiFehler(400, "Ungültiges Team", "team");
         if (d.has("freigabeLimit")) {
@@ -214,7 +214,7 @@ public class AdminController {
         if (d.has("freigabeLimit")) b.profil.put("freigabeLimit", JsWerte.zahl(d.path("freigabeLimit")));
         if (neueGebiete != null) {
             b.profil.remove("gebiete");
-            if (Benutzer.VERTRIEBSROLLEN.contains(neueRolle)) neueGebiete.forEach(b.profil.putArray("gebiete")::add);
+            if (Benutzer.VITASALE_ROLLEN.contains(neueRolle)) neueGebiete.forEach(b.profil.putArray("gebiete")::add);
         }
         if (d.has("teamleitung")) b.profil.put("teamleitung", JsWerte.wahr(d.path("teamleitung")));
         if (d.has("gesperrt")) {

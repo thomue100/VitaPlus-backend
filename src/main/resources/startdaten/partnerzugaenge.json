@@ -1,0 +1,291 @@
+{
+ "quelle": "VitaSale Partnermanagement: Zugänge",
+ "benutzer": [
+  {
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   },
+   "id": "pb1",
+   "rolle": "PARTNERBETREUER",
+   "email": "svenja.kraemer@vitaplus.de",
+   "passwort": "Partner#Svenja1",
+   "anrede": "FRAU",
+   "vorname": "Svenja",
+   "nachname": "Krämer",
+   "geburtsdatum": "1986-04-12",
+   "gebiete": [
+    "OST",
+    "NORD"
+   ]
+  },
+  {
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   },
+   "id": "pb2",
+   "rolle": "PARTNERBETREUER",
+   "email": "malte.jansen@vitaplus.de",
+   "passwort": "Partner#Malte1",
+   "anrede": "HERR",
+   "vorname": "Malte",
+   "nachname": "Jansen",
+   "geburtsdatum": "1983-11-03",
+   "gebiete": [
+    "WEST",
+    "SUED"
+   ]
+  },
+  {
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   },
+   "id": "co1",
+   "rolle": "COMPLIANCE",
+   "email": "hanna.berger@vitaplus.de",
+   "passwort": "Compliance#Hanna1",
+   "anrede": "FRAU",
+   "vorname": "Hanna",
+   "nachname": "Berger",
+   "geburtsdatum": "1977-02-21",
+   "gebiete": []
+  },
+  {
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   },
+   "id": "co2",
+   "rolle": "COMPLIANCE",
+   "email": "robert.kuehn@vitaplus.de",
+   "passwort": "Compliance#Robert1",
+   "anrede": "HERR",
+   "vorname": "Robert",
+   "nachname": "Kühn",
+   "geburtsdatum": "1981-07-09",
+   "gebiete": []
+  },
+  {
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   },
+   "id": "au1",
+   "rolle": "AUDITOR",
+   "email": "ingrid.vossberg@vitaplus.de",
+   "passwort": "Revision#Ingrid1",
+   "anrede": "FRAU",
+   "vorname": "Ingrid",
+   "nachname": "Vossberg",
+   "geburtsdatum": "1972-05-30",
+   "gebiete": []
+  }
+ ]
+}
