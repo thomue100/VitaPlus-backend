@@ -267,9 +267,16 @@ public class Partnerverwaltung {
         ObjectNode p = json.createObjectNode();
         partnerUebernehmen(p, e);
         if (Benutzer.PARTNERBETREUER.equals(b.rolle) && t(p, "betreuerId").isEmpty()) p.put("betreuerId", b.id);
-        ObjectNode typ = typ(t(p, "typ"));
-        if (!typ.path("aktiv").asBoolean(true)) throw new ApiFehler(400, "Dieser Partnertyp wird derzeit nicht vergeben.", "typ");
-        List<FeldFehler> f = Partnerregeln.partnerFormal(p, typ);
+        List<FeldFehler> f = new ArrayList<>();
+        ObjectNode typ;
+        if (t(p, "typ").isEmpty()) {
+            f.add(new FeldFehler("typ", "Bitte wählen Sie den Partnertyp."));
+            typ = json.createObjectNode();
+        } else {
+            typ = typ(t(p, "typ"));
+            if (!typ.path("aktiv").asBoolean(true)) throw new ApiFehler(400, "Dieser Partnertyp wird derzeit nicht vergeben.", "typ");
+        }
+        f.addAll(Partnerregeln.partnerFormal(p, typ));
         betreuerPruefen(p, f);
         if (!f.isEmpty()) throw validierung(f);
         p.put("id", repo.neuePartnernummer());
