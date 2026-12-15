@@ -24,15 +24,17 @@ public class Benutzer {
     public static final String PARTNERBETREUER = "PARTNERBETREUER";
     public static final String COMPLIANCE = "COMPLIANCE";
     public static final String AUDITOR = "AUDITOR";
+    /** Vergütung (VitaSale): Abrechnungsmitarbeiter – Vergütungsprüfung, Rechnungsprüfung, Zahlungsfreigabe. */
+    public static final String ABRECHNUNG = "ABRECHNUNG";
     /** Rollen mit Zugriff auf das Partnermanagement; der Auditor nur lesend auf Protokolle. */
     public static final java.util.List<String> PARTNERROLLEN = java.util.List.of(PARTNERBETREUER, COMPLIANCE, VERTRIEBSLEITUNG, AUDITOR);
     /** Alle Rollen des internen Bereichs VitaSale. */
-    public static final java.util.List<String> VITASALE_ROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG, PARTNERBETREUER, COMPLIANCE, AUDITOR);
+    public static final java.util.List<String> VITASALE_ROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG, PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG);
     /** Rollen, die in Vertriebsgebieten arbeiten (mindestens ein Gebiet Pflicht). */
     public static final java.util.List<String> GEBIETSROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, PARTNERBETREUER);
     /** Alle Rollen für Mitarbeitende (zweiter Faktor Pflicht). */
     public static final java.util.List<String> MITARBEITERROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN", VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG,
-            PARTNERBETREUER, COMPLIANCE, AUDITOR);
+            PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG);
 
     public String id;
     public String rolle;

@@ -1,0 +1,115 @@
+{
+ "quelle": "VitaSale Vergütung: Zugänge",
+ "benutzer": [
+  {
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   },
+   "id": "ab1",
+   "rolle": "ABRECHNUNG",
+   "email": "katrin.lorenz@vitaplus.de",
+   "passwort": "Abrechnung#Katrin1",
+   "anrede": "FRAU",
+   "vorname": "Katrin",
+   "nachname": "Lorenz",
+   "geburtsdatum": "1979-09-03"
+  },
+  {
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   },
+   "id": "ab2",
+   "rolle": "ABRECHNUNG",
+   "email": "oliver.brandes@vitaplus.de",
+   "passwort": "Abrechnung#Oliver1",
+   "anrede": "HERR",
+   "vorname": "Oliver",
+   "nachname": "Brandes",
+   "geburtsdatum": "1983-02-17"
+  }
+ ]
+}

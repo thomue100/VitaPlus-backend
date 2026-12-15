@@ -149,6 +149,8 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | hanna.berger@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2SDBNZXGCMBR` |
 | robert.kuehn@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2UTPMJSXE5BR` |
 | ingrid.vossberg@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2SLOM5ZGSZBR` |
+| katrin.lorenz@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2S3BORZGS3RR` |
+| oliver.brandes@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2T3MNF3GK4RR` |
 
 ## Grenzwerte und Familienversicherung
 

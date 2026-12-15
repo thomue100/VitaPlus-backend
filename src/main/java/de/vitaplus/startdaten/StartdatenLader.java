@@ -60,7 +60,8 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("v1", "VitaPlusDemo-Lena-01"), java.util.Map.entry("v2", "VitaPlusDemo-Tobias1"), java.util.Map.entry("v3", "VitaPlusDemo-Miriam1"),
             java.util.Map.entry("v4", "VitaPlusDemo-Jan-001"), java.util.Map.entry("v5", "VitaPlusDemo-Petra01"),
             java.util.Map.entry("pb1", "VitaPlusDemo-Svenja1"), java.util.Map.entry("pb2", "VitaPlusDemo-Malte01"), java.util.Map.entry("co1", "VitaPlusDemo-Hanna01"),
-            java.util.Map.entry("co2", "VitaPlusDemo-Robert1"), java.util.Map.entry("au1", "VitaPlusDemo-Ingrid1"));
+            java.util.Map.entry("co2", "VitaPlusDemo-Robert1"), java.util.Map.entry("au1", "VitaPlusDemo-Ingrid1"),
+            java.util.Map.entry("ab1", "VitaPlusDemo-Katrin1"), java.util.Map.entry("ab2", "VitaPlusDemo-Oliver1"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -111,7 +112,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -348,6 +349,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "anhaenge" -> anhaengeLaden(s);
             case "vertrieb" -> vertriebLaden();
             case "partnerzugaenge" -> zugaengeLaden("startdaten/partnerzugaenge.json");
+            case "verguetungszugaenge" -> zugaengeLaden("startdaten/verguetungszugaenge.json");
             case "partner" -> partnerLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);
