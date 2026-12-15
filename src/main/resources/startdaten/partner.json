@@ -24,7 +24,8 @@
    "nachweisePartner": [
     "HANDELSREGISTER",
     "AUFTRAGSVERARBEITUNG",
-    "VERTRAULICHKEIT"
+    "VERTRAULICHKEIT",
+    "ERLAUBNIS_GEWERBE"
    ],
    "nachweiseVermittler": [
     "IDENTITAET",
@@ -41,7 +42,8 @@
    "beschreibung": "Einzelunternehmer, die selbst vermitteln.",
    "nachweisePartner": [
     "GEWERBEANMELDUNG",
-    "VERTRAULICHKEIT"
+    "VERTRAULICHKEIT",
+    "ERLAUBNIS_GEWERBE"
    ],
    "nachweiseVermittler": [
     "IDENTITAET",
@@ -90,7 +92,8 @@
    "beschreibung": "Vergleichsportale und Websites, die Interessenten weiterleiten.",
    "nachweisePartner": [
     "GEWERBEANMELDUNG",
-    "AUFTRAGSVERARBEITUNG"
+    "AUFTRAGSVERARBEITUNG",
+    "ERLAUBNIS_GEWERBE"
    ],
    "nachweiseVermittler": [
     "SCHULUNG_WETTBEWERB"
@@ -193,6 +196,12 @@
      "dateiname": "Verpflichtungserklaerung-P-1001.pdf",
      "erfasstAm": "@heute-2J 14:42",
      "erfasstVon": "Startdaten"
+    },
+    "ERLAUBNIS_GEWERBE": {
+     "dateiId": "pn-p-1001-erlaubnis",
+     "dateiname": "Erlaubnis-34d-P-1001.pdf",
+     "erfasstAm": "@heute-2J 12:28",
+     "erfasstVon": "Startdaten"
     }
    },
    "vertraege": [
@@ -285,6 +294,12 @@
      "dateiId": "pn-p-1002-vertraulichkeit",
      "dateiname": "Verpflichtungserklaerung-P-1002.pdf",
      "erfasstAm": "@heute-1J-2M 08:18",
+     "erfasstVon": "Startdaten"
+    },
+    "ERLAUBNIS_GEWERBE": {
+     "dateiId": "pn-p-1002-erlaubnis",
+     "dateiname": "Erlaubnis-34d-P-1002.pdf",
+     "erfasstAm": "@heute-1J-2M 15:04",
      "erfasstVon": "Startdaten"
     }
    },
@@ -379,6 +394,12 @@
      "dateiId": "pn-p-1003-vertraulichkeit",
      "dateiname": "Verpflichtungserklaerung-P-1003.pdf",
      "erfasstAm": "@heute-1J-6M 13:05",
+     "erfasstVon": "Startdaten"
+    },
+    "ERLAUBNIS_GEWERBE": {
+     "dateiId": "pn-p-1003-erlaubnis",
+     "dateiname": "Erlaubnis-34d-P-1003.pdf",
+     "erfasstAm": "@heute-1J-6M 11:51",
      "erfasstVon": "Startdaten"
     }
    },
@@ -545,6 +566,12 @@
      "dateiname": "Verpflichtungserklaerung-P-1005.pdf",
      "erfasstAm": "@heute-25T 13:32",
      "erfasstVon": "Startdaten"
+    },
+    "ERLAUBNIS_GEWERBE": {
+     "dateiId": "pn-p-1005-erlaubnis",
+     "dateiname": "Erlaubnis-34d-P-1005.pdf",
+     "erfasstAm": "@heute-25T 12:25",
+     "erfasstVon": "Startdaten"
     }
    },
    "vertraege": [
@@ -632,6 +659,12 @@
      "dateiId": "pn-p-1006-auftragsverarbeitung",
      "dateiname": "AV-Vertrag-P-1006.pdf",
      "erfasstAm": "@heute-20T 12:34",
+     "erfasstVon": "Startdaten"
+    },
+    "ERLAUBNIS_GEWERBE": {
+     "dateiId": "pn-p-1006-erlaubnis",
+     "dateiname": "Erlaubnis-34d-P-1006.pdf",
+     "erfasstAm": "@heute-20T 11:27",
      "erfasstVon": "Startdaten"
     }
    },
@@ -824,6 +857,12 @@
      "dateiId": "pn-p-1010-vertraulichkeit",
      "dateiname": "Verpflichtungserklaerung-P-1010.pdf",
      "erfasstAm": "@heute-2J-6M 16:17",
+     "erfasstVon": "Startdaten"
+    },
+    "ERLAUBNIS_GEWERBE": {
+     "dateiId": "pn-p-1010-erlaubnis",
+     "dateiname": "Erlaubnis-34d-P-1010.pdf",
+     "erfasstAm": "@heute-2J-6M 14:03",
      "erfasstVon": "Startdaten"
     }
    },
@@ -1912,6 +1951,42 @@
    "name": "Schulungsnachweis-Wettbewerb-VM-1015.pdf",
    "titel": "Schulungsnachweis Wettbewerb (VM-1015)",
    "hochgeladenAm": "@heute-3J"
+  },
+  {
+   "id": "pn-p-1001-erlaubnis",
+   "name": "Erlaubnis-34d-P-1001.pdf",
+   "titel": "Erlaubnis nach § 34d GewO (P-1001)",
+   "hochgeladenAm": "@heute-2J"
+  },
+  {
+   "id": "pn-p-1002-erlaubnis",
+   "name": "Erlaubnis-34d-P-1002.pdf",
+   "titel": "Erlaubnis nach § 34d GewO (P-1002)",
+   "hochgeladenAm": "@heute-1J-2M"
+  },
+  {
+   "id": "pn-p-1003-erlaubnis",
+   "name": "Erlaubnis-34d-P-1003.pdf",
+   "titel": "Erlaubnis nach § 34d GewO (P-1003)",
+   "hochgeladenAm": "@heute-1J-6M"
+  },
+  {
+   "id": "pn-p-1005-erlaubnis",
+   "name": "Erlaubnis-34d-P-1005.pdf",
+   "titel": "Erlaubnis nach § 34d GewO (P-1005)",
+   "hochgeladenAm": "@heute-25T"
+  },
+  {
+   "id": "pn-p-1006-erlaubnis",
+   "name": "Erlaubnis-34d-P-1006.pdf",
+   "titel": "Erlaubnis nach § 34d GewO (P-1006)",
+   "hochgeladenAm": "@heute-20T"
+  },
+  {
+   "id": "pn-p-1010-erlaubnis",
+   "name": "Erlaubnis-34d-P-1010.pdf",
+   "titel": "Erlaubnis nach § 34d GewO (P-1010)",
+   "hochgeladenAm": "@heute-2J-6M"
   }
  ],
  "protokoll": [

@@ -25,6 +25,14 @@ public final class Grenzwerte {
     public record Jahreswerte(int jahr, double gesamteinkommen, double minijob, double jahresarbeitsentgeltgrenze, double beitragsbemessungsgrenze,
                               Kinderkrankengeld kinderkrankengeld, boolean endgueltig) {
 
+        /**
+         * Monatliche Bezugsgröße nach § 18 Abs. 1 SGB IV. Die Grenze für das Gesamteinkommen ist genau ein Siebtel davon (die jährliche
+         * Bezugsgröße ist durch 420 teilbar, die monatliche durch 35), deshalb lässt sie sich ohne Rundungsverlust zurückrechnen: 2025 3 745 €, 2026 3 955 €, 2027 4 130 €.
+         */
+        public double bezugsgroesse() {
+            return gesamteinkommen * 7;
+        }
+
         /** Ein Zwölftel der Jahresarbeitsentgeltgrenze */
         public double jahresarbeitsentgeltgrenzeMonat() {
             return Math.round(jahresarbeitsentgeltgrenze / 12 * 100) / 100.0;

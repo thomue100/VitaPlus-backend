@@ -39,6 +39,8 @@ public class Partnerverwaltung {
     /** Bearbeitbare einfache Angaben eines Partners. */
     private static final List<String> PARTNERFELDER = List.of("name", "rechtsform", "typ", "kategorie", "email", "telefon", "website", "betreuerId", "bemerkung");
     private static final List<String> ANSCHRIFT = List.of("strasse", "hausnummer", "plz", "ort");
+    /** Freigabestand der Bankverbindung (Zahlungen nur an freigegebene Bankverbindungen). */
+    static final List<String> BANK_FREIGABE = List.of("freigabeOffen", "geaendertVonId", "geaendertVon", "geaendertAm", "freigegebenVon", "freigegebenAm");
     private static final List<String> VERMITTLERFELDER = List.of("vorname", "nachname", "email", "telefon", "typ", "berechtigungVon", "berechtigungBis");
 
     private final PartnerRepository repo;
@@ -154,6 +156,7 @@ public class Partnerverwaltung {
             ObjectNode bank = o.putObject("bank");
             bank.put("kontoinhaber", t(p.path("bank"), "kontoinhaber"));
             bank.put("ibanMaskiert", Partnerregeln.ibanMaskiert(t(p.path("bank"), "iban")));
+            for (String f : BANK_FREIGABE) if (p.path("bank").has(f) && !"geaendertVonId".equals(f)) bank.set(f, p.path("bank").get(f));
         }
         o.put("typName", typ.path("name").asString(t(p, "typ")));
         o.put("statusText", Partnerregeln.STATUS.getOrDefault(t(p, "status"), t(p, "status")));
@@ -286,6 +289,7 @@ public class Partnerverwaltung {
         p.putArray("vertraege");
         p.put("erstelltAm", zeit.jetztIso());
         p.put("erstelltVon", b.vollerName());
+        bankAenderungMerken(null, p, b);
         repo.partnerAnlegen(p);
         ObjectNode pr = protokoll(t(p, "id"), "PARTNER", t(p, "id"), "ANGELEGT", b, "Partner angelegt: " + t(p, "name") + " (" + typ.path("name").asString() + ")");
         pr.put("nachStatus", "INTERESSENT");
@@ -319,6 +323,7 @@ public class Partnerverwaltung {
                 "betreuerId", "bemerkung", "anschrift", "ansprechpartner", "bank", "rechnung", "region"));
         if (geaendert.isEmpty()) return p;
         pr.put("text", "Stammdaten geändert: " + String.join(", ", geaendert));
+        if (bankAenderungMerken(vorher, p, b)) pr.put("text", pr.path("text").asString() + " – neue Bankverbindung wartet auf Freigabe durch die Abrechnung");
         // Nach einer Änderung gilt eine bereits abgeschlossene Prüfung nicht mehr (die Freigabe soll das Geprüfte betreffen)
         if ("PRUEFUNG_AUSSTEHEND".equals(status) && p.path("pruefung").isObject()) {
             p.remove("pruefung");
@@ -357,6 +362,8 @@ public class Partnerverwaltung {
                 // Die IBAN kommt nie zurück zur Oberfläche: leer gelassen = bisherige behalten
                 String iban = bank.path("iban").asString("").replace(" ", "").toUpperCase(Locale.ROOT);
                 n.put("iban", iban.isEmpty() ? t(alt, "iban") : iban);
+                // Freigabestand bleibt bei unveränderter Bankverbindung erhalten (siehe bankAenderungMerken)
+                for (String f : BANK_FREIGABE) if (alt.has(f)) n.set(f, alt.get(f));
                 if (t(n, "kontoinhaber").isEmpty() && t(n, "iban").isEmpty()) p.remove("bank");
                 else p.set("bank", n);
             }
@@ -365,6 +372,22 @@ public class Partnerverwaltung {
             ObjectNode r = p.putObject("rechnung");
             for (String f : List.of("empfaenger", "ustId", "email")) r.put(f, e.path("rechnung").path(f).asString("").strip());
         }
+    }
+
+    /**
+     * Neue oder geänderte Bankverbindung: wartet auf die Freigabe durch die Abrechnung (Vier-Augen-Prinzip vor Zahlungen).
+     * Bankverbindungen aus den Startdaten gelten als freigegeben.
+     *
+     * @return {@code true}, wenn die Bankverbindung neu ist oder sich geändert hat
+     */
+    private boolean bankAenderungMerken(JsonNode vorher, ObjectNode p, Benutzer b) {
+        if (!p.path("bank").isObject()) return false;
+        JsonNode alt = vorher == null ? json.createObjectNode() : vorher.path("bank");
+        ObjectNode bank = (ObjectNode) p.path("bank");
+        if (t(alt, "iban").equals(t(bank, "iban")) && t(alt, "kontoinhaber").equals(t(bank, "kontoinhaber"))) return false;
+        for (String f : BANK_FREIGABE) bank.remove(f);
+        bank.put("freigabeOffen", true).put("geaendertVonId", b.id).put("geaendertVon", b.vollerName()).put("geaendertAm", zeit.jetztIso());
+        return true;
     }
 
     private void betreuerPruefen(JsonNode p, List<FeldFehler> f) {

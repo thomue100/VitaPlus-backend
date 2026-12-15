@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -112,7 +112,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -292,6 +292,36 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /** Vergütungsmodelle und Vermittlungen zu den Leads mit Vermittler (nach Partnern und Leads geladen). */
+    private void verguetungLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/verguetung.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode m : f.path("modelle")) {
+            jdbc.sql("insert into verguetungsmodell (id, typ, gueltig_ab, status, erstellt, daten) values (?, ?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(m.path("id").asString(), m.path("typ").asString(), LocalDate.parse(m.path("gueltigAb").asString()), m.path("status").asString(),
+                            zeitstempel(m.path("beantragtAm").asString()), json.writeValueAsString(m))
+                    .update();
+        }
+        for (JsonNode v : f.path("vermittlungen")) {
+            ObjectNode o = ((ObjectNode) v).deepCopy();
+            String leadId = o.path("leadId").asString();
+            // Nur zu vorhandenen Leads, deren Vermittler noch derselbe ist
+            String vermittler = jdbc.sql("select vermittler_id from lead where id = ?").param(leadId).query(String.class).optional().orElse(null);
+            if (!o.path("vermittlerId").asString().equals(vermittler)) continue;
+            jdbc.sql("select daten->>'nummer' from lead where id = ?").param(leadId).query(String.class).optional().ifPresent(n -> o.put("leadNummer", n));
+            jdbc.sql("""
+                            insert into vermittlung (id, lead_id, partner_id, vermittler_id, status, versichertennummer, erstellt, daten)
+                            values (?, ?, ?, ?, ?, null, ?, cast(? as jsonb)) on conflict do nothing""")
+                    .params(o.path("id").asString(), leadId, o.path("partnerId").asString(), o.path("vermittlerId").asString(), o.path("status").asString(),
+                            zeitstempel(o.path("uebermitteltAm").asString()), json.writeValueAsString(o))
+                    .update();
+        }
+    }
+
     private java.sql.Timestamp zeitstempel(String lokal) {
         return java.sql.Timestamp.from(java.time.Instant.ofEpochMilli(zeit.millis(lokal)));
     }
@@ -351,6 +381,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "partnerzugaenge" -> zugaengeLaden("startdaten/partnerzugaenge.json");
             case "verguetungszugaenge" -> zugaengeLaden("startdaten/verguetungszugaenge.json");
             case "partner" -> partnerLaden();
+            case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);
             case "gesundheit" -> gesundheitLaden(s);

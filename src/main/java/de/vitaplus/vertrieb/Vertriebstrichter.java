@@ -60,10 +60,12 @@ public class Vertriebstrichter {
     private final TransactionTemplate eigeneTransaktion;
     private final Map<String, AtomicLong> zuletzt = new ConcurrentHashMap<>();
     private final Partnerverwaltung partner;
+    private final Verguetung verguetung;
 
     public Vertriebstrichter(LeadRepository repo, BenutzerRepository benutzer, VorgangRepository vorgaenge, Versand versand, Zeit zeit, JsonMapper json,
-                             JdbcClient jdbc, PlatformTransactionManager transaktionen, Partnerverwaltung partner) {
+                             JdbcClient jdbc, PlatformTransactionManager transaktionen, Partnerverwaltung partner, Verguetung verguetung) {
         this.partner = partner;
+        this.verguetung = verguetung;
         this.repo = repo;
         this.benutzer = benutzer;
         this.vorgaenge = vorgaenge;
@@ -102,6 +104,9 @@ public class Vertriebstrichter {
         String z = l.path("zustaendigId").asString("");
         if (!z.isEmpty()) benutzer.nachId(z).ifPresent(p -> o.put("zustaendigName", p.vorname + " " + p.nachname));
         o.put("kontaktErlaubt", Leadregeln.kontaktVerboten(l).isEmpty());
+        verguetung.zumLead(l.path("id").asString()).ifPresent(v -> o.putObject("vermittlung").put("id", v.path("id").asString())
+                .put("status", v.path("status").asString()).put("statusText", Verguetungsregeln.VERMITTLUNGSSTATUS.getOrDefault(v.path("status").asString(), ""))
+                .put("leadStatus", v.path("leadStatus").asString("")));
         return o;
     }
 
@@ -132,6 +137,7 @@ public class Vertriebstrichter {
         l.put("zustaendigId", zustaendig);
         repo.anlegen(l);
         ereignis(l, "ANGELEGT", b.vollerName(), null, "NEU", "Lead angelegt (" + Leadregeln.QUELLEN.get(d.path("quelle").asString()) + ")");
+        verguetung.erfassen(l, b, false);
         return l;
     }
 
@@ -149,7 +155,15 @@ public class Vertriebstrichter {
         }
         if (!fehler.isEmpty()) throw validierung(fehler);
         // Eine bestehende Zuordnung bleibt (die Vermittlung wurde damals angenommen); eine neue wird geprüft
-        if (!vorher.path("vermittlerId").asString("").equals(l.path("vermittlerId").asString(""))) zuordnen(l, b);
+        boolean neueZuordnung = !vorher.path("vermittlerId").asString("").equals(l.path("vermittlerId").asString(""));
+        if (neueZuordnung) {
+            // Eine festgeschriebene Vermittlung ändert nur die Compliance (Korrektur mit Grund in der Vergütung)
+            verguetung.zumLead(l.path("id").asString()).ifPresent(v -> {
+                throw new ApiFehler(409, "Die Zuordnung ist als Vermittlung " + v.path("id").asString() + " festgeschrieben. Korrekturen nimmt die Compliance in der Vergütung vor.",
+                        "vermittlerId", "VERMITTLUNG_FEST");
+            });
+            zuordnen(l, b);
+        }
         dublettenPruefen(l, l.path("id").asString(), eingabe.path("dubletteBestaetigt").asBoolean(false));
         if (eingabe.has("zustaendigId") && !eingabe.path("zustaendigId").asString("").equals(vorher.path("zustaendigId").asString(""))) {
             l.put("zustaendigId", zustaendigkeit(eingabe, b, vorher.path("zustaendigId").asString(null)));
@@ -160,6 +174,7 @@ public class Vertriebstrichter {
         if (!vorher.path("zustaendigId").equals(l.path("zustaendigId"))) geaendert.add("zuständig");
         if (geaendert.isEmpty()) return l;
         repo.speichern(l);
+        if (neueZuordnung) verguetung.erfassen(l, b, true);
         String text = "Angaben geändert: " + String.join(", ", geaendert);
         if (!vorher.path("einwilligung").equals(l.path("einwilligung"))) {
             text += " – Einwilligung jetzt: " + Leadregeln.EINWILLIGUNG.get(l.path("einwilligung").asString());
@@ -544,7 +559,7 @@ public class Vertriebstrichter {
                     + Datum.format(datum) + (text.isEmpty() ? "" : ": " + text));
             n++;
         }
-        return n;
+        return n + verguetung.durchlauf();
     }
 
     // ------------------------------------------------------------------ Cockpit

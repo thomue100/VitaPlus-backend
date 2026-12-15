@@ -1,0 +1,267 @@
+{
+ "quelle": "VitaSale Vergütung: Startdaten",
+ "modelle": [
+  {
+   "id": "MD-1",
+   "typ": "GEWERBLICH",
+   "typName": "Gewerblicher Vertriebspartner",
+   "gueltigAb": "@heute-1J",
+   "betrag": 110,
+   "haftungMonate": 12,
+   "abrechnungsweg": "RECHNUNG",
+   "status": "FREIGEGEBEN",
+   "begruendung": "Vergütungsvereinbarung nach den Gemeinsamen Wettbewerbsgrundsätzen",
+   "beantragtVonId": "ab1",
+   "beantragtVon": "Katrin Lorenz",
+   "beantragtAm": "@heute-1J-1M 10:00",
+   "freigegebenVonId": "co1",
+   "freigegebenVon": "Hanna Berger",
+   "freigegebenAm": "@heute-1J-1M 15:00",
+   "pruefvermerk": "Höchstbetrag, keine Staffel- oder Mengenanreize, keine Zusatzzahlungen geprüft"
+  },
+  {
+   "id": "MD-2",
+   "typ": "SELBSTSTAENDIG",
+   "typName": "Selbstständiger Vermittler",
+   "gueltigAb": "@heute-1J",
+   "betrag": 100,
+   "haftungMonate": 12,
+   "abrechnungsweg": "RECHNUNG",
+   "status": "FREIGEGEBEN",
+   "begruendung": "Vergütungsvereinbarung nach den Gemeinsamen Wettbewerbsgrundsätzen",
+   "beantragtVonId": "ab1",
+   "beantragtVon": "Katrin Lorenz",
+   "beantragtAm": "@heute-1J-1M 10:00",
+   "freigegebenVonId": "co1",
+   "freigegebenVon": "Hanna Berger",
+   "freigegebenAm": "@heute-1J-1M 15:00",
+   "pruefvermerk": "Höchstbetrag, keine Staffel- oder Mengenanreize, keine Zusatzzahlungen geprüft"
+  },
+  {
+   "id": "MD-3",
+   "typ": "AFFILIATE",
+   "typName": "Affiliate / Onlinepartner",
+   "gueltigAb": "@heute-1J",
+   "betrag": 60,
+   "haftungMonate": 6,
+   "abrechnungsweg": "GUTSCHRIFT",
+   "status": "FREIGEGEBEN",
+   "begruendung": "Vergütungsvereinbarung nach den Gemeinsamen Wettbewerbsgrundsätzen",
+   "beantragtVonId": "ab1",
+   "beantragtVon": "Katrin Lorenz",
+   "beantragtAm": "@heute-1J-1M 10:00",
+   "freigegebenVonId": "co1",
+   "freigegebenVon": "Hanna Berger",
+   "freigegebenAm": "@heute-1J-1M 15:00",
+   "pruefvermerk": "Höchstbetrag, keine Staffel- oder Mengenanreize, keine Zusatzzahlungen geprüft"
+  },
+  {
+   "id": "MD-4",
+   "typ": "EINZELWERBER",
+   "typName": "Einzelwerber",
+   "gueltigAb": "@heute-1J",
+   "betrag": 30,
+   "haftungMonate": 6,
+   "abrechnungsweg": "GUTSCHRIFT",
+   "status": "FREIGEGEBEN",
+   "begruendung": "Vergütungsvereinbarung nach den Gemeinsamen Wettbewerbsgrundsätzen",
+   "beantragtVonId": "ab1",
+   "beantragtVon": "Katrin Lorenz",
+   "beantragtAm": "@heute-1J-1M 10:00",
+   "freigegebenVonId": "co1",
+   "freigegebenVon": "Hanna Berger",
+   "freigegebenAm": "@heute-1J-1M 15:00",
+   "pruefvermerk": "Höchstbetrag, keine Staffel- oder Mengenanreize, keine Zusatzzahlungen geprüft"
+  },
+  {
+   "id": "MD-5",
+   "typ": "LAIENWERBER",
+   "typName": "Laienwerber / Empfehlungsgeber",
+   "gueltigAb": "@heute-1J",
+   "betrag": 25,
+   "haftungMonate": 0,
+   "abrechnungsweg": "GUTSCHRIFT",
+   "status": "FREIGEGEBEN",
+   "begruendung": "Vergütungsvereinbarung nach den Gemeinsamen Wettbewerbsgrundsätzen",
+   "beantragtVonId": "ab1",
+   "beantragtVon": "Katrin Lorenz",
+   "beantragtAm": "@heute-1J-1M 10:00",
+   "freigegebenVonId": "co1",
+   "freigegebenVon": "Hanna Berger",
+   "freigegebenAm": "@heute-1J-1M 15:00",
+   "pruefvermerk": "Höchstbetrag, keine Staffel- oder Mengenanreize, keine Zusatzzahlungen geprüft"
+  },
+  {
+   "id": "MD-6",
+   "typ": "GEWERBLICH",
+   "typName": "Gewerblicher Vertriebspartner",
+   "gueltigAb": "@heute+1M",
+   "betrag": 115,
+   "haftungMonate": 12,
+   "abrechnungsweg": "RECHNUNG",
+   "status": "BEANTRAGT",
+   "begruendung": "Anpassung an die gestiegene Bezugsgröße",
+   "beantragtVonId": "ab1",
+   "beantragtVon": "Katrin Lorenz",
+   "beantragtAm": "@heute-2T 11:20"
+  }
+ ],
+ "vermittlungen": [
+  {
+   "id": "VN-0901",
+   "leadId": "ld020",
+   "interessent": "Stefan Roth",
+   "partnerId": "P-1001",
+   "partnerName": "Finanzberatung Rhein GmbH",
+   "vermittlerId": "VM-1001",
+   "vermittlerName": "Stefan Lorenz",
+   "uebermitteltAm": "@heute-45T 09:30",
+   "stand": {
+    "zeitpunkt": "@heute-45T 09:30",
+    "partnerStatus": "AKTIV",
+    "vermittlerStatus": "AKTIV",
+    "typ": "GEWERBLICH",
+    "typName": "Gewerblicher Vertriebspartner",
+    "vermittlerTyp": "ANGESTELLT",
+    "klasse": "GEWERBLICH",
+    "vertragPflicht": true,
+    "vertragsstatus": "LAEUFT",
+    "nachweisMaengel": [],
+    "erlaubnis": true
+   },
+   "herkunft": {
+    "quelle": "Vermittler",
+    "erfasstVon": "Startdaten",
+    "leadErfasstAm": "@heute-45T 09:30"
+   },
+   "zuordnung": "EINDEUTIG",
+   "hinweise": [],
+   "status": "NICHT_ZUSTANDE_GEKOMMEN",
+   "leadStatus": "Nicht zustande gekommen",
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-45T 09:30",
+     "wer": "Startdaten",
+     "text": "Vermittlung übermittelt"
+    }
+   ]
+  },
+  {
+   "id": "VN-0902",
+   "leadId": "ld013",
+   "interessent": "Elif Kaya",
+   "partnerId": "P-1001",
+   "partnerName": "Finanzberatung Rhein GmbH",
+   "vermittlerId": "VM-1002",
+   "vermittlerName": "Aylin Demir",
+   "uebermitteltAm": "@heute-14T 09:30",
+   "stand": {
+    "zeitpunkt": "@heute-14T 09:30",
+    "partnerStatus": "AKTIV",
+    "vermittlerStatus": "AKTIV",
+    "typ": "GEWERBLICH",
+    "typName": "Gewerblicher Vertriebspartner",
+    "vermittlerTyp": "ANGESTELLT",
+    "klasse": "GEWERBLICH",
+    "vertragPflicht": true,
+    "vertragsstatus": "LAEUFT",
+    "nachweisMaengel": [],
+    "erlaubnis": true
+   },
+   "herkunft": {
+    "quelle": "Vermittler",
+    "erfasstVon": "Startdaten",
+    "leadErfasstAm": "@heute-14T 09:30"
+   },
+   "zuordnung": "EINDEUTIG",
+   "hinweise": [],
+   "status": "OFFEN",
+   "leadStatus": "Mitgliedschaftsantrag eingegangen",
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-14T 09:30",
+     "wer": "Startdaten",
+     "text": "Vermittlung übermittelt"
+    }
+   ]
+  },
+  {
+   "id": "VN-0903",
+   "leadId": "ld005",
+   "interessent": "Fatma Demir",
+   "partnerId": "P-1001",
+   "partnerName": "Finanzberatung Rhein GmbH",
+   "vermittlerId": "VM-1001",
+   "vermittlerName": "Stefan Lorenz",
+   "uebermitteltAm": "@heute-12T 09:30",
+   "stand": {
+    "zeitpunkt": "@heute-12T 09:30",
+    "partnerStatus": "AKTIV",
+    "vermittlerStatus": "AKTIV",
+    "typ": "GEWERBLICH",
+    "typName": "Gewerblicher Vertriebspartner",
+    "vermittlerTyp": "ANGESTELLT",
+    "klasse": "GEWERBLICH",
+    "vertragPflicht": true,
+    "vertragsstatus": "LAEUFT",
+    "nachweisMaengel": [],
+    "erlaubnis": true
+   },
+   "herkunft": {
+    "quelle": "Vermittler",
+    "erfasstVon": "Startdaten",
+    "leadErfasstAm": "@heute-12T 09:30"
+   },
+   "zuordnung": "EINDEUTIG",
+   "hinweise": [],
+   "status": "OFFEN",
+   "leadStatus": "In Bearbeitung",
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-12T 09:30",
+     "wer": "Startdaten",
+     "text": "Vermittlung übermittelt"
+    }
+   ]
+  },
+  {
+   "id": "VN-0904",
+   "leadId": "ld010",
+   "interessent": "Paul Zimmer",
+   "partnerId": "P-1002",
+   "partnerName": "Vorsorgeberatung Main OHG",
+   "vermittlerId": "VM-1004",
+   "vermittlerName": "Sabine Engel",
+   "uebermitteltAm": "@heute-3T 09:30",
+   "stand": {
+    "zeitpunkt": "@heute-3T 09:30",
+    "partnerStatus": "AKTIV",
+    "vermittlerStatus": "AKTIV",
+    "typ": "GEWERBLICH",
+    "typName": "Gewerblicher Vertriebspartner",
+    "vermittlerTyp": "SELBSTSTAENDIG",
+    "klasse": "GEWERBLICH",
+    "vertragPflicht": true,
+    "vertragsstatus": "LAEUFT",
+    "nachweisMaengel": [],
+    "erlaubnis": true
+   },
+   "herkunft": {
+    "quelle": "Vermittler",
+    "erfasstVon": "Startdaten",
+    "leadErfasstAm": "@heute-3T 09:30"
+   },
+   "zuordnung": "EINDEUTIG",
+   "hinweise": [],
+   "status": "OFFEN",
+   "leadStatus": "Übermittelt",
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-3T 09:30",
+     "wer": "Startdaten",
+     "text": "Vermittlung übermittelt"
+    }
+   ]
+  }
+ ]
+}

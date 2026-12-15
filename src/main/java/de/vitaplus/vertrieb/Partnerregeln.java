@@ -39,7 +39,8 @@ public final class Partnerregeln {
             "VERTRAULICHKEIT", "Verpflichtung auf Sozialgeheimnis und Datenschutz",
             "AUFTRAGSVERARBEITUNG", "Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO, § 80 SGB X)",
             "IDENTITAET", "Identitätsnachweis",
-            "SCHULUNG_WETTBEWERB", "Schulung Wettbewerbsgrundsätze (Werbung nach § 4a SGB V)");
+            "SCHULUNG_WETTBEWERB", "Schulung Wettbewerbsgrundsätze (Werbung nach § 4a SGB V)",
+            "ERLAUBNIS_GEWERBE", "Gewerberechtliche Erlaubnis zur Vermittlung (§ 34d GewO)");
 
     public static final Map<String, String> KATEGORIEN = geordnet("STRATEGISCH", "Strategischer Partner", "STANDARD", "Standardpartner", "GELEGENTLICH",
             "Gelegentlicher Partner");
