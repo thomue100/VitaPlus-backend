@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -111,7 +111,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -217,6 +217,84 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /**
+     * VitaSale Partnermanagement ({@code startdaten/partner.json}): Partnertypen, Partner über den ganzen Lebenszyklus, Vermittler,
+     * Betreuung, Nachweise und Verträge als Beispiel-PDF, das Protokoll als Hash-Kette und die Zuordnung bestehender Vermittler-Leads.
+     */
+    private void partnerLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/partner.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        int i = 1;
+        for (JsonNode t : f.path("typen")) {
+            jdbc.sql("insert into partnertyp (schluessel, reihenfolge, daten) values (?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(t.path("schluessel").asString(), i++, json.writeValueAsString(t)).update();
+        }
+        for (JsonNode d : f.path("dateien")) {
+            byte[] inhalt = de.vitaplus.gemeinsam.PdfSchreiber.erzeugen(d.path("titel").asString(),
+                    List.of("", "Beispieldokument der VitaPlus-Demo (Partnermanagement)", "", "Hochgeladen am " + deutschesDatum(d.path("hochgeladenAm").asString())));
+            jdbc.sql("""
+                            insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt, pruefsumme)
+                            values (?, ?, ?, 'application/pdf', ?, null, ?, ?) on conflict do nothing""")
+                    .params(d.path("id").asString(), d.path("name").asString(), inhalt.length, d.path("hochgeladenAm").asString() + "T09:00:00", inhalt,
+                            de.vitaplus.gemeinsam.Hash.sha256(inhalt))
+                    .update();
+        }
+        for (JsonNode p : f.path("partner")) {
+            String ende = de.vitaplus.vertrieb.Partnerregeln.gueltigerVertrag(p).flatMap(de.vitaplus.vertrieb.Partnerregeln::wirksamesEnde).map(LocalDate::toString).orElse(null);
+            ObjectNode o = ((ObjectNode) p).deepCopy();
+            if (ende != null) o.put("vertragsende", ende);
+            jdbc.sql("insert into partner (id, status, typ, region, betreuer_id, vertragsende, erstellt, daten) values (?, ?, ?, ?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.path("status").asString(), o.path("typ").asString(), o.path("region").asString(null), o.path("betreuerId").asString(null),
+                            ende == null ? null : LocalDate.parse(ende), zeitstempel(o.path("erstelltAm").asString()), json.writeValueAsString(o))
+                    .update();
+        }
+        for (JsonNode v : f.path("vermittler")) {
+            jdbc.sql("insert into vermittler (id, partner_id, status, erstellt, daten) values (?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(v.path("id").asString(), v.path("partnerId").asString(), v.path("status").asString(), zeitstempel(v.path("erstelltAm").asString()),
+                            json.writeValueAsString(v))
+                    .update();
+        }
+        for (JsonNode b : f.path("betreuung")) {
+            ObjectNode o = ((ObjectNode) b).deepCopy();
+            String partnerId = o.remove("partnerId").asString();
+            String faellig = o.path("faellig").asString("");
+            jdbc.sql("insert into partner_betreuung (partner_id, zeitpunkt, faellig, daten) values (?, ?, ?, cast(? as jsonb))")
+                    .params(partnerId, zeitstempel(o.path("zeitpunkt").asString()), faellig.isEmpty() ? null : LocalDate.parse(faellig), json.writeValueAsString(o)).update();
+        }
+        // Protokoll in zeitlicher Reihenfolge an die Kette anhängen
+        List<JsonNode> eintraege = new ArrayList<>();
+        f.path("protokoll").forEach(eintraege::add);
+        eintraege.sort(java.util.Comparator.comparing(e -> e.path("zeitpunkt").asString()));
+        jdbc.sql("lock table partner_protokoll in exclusive mode").update();
+        String vorher = jdbc.sql("select hash from partner_protokoll order by nr desc limit 1").query(String.class).optional()
+                .orElse(de.vitaplus.vertrieb.Partnerregeln.KETTENANFANG);
+        for (JsonNode e : eintraege) {
+            String daten = json.writeValueAsString(e);
+            String hash = de.vitaplus.vertrieb.Partnerregeln.protokollHash(vorher, daten);
+            jdbc.sql("""
+                            insert into partner_protokoll (zeitpunkt, partner_id, objekt, objekt_id, aktion, wer_id, daten, vorheriger_hash, hash)
+                            values (?, ?, ?, ?, ?, ?, ?, ?, ?)""")
+                    .params(zeitstempel(e.path("zeitpunkt").asString()), e.path("partnerId").asString(null), e.path("objekt").asString(), e.path("objektId").asString(null),
+                            e.path("aktion").asString(), e.path("werId").asString(null), daten, vorher, hash)
+                    .update();
+            vorher = hash;
+        }
+        for (JsonNode z : f.path("zuordnungen")) {
+            ObjectNode zusatz = json.createObjectNode().put("vermittlerId", z.path("vermittlerId").asString()).put("vermittlerName", z.path("vermittlerName").asString())
+                    .put("partnerId", z.path("partnerId").asString()).put("partnerName", z.path("partnerName").asString());
+            jdbc.sql("update lead set partner_id = ?, vermittler_id = ?, daten = (daten - 'vermittler') || cast(? as jsonb) where id = ? and partner_id is null")
+                    .params(z.path("partnerId").asString(), z.path("vermittlerId").asString(), json.writeValueAsString(zusatz), z.path("leadId").asString()).update();
+        }
+    }
+
+    private java.sql.Timestamp zeitstempel(String lokal) {
+        return java.sql.Timestamp.from(java.time.Instant.ofEpochMilli(zeit.millis(lokal)));
+    }
+
     /** Zugänge aus einer eigenen Datei (vorhandene Konten bleiben unverändert). */
     private void zugaengeLaden(String datei) {
         JsonNode f;
@@ -270,6 +348,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "anhaenge" -> anhaengeLaden(s);
             case "vertrieb" -> vertriebLaden();
             case "partnerzugaenge" -> zugaengeLaden("startdaten/partnerzugaenge.json");
+            case "partner" -> partnerLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);
             case "konto" -> kontoLaden(s);
             case "gesundheit" -> gesundheitLaden(s);

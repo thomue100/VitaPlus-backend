@@ -1,0 +1,4034 @@
+{
+ "quelle": "VitaSale Partnermanagement: Startdaten",
+ "typen": [
+  {
+   "schluessel": "UNTERNEHMEN",
+   "name": "Unternehmen / Firmenkunde",
+   "beschreibung": "Arbeitgeber, die ihren Beschäftigten die Mitgliedschaft empfehlen (z. B. im Gesundheitsmanagement).",
+   "nachweisePartner": [
+    "HANDELSREGISTER",
+    "VERTRAULICHKEIT"
+   ],
+   "nachweiseVermittler": [
+    "SCHULUNG_WETTBEWERB"
+   ],
+   "verguetung": false,
+   "vertragPflicht": true,
+   "rechtsformPflicht": true,
+   "aktiv": true
+  },
+  {
+   "schluessel": "GEWERBLICH",
+   "name": "Gewerblicher Vertriebspartner",
+   "beschreibung": "Vertriebsunternehmen mit eigenen Vermittlern; vergütet nach Vergütungsvereinbarung.",
+   "nachweisePartner": [
+    "HANDELSREGISTER",
+    "AUFTRAGSVERARBEITUNG",
+    "VERTRAULICHKEIT"
+   ],
+   "nachweiseVermittler": [
+    "IDENTITAET",
+    "SCHULUNG_WETTBEWERB"
+   ],
+   "verguetung": true,
+   "vertragPflicht": true,
+   "rechtsformPflicht": true,
+   "aktiv": true
+  },
+  {
+   "schluessel": "SELBSTSTAENDIG",
+   "name": "Selbstständiger Vermittler",
+   "beschreibung": "Einzelunternehmer, die selbst vermitteln.",
+   "nachweisePartner": [
+    "GEWERBEANMELDUNG",
+    "VERTRAULICHKEIT"
+   ],
+   "nachweiseVermittler": [
+    "IDENTITAET",
+    "SCHULUNG_WETTBEWERB"
+   ],
+   "verguetung": true,
+   "vertragPflicht": true,
+   "rechtsformPflicht": false,
+   "maxVermittler": 1,
+   "aktiv": true
+  },
+  {
+   "schluessel": "EINZELWERBER",
+   "name": "Einzelwerber",
+   "beschreibung": "Einzelne Werber mit Werbevereinbarung, ohne eigenes Gewerbe.",
+   "nachweisePartner": [
+    "VERTRAULICHKEIT"
+   ],
+   "nachweiseVermittler": [
+    "IDENTITAET",
+    "SCHULUNG_WETTBEWERB"
+   ],
+   "verguetung": true,
+   "vertragPflicht": true,
+   "rechtsformPflicht": false,
+   "maxVermittler": 1,
+   "aktiv": true
+  },
+  {
+   "schluessel": "LAIENWERBER",
+   "name": "Laienwerber / Empfehlungsgeber",
+   "beschreibung": "Mitglieder und Privatpersonen, die gelegentlich empfehlen; Prämie in den Grenzen der Wettbewerbsgrundsätze.",
+   "nachweisePartner": [],
+   "nachweiseVermittler": [
+    "IDENTITAET"
+   ],
+   "verguetung": true,
+   "vertragPflicht": false,
+   "rechtsformPflicht": false,
+   "maxVermittler": 1,
+   "aktiv": true
+  },
+  {
+   "schluessel": "AFFILIATE",
+   "name": "Affiliate / Onlinepartner",
+   "beschreibung": "Vergleichsportale und Websites, die Interessenten weiterleiten.",
+   "nachweisePartner": [
+    "GEWERBEANMELDUNG",
+    "AUFTRAGSVERARBEITUNG"
+   ],
+   "nachweiseVermittler": [
+    "SCHULUNG_WETTBEWERB"
+   ],
+   "verguetung": true,
+   "vertragPflicht": true,
+   "rechtsformPflicht": true,
+   "aktiv": true
+  },
+  {
+   "schluessel": "KOOPERATION",
+   "name": "Kooperationspartner",
+   "beschreibung": "Praxen, Studios und Einrichtungen mit Kooperationsvereinbarung, ohne Vergütung je Vermittlung.",
+   "nachweisePartner": [
+    "HANDELSREGISTER",
+    "VERTRAULICHKEIT"
+   ],
+   "nachweiseVermittler": [
+    "SCHULUNG_WETTBEWERB"
+   ],
+   "verguetung": false,
+   "vertragPflicht": true,
+   "rechtsformPflicht": true,
+   "aktiv": true
+  },
+  {
+   "schluessel": "VERBAND",
+   "name": "Verband / Organisation",
+   "beschreibung": "Vereine, Verbände und Kammern, die über die Mitgliedschaft informieren.",
+   "nachweisePartner": [
+    "VEREINSREGISTER",
+    "VERTRAULICHKEIT"
+   ],
+   "nachweiseVermittler": [
+    "SCHULUNG_WETTBEWERB"
+   ],
+   "verguetung": false,
+   "vertragPflicht": true,
+   "rechtsformPflicht": true,
+   "aktiv": true
+  }
+ ],
+ "partner": [
+  {
+   "id": "P-1001",
+   "typ": "GEWERBLICH",
+   "name": "Finanzberatung Rhein GmbH",
+   "rechtsform": "GmbH",
+   "kategorie": "STRATEGISCH",
+   "email": "kontakt@finanzberatung-rhein.example",
+   "telefon": "0221 4471200",
+   "website": "https://finanzberatung-rhein.example",
+   "anschrift": {
+    "strasse": "Hohenzollernring",
+    "hausnummer": "52",
+    "plz": "50672",
+    "ort": "Köln"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Claudia Reuter",
+     "funktion": "Geschäftsführerin",
+     "email": "c.reuter@finanzberatung-rhein.example",
+     "telefon": "0221 4471201"
+    },
+    {
+     "name": "Ben Albers",
+     "funktion": "Vertriebsleitung",
+     "email": "b.albers@finanzberatung-rhein.example",
+     "telefon": "0221 4471210"
+    }
+   ],
+   "betreuerId": "pb2",
+   "status": "AKTIV",
+   "region": "WEST",
+   "bank": {
+    "kontoinhaber": "Finanzberatung Rhein GmbH",
+    "iban": "DE89370400440532013000"
+   },
+   "rechnung": {
+    "empfaenger": "Finanzberatung Rhein GmbH",
+    "ustId": "DE123456789",
+    "email": "kontakt@finanzberatung-rhein.example"
+   },
+   "nachweise": {
+    "HANDELSREGISTER": {
+     "dateiId": "pn-p-1001-handelsregister",
+     "dateiname": "Handelsregisterauszug-P-1001.pdf",
+     "erfasstAm": "@heute-2J 12:28",
+     "erfasstVon": "Startdaten"
+    },
+    "AUFTRAGSVERARBEITUNG": {
+     "dateiId": "pn-p-1001-auftragsverarbeitung",
+     "dateiname": "AV-Vertrag-P-1001.pdf",
+     "erfasstAm": "@heute-2J 13:35",
+     "erfasstVon": "Startdaten"
+    },
+    "VERTRAULICHKEIT": {
+     "dateiId": "pn-p-1001-vertraulichkeit",
+     "dateiname": "Verpflichtungserklaerung-P-1001.pdf",
+     "erfasstAm": "@heute-2J 14:42",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [
+    {
+     "id": "V1",
+     "version": 1,
+     "status": "FREIGEGEBEN",
+     "beginn": "@heute-2J+1M",
+     "kuendigungsfristMonate": 3,
+     "verguetungsvereinbarung": "VV-Gewerblich-2025 (Vergütung je bestätigter Mitgliedschaft)",
+     "dokumente": [
+      {
+       "dateiId": "pv-p-1001-v1",
+       "dateiname": "Vertrag-P-1001-V1.pdf"
+      }
+     ],
+     "erstelltVonId": "pb2",
+     "erstelltVon": "Malte Jansen",
+     "erstelltAm": "@heute-2J+20T 09:10",
+     "eingereichtVonId": "pb2",
+     "eingereichtAm": "@heute-2J+20T 10:17",
+     "freigegebenVonId": "co1",
+     "freigegebenVon": "Hanna Berger",
+     "freigegebenAm": "@heute-2J+20T 11:24"
+    }
+   ],
+   "erstelltAm": "@heute-2J 12:31",
+   "erstelltVon": "Malte Jansen",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-2J+20T 09:07",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-2J+21T 10:14"
+   }
+  },
+  {
+   "id": "P-1002",
+   "typ": "GEWERBLICH",
+   "name": "Vorsorgeberatung Main OHG",
+   "rechtsform": "OHG",
+   "kategorie": "STANDARD",
+   "email": "info@vorsorgeberatung-main.example",
+   "telefon": "069 2093300",
+   "anschrift": {
+    "strasse": "Zeil",
+    "hausnummer": "81",
+    "plz": "60313",
+    "ort": "Frankfurt am Main"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Gerd Wagner",
+     "funktion": "Gesellschafter",
+     "email": "g.wagner@vorsorgeberatung-main.example",
+     "telefon": "069 2093301"
+    }
+   ],
+   "betreuerId": "pb2",
+   "status": "AKTIV",
+   "region": "SUED",
+   "bank": {
+    "kontoinhaber": "Vorsorgeberatung Main OHG",
+    "iban": "DE02500105170137075030"
+   },
+   "rechnung": {
+    "empfaenger": "Vorsorgeberatung Main OHG",
+    "ustId": "",
+    "email": "info@vorsorgeberatung-main.example"
+   },
+   "nachweise": {
+    "HANDELSREGISTER": {
+     "dateiId": "pn-p-1002-handelsregister",
+     "dateiname": "Handelsregisterauszug-P-1002.pdf",
+     "erfasstAm": "@heute-1J-2M 15:04",
+     "erfasstVon": "Startdaten"
+    },
+    "AUFTRAGSVERARBEITUNG": {
+     "dateiId": "pn-p-1002-auftragsverarbeitung",
+     "dateiname": "AV-Vertrag-P-1002.pdf",
+     "erfasstAm": "@heute-1J-2M 16:11",
+     "erfasstVon": "Startdaten"
+    },
+    "VERTRAULICHKEIT": {
+     "dateiId": "pn-p-1002-vertraulichkeit",
+     "dateiname": "Verpflichtungserklaerung-P-1002.pdf",
+     "erfasstAm": "@heute-1J-2M 08:18",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [
+    {
+     "id": "V1",
+     "version": 1,
+     "status": "FREIGEGEBEN",
+     "beginn": "@heute-1J",
+     "ende": "@heute+10T",
+     "kuendigungsfristMonate": 1,
+     "verguetungsvereinbarung": "VV-Gewerblich-2025 (befristete Erprobung)",
+     "dokumente": [
+      {
+       "dateiId": "pv-p-1002-v1",
+       "dateiname": "Vertrag-P-1002-V1.pdf"
+      }
+     ],
+     "erstelltVonId": "pb2",
+     "erstelltVon": "Malte Jansen",
+     "erstelltAm": "@heute-1J-1M 12:46",
+     "eingereichtVonId": "pb2",
+     "eingereichtAm": "@heute-1J-1M 13:53",
+     "freigegebenVonId": "co2",
+     "freigegebenVon": "Robert Kühn",
+     "freigegebenAm": "@heute-1J-1M 14:00"
+    }
+   ],
+   "erstelltAm": "@heute-1J-2M 15:07",
+   "erstelltVon": "Malte Jansen",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-1M 12:43",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-1M 13:50"
+   }
+  },
+  {
+   "id": "P-1003",
+   "typ": "GEWERBLICH",
+   "name": "Elbe Vertriebsservice GmbH",
+   "rechtsform": "GmbH",
+   "kategorie": "STANDARD",
+   "email": "service@elbe-vertrieb.example",
+   "telefon": "0351 8870400",
+   "anschrift": {
+    "strasse": "Königsbrücker Straße",
+    "hausnummer": "17",
+    "plz": "01099",
+    "ort": "Dresden"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Rico Neumann",
+     "funktion": "Geschäftsführer",
+     "email": "r.neumann@elbe-vertrieb.example",
+     "telefon": "0351 8870401"
+    }
+   ],
+   "betreuerId": "pb1",
+   "status": "GESPERRT",
+   "region": "OST",
+   "bank": {
+    "kontoinhaber": "Elbe Vertriebsservice GmbH",
+    "iban": "DE12120300000000202051"
+   },
+   "rechnung": {
+    "empfaenger": "Elbe Vertriebsservice GmbH",
+    "ustId": "",
+    "email": "service@elbe-vertrieb.example"
+   },
+   "nachweise": {
+    "HANDELSREGISTER": {
+     "dateiId": "pn-p-1003-handelsregister",
+     "dateiname": "Handelsregisterauszug-P-1003.pdf",
+     "erfasstAm": "@heute-1J-6M 11:51",
+     "erfasstVon": "Startdaten"
+    },
+    "AUFTRAGSVERARBEITUNG": {
+     "dateiId": "pn-p-1003-auftragsverarbeitung",
+     "dateiname": "AV-Vertrag-P-1003.pdf",
+     "erfasstAm": "@heute-1J-6M 12:58",
+     "erfasstVon": "Startdaten"
+    },
+    "VERTRAULICHKEIT": {
+     "dateiId": "pn-p-1003-vertraulichkeit",
+     "dateiname": "Verpflichtungserklaerung-P-1003.pdf",
+     "erfasstAm": "@heute-1J-6M 13:05",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [
+    {
+     "id": "V1",
+     "version": 1,
+     "status": "FREIGEGEBEN",
+     "beginn": "@heute-1J-4M",
+     "kuendigungsfristMonate": 3,
+     "verguetungsvereinbarung": "VV-Gewerblich-2025",
+     "dokumente": [
+      {
+       "dateiId": "pv-p-1003-v1",
+       "dateiname": "Vertrag-P-1003-V1.pdf"
+      }
+     ],
+     "erstelltVonId": "pb1",
+     "erstelltVon": "Svenja Krämer",
+     "erstelltAm": "@heute-1J-5M 08:33",
+     "eingereichtVonId": "pb1",
+     "eingereichtAm": "@heute-1J-5M 09:40",
+     "freigegebenVonId": "co1",
+     "freigegebenVon": "Hanna Berger",
+     "freigegebenAm": "@heute-1J-5M 10:47"
+    }
+   ],
+   "erstelltAm": "@heute-1J-6M 11:54",
+   "erstelltVon": "Svenja Krämer",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-5M 08:30",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-5M 09:37"
+   },
+   "statusVorSperre": "AKTIV"
+  },
+  {
+   "id": "P-1004",
+   "typ": "UNTERNEHMEN",
+   "name": "Stadtwerke Havelland GmbH",
+   "rechtsform": "GmbH",
+   "kategorie": "STRATEGISCH",
+   "email": "personal@stadtwerke-havelland.example",
+   "telefon": "0331 6610000",
+   "anschrift": {
+    "strasse": "Am Kanal",
+    "hausnummer": "4",
+    "plz": "14467",
+    "ort": "Potsdam"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Claudia Weber",
+     "funktion": "Personalleitung",
+     "email": "c.weber@stadtwerke-havelland.example",
+     "telefon": "0331 6610120"
+    }
+   ],
+   "betreuerId": "pb1",
+   "status": "AKTIV",
+   "region": "OST",
+   "nachweise": {
+    "HANDELSREGISTER": {
+     "dateiId": "pn-p-1004-handelsregister",
+     "dateiname": "Handelsregisterauszug-P-1004.pdf",
+     "erfasstAm": "@heute-1J-3M 10:59",
+     "erfasstVon": "Startdaten"
+    },
+    "VERTRAULICHKEIT": {
+     "dateiId": "pn-p-1004-vertraulichkeit",
+     "dateiname": "Verpflichtungserklaerung-P-1004.pdf",
+     "erfasstAm": "@heute-1J-3M 11:06",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [
+    {
+     "id": "V1",
+     "version": 1,
+     "status": "FREIGEGEBEN",
+     "beginn": "@heute-1J-1M",
+     "kuendigungsfristMonate": 6,
+     "verguetungsvereinbarung": "keine (Kooperation im Gesundheitsmanagement, ohne Vergütung)",
+     "dokumente": [
+      {
+       "dateiId": "pv-p-1004-v1",
+       "dateiname": "Vertrag-P-1004-V1.pdf"
+      }
+     ],
+     "erstelltVonId": "pb1",
+     "erstelltVon": "Svenja Krämer",
+     "erstelltAm": "@heute-1J-2M 15:34",
+     "eingereichtVonId": "pb1",
+     "eingereichtAm": "@heute-1J-2M 16:41",
+     "freigegebenVonId": "co2",
+     "freigegebenVon": "Robert Kühn",
+     "freigegebenAm": "@heute-1J-2M 08:48"
+    }
+   ],
+   "erstelltAm": "@heute-1J-3M 09:55",
+   "erstelltVon": "Svenja Krämer",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-2M 16:38",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-2M 08:45"
+   }
+  },
+  {
+   "id": "P-1005",
+   "typ": "SELBSTSTAENDIG",
+   "name": "Thomas Berger Versicherungsmakler",
+   "kategorie": "STANDARD",
+   "email": "mail@berger-makler.example",
+   "telefon": "040 3346120",
+   "anschrift": {
+    "strasse": "Mönckebergstraße",
+    "hausnummer": "7",
+    "plz": "20095",
+    "ort": "Hamburg"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Thomas Berger",
+     "funktion": "Inhaber",
+     "email": "mail@berger-makler.example",
+     "telefon": "040 3346120"
+    }
+   ],
+   "betreuerId": "pb1",
+   "status": "FREIGEGEBEN",
+   "region": "NORD",
+   "bank": {
+    "kontoinhaber": "Thomas Berger Versicherungsmakler",
+    "iban": "DE75512108001245126199"
+   },
+   "rechnung": {
+    "empfaenger": "Thomas Berger Versicherungsmakler",
+    "ustId": "",
+    "email": "mail@berger-makler.example"
+   },
+   "nachweise": {
+    "GEWERBEANMELDUNG": {
+     "dateiId": "pn-p-1005-gewerbeanmeldung",
+     "dateiname": "Gewerbeanmeldung-P-1005.pdf",
+     "erfasstAm": "@heute-25T 12:25",
+     "erfasstVon": "Startdaten"
+    },
+    "VERTRAULICHKEIT": {
+     "dateiId": "pn-p-1005-vertraulichkeit",
+     "dateiname": "Verpflichtungserklaerung-P-1005.pdf",
+     "erfasstAm": "@heute-25T 13:32",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [
+    {
+     "id": "V1",
+     "version": 1,
+     "status": "FREIGEGEBEN",
+     "beginn": "@heute+5T",
+     "kuendigungsfristMonate": 3,
+     "verguetungsvereinbarung": "VV-Selbststaendig-2026",
+     "dokumente": [
+      {
+       "dateiId": "pv-p-1005-v1",
+       "dateiname": "Vertrag-P-1005-V1.pdf"
+      }
+     ],
+     "erstelltVonId": "pb1",
+     "erstelltVon": "Svenja Krämer",
+     "erstelltAm": "@heute-6T 08:00",
+     "eingereichtVonId": "pb1",
+     "eingereichtAm": "@heute-6T 09:07",
+     "freigegebenVonId": "co1",
+     "freigegebenVon": "Hanna Berger",
+     "freigegebenAm": "@heute-6T 10:14"
+    }
+   ],
+   "erstelltAm": "@heute-25T 11:21",
+   "erstelltVon": "Svenja Krämer",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-5T 09:04",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-4T 10:11"
+   }
+  },
+  {
+   "id": "P-1006",
+   "typ": "AFFILIATE",
+   "name": "Kassenvergleich Süd Online GmbH",
+   "rechtsform": "GmbH",
+   "kategorie": "STANDARD",
+   "email": "partner@kassenvergleich-sued.example",
+   "telefon": "089 2190550",
+   "website": "https://kassenvergleich-sued.example",
+   "anschrift": {
+    "strasse": "Sendlinger Straße",
+    "hausnummer": "28",
+    "plz": "80331",
+    "ort": "München"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Lisa Hartl",
+     "funktion": "Partnermanagement",
+     "email": "l.hartl@kassenvergleich-sued.example",
+     "telefon": "089 2190551"
+    }
+   ],
+   "betreuerId": "pb2",
+   "status": "PRUEFUNG_AUSSTEHEND",
+   "region": "SUED",
+   "bank": {
+    "kontoinhaber": "Kassenvergleich Süd Online GmbH",
+    "iban": "DE44500105175407324931"
+   },
+   "rechnung": {
+    "empfaenger": "Kassenvergleich Süd Online GmbH",
+    "ustId": "",
+    "email": "partner@kassenvergleich-sued.example"
+   },
+   "nachweise": {
+    "GEWERBEANMELDUNG": {
+     "dateiId": "pn-p-1006-gewerbeanmeldung",
+     "dateiname": "Gewerbeanmeldung-P-1006.pdf",
+     "erfasstAm": "@heute-20T 11:27",
+     "erfasstVon": "Startdaten"
+    },
+    "AUFTRAGSVERARBEITUNG": {
+     "dateiId": "pn-p-1006-auftragsverarbeitung",
+     "dateiname": "AV-Vertrag-P-1006.pdf",
+     "erfasstAm": "@heute-20T 12:34",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [
+    {
+     "id": "V1",
+     "version": 1,
+     "status": "FREIGEGEBEN",
+     "beginn": "@heute+1T",
+     "ende": "@heute+1J+1T",
+     "kuendigungsfristMonate": 1,
+     "verguetungsvereinbarung": "VV-Online-2026 (Vergütung je bestätigter Mitgliedschaft)",
+     "dokumente": [
+      {
+       "dateiId": "pv-p-1006-v1",
+       "dateiname": "Vertrag-P-1006-V1.pdf"
+      }
+     ],
+     "erstelltVonId": "pb2",
+     "erstelltVon": "Malte Jansen",
+     "erstelltAm": "@heute-4T 16:02",
+     "eingereichtVonId": "pb2",
+     "eingereichtAm": "@heute-4T 08:09",
+     "freigegebenVonId": "co2",
+     "freigegebenVon": "Robert Kühn",
+     "freigegebenAm": "@heute-4T 09:16"
+    }
+   ],
+   "erstelltAm": "@heute-20T 10:23",
+   "erstelltVon": "Malte Jansen",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-2T 09:13",
+    "ergebnis": "OK",
+    "bemerkung": "Website und Werbeinhalte geprüft: sachlich, keine Prämienversprechen."
+   }
+  },
+  {
+   "id": "P-1007",
+   "typ": "VERBAND",
+   "name": "Sportverein Blau-Weiß Lindenau e. V.",
+   "rechtsform": "eingetragener Verein",
+   "kategorie": "STANDARD",
+   "email": "vorstand@blau-weiss-lindenau.example",
+   "telefon": "0341 4807730",
+   "anschrift": {
+    "strasse": "Merseburger Straße",
+    "hausnummer": "102",
+    "plz": "04177",
+    "ort": "Leipzig"
+   },
+   "ansprechpartner": [],
+   "betreuerId": "pb1",
+   "status": "REGISTRIERUNG_BEGONNEN",
+   "region": "OST",
+   "nachweise": {
+    "VERTRAULICHKEIT": {
+     "dateiId": "pn-p-1007-vertraulichkeit",
+     "dateiname": "Verpflichtungserklaerung-P-1007.pdf",
+     "erfasstAm": "@heute-8T 11:33",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [],
+   "erstelltAm": "@heute-8T 12:40",
+   "erstelltVon": "Svenja Krämer"
+  },
+  {
+   "id": "P-1008",
+   "typ": "LAIENWERBER",
+   "name": "Petra Lange",
+   "kategorie": "STANDARD",
+   "email": "petra.lange@example.de",
+   "telefon": "0391 5562814",
+   "anschrift": {
+    "strasse": "Breiter Weg",
+    "hausnummer": "33",
+    "plz": "39104",
+    "ort": "Magdeburg"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Petra Lange",
+     "funktion": "Mitglied, Empfehlungsgeberin",
+     "email": "petra.lange@example.de",
+     "telefon": "0391 5562814"
+    }
+   ],
+   "betreuerId": "pb1",
+   "status": "AKTIV",
+   "region": "NORD",
+   "bank": {
+    "kontoinhaber": "Petra Lange",
+    "iban": "DE27100777770209299700"
+   },
+   "rechnung": {
+    "empfaenger": "Petra Lange",
+    "ustId": "",
+    "email": "petra.lange@example.de"
+   },
+   "nachweise": {},
+   "vertraege": [],
+   "erstelltAm": "@heute-8M 10:29",
+   "erstelltVon": "Svenja Krämer",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-8M+3T 16:08",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-8M+4T 08:15"
+   }
+  },
+  {
+   "id": "P-1009",
+   "typ": "KOOPERATION",
+   "name": "Rückenzentrum Erfurt GmbH",
+   "rechtsform": "GmbH",
+   "kategorie": "STANDARD",
+   "email": "praxis@rueckenzentrum-erfurt.example",
+   "telefon": "0361 6543210",
+   "anschrift": {
+    "strasse": "Anger",
+    "hausnummer": "12",
+    "plz": "99084",
+    "ort": "Erfurt"
+   },
+   "ansprechpartner": [],
+   "betreuerId": "pb2",
+   "status": "INTERESSENT",
+   "region": "SUED",
+   "nachweise": {},
+   "vertraege": [],
+   "erstelltAm": "@heute-3T 10:35",
+   "erstelltVon": "Malte Jansen"
+  },
+  {
+   "id": "P-1010",
+   "typ": "GEWERBLICH",
+   "name": "Nordlicht Finanzservice KG",
+   "rechtsform": "KG",
+   "kategorie": "STANDARD",
+   "email": "buero@nordlicht-finanz.example",
+   "telefon": "0431 9981200",
+   "anschrift": {
+    "strasse": "Holstenstraße",
+    "hausnummer": "44",
+    "plz": "24103",
+    "ort": "Kiel"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Jens Petersen",
+     "funktion": "Komplementär",
+     "email": "j.petersen@nordlicht-finanz.example",
+     "telefon": "0431 9981201"
+    }
+   ],
+   "betreuerId": "pb1",
+   "status": "VERTRAGSBEENDIGUNG",
+   "region": "NORD",
+   "bank": {
+    "kontoinhaber": "Nordlicht Finanzservice KG",
+    "iban": "DE91100000000123456789"
+   },
+   "rechnung": {
+    "empfaenger": "Nordlicht Finanzservice KG",
+    "ustId": "",
+    "email": "buero@nordlicht-finanz.example"
+   },
+   "nachweise": {
+    "HANDELSREGISTER": {
+     "dateiId": "pn-p-1010-handelsregister",
+     "dateiname": "Handelsregisterauszug-P-1010.pdf",
+     "erfasstAm": "@heute-2J-6M 14:03",
+     "erfasstVon": "Startdaten"
+    },
+    "AUFTRAGSVERARBEITUNG": {
+     "dateiId": "pn-p-1010-auftragsverarbeitung",
+     "dateiname": "AV-Vertrag-P-1010.pdf",
+     "erfasstAm": "@heute-2J-6M 15:10",
+     "erfasstVon": "Startdaten"
+    },
+    "VERTRAULICHKEIT": {
+     "dateiId": "pn-p-1010-vertraulichkeit",
+     "dateiname": "Verpflichtungserklaerung-P-1010.pdf",
+     "erfasstAm": "@heute-2J-6M 16:17",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [
+    {
+     "id": "V1",
+     "version": 1,
+     "status": "FREIGEGEBEN",
+     "beginn": "@heute-2J-4M",
+     "kuendigungsfristMonate": 3,
+     "verguetungsvereinbarung": "VV-Gewerblich-2024",
+     "dokumente": [
+      {
+       "dateiId": "pv-p-1010-v1",
+       "dateiname": "Vertrag-P-1010-V1.pdf"
+      }
+     ],
+     "erstelltVonId": "pb1",
+     "erstelltVon": "Svenja Krämer",
+     "erstelltAm": "@heute-2J-5M 11:45",
+     "eingereichtVonId": "pb1",
+     "eingereichtAm": "@heute-2J-5M 12:52",
+     "freigegebenVonId": "co1",
+     "freigegebenVon": "Hanna Berger",
+     "freigegebenAm": "@heute-2J-5M 13:59",
+     "kuendigung": {
+      "eingang": "@heute-4M",
+      "zum": "@heute-20T",
+      "durch": "PARTNER",
+      "grund": "Geschäftsaufgabe",
+      "erfasstVon": "Svenja Krämer",
+      "erfasstAm": "@heute-4M 09:00"
+     }
+    }
+   ],
+   "erstelltAm": "@heute-2J-6M 14:06",
+   "erstelltVon": "Svenja Krämer",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-2J-5M 11:42",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-2J-5M 12:49"
+   }
+  },
+  {
+   "id": "P-1011",
+   "typ": "EINZELWERBER",
+   "name": "Martin Klein",
+   "kategorie": "STANDARD",
+   "email": "martin.klein@example.de",
+   "telefon": "0228 7712345",
+   "anschrift": {
+    "strasse": "Poppelsdorfer Allee",
+    "hausnummer": "15",
+    "plz": "53115",
+    "ort": "Bonn"
+   },
+   "ansprechpartner": [
+    {
+     "name": "Martin Klein",
+     "funktion": "Werber",
+     "email": "martin.klein@example.de",
+     "telefon": "0228 7712345"
+    }
+   ],
+   "betreuerId": "pb2",
+   "status": "INAKTIV",
+   "region": "WEST",
+   "bank": {
+    "kontoinhaber": "Martin Klein",
+    "iban": "DE68210501700012345678"
+   },
+   "rechnung": {
+    "empfaenger": "Martin Klein",
+    "ustId": "",
+    "email": "martin.klein@example.de"
+   },
+   "nachweise": {
+    "VERTRAULICHKEIT": {
+     "dateiId": "pn-p-1011-vertraulichkeit",
+     "dateiname": "Verpflichtungserklaerung-P-1011.pdf",
+     "erfasstAm": "@heute-3J 10:47",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "vertraege": [
+    {
+     "id": "V1",
+     "version": 1,
+     "status": "FREIGEGEBEN",
+     "beginn": "@heute-3J+1M",
+     "ende": "@heute-1J",
+     "kuendigungsfristMonate": 1,
+     "verguetungsvereinbarung": "VV-Einzelwerber-2023",
+     "dokumente": [
+      {
+       "dateiId": "pv-p-1011-v1",
+       "dateiname": "Vertrag-P-1011-V1.pdf"
+      }
+     ],
+     "erstelltVonId": "pb2",
+     "erstelltVon": "Malte Jansen",
+     "erstelltAm": "@heute-3J+20T 14:15",
+     "eingereichtVonId": "pb2",
+     "eingereichtAm": "@heute-3J+20T 15:22",
+     "freigegebenVonId": "co1",
+     "freigegebenVon": "Hanna Berger",
+     "freigegebenAm": "@heute-3J+20T 16:29"
+    }
+   ],
+   "erstelltAm": "@heute-3J 08:36",
+   "erstelltVon": "Malte Jansen",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-3J+20T 16:26",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-3J+21T 08:33"
+   }
+  }
+ ],
+ "vermittler": [
+  {
+   "id": "VM-1001",
+   "partnerId": "P-1001",
+   "vorname": "Stefan",
+   "nachname": "Lorenz",
+   "email": "s.lorenz@finanzberatung-rhein.example",
+   "telefon": "0171 5550101",
+   "typ": "ANGESTELLT",
+   "anschrift": {
+    "strasse": "Hohenzollernring",
+    "hausnummer": "52",
+    "plz": "50672",
+    "ort": "Köln"
+   },
+   "berechtigungVon": "@heute-2J+1M",
+   "status": "AKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1001-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1001.pdf",
+     "erfasstAm": "@heute-2J+10T 13:41",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1001-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1001.pdf",
+     "erfasstAm": "@heute-2J+10T 14:48",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-2J+10T 15:55",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-2J+22T 10:20",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-2J+23T 11:27"
+   }
+  },
+  {
+   "id": "VM-1002",
+   "partnerId": "P-1001",
+   "vorname": "Aylin",
+   "nachname": "Demir",
+   "email": "a.demir@finanzberatung-rhein.example",
+   "telefon": "0171 5550102",
+   "typ": "ANGESTELLT",
+   "anschrift": {
+    "strasse": "Hohenzollernring",
+    "hausnummer": "52",
+    "plz": "50672",
+    "ort": "Köln"
+   },
+   "berechtigungVon": "@heute-1J+5T",
+   "status": "AKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1002-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1002.pdf",
+     "erfasstAm": "@heute-1J 15:58",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1002-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1002.pdf",
+     "erfasstAm": "@heute-1J 16:05",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-1J 08:12",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J+3T 12:37",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J+4T 13:44"
+   }
+  },
+  {
+   "id": "VM-1003",
+   "partnerId": "P-1001",
+   "vorname": "Kevin",
+   "nachname": "Roth",
+   "email": "k.roth@finanzberatung-rhein.example",
+   "telefon": "0171 5550103",
+   "typ": "ANGESTELLT",
+   "anschrift": {
+    "strasse": "Hohenzollernring",
+    "hausnummer": "52",
+    "plz": "50672",
+    "ort": "Köln"
+   },
+   "berechtigungVon": "@heute-9T",
+   "status": "PRUEFUNG_AUSSTEHEND",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1003-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1003.pdf",
+     "erfasstAm": "@heute-9T 16:08",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "erstelltAm": "@heute-9T 08:15",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-3T 14:54",
+    "ergebnis": "OK",
+    "bemerkung": "Identität geprüft. Der Schulungsnachweis wird nachgereicht."
+   }
+  },
+  {
+   "id": "VM-1004",
+   "partnerId": "P-1002",
+   "vorname": "Sabine",
+   "nachname": "Engel",
+   "email": "sabine.engel@vorsorgeberatung-main.example",
+   "telefon": "0172 5550104",
+   "typ": "SELBSTSTAENDIG",
+   "anschrift": {
+    "strasse": "Zeil",
+    "hausnummer": "81",
+    "plz": "60313",
+    "ort": "Frankfurt am Main"
+   },
+   "berechtigungVon": "@heute-1J",
+   "status": "AKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1004-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1004.pdf",
+     "erfasstAm": "@heute-1J-1M 16:17",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1004-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1004.pdf",
+     "erfasstAm": "@heute-1J-1M 08:24",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-1J-1M 09:31",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-1M 13:56",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-1M 14:03"
+   }
+  },
+  {
+   "id": "VM-1005",
+   "partnerId": "P-1002",
+   "vorname": "Murat",
+   "nachname": "Yilmaz",
+   "email": "murat.yilmaz@vorsorgeberatung-main.example",
+   "telefon": "0172 5550105",
+   "typ": "SELBSTSTAENDIG",
+   "anschrift": {
+    "strasse": "Zeil",
+    "hausnummer": "81",
+    "plz": "60313",
+    "ort": "Frankfurt am Main"
+   },
+   "berechtigungVon": "@heute-1J",
+   "status": "AKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1005-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1005.pdf",
+     "erfasstAm": "@heute-1J-1M 09:34",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1005-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1005.pdf",
+     "erfasstAm": "@heute-1J-1M 10:41",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-1J-1M 11:48",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-1M 15:13",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-1M 16:20"
+   }
+  },
+  {
+   "id": "VM-1006",
+   "partnerId": "P-1003",
+   "vorname": "Ronny",
+   "nachname": "Fischer",
+   "email": "ronny.fischer@elbe-vertrieb.example",
+   "telefon": "0173 5550106",
+   "typ": "ANGESTELLT",
+   "anschrift": {
+    "strasse": "Königsbrücker Straße",
+    "hausnummer": "17",
+    "plz": "01099",
+    "ort": "Dresden"
+   },
+   "berechtigungVon": "@heute-1J-4M",
+   "status": "AKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1006-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1006.pdf",
+     "erfasstAm": "@heute-1J-5M 12:04",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1006-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1006.pdf",
+     "erfasstAm": "@heute-1J-5M 13:11",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-1J-5M 14:18",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-5M 09:43",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-5M 10:50"
+   }
+  },
+  {
+   "id": "VM-1007",
+   "partnerId": "P-1003",
+   "vorname": "Mandy",
+   "nachname": "Krause",
+   "email": "mandy.krause@elbe-vertrieb.example",
+   "telefon": "0173 5550107",
+   "typ": "ANGESTELLT",
+   "anschrift": {
+    "strasse": "Königsbrücker Straße",
+    "hausnummer": "17",
+    "plz": "01099",
+    "ort": "Dresden"
+   },
+   "berechtigungVon": "@heute-1J-4M",
+   "status": "AKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1007-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1007.pdf",
+     "erfasstAm": "@heute-1J-5M 14:21",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1007-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1007.pdf",
+     "erfasstAm": "@heute-1J-5M 15:28",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-1J-5M 16:35",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-5M 11:00",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-5M 12:07"
+   }
+  },
+  {
+   "id": "VM-1008",
+   "partnerId": "P-1004",
+   "vorname": "Claudia",
+   "nachname": "Weber",
+   "email": "claudia.weber@stadtwerke-havelland.example",
+   "telefon": "0331 6610120",
+   "typ": "ANGESTELLT",
+   "anschrift": {
+    "strasse": "Am Kanal",
+    "hausnummer": "4",
+    "plz": "14467",
+    "ort": "Potsdam"
+   },
+   "berechtigungVon": "@heute-1J-1M",
+   "status": "AKTIV",
+   "nachweise": {
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1008-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1008.pdf",
+     "erfasstAm": "@heute-1J-2M 10:05",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-1J-2M 11:12",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-2M 16:44",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-2M 08:51"
+   }
+  },
+  {
+   "id": "VM-1009",
+   "partnerId": "P-1004",
+   "vorname": "Dirk",
+   "nachname": "Hoffmann",
+   "email": "dirk.hoffmann@stadtwerke-havelland.example",
+   "telefon": "0331 6610130",
+   "typ": "ANGESTELLT",
+   "anschrift": {
+    "strasse": "Am Kanal",
+    "hausnummer": "4",
+    "plz": "14467",
+    "ort": "Potsdam"
+   },
+   "berechtigungVon": "@heute-1J-1M",
+   "status": "AKTIV",
+   "nachweise": {
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1009-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1009.pdf",
+     "erfasstAm": "@heute-1J-2M 11:15",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-1J-2M 12:22",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-1J-2M 08:54",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-1J-2M 09:01"
+   }
+  },
+  {
+   "id": "VM-1010",
+   "partnerId": "P-1005",
+   "vorname": "Thomas",
+   "nachname": "Berger",
+   "email": "mail@berger-makler.example",
+   "telefon": "040 3346120",
+   "typ": "SELBSTSTAENDIG",
+   "anschrift": {
+    "strasse": "Mönckebergstraße",
+    "hausnummer": "7",
+    "plz": "20095",
+    "ort": "Hamburg"
+   },
+   "berechtigungVon": "@heute+5T",
+   "status": "FREIGEGEBEN",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1010-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1010.pdf",
+     "erfasstAm": "@heute-25T 11:24",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1010-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1010.pdf",
+     "erfasstAm": "@heute-25T 12:31",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-25T 13:38",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-5T 08:03",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-4T 09:10"
+   }
+  },
+  {
+   "id": "VM-1011",
+   "partnerId": "P-1006",
+   "vorname": "Jana",
+   "nachname": "Wolf",
+   "email": "j.wolf@kassenvergleich-sued.example",
+   "telefon": "089 2190560",
+   "typ": "ONLINE",
+   "anschrift": {
+    "strasse": "Sendlinger Straße",
+    "hausnummer": "28",
+    "plz": "80331",
+    "ort": "München"
+   },
+   "berechtigungVon": "@heute+1T",
+   "status": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachweise": {
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1011-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1011.pdf",
+     "erfasstAm": "@heute-18T 16:05",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-18T 08:12"
+  },
+  {
+   "id": "VM-1012",
+   "partnerId": "P-1007",
+   "vorname": "Uwe",
+   "nachname": "Schulze",
+   "email": "u.schulze@blau-weiss-lindenau.example",
+   "telefon": "0341 4807731",
+   "typ": "LAIE",
+   "anschrift": {
+    "strasse": "Merseburger Straße",
+    "hausnummer": "102",
+    "plz": "04177",
+    "ort": "Leipzig"
+   },
+   "berechtigungVon": "@heute-7T",
+   "status": "REGISTRIERUNG_BEGONNEN",
+   "nachweise": {},
+   "erstelltAm": "@heute-7T 15:01"
+  },
+  {
+   "id": "VM-1013",
+   "partnerId": "P-1008",
+   "vorname": "Petra",
+   "nachname": "Lange",
+   "email": "petra.lange@example.de",
+   "telefon": "0391 5562814",
+   "typ": "LAIE",
+   "anschrift": {
+    "strasse": "Breiter Weg",
+    "hausnummer": "33",
+    "plz": "39104",
+    "ort": "Magdeburg"
+   },
+   "berechtigungVon": "@heute-8M+4T",
+   "status": "AKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1013-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1013.pdf",
+     "erfasstAm": "@heute-8M 11:39",
+     "erfasstVon": "Startdaten"
+    }
+   },
+   "erstelltAm": "@heute-8M 12:46",
+   "pruefung": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-8M+3T 08:18",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-8M+4T 09:25"
+   }
+  },
+  {
+   "id": "VM-1014",
+   "partnerId": "P-1010",
+   "vorname": "Jens",
+   "nachname": "Petersen",
+   "email": "j.petersen@nordlicht-finanz.example",
+   "telefon": "0431 9981201",
+   "typ": "SELBSTSTAENDIG",
+   "anschrift": {
+    "strasse": "Holstenstraße",
+    "hausnummer": "44",
+    "plz": "24103",
+    "ort": "Kiel"
+   },
+   "berechtigungVon": "@heute-2J-4M",
+   "status": "AKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1014-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1014.pdf",
+     "erfasstAm": "@heute-2J-5M 08:30",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1014-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1014.pdf",
+     "erfasstAm": "@heute-2J-5M 09:37",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-2J-5M 10:44",
+   "pruefung": {
+    "vonId": "co1",
+    "von": "Hanna Berger",
+    "am": "@heute-2J-5M 14:09",
+    "ergebnis": "OK",
+    "bemerkung": ""
+   },
+   "freigabe": {
+    "vonId": "co2",
+    "von": "Robert Kühn",
+    "am": "@heute-2J-5M 15:16"
+   }
+  },
+  {
+   "id": "VM-1015",
+   "partnerId": "P-1011",
+   "vorname": "Martin",
+   "nachname": "Klein",
+   "email": "martin.klein@example.de",
+   "telefon": "0228 7712345",
+   "typ": "SELBSTSTAENDIG",
+   "anschrift": {
+    "strasse": "Poppelsdorfer Allee",
+    "hausnummer": "15",
+    "plz": "53115",
+    "ort": "Bonn"
+   },
+   "berechtigungVon": "@heute-3J+1M",
+   "status": "INAKTIV",
+   "nachweise": {
+    "IDENTITAET": {
+     "dateiId": "pn-vm-1015-identitaet",
+     "dateiname": "Identitaetsnachweis-VM-1015.pdf",
+     "erfasstAm": "@heute-3J 16:32",
+     "erfasstVon": "Startdaten"
+    },
+    "SCHULUNG_WETTBEWERB": {
+     "dateiId": "pn-vm-1015-schulung_wettbewerb",
+     "dateiname": "Schulungsnachweis-Wettbewerb-VM-1015.pdf",
+     "erfasstAm": "@heute-3J 08:39",
+     "erfasstVon": "Startdaten",
+     "gueltigBis": "@heute+9M"
+    }
+   },
+   "erstelltAm": "@heute-3J 09:46"
+  }
+ ],
+ "betreuung": [
+  {
+   "partnerId": "P-1003",
+   "zeitpunkt": "@heute-21T 10:15",
+   "art": "BESCHWERDE",
+   "betreff": "Anruf ohne Einwilligung (Kaltakquise)",
+   "text": "Eine Interessentin meldet einen unaufgeforderten Werbeanruf durch einen Vermittler der Elbe Vertriebsservice GmbH.",
+   "von": "Svenja Krämer",
+   "vonId": "pb1"
+  },
+  {
+   "partnerId": "P-1003",
+   "zeitpunkt": "@heute-12T 14:40",
+   "art": "BESCHWERDE",
+   "betreff": "Erneuter Werbeanruf, Wechselprämie in Aussicht gestellt",
+   "text": "Zweite Beschwerde: Am Telefon wurde eine Wechselprämie versprochen.",
+   "von": "Svenja Krämer",
+   "vonId": "pb1"
+  },
+  {
+   "partnerId": "P-1004",
+   "zeitpunkt": "@heute-30T 11:00",
+   "art": "BESUCH",
+   "betreff": "Gesundheitstag geplant",
+   "text": "Gesundheitstag für die Belegschaft im Frühjahr; Informationsstand der Kasse vereinbart.",
+   "kontaktperson": "Claudia Weber",
+   "von": "Svenja Krämer",
+   "vonId": "pb1"
+  },
+  {
+   "partnerId": "P-1004",
+   "zeitpunkt": "@heute-30T 11:30",
+   "art": "TERMIN",
+   "betreff": "Gesundheitstag Stadtwerke Havelland",
+   "text": "Stand mit Beratung, keine Prämien.",
+   "faellig": "@heute+40T",
+   "von": "Svenja Krämer",
+   "vonId": "pb1"
+  },
+  {
+   "partnerId": "P-1009",
+   "zeitpunkt": "@heute-3T 15:20",
+   "art": "TELEFON",
+   "betreff": "Erstgespräch Kooperation",
+   "text": "Interesse an Kursangeboten für Mitglieder; Unterlagen werden zugesandt.",
+   "kontaktperson": "Dr. Felix Brandner",
+   "von": "Malte Jansen",
+   "vonId": "pb2"
+  },
+  {
+   "partnerId": "P-1009",
+   "zeitpunkt": "@heute-3T 15:30",
+   "art": "AUFGABE",
+   "betreff": "Kooperationsunterlagen nachfassen",
+   "faellig": "@heute+4T",
+   "text": "",
+   "von": "Malte Jansen",
+   "vonId": "pb2"
+  }
+ ],
+ "dateien": [
+  {
+   "id": "pn-p-1001-handelsregister",
+   "name": "Handelsregisterauszug-P-1001.pdf",
+   "titel": "Handelsregisterauszug (P-1001)",
+   "hochgeladenAm": "@heute-2J"
+  },
+  {
+   "id": "pn-p-1001-auftragsverarbeitung",
+   "name": "AV-Vertrag-P-1001.pdf",
+   "titel": "AV Vertrag (P-1001)",
+   "hochgeladenAm": "@heute-2J"
+  },
+  {
+   "id": "pn-p-1001-vertraulichkeit",
+   "name": "Verpflichtungserklaerung-P-1001.pdf",
+   "titel": "Verpflichtungserklaerung (P-1001)",
+   "hochgeladenAm": "@heute-2J"
+  },
+  {
+   "id": "pv-p-1001-v1",
+   "name": "Vertrag-P-1001-V1.pdf",
+   "titel": "Partnervertrag P-1001, Version 1",
+   "hochgeladenAm": "@heute-2J+20T"
+  },
+  {
+   "id": "pn-vm-1001-identitaet",
+   "name": "Identitaetsnachweis-VM-1001.pdf",
+   "titel": "Identitaetsnachweis (VM-1001)",
+   "hochgeladenAm": "@heute-2J+10T"
+  },
+  {
+   "id": "pn-vm-1001-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1001.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1001)",
+   "hochgeladenAm": "@heute-2J+10T"
+  },
+  {
+   "id": "pn-vm-1002-identitaet",
+   "name": "Identitaetsnachweis-VM-1002.pdf",
+   "titel": "Identitaetsnachweis (VM-1002)",
+   "hochgeladenAm": "@heute-1J"
+  },
+  {
+   "id": "pn-vm-1002-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1002.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1002)",
+   "hochgeladenAm": "@heute-1J"
+  },
+  {
+   "id": "pn-vm-1003-identitaet",
+   "name": "Identitaetsnachweis-VM-1003.pdf",
+   "titel": "Identitaetsnachweis (VM-1003)",
+   "hochgeladenAm": "@heute-9T"
+  },
+  {
+   "id": "pn-p-1002-handelsregister",
+   "name": "Handelsregisterauszug-P-1002.pdf",
+   "titel": "Handelsregisterauszug (P-1002)",
+   "hochgeladenAm": "@heute-1J-2M"
+  },
+  {
+   "id": "pn-p-1002-auftragsverarbeitung",
+   "name": "AV-Vertrag-P-1002.pdf",
+   "titel": "AV Vertrag (P-1002)",
+   "hochgeladenAm": "@heute-1J-2M"
+  },
+  {
+   "id": "pn-p-1002-vertraulichkeit",
+   "name": "Verpflichtungserklaerung-P-1002.pdf",
+   "titel": "Verpflichtungserklaerung (P-1002)",
+   "hochgeladenAm": "@heute-1J-2M"
+  },
+  {
+   "id": "pv-p-1002-v1",
+   "name": "Vertrag-P-1002-V1.pdf",
+   "titel": "Partnervertrag P-1002, Version 1",
+   "hochgeladenAm": "@heute-1J-1M"
+  },
+  {
+   "id": "pn-vm-1004-identitaet",
+   "name": "Identitaetsnachweis-VM-1004.pdf",
+   "titel": "Identitaetsnachweis (VM-1004)",
+   "hochgeladenAm": "@heute-1J-1M"
+  },
+  {
+   "id": "pn-vm-1004-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1004.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1004)",
+   "hochgeladenAm": "@heute-1J-1M"
+  },
+  {
+   "id": "pn-vm-1005-identitaet",
+   "name": "Identitaetsnachweis-VM-1005.pdf",
+   "titel": "Identitaetsnachweis (VM-1005)",
+   "hochgeladenAm": "@heute-1J-1M"
+  },
+  {
+   "id": "pn-vm-1005-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1005.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1005)",
+   "hochgeladenAm": "@heute-1J-1M"
+  },
+  {
+   "id": "pn-p-1003-handelsregister",
+   "name": "Handelsregisterauszug-P-1003.pdf",
+   "titel": "Handelsregisterauszug (P-1003)",
+   "hochgeladenAm": "@heute-1J-6M"
+  },
+  {
+   "id": "pn-p-1003-auftragsverarbeitung",
+   "name": "AV-Vertrag-P-1003.pdf",
+   "titel": "AV Vertrag (P-1003)",
+   "hochgeladenAm": "@heute-1J-6M"
+  },
+  {
+   "id": "pn-p-1003-vertraulichkeit",
+   "name": "Verpflichtungserklaerung-P-1003.pdf",
+   "titel": "Verpflichtungserklaerung (P-1003)",
+   "hochgeladenAm": "@heute-1J-6M"
+  },
+  {
+   "id": "pv-p-1003-v1",
+   "name": "Vertrag-P-1003-V1.pdf",
+   "titel": "Partnervertrag P-1003, Version 1",
+   "hochgeladenAm": "@heute-1J-5M"
+  },
+  {
+   "id": "pn-vm-1006-identitaet",
+   "name": "Identitaetsnachweis-VM-1006.pdf",
+   "titel": "Identitaetsnachweis (VM-1006)",
+   "hochgeladenAm": "@heute-1J-5M"
+  },
+  {
+   "id": "pn-vm-1006-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1006.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1006)",
+   "hochgeladenAm": "@heute-1J-5M"
+  },
+  {
+   "id": "pn-vm-1007-identitaet",
+   "name": "Identitaetsnachweis-VM-1007.pdf",
+   "titel": "Identitaetsnachweis (VM-1007)",
+   "hochgeladenAm": "@heute-1J-5M"
+  },
+  {
+   "id": "pn-vm-1007-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1007.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1007)",
+   "hochgeladenAm": "@heute-1J-5M"
+  },
+  {
+   "id": "pn-p-1004-handelsregister",
+   "name": "Handelsregisterauszug-P-1004.pdf",
+   "titel": "Handelsregisterauszug (P-1004)",
+   "hochgeladenAm": "@heute-1J-3M"
+  },
+  {
+   "id": "pn-p-1004-vertraulichkeit",
+   "name": "Verpflichtungserklaerung-P-1004.pdf",
+   "titel": "Verpflichtungserklaerung (P-1004)",
+   "hochgeladenAm": "@heute-1J-3M"
+  },
+  {
+   "id": "pv-p-1004-v1",
+   "name": "Vertrag-P-1004-V1.pdf",
+   "titel": "Partnervertrag P-1004, Version 1",
+   "hochgeladenAm": "@heute-1J-2M"
+  },
+  {
+   "id": "pn-vm-1008-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1008.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1008)",
+   "hochgeladenAm": "@heute-1J-2M"
+  },
+  {
+   "id": "pn-vm-1009-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1009.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1009)",
+   "hochgeladenAm": "@heute-1J-2M"
+  },
+  {
+   "id": "pn-p-1005-gewerbeanmeldung",
+   "name": "Gewerbeanmeldung-P-1005.pdf",
+   "titel": "Gewerbeanmeldung (P-1005)",
+   "hochgeladenAm": "@heute-25T"
+  },
+  {
+   "id": "pn-p-1005-vertraulichkeit",
+   "name": "Verpflichtungserklaerung-P-1005.pdf",
+   "titel": "Verpflichtungserklaerung (P-1005)",
+   "hochgeladenAm": "@heute-25T"
+  },
+  {
+   "id": "pv-p-1005-v1",
+   "name": "Vertrag-P-1005-V1.pdf",
+   "titel": "Partnervertrag P-1005, Version 1",
+   "hochgeladenAm": "@heute-6T"
+  },
+  {
+   "id": "pn-vm-1010-identitaet",
+   "name": "Identitaetsnachweis-VM-1010.pdf",
+   "titel": "Identitaetsnachweis (VM-1010)",
+   "hochgeladenAm": "@heute-25T"
+  },
+  {
+   "id": "pn-vm-1010-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1010.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1010)",
+   "hochgeladenAm": "@heute-25T"
+  },
+  {
+   "id": "pn-p-1006-gewerbeanmeldung",
+   "name": "Gewerbeanmeldung-P-1006.pdf",
+   "titel": "Gewerbeanmeldung (P-1006)",
+   "hochgeladenAm": "@heute-20T"
+  },
+  {
+   "id": "pn-p-1006-auftragsverarbeitung",
+   "name": "AV-Vertrag-P-1006.pdf",
+   "titel": "AV Vertrag (P-1006)",
+   "hochgeladenAm": "@heute-20T"
+  },
+  {
+   "id": "pv-p-1006-v1",
+   "name": "Vertrag-P-1006-V1.pdf",
+   "titel": "Partnervertrag P-1006, Version 1",
+   "hochgeladenAm": "@heute-4T"
+  },
+  {
+   "id": "pn-vm-1011-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1011.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1011)",
+   "hochgeladenAm": "@heute-18T"
+  },
+  {
+   "id": "pn-p-1007-vertraulichkeit",
+   "name": "Verpflichtungserklaerung-P-1007.pdf",
+   "titel": "Verpflichtungserklaerung (P-1007)",
+   "hochgeladenAm": "@heute-8T"
+  },
+  {
+   "id": "pn-vm-1013-identitaet",
+   "name": "Identitaetsnachweis-VM-1013.pdf",
+   "titel": "Identitaetsnachweis (VM-1013)",
+   "hochgeladenAm": "@heute-8M"
+  },
+  {
+   "id": "pn-p-1010-handelsregister",
+   "name": "Handelsregisterauszug-P-1010.pdf",
+   "titel": "Handelsregisterauszug (P-1010)",
+   "hochgeladenAm": "@heute-2J-6M"
+  },
+  {
+   "id": "pn-p-1010-auftragsverarbeitung",
+   "name": "AV-Vertrag-P-1010.pdf",
+   "titel": "AV Vertrag (P-1010)",
+   "hochgeladenAm": "@heute-2J-6M"
+  },
+  {
+   "id": "pn-p-1010-vertraulichkeit",
+   "name": "Verpflichtungserklaerung-P-1010.pdf",
+   "titel": "Verpflichtungserklaerung (P-1010)",
+   "hochgeladenAm": "@heute-2J-6M"
+  },
+  {
+   "id": "pv-p-1010-v1",
+   "name": "Vertrag-P-1010-V1.pdf",
+   "titel": "Partnervertrag P-1010, Version 1",
+   "hochgeladenAm": "@heute-2J-5M"
+  },
+  {
+   "id": "pn-vm-1014-identitaet",
+   "name": "Identitaetsnachweis-VM-1014.pdf",
+   "titel": "Identitaetsnachweis (VM-1014)",
+   "hochgeladenAm": "@heute-2J-5M"
+  },
+  {
+   "id": "pn-vm-1014-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1014.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1014)",
+   "hochgeladenAm": "@heute-2J-5M"
+  },
+  {
+   "id": "pn-p-1011-vertraulichkeit",
+   "name": "Verpflichtungserklaerung-P-1011.pdf",
+   "titel": "Verpflichtungserklaerung (P-1011)",
+   "hochgeladenAm": "@heute-3J"
+  },
+  {
+   "id": "pv-p-1011-v1",
+   "name": "Vertrag-P-1011-V1.pdf",
+   "titel": "Partnervertrag P-1011, Version 1",
+   "hochgeladenAm": "@heute-3J+20T"
+  },
+  {
+   "id": "pn-vm-1015-identitaet",
+   "name": "Identitaetsnachweis-VM-1015.pdf",
+   "titel": "Identitaetsnachweis (VM-1015)",
+   "hochgeladenAm": "@heute-3J"
+  },
+  {
+   "id": "pn-vm-1015-schulung_wettbewerb",
+   "name": "Schulungsnachweis-Wettbewerb-VM-1015.pdf",
+   "titel": "Schulungsnachweis Wettbewerb (VM-1015)",
+   "hochgeladenAm": "@heute-3J"
+  }
+ ],
+ "protokoll": [
+  {
+   "zeitpunkt": "@heute-2J 11:21",
+   "partnerId": "P-1001",
+   "objekt": "PARTNER",
+   "objektId": "P-1001",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Finanzberatung Rhein GmbH (Gewerblicher Vertriebspartner)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-2J+20T 15:49",
+   "partnerId": "P-1001",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_ENTWURF",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 angelegt (Vergütung: VV-Gewerblich-2025 (Vergütung je bestätigter Mitgliedschaft))"
+  },
+  {
+   "zeitpunkt": "@heute-2J+20T 16:56",
+   "partnerId": "P-1001",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_EINREICHEN",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 zur Freigabe eingereicht"
+  },
+  {
+   "zeitpunkt": "@heute-2J+20T 08:03",
+   "partnerId": "P-1001",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_FREIGEBEN",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Vertragsversion 1 freigegeben"
+  },
+  {
+   "zeitpunkt": "@heute-2J+21T 13:38",
+   "partnerId": "P-1001",
+   "objekt": "PARTNER",
+   "objektId": "P-1001",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-2J+21T 14:45",
+   "partnerId": "P-1001",
+   "objekt": "PARTNER",
+   "objektId": "P-1001",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-2J+21T 15:52",
+   "partnerId": "P-1001",
+   "objekt": "PARTNER",
+   "objektId": "P-1001",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2J+21T 16:59",
+   "partnerId": "P-1001",
+   "objekt": "PARTNER",
+   "objektId": "P-1001",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2J+21T 08:06",
+   "partnerId": "P-1001",
+   "objekt": "PARTNER",
+   "objektId": "P-1001",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-2J+21T 09:13",
+   "partnerId": "P-1001",
+   "objekt": "PARTNER",
+   "objektId": "P-1001",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Vertrag hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-2J+10T 12:34",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1001",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Stefan Lorenz (VM-1001)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-2J+23T 16:02",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1001",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-2J+23T 08:09",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1001",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2J+23T 09:16",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1001",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2J+23T 10:23",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1001",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-2J+23T 11:30",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1001",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-1J 14:51",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1002",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Aylin Demir (VM-1002)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J+4T 09:19",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1002",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J+4T 10:26",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1002",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J+4T 11:33",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1002",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J+4T 12:40",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1002",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J+4T 13:47",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1002",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-9T 15:01",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1003",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Kevin Roth (VM-1003)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-3T 09:22",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1003",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-3T 10:29",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1003",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-3T 11:36",
+   "partnerId": "P-1001",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1003",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-2M 14:57",
+   "partnerId": "P-1002",
+   "objekt": "PARTNER",
+   "objektId": "P-1002",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Vorsorgeberatung Main OHG (Gewerblicher Vertriebspartner)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 09:25",
+   "partnerId": "P-1002",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_ENTWURF",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 angelegt (Vergütung: VV-Gewerblich-2025 (befristete Erprobung))"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 10:32",
+   "partnerId": "P-1002",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_EINREICHEN",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 zur Freigabe eingereicht"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 11:39",
+   "partnerId": "P-1002",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_FREIGEBEN",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Vertragsversion 1 freigegeben"
+  },
+  {
+   "zeitpunkt": "@heute-1J 16:14",
+   "partnerId": "P-1002",
+   "objekt": "PARTNER",
+   "objektId": "P-1002",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J 08:21",
+   "partnerId": "P-1002",
+   "objekt": "PARTNER",
+   "objektId": "P-1002",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J 09:28",
+   "partnerId": "P-1002",
+   "objekt": "PARTNER",
+   "objektId": "P-1002",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J 10:35",
+   "partnerId": "P-1002",
+   "objekt": "PARTNER",
+   "objektId": "P-1002",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J 11:42",
+   "partnerId": "P-1002",
+   "objekt": "PARTNER",
+   "objektId": "P-1002",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J 12:49",
+   "partnerId": "P-1002",
+   "objekt": "PARTNER",
+   "objektId": "P-1002",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Vertrag hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 15:10",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1004",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Sabine Engel (VM-1004)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J 10:38",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1004",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J 11:45",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1004",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J 12:52",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1004",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J 13:59",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1004",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J 14:06",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1004",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 08:27",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1005",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Murat Yilmaz (VM-1005)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J 12:55",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1005",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J 13:02",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1005",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J 14:09",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1005",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J 15:16",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1005",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J 16:23",
+   "partnerId": "P-1002",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1005",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-1J-6M 10:44",
+   "partnerId": "P-1003",
+   "objekt": "PARTNER",
+   "objektId": "P-1003",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Elbe Vertriebsservice GmbH (Gewerblicher Vertriebspartner)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-1J-5M 14:12",
+   "partnerId": "P-1003",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_ENTWURF",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 angelegt (Vergütung: VV-Gewerblich-2025)"
+  },
+  {
+   "zeitpunkt": "@heute-1J-5M 15:19",
+   "partnerId": "P-1003",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_EINREICHEN",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 zur Freigabe eingereicht"
+  },
+  {
+   "zeitpunkt": "@heute-1J-5M 16:26",
+   "partnerId": "P-1003",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_FREIGEBEN",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Vertragsversion 1 freigegeben"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 12:01",
+   "partnerId": "P-1003",
+   "objekt": "PARTNER",
+   "objektId": "P-1003",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 13:08",
+   "partnerId": "P-1003",
+   "objekt": "PARTNER",
+   "objektId": "P-1003",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 14:15",
+   "partnerId": "P-1003",
+   "objekt": "PARTNER",
+   "objektId": "P-1003",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 15:22",
+   "partnerId": "P-1003",
+   "objekt": "PARTNER",
+   "objektId": "P-1003",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 16:29",
+   "partnerId": "P-1003",
+   "objekt": "PARTNER",
+   "objektId": "P-1003",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 08:36",
+   "partnerId": "P-1003",
+   "objekt": "PARTNER",
+   "objektId": "P-1003",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Vertrag hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-1J-5M 11:57",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1006",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Ronny Fischer (VM-1006)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 15:25",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1006",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 16:32",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1006",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 08:39",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1006",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 09:46",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1006",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 10:53",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1006",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-1J-5M 13:14",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1007",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Mandy Krause (VM-1007)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 08:42",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1007",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 09:49",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1007",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 10:56",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1007",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 11:03",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1007",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-4M 12:10",
+   "partnerId": "P-1003",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1007",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-21T 13:17",
+   "partnerId": "P-1003",
+   "objekt": "BETREUUNG",
+   "aktion": "BETREUUNG",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Beschwerde über Werbung: Anruf ohne Einwilligung (Kaltakquise)"
+  },
+  {
+   "zeitpunkt": "@heute-12T 14:24",
+   "partnerId": "P-1003",
+   "objekt": "BETREUUNG",
+   "aktion": "BETREUUNG",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Beschwerde über Werbung: Erneuter Werbeanruf, Wechselprämie in Aussicht gestellt"
+  },
+  {
+   "zeitpunkt": "@heute-11T 15:31",
+   "partnerId": "P-1003",
+   "objekt": "PARTNER",
+   "objektId": "P-1003",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Sperren",
+   "vonStatus": "AKTIV",
+   "nachStatus": "GESPERRT",
+   "grund": "Zwei Beschwerden über unerlaubte Telefonwerbung und eine versprochene Wechselprämie – Klärung mit dem Partner läuft"
+  },
+  {
+   "zeitpunkt": "@heute-1J-3M 09:52",
+   "partnerId": "P-1004",
+   "objekt": "PARTNER",
+   "objektId": "P-1004",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Stadtwerke Havelland GmbH (Unternehmen / Firmenkunde)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-1J-2M 12:13",
+   "partnerId": "P-1004",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_ENTWURF",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 angelegt (Vergütung: keine (Kooperation im Gesundheitsmanagement, ohne Vergütung))"
+  },
+  {
+   "zeitpunkt": "@heute-1J-2M 13:20",
+   "partnerId": "P-1004",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_EINREICHEN",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 zur Freigabe eingereicht"
+  },
+  {
+   "zeitpunkt": "@heute-1J-2M 14:27",
+   "partnerId": "P-1004",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_FREIGEBEN",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Vertragsversion 1 freigegeben"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 10:02",
+   "partnerId": "P-1004",
+   "objekt": "PARTNER",
+   "objektId": "P-1004",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 11:09",
+   "partnerId": "P-1004",
+   "objekt": "PARTNER",
+   "objektId": "P-1004",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 12:16",
+   "partnerId": "P-1004",
+   "objekt": "PARTNER",
+   "objektId": "P-1004",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 13:23",
+   "partnerId": "P-1004",
+   "objekt": "PARTNER",
+   "objektId": "P-1004",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 14:30",
+   "partnerId": "P-1004",
+   "objekt": "PARTNER",
+   "objektId": "P-1004",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 15:37",
+   "partnerId": "P-1004",
+   "objekt": "PARTNER",
+   "objektId": "P-1004",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Vertrag hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-1J-2M 09:58",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1008",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Claudia Weber (VM-1008)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 12:19",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1008",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 13:26",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1008",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 14:33",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1008",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 15:40",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1008",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 16:47",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1008",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-1J-2M 10:08",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1009",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Dirk Hoffmann (VM-1009)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 13:29",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1009",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 14:36",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1009",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 15:43",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1009",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 16:50",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1009",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J-1M 08:57",
+   "partnerId": "P-1004",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1009",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-25T 11:18",
+   "partnerId": "P-1005",
+   "objekt": "PARTNER",
+   "objektId": "P-1005",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Thomas Berger Versicherungsmakler (Selbstständiger Vermittler)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-6T 14:39",
+   "partnerId": "P-1005",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_ENTWURF",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 angelegt (Vergütung: VV-Selbststaendig-2026)"
+  },
+  {
+   "zeitpunkt": "@heute-6T 15:46",
+   "partnerId": "P-1005",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_EINREICHEN",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 zur Freigabe eingereicht"
+  },
+  {
+   "zeitpunkt": "@heute-6T 16:53",
+   "partnerId": "P-1005",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_FREIGEBEN",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Vertragsversion 1 freigegeben"
+  },
+  {
+   "zeitpunkt": "@heute-4T 12:28",
+   "partnerId": "P-1005",
+   "objekt": "PARTNER",
+   "objektId": "P-1005",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-4T 13:35",
+   "partnerId": "P-1005",
+   "objekt": "PARTNER",
+   "objektId": "P-1005",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-4T 14:42",
+   "partnerId": "P-1005",
+   "objekt": "PARTNER",
+   "objektId": "P-1005",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-4T 15:49",
+   "partnerId": "P-1005",
+   "objekt": "PARTNER",
+   "objektId": "P-1005",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-4T 16:56",
+   "partnerId": "P-1005",
+   "objekt": "PARTNER",
+   "objektId": "P-1005",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-25T 10:17",
+   "partnerId": "P-1005",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1010",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Thomas Berger (VM-1010)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-4T 14:45",
+   "partnerId": "P-1005",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1010",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-4T 15:52",
+   "partnerId": "P-1005",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1010",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-4T 16:59",
+   "partnerId": "P-1005",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1010",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-4T 08:06",
+   "partnerId": "P-1005",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1010",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-20T 10:20",
+   "partnerId": "P-1006",
+   "objekt": "PARTNER",
+   "objektId": "P-1006",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Kassenvergleich Süd Online GmbH (Affiliate / Onlinepartner)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-4T 13:41",
+   "partnerId": "P-1006",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_ENTWURF",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 angelegt (Vergütung: VV-Online-2026 (Vergütung je bestätigter Mitgliedschaft))"
+  },
+  {
+   "zeitpunkt": "@heute-4T 14:48",
+   "partnerId": "P-1006",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_EINREICHEN",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 zur Freigabe eingereicht"
+  },
+  {
+   "zeitpunkt": "@heute-4T 15:55",
+   "partnerId": "P-1006",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_FREIGEBEN",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Vertragsversion 1 freigegeben"
+  },
+  {
+   "zeitpunkt": "@heute-2T 11:30",
+   "partnerId": "P-1006",
+   "objekt": "PARTNER",
+   "objektId": "P-1006",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-2T 12:37",
+   "partnerId": "P-1006",
+   "objekt": "PARTNER",
+   "objektId": "P-1006",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-2T 13:44",
+   "partnerId": "P-1006",
+   "objekt": "PARTNER",
+   "objektId": "P-1006",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2T 14:51",
+   "partnerId": "P-1006",
+   "objekt": "PARTNER",
+   "objektId": "P-1006",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-18T 15:58",
+   "partnerId": "P-1006",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1011",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Jana Wolf (VM-1011)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-10T 09:19",
+   "partnerId": "P-1006",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1011",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-8T 10:26",
+   "partnerId": "P-1007",
+   "objekt": "PARTNER",
+   "objektId": "P-1007",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Sportverein Blau-Weiß Lindenau e. V. (Verband / Organisation)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-7T 13:47",
+   "partnerId": "P-1007",
+   "objekt": "PARTNER",
+   "objektId": "P-1007",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-7T 14:54",
+   "partnerId": "P-1007",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1012",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Uwe Schulze (VM-1012)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-8M 09:22",
+   "partnerId": "P-1008",
+   "objekt": "PARTNER",
+   "objektId": "P-1008",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Petra Lange (Laienwerber / Empfehlungsgeber)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 11:36",
+   "partnerId": "P-1008",
+   "objekt": "PARTNER",
+   "objektId": "P-1008",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 12:43",
+   "partnerId": "P-1008",
+   "objekt": "PARTNER",
+   "objektId": "P-1008",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 13:50",
+   "partnerId": "P-1008",
+   "objekt": "PARTNER",
+   "objektId": "P-1008",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 14:57",
+   "partnerId": "P-1008",
+   "objekt": "PARTNER",
+   "objektId": "P-1008",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 15:04",
+   "partnerId": "P-1008",
+   "objekt": "PARTNER",
+   "objektId": "P-1008",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 16:11",
+   "partnerId": "P-1008",
+   "objekt": "PARTNER",
+   "objektId": "P-1008",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Freigegeben – kein Vertrag erforderlich"
+  },
+  {
+   "zeitpunkt": "@heute-8M 10:32",
+   "partnerId": "P-1008",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1013",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Petra Lange (VM-1013)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 13:53",
+   "partnerId": "P-1008",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1013",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 14:00",
+   "partnerId": "P-1008",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1013",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 15:07",
+   "partnerId": "P-1008",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1013",
+   "aktion": "PRUEFUNG",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 16:14",
+   "partnerId": "P-1008",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1013",
+   "aktion": "STATUS",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-8M+4T 08:21",
+   "partnerId": "P-1008",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1013",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-3T 09:28",
+   "partnerId": "P-1009",
+   "objekt": "PARTNER",
+   "objektId": "P-1009",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Rückenzentrum Erfurt GmbH (Kooperationspartner)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-2J-6M 13:56",
+   "partnerId": "P-1010",
+   "objekt": "PARTNER",
+   "objektId": "P-1010",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Nordlicht Finanzservice KG (Gewerblicher Vertriebspartner)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-2J-5M 08:24",
+   "partnerId": "P-1010",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_ENTWURF",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 angelegt (Vergütung: VV-Gewerblich-2024)"
+  },
+  {
+   "zeitpunkt": "@heute-2J-5M 09:31",
+   "partnerId": "P-1010",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_EINREICHEN",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 zur Freigabe eingereicht"
+  },
+  {
+   "zeitpunkt": "@heute-2J-5M 10:38",
+   "partnerId": "P-1010",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_FREIGEBEN",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Vertragsversion 1 freigegeben"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 15:13",
+   "partnerId": "P-1010",
+   "objekt": "PARTNER",
+   "objektId": "P-1010",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 16:20",
+   "partnerId": "P-1010",
+   "objekt": "PARTNER",
+   "objektId": "P-1010",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 08:27",
+   "partnerId": "P-1010",
+   "objekt": "PARTNER",
+   "objektId": "P-1010",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 09:34",
+   "partnerId": "P-1010",
+   "objekt": "PARTNER",
+   "objektId": "P-1010",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 10:41",
+   "partnerId": "P-1010",
+   "objekt": "PARTNER",
+   "objektId": "P-1010",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 11:48",
+   "partnerId": "P-1010",
+   "objekt": "PARTNER",
+   "objektId": "P-1010",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Vertrag hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-4M 12:55",
+   "partnerId": "P-1010",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_KUENDIGEN",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertrag gekündigt (durch den Partner)",
+   "grund": "Geschäftsaufgabe"
+  },
+  {
+   "zeitpunkt": "@heute-19T 13:02",
+   "partnerId": "P-1010",
+   "objekt": "PARTNER",
+   "objektId": "P-1010",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Vertragsbeendigung",
+   "vonStatus": "AKTIV",
+   "nachStatus": "VERTRAGSBEENDIGUNG",
+   "grund": "Vertrag gekündigt – keine neuen Vermittlungen"
+  },
+  {
+   "zeitpunkt": "@heute-2J-5M 16:23",
+   "partnerId": "P-1010",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1014",
+   "aktion": "ANGELEGT",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Jens Petersen (VM-1014)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 11:51",
+   "partnerId": "P-1010",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1014",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 12:58",
+   "partnerId": "P-1010",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1014",
+   "aktion": "STATUS",
+   "werId": "pb1",
+   "wer": "Svenja Krämer",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 13:05",
+   "partnerId": "P-1010",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1014",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 14:12",
+   "partnerId": "P-1010",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1014",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-2J-4M 15:19",
+   "partnerId": "P-1010",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1014",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Partner aktiv, Berechtigungszeitraum hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-3J 09:40",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Partner angelegt: Martin Klein (Einzelwerber)",
+   "nachStatus": "INTERESSENT"
+  },
+  {
+   "zeitpunkt": "@heute-3J+20T 11:54",
+   "partnerId": "P-1011",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_ENTWURF",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 angelegt (Vergütung: VV-Einzelwerber-2023)"
+  },
+  {
+   "zeitpunkt": "@heute-3J+20T 12:01",
+   "partnerId": "P-1011",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_EINREICHEN",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vertragsversion 1 zur Freigabe eingereicht"
+  },
+  {
+   "zeitpunkt": "@heute-3J+20T 13:08",
+   "partnerId": "P-1011",
+   "objekt": "VERTRAG",
+   "objektId": "V1",
+   "aktion": "VERTRAG_FREIGEBEN",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Vertragsversion 1 freigegeben"
+  },
+  {
+   "zeitpunkt": "@heute-3J+1M 09:43",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung beginnen",
+   "vonStatus": "INTERESSENT",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-3J+1M 10:50",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Registrierung abschließen",
+   "vonStatus": "REGISTRIERUNG_BEGONNEN",
+   "nachStatus": "REGISTRIERUNG_VOLLSTAENDIG"
+  },
+  {
+   "zeitpunkt": "@heute-3J+1M 11:57",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Zur Prüfung einreichen",
+   "vonStatus": "REGISTRIERUNG_VOLLSTAENDIG",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-3J+1M 12:04",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "PRUEFUNG",
+   "werId": "co1",
+   "wer": "Hanna Berger",
+   "rolle": "COMPLIANCE",
+   "text": "Prüfung ohne Mängel abgeschlossen",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "PRUEFUNG_AUSSTEHEND"
+  },
+  {
+   "zeitpunkt": "@heute-3J+1M 13:11",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "STATUS",
+   "werId": "co2",
+   "wer": "Robert Kühn",
+   "rolle": "COMPLIANCE",
+   "text": "Freigeben",
+   "vonStatus": "PRUEFUNG_AUSSTEHEND",
+   "nachStatus": "FREIGEGEBEN"
+  },
+  {
+   "zeitpunkt": "@heute-3J+1M 14:18",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Aktiv",
+   "vonStatus": "FREIGEGEBEN",
+   "nachStatus": "AKTIV",
+   "grund": "Vertrag hat begonnen"
+  },
+  {
+   "zeitpunkt": "@heute-3J 15:25",
+   "partnerId": "P-1011",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1015",
+   "aktion": "ANGELEGT",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Vermittler zugeordnet: Martin Klein (VM-1015)",
+   "nachStatus": "REGISTRIERUNG_BEGONNEN"
+  },
+  {
+   "zeitpunkt": "@heute-1J+1T 10:53",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Vertragsbeendigung",
+   "vonStatus": "AKTIV",
+   "nachStatus": "VERTRAGSBEENDIGUNG",
+   "grund": "Vertrag abgelaufen – keine neuen Vermittlungen"
+  },
+  {
+   "zeitpunkt": "@heute-10M 11:00",
+   "partnerId": "P-1011",
+   "objekt": "PARTNER",
+   "objektId": "P-1011",
+   "aktion": "STATUS",
+   "werId": "pb2",
+   "wer": "Malte Jansen",
+   "rolle": "PARTNERBETREUER",
+   "text": "Abwicklung abschließen (inaktiv)",
+   "vonStatus": "VERTRAGSBEENDIGUNG",
+   "nachStatus": "INAKTIV",
+   "grund": "Keine Verlängerung gewünscht, Abwicklung abgeschlossen"
+  },
+  {
+   "zeitpunkt": "@heute-10M 12:07",
+   "partnerId": "P-1011",
+   "objekt": "VERMITTLER",
+   "objektId": "VM-1015",
+   "aktion": "STATUS",
+   "wer": "System",
+   "text": "Status automatisch: Inaktiv (Vermittler VM-1015)",
+   "vonStatus": "AKTIV",
+   "nachStatus": "INAKTIV",
+   "grund": "Partner ist inaktiv"
+  }
+ ],
+ "zuordnungen": [
+  {
+   "leadId": "ld005",
+   "vermittlerId": "VM-1001",
+   "partnerId": "P-1001",
+   "partnerName": "Finanzberatung Rhein GmbH",
+   "vermittlerName": "Stefan Lorenz"
+  },
+  {
+   "leadId": "ld013",
+   "vermittlerId": "VM-1002",
+   "partnerId": "P-1001",
+   "partnerName": "Finanzberatung Rhein GmbH",
+   "vermittlerName": "Aylin Demir"
+  },
+  {
+   "leadId": "ld020",
+   "vermittlerId": "VM-1001",
+   "partnerId": "P-1001",
+   "partnerName": "Finanzberatung Rhein GmbH",
+   "vermittlerName": "Stefan Lorenz"
+  },
+  {
+   "leadId": "ld010",
+   "vermittlerId": "VM-1004",
+   "partnerId": "P-1002",
+   "partnerName": "Vorsorgeberatung Main OHG",
+   "vermittlerName": "Sabine Engel"
+  }
+ ]
+}

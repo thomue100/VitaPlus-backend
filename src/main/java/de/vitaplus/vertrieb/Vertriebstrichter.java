@@ -47,7 +47,7 @@ public class Vertriebstrichter {
     private static final long NACHHOLEN_ABSTAND = 2000;
     private static final long SPERRE = 0x5650_5653L;
     /** Bearbeitbare Angaben eines Leads. */
-    private static final List<String> FELDER = List.of("vorname", "nachname", "email", "telefon", "plz", "ort", "geburtsdatum", "quelle", "kanal", "vermittler",
+    private static final List<String> FELDER = List.of("vorname", "nachname", "email", "telefon", "plz", "ort", "geburtsdatum", "quelle", "kanal", "vermittlerId",
             "empfohlenVon", "kampagne", "herkunft", "einwilligung", "einwilligungAm", "einwilligungNachweis", "rechtsgrundlage");
 
     private final LeadRepository repo;
@@ -59,9 +59,11 @@ public class Vertriebstrichter {
     private final JdbcClient jdbc;
     private final TransactionTemplate eigeneTransaktion;
     private final Map<String, AtomicLong> zuletzt = new ConcurrentHashMap<>();
+    private final Partnerverwaltung partner;
 
     public Vertriebstrichter(LeadRepository repo, BenutzerRepository benutzer, VorgangRepository vorgaenge, Versand versand, Zeit zeit, JsonMapper json,
-                             JdbcClient jdbc, PlatformTransactionManager transaktionen) {
+                             JdbcClient jdbc, PlatformTransactionManager transaktionen, Partnerverwaltung partner) {
+        this.partner = partner;
         this.repo = repo;
         this.benutzer = benutzer;
         this.vorgaenge = vorgaenge;
@@ -121,6 +123,7 @@ public class Vertriebstrichter {
         ObjectNode d = uebernehmen(json.createObjectNode(), eingabe);
         List<FeldFehler> fehler = Leadregeln.angabenPruefen(d, zeit.heute(), false);
         if (!fehler.isEmpty()) throw validierung(fehler);
+        zuordnen(d, b);
         bereitsMitglied(d);
         dublettenPruefen(d, null, eingabe.path("dubletteBestaetigt").asBoolean(false));
         String zustaendig = zustaendigkeit(eingabe, b, null);
@@ -145,6 +148,8 @@ public class Vertriebstrichter {
             fehler.add(new FeldFehler("quelle", "Die Quelle eines Leads aus der Online-Geschäftsstelle bleibt „Website“."));
         }
         if (!fehler.isEmpty()) throw validierung(fehler);
+        // Eine bestehende Zuordnung bleibt (die Vermittlung wurde damals angenommen); eine neue wird geprüft
+        if (!vorher.path("vermittlerId").asString("").equals(l.path("vermittlerId").asString(""))) zuordnen(l, b);
         dublettenPruefen(l, l.path("id").asString(), eingabe.path("dubletteBestaetigt").asBoolean(false));
         if (eingabe.has("zustaendigId") && !eingabe.path("zustaendigId").asString("").equals(vorher.path("zustaendigId").asString(""))) {
             l.put("zustaendigId", zustaendigkeit(eingabe, b, vorher.path("zustaendigId").asString(null)));
@@ -163,6 +168,20 @@ public class Vertriebstrichter {
         return l;
     }
 
+    /**
+     * Zuordnung zu Partner und Vermittler: Eine Vermittlung wird nur angenommen, wenn Partner und Vermittler freigegeben oder aktiv
+     * sind (sonst 409 mit Begründung, der Versuch steht im Partnerprotokoll).
+     */
+    private void zuordnen(ObjectNode l, Benutzer b) {
+        String vid = l.path("vermittlerId").asString("").strip();
+        if (vid.isEmpty()) {
+            for (String f : List.of("partnerId", "partnerName", "vermittlerName")) l.remove(f);
+            return;
+        }
+        Partnerverwaltung.Zuordnung z = partner.vermittlungPruefen(vid, b);
+        l.put("vermittlerId", z.vermittlerId()).put("vermittlerName", z.vermittlerName()).put("partnerId", z.partnerId()).put("partnerName", z.partnerName());
+    }
+
     private ObjectNode uebernehmen(ObjectNode l, JsonNode eingabe) {
         for (String f : FELDER) {
             if (!eingabe.has(f)) continue;
@@ -177,6 +196,7 @@ public class Vertriebstrichter {
         }
         if (!"RECHTSGRUNDLAGE".equals(l.path("einwilligung").asString())) l.remove("rechtsgrundlage");
         if (!"VERMITTLER".equals(l.path("quelle").asString())) l.remove("vermittler");
+        if (!List.of("VERMITTLER", "EMPFEHLUNG").contains(l.path("quelle").asString())) l.remove("vermittlerId");
         if (!"EMPFEHLUNG".equals(l.path("quelle").asString())) l.remove("empfohlenVon");
         if (!"KAMPAGNE".equals(l.path("quelle").asString())) l.remove("kampagne");
         return l;
@@ -505,7 +525,7 @@ public class Vertriebstrichter {
     }
 
     private int durchlauf() {
-        int n = 0;
+        int n = partner.durchlauf();
         for (ObjectNode l : repo.mitStatus("ANTRAG_LAEUFT")) {
             String vid = l.path("vorgangId").asString("");
             if (vid.isEmpty()) continue;

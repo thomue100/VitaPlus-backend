@@ -20,7 +20,7 @@ Frontend-Repo (`docs/api/openapi.json`, letzter erzeugter Stand); maßgeblich si
 | Inhalte, Service & Administration | `/api/inhalte/**`, `/api/suche`, `/api/leistungsfinder`, `/api/kontakt`, `/api/chat/**`, `/api/feedback`, `/api/analyse`, `/api/fehler`, `/api/admin/**` (30) | umgesetzt (Phase 5) |
 | Testdaten zurücksetzen | `/api/demo/zuruecksetzen` (1) | umgesetzt (Phase 6), nur im eigenen Testbestand |
 | Fragebögen mit Brief-PIN | `/api/einmalformular/**` (8), `/api/einmalformulare/**` (6), `/api/sb/einmalformulare/**` (4), `/api/demo/einmalformulare` (1) | umgesetzt, siehe [Fragebögen mit Brief-PIN](#fragebögen-mit-brief-pin) |
-| VitaSale (Vertrieb) | `/api/vertrieb/**` (12), `/api/oeffentlich/einladung/{token}` (1) | Phase 1: Leads & Pipeline, siehe [VitaSale](#vitasale-vertrieb) |
+| VitaSale (Vertrieb) | `/api/vertrieb/**` (34), `/api/oeffentlich/einladung/{token}` (1) | Leads & Pipeline und Partnermanagement, siehe [VitaSale](#vitasale-vertrieb) |
 
 ## Lokal starten
 
@@ -144,6 +144,11 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | miriam.schaefer@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TLJOJUWC3JR` |
 | jan.kowalski@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2STBNYWTAMBR` |
 | petra.albrecht@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCMBR` |
+| svenja.kraemer@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2U3WMVXGUYJR` |
+| malte.jansen@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TLBNR2GKMBR` |
+| hanna.berger@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2SDBNZXGCMBR` |
+| robert.kuehn@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2UTPMJSXE5BR` |
+| ingrid.vossberg@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2SLOM5ZGSZBR` |
 
 ## Grenzwerte und Familienversicherung
 
@@ -275,6 +280,47 @@ Die Fachregeln stehen ohne Datenbank in `vertrieb/Leadregeln.java`, die Abläufe
 Die Startdaten (`startdaten/vertrieb.json`) enthalten fünf Mitarbeitende: drei im Vertrieb, eine Person im Außendienst und die Leitung (Zugänge siehe Frontend-README).
 Dazu kommen 26 Leads, darunter ein Web-Lead, ein Lead ohne Einwilligung und einer, der niemandem zugeordnet ist.
 
+### Partnermanagement
+
+Partner (Unternehmen, Vertriebspartner, Vermittler, Werber, Onlinepartner, Kooperationen, Verbände) und ihre Vermittler.
+Zugang haben `PARTNERBETREUER`, `COMPLIANCE` und `VERTRIEBSLEITUNG`. `AUDITOR` liest nur das Protokoll. Alle anderen erhalten 403.
+Gesundheits- und Leistungsdaten kommen nicht vor; von Vermittlungen sind nur Lead-Nummer, Status und Datum sichtbar, die IBAN nur maskiert.
+Regeln in `vertrieb/Partnerregeln.java`, Abläufe in `vertrieb/Partnerverwaltung.java`.
+
+- **Partnertypen** (`partnertyp`) sind konfigurierbar: Pflichtnachweise für Partner und Vermittler, Vergütung möglich (nur dann
+  Bankdaten), Vertragspflicht, Rechtsformpflicht, höchstens n Vermittler.
+- **Lebenszyklus** für Partner und Vermittler: Interessent → Registrierung begonnen → Registrierung vollständig (Pflichtangaben) →
+  Prüfung ausstehend → Freigegeben → Aktiv; dazu Gesperrt, Vertragsbeendigung, Inaktiv. Jeder Wechsel steht mit Person, Zeit und
+  Grund im Protokoll.
+- **Freigabe:** Compliance oder Leitung schließt die Prüfung ab. Freigeben darf nur eine andere Person (Vier-Augen-Prinzip), und erst,
+  wenn die Pflichtnachweise vorliegen und nicht abgelaufen sind. Bei Vertragspflicht braucht es außerdem einen freigegebenen Vertrag.
+  Vermittler werden erst nach ihrem Partner freigegeben. Vertragsversionen gibt ebenfalls eine zweite Person frei.
+- **Vermittlung:** Ein Lead mit `vermittlerId` (Quelle Vermittler, optional bei Empfehlung) wird nur angenommen, wenn Partner und
+  Vermittler freigegeben oder aktiv sind, der Berechtigungszeitraum läuft und die Nachweise des Vermittlers gültig sind. Sonst kommt 409
+  `VERMITTLUNG_NICHT_ZULAESSIG` (Feld `vermittlerId`) mit Begründung, und der Versuch steht im Protokoll.
+- **Ohne Timer** (mit dem Vertriebstrichter): Freigegebene werden aktiv, sobald der Vertrag begonnen hat. 30 Tage vor Vertragsende
+  entsteht eine Aufgabe für die Betreuung. Ein abgelaufener oder gekündigter Vertrag führt zur Vertragsbeendigung. Vermittler folgen dem
+  Berechtigungszeitraum und ihrem Partner.
+- **Protokoll** (`partner_protokoll`): nur anhängen, ein Trigger verhindert Änderung und Löschung. Jeder Eintrag enthält den SHA-256-Hash
+  seines Vorgängers. `GET /api/vertrieb/protokoll/pruefung` rechnet die Kette nach.
+
+| Methode und Pfad | Zweck |
+|---|---|
+| `GET /api/vertrieb/partner/kataloge` | Status, Aktionen, Nachweise, Kategorien, Partnertypen, Partnerbetreuung, eigene Rolle |
+| `GET /api/vertrieb/partner` | sichtbare Partner; Filter `typ`, `status`, `region`, `betreuer`, `ablaufTage`, `suche` |
+| `GET /api/vertrieb/partner/dashboard` | Kennzahlen, ausstehende Freigaben, Vertragsabläufe, gesperrte Partner, fällige Aufgaben |
+| `POST /api/vertrieb/partner`, `GET`/`PUT …/{id}` | anlegen, Detail (mit Vermittlern, Verträgen, Betreuung, Bewertung, Historie), ändern |
+| `POST …/{id}/status` | Lebenszyklus: `aktion` (z. B. `PRUEFEN` mit `ergebnis`, `FREIGEBEN`, `SPERREN` mit `grund`) |
+| `POST …/{id}/nachweise`, `…/vertraege`, `…/vertraege/{v}`, `…/betreuung`, `…/betreuung/{nr}/erledigt` | Nachweise, Vertragsversionen (einreichen, freigeben, ablehnen, kündigen), Betreuung |
+| `POST …/{id}/vermittler`, `GET`/`PUT /api/vertrieb/vermittler/{id}`, `POST …/status`, `…/nachweise` | Vermittler |
+| `GET /api/vertrieb/vermittlerauswahl` | Vermittler mit Zulässigkeit, für das Lead-Formular (Vertriebsrollen) |
+| `GET`/`POST /api/vertrieb/partnertypen`, `PUT …/{schluessel}` | Partnertypen lesen bzw. pflegen (Compliance, Leitung) |
+| `GET /api/vertrieb/protokoll`, `…/pruefung` | Revisionsprotokoll (Filter `partner`, `objekt`, `aktion`, `von`, `bis`) und Prüfung der Kette |
+
+Die Startdaten (`startdaten/partnerzugaenge.json`, `startdaten/partner.json`) enthalten zwei Personen in der Partnerbetreuung, zwei in der
+Compliance und eine in der Revision, außerdem 11 Partner aller Typen und Status mit 15 Vermittlern. Darunter sind ein gesperrter Partner,
+ein Vertrag, der in zehn Tagen endet, ein Vermittler ohne Schulungsnachweis und ein geprüfter Onlinepartner, der auf die zweite Freigabe wartet.
+
 ## E-Mail-Versand
 
 E-Mails (Passwort zurücksetzen, Willkommen, Eingangsbestätigung, Entscheidung, Mitgliedsbestätigung, Hinweis auf neue
@@ -383,7 +429,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
     ├── dateien        Upload und Abruf von Anhängen
     ├── bearbeitung    Entscheidungen, Hintergrundverarbeitung (Dunkelverarbeitung, Zahllauf, Antworten), Sachbearbeitung
     ├── betrieb        Inhalte (FAQ, Glossar, Meldungen), Suche, Chat-Assistent, Feedback, Monitoring, Administration
-    ├── vertrieb       VitaSale: Leads, Pipeline, Einwilligung, Dubletten, Wiedervorlagen, Conversion (nur Vertriebsrollen)
+    ├── vertrieb       VitaSale: Leads, Pipeline, Einwilligung, Dubletten, Wiedervorlagen, Conversion; Partner, Vermittler, Verträge, Revisionsprotokoll
     ├── startdaten     Startdaten (Testpersonen, Vorgänge, Familienfälle, Vertrieb)
     └── demo           Postausgang, Störung, Zeitraffer, Testszenarien
 

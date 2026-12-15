@@ -91,8 +91,14 @@ public final class Leadregeln {
             f.add(new FeldFehler("quelle", "Die Quelle „Website“ entsteht nur automatisch aus einem Mitgliedsantrag der Online-Geschäftsstelle."));
         }
         if (!KANAELE.containsKey(t(d, "kanal"))) f.add(new FeldFehler("kanal", "Bitte wählen Sie den Kanal."));
-        if ("VERMITTLER".equals(quelle) && t(d, "vermittler").isEmpty()) f.add(new FeldFehler("vermittler", "Bitte geben Sie den Vermittler an."));
-        if ("EMPFEHLUNG".equals(quelle) && t(d, "empfohlenVon").isEmpty()) f.add(new FeldFehler("empfohlenVon", "Bitte geben Sie an, wer die Person empfohlen hat."));
+        // Vermittlungen gehen über die Vermittler-ID aus dem Partnermanagement; Empfehlungen optional über einen registrierten Werber
+        if ("VERMITTLER".equals(quelle) && t(d, "vermittlerId").isEmpty()) f.add(new FeldFehler("vermittlerId", "Bitte geben Sie die Vermittler-ID an (z. B. VM-1003)."));
+        if ("EMPFEHLUNG".equals(quelle) && t(d, "empfohlenVon").isEmpty() && t(d, "vermittlerId").isEmpty()) {
+            f.add(new FeldFehler("empfohlenVon", "Bitte geben Sie an, wer die Person empfohlen hat (oder die Vermittler-ID eines registrierten Werbers)."));
+        }
+        if (!t(d, "vermittlerId").isEmpty() && !List.of("VERMITTLER", "EMPFEHLUNG").contains(quelle)) {
+            f.add(new FeldFehler("vermittlerId", "Eine Vermittler-ID gehört nur zu den Quellen „Vermittler“ und „Empfehlung“."));
+        }
         // Herkunft der Daten muss auskunftsfähig sein (Art. 14, 15 DSGVO)
         if (t(d, "herkunft").isEmpty()) f.add(new FeldFehler("herkunft", "Bitte dokumentieren Sie, woher die Kontaktdaten stammen."));
         f.addAll(einwilligungPruefen(d, heute));

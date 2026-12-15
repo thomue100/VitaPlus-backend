@@ -45,6 +45,20 @@ public class LeadRepository {
                 .param(bis).query((rs, n) -> lesen(rs.getString(1))).list();
     }
 
+    /** Vermittlungen eines Partners (Leads mit Zuordnung). */
+    public List<ObjectNode> fuerPartner(String partnerId) {
+        return jdbc.sql("select daten from lead where partner_id = ? order by erstellt desc").param(partnerId).query((rs, n) -> lesen(rs.getString(1))).list();
+    }
+
+    public List<ObjectNode> fuerVermittler(String vermittlerId) {
+        return jdbc.sql("select daten from lead where vermittler_id = ? order by erstellt desc").param(vermittlerId).query((rs, n) -> lesen(rs.getString(1))).list();
+    }
+
+    /** Alle Leads mit Partnerzuordnung (Kennzahlen des Partnermanagements). */
+    public List<ObjectNode> mitPartner() {
+        return jdbc.sql("select daten from lead where partner_id is not null").query((rs, n) -> lesen(rs.getString(1))).list();
+    }
+
     public Optional<ObjectNode> finden(String id) {
         return jdbc.sql("select daten from lead where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
     }
@@ -63,19 +77,23 @@ public class LeadRepository {
 
     public void anlegen(ObjectNode l) {
         jdbc.sql("""
-                insert into lead (id, nummer, status, zustaendig_id, gebiet, quelle, vorgang_id, einladung, wiedervorlage, erstellt, daten)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, cast(? as jsonb))""")
+                insert into lead (id, nummer, status, zustaendig_id, gebiet, quelle, vorgang_id, einladung, wiedervorlage, partner_id, vermittler_id, erstellt, daten)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, cast(? as jsonb))""")
                 .params(l.path("id").asString(), l.path("nummer").asString(), l.path("status").asString(), text(l, "zustaendigId"), text(l, "gebiet"),
                         l.path("quelle").asString(), text(l, "vorgangId"), l.path("einladung").path("token").asString(null), wiedervorlage(l),
+                        text(l, "partnerId"), text(l, "vermittlerId"),
                         java.sql.Timestamp.from(java.time.Instant.ofEpochMilli(zeit.millis(l.path("erstelltAm").asString()))), json.writeValueAsString(l))
                 .update();
     }
 
     public void speichern(ObjectNode l) {
         l.put("geaendertAm", zeit.jetztIso());
-        jdbc.sql("update lead set status = ?, zustaendig_id = ?, gebiet = ?, quelle = ?, vorgang_id = ?, einladung = ?, wiedervorlage = ?, daten = cast(? as jsonb) where id = ?")
+        jdbc.sql("""
+                update lead set status = ?, zustaendig_id = ?, gebiet = ?, quelle = ?, vorgang_id = ?, einladung = ?, wiedervorlage = ?, partner_id = ?,
+                vermittler_id = ?, daten = cast(? as jsonb) where id = ?""")
                 .params(l.path("status").asString(), text(l, "zustaendigId"), text(l, "gebiet"), l.path("quelle").asString(), text(l, "vorgangId"),
-                        l.path("einladung").path("token").asString(null), wiedervorlage(l), json.writeValueAsString(l), l.path("id").asString())
+                        l.path("einladung").path("token").asString(null), wiedervorlage(l), text(l, "partnerId"), text(l, "vermittlerId"),
+                        json.writeValueAsString(l), l.path("id").asString())
                 .update();
     }
 
