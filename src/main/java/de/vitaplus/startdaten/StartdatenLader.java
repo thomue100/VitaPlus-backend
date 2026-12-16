@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -114,7 +114,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -324,6 +324,52 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /** Dokumentbibliothek (mit erzeugten Beispiel-PDFs), Kenntnisnahmen und Nachrichten des Partnerportals. */
+    private void portalLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/portal.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode d : f.path("dokumente")) {
+            ObjectNode o = ((ObjectNode) d).deepCopy();
+            String dateiId = "dat-" + o.path("id").asString().toLowerCase(java.util.Locale.ROOT);
+            List<String> zeilen = new java.util.ArrayList<>(List.of("", o.path("beschreibung").asString(), ""));
+            for (JsonNode z : o.path("inhalt")) zeilen.add("- " + z.asString());
+            zeilen.addAll(List.of("", "Fassung " + o.path("version").asString() + ", gültig ab " + deutschesDatum(o.path("gueltigAb").asString()), "Beispieldokument der VitaPlus-Demo"));
+            byte[] inhalt = de.vitaplus.gemeinsam.PdfSchreiber.erzeugen(o.path("titel").asString(), zeilen);
+            jdbc.sql("""
+                            insert into datei (id, name, groesse_bytes, mime_type, hochgeladen_am, benutzer_id, inhalt, pruefsumme)
+                            values (?, ?, ?, 'application/pdf', ?, null, ?, ?) on conflict do nothing""")
+                    .params(dateiId, o.path("datei").asString(), inhalt.length, o.path("gueltigAb").asString() + "T09:00:00", inhalt, de.vitaplus.gemeinsam.Hash.sha256(inhalt))
+                    .update();
+            o.remove("inhalt");
+            o.remove("datei");
+            o.put("dateiId", dateiId).put("dateiname", d.path("datei").asString()).put("status", "AKTIV").put("erstelltVon", "VitaPlus Partnerbetreuung")
+                    .put("erstelltAm", o.path("gueltigAb").asString() + "T09:00:00");
+            if (!o.has("bestaetigungPflicht")) o.put("bestaetigungPflicht", false);
+            if (!o.has("typen")) o.putArray("typen");
+            jdbc.sql("insert into portal_dokument (id, partner_id, kategorie, status, erstellt, daten) values (?, ?, ?, 'AKTIV', ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.hasNonNull("partnerId") ? o.path("partnerId").asString() : null, o.path("kategorie").asString(),
+                            zeitstempel(o.path("erstelltAm").asString()), json.writeValueAsString(o))
+                    .update();
+        }
+        for (JsonNode k : f.path("kenntnisnahmen")) {
+            jdbc.sql("insert into portal_kenntnisnahme (dokument_id, benutzer_id, zeitpunkt) values (?, ?, ?) on conflict do nothing")
+                    .params(k.path("dokumentId").asString(), k.path("benutzerId").asString(), zeitstempel(k.path("zeitpunkt").asString())).update();
+        }
+        for (JsonNode n : f.path("nachrichten")) {
+            jdbc.sql("""
+                            insert into portal_nachricht (id, partner_id, vermittler_id, thema, status, erstellt, geaendert, daten)
+                            values (?, ?, ?, ?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing""")
+                    .params(n.path("id").asString(), n.path("partnerId").asString(), n.hasNonNull("vermittlerId") ? n.path("vermittlerId").asString() : null,
+                            n.path("thema").asString(), n.path("status").asString(), zeitstempel(n.path("erstelltAm").asString()),
+                            zeitstempel(n.path("geaendertAm").asString()), json.writeValueAsString(n))
+                    .update();
+        }
+    }
+
     private java.sql.Timestamp zeitstempel(String lokal) {
         return java.sql.Timestamp.from(java.time.Instant.ofEpochMilli(zeit.millis(lokal)));
     }
@@ -383,6 +429,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "partnerzugaenge" -> zugaengeLaden("startdaten/partnerzugaenge.json");
             case "verguetungszugaenge" -> zugaengeLaden("startdaten/verguetungszugaenge.json");
             case "portalzugaenge" -> zugaengeLaden("startdaten/portalzugaenge.json");
+            case "portal" -> portalLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);

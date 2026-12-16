@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import de.vitaplus.benutzer.Benutzer;
@@ -54,9 +55,11 @@ public class Verguetung {
     private final Dateiablage dateien;
     private final Zeit zeit;
     private final JsonMapper json;
+    private final ApplicationEventPublisher ereignisse;
 
     public Verguetung(VerguetungRepository repo, PartnerRepository partner, LeadRepository leads, VorgangRepository vorgaenge, BenutzerRepository benutzer,
-                      Dateiablage dateien, Zeit zeit, JsonMapper json) {
+                      Dateiablage dateien, Zeit zeit, JsonMapper json, ApplicationEventPublisher ereignisse) {
+        this.ereignisse = ereignisse;
         this.repo = repo;
         this.partner = partner;
         this.leads = leads;
@@ -153,6 +156,7 @@ public class Verguetung {
         v.put("leadStatus", Verguetungsregeln.leadstatus(t(lead, "status"), null, false, t(v, "status")));
         v.putArray("verlauf");
         verlauf(v, b, "Vermittlung übermittelt (Lead " + t(lead, "nummer") + ")");
+        portalVerlauf(v, "Interessent übermittelt" + (hinweise.isEmpty() ? "" : " – die Zuordnung wird geprüft"));
         repo.vermittlungAnlegen(v, null);
         protokoll(t(p, "id"), "VERMITTLUNG", t(v, "id"), "ERFASST", b, "Vermittlung " + t(v, "id") + " erfasst: Lead " + t(lead, "nummer") + " über " + t(v, "vermittlerName")
                 + " (" + vid + ")" + (hinweise.isEmpty() ? "" : " – Klärung nötig: " + String.join("; ", hinweise)));
@@ -205,10 +209,24 @@ public class Verguetung {
         a.addObject().put("zeitpunkt", zeit.jetztIso()).put("wer", b == null ? "System" : b.vollerName()).put("text", text);
     }
 
+    /** Verlauf, wie ihn das Partnerportal zeigt: nur Stufen, ohne Mitgliedschafts- und interne Prüfangaben. */
+    private void portalVerlauf(ObjectNode v, String text) {
+        if (text == null) return;
+        ArrayNode a = v.path("portalVerlauf").isArray() ? (ArrayNode) v.path("portalVerlauf") : v.putArray("portalVerlauf");
+        if (!a.isEmpty() && text.equals(a.get(a.size() - 1).path("text").asString())) return;
+        a.addObject().put("zeitpunkt", zeit.jetztIso()).put("text", text);
+    }
+
     private void status(ObjectNode v, String neu, Benutzer b, String aktion, String text) {
         String alt = t(v, "status");
         v.put("status", neu);
         verlauf(v, b, text);
+        String portal = Verguetungsregeln.PORTALSTATUS.get(neu);
+        if (portal != null && !portal.equals(Verguetungsregeln.PORTALSTATUS.get(alt))) {
+            portalVerlauf(v, "Vergütung: " + portal);
+            ereignisse.publishEvent(new Portalmeldung(t(v, "partnerId"), t(v, "vermittlerId"), "Vermittlung " + t(v, "id"), "Neuer Stand der Vergütung: " + portal,
+                    "/partnerportal/vermittlungen/" + t(v, "id"), false));
+        }
         repo.vermittlungSpeichern(v);
         ObjectNode pr = protokoll(t(v, "partnerId"), "VERMITTLUNG", t(v, "id"), aktion, b, "Vermittlung " + t(v, "id") + ": " + text);
         pr.put("vorStatus", alt).put("nachStatus", neu);
@@ -695,25 +713,7 @@ public class Verguetung {
         long summe = a.path("summeCent").asLong();
         String text;
         switch (aktion) {
-            case "RECHNUNG" -> {
-                if (!"ERSTELLT".equals(status)) throw konflikt("Eine Rechnung wird zu einer erstellten Abrechnung erfasst.", "STATUS");
-                if (!"RECHNUNG".equals(t(a, "abrechnungsweg"))) throw konflikt("Für diesen Partner erstellt die Kasse eine Gutschrift.", "ABRECHNUNGSWEG");
-                List<FeldFehler> f = new ArrayList<>();
-                if (t(e, "rechnungsnummer").isEmpty()) f.add(new FeldFehler("rechnungsnummer", "Bitte geben Sie die Rechnungsnummer an."));
-                Optional<LocalDate> datum = Pruefregeln.datum(t(e, "rechnungsdatum"));
-                if (datum.isEmpty()) f.add(new FeldFehler("rechnungsdatum", "Bitte geben Sie das Rechnungsdatum an."));
-                else if (datum.get().isAfter(zeit.heute())) f.add(new FeldFehler("rechnungsdatum", "Das Rechnungsdatum liegt in der Zukunft."));
-                Optional<Long> betrag = Verguetungsregeln.centAus(e.path("betrag"));
-                if (betrag.isEmpty() || betrag.get() <= 0) f.add(new FeldFehler("betrag", "Bitte geben Sie den Rechnungsbetrag in Euro an."));
-                Optional<Dateiablage.Datei> datei = t(e, "dateiId").isEmpty() ? Optional.empty() : dateien.finden(t(e, "dateiId"));
-                if (datei.isEmpty()) f.add(new FeldFehler("datei", "Bitte laden Sie die Rechnung als PDF, JPG oder PNG hoch."));
-                if (!f.isEmpty()) throw validierung(f);
-                ObjectNode r = wer(a.putObject("rechnung"), "erfasst", b);
-                r.put("nummer", t(e, "rechnungsnummer")).put("datum", datum.get().toString()).put("betragCent", betrag.get()).put("betrag", Verguetungsregeln.euro(betrag.get()))
-                        .put("dateiId", datei.get().id()).put("dateiname", datei.get().name());
-                a.put("status", "RECHNUNG_EINGEGANGEN");
-                text = "Rechnung " + t(e, "rechnungsnummer") + " über " + Verguetungsregeln.euro(betrag.get()) + " eingegangen";
-            }
+            case "RECHNUNG" -> text = rechnungErfassen(a, e, b, dateien.finden(t(e, "dateiId").isEmpty() ? "-" : t(e, "dateiId")));
             case "GUTSCHRIFT" -> {
                 if (!"ERSTELLT".equals(status)) throw konflikt("Eine Gutschrift wird zu einer erstellten Abrechnung erstellt.", "STATUS");
                 if (!"GUTSCHRIFT".equals(t(a, "abrechnungsweg"))) throw konflikt("Dieser Partner stellt eine Rechnung.", "ABRECHNUNGSWEG");
@@ -742,6 +742,8 @@ public class Verguetung {
                 a.remove("rechnung");
                 a.put("status", "ERSTELLT");
                 text = "Rechnung " + t(r, "nummer") + " zurückgewiesen – " + t(e, "grund");
+                ereignisse.publishEvent(new Portalmeldung(t(a, "partnerId"), null, "Rechnung zurückgewiesen", "Ihre Rechnung " + t(r, "nummer") + " zur Abrechnung " + id
+                        + " wurde zurückgewiesen: " + t(e, "grund") + ". Bitte stellen Sie eine neue Rechnung.", "/partnerportal/abrechnungen/" + id, true));
             }
             case "ZAHLUNG_FREIGEBEN" -> {
                 if (!List.of("GEPRUEFT", "GUTSCHRIFT_ERSTELLT").contains(status)) throw konflikt("Zur Zahlung freigegeben wird eine geprüfte Rechnung oder eine Gutschrift.", "STATUS");
@@ -766,6 +768,8 @@ public class Verguetung {
                 wer((ObjectNode) a.path("zahlung"), "gebucht", b).put("datum", d.get().toString());
                 a.put("status", "BEZAHLT");
                 text = "Zahlung am " + Datum.format(d.get()) + " ausgeführt";
+                ereignisse.publishEvent(new Portalmeldung(t(a, "partnerId"), null, "Zahlung ausgeführt", "Die Zahlung zur Abrechnung " + id + " über "
+                        + Verguetungsregeln.euro(summe) + " wurde am " + Datum.format(d.get()) + " ausgeführt.", "/partnerportal/abrechnungen/" + id, true));
             }
             default -> throw feld("aktion", "Unbekannte Aktion.");
         }
@@ -773,6 +777,41 @@ public class Verguetung {
         repo.abrechnungSpeichern(a);
         protokoll(t(a, "partnerId"), "ABRECHNUNG", id, aktion, b, "Abrechnung " + id + ": " + text);
         return abrechnung(id, b);
+    }
+
+    /** Rechnungseingang erfassen (Abrechnung oder Partnerportal): Nummer, Datum, Betrag und Datei; danach Rechnungsprüfung. */
+    private String rechnungErfassen(ObjectNode a, JsonNode e, Benutzer b, Optional<Dateiablage.Datei> datei) {
+        if (!"ERSTELLT".equals(t(a, "status"))) throw konflikt("Eine Rechnung wird zu einer erstellten Abrechnung erfasst.", "STATUS");
+        if (!"RECHNUNG".equals(t(a, "abrechnungsweg"))) throw konflikt("Für diesen Partner erstellt die Kasse eine Gutschrift.", "ABRECHNUNGSWEG");
+        List<FeldFehler> f = new ArrayList<>();
+        if (t(e, "rechnungsnummer").isEmpty()) f.add(new FeldFehler("rechnungsnummer", "Bitte geben Sie die Rechnungsnummer an."));
+        Optional<LocalDate> datum = Pruefregeln.datum(t(e, "rechnungsdatum"));
+        if (datum.isEmpty()) f.add(new FeldFehler("rechnungsdatum", "Bitte geben Sie das Rechnungsdatum an."));
+        else if (datum.get().isAfter(zeit.heute())) f.add(new FeldFehler("rechnungsdatum", "Das Rechnungsdatum liegt in der Zukunft."));
+        Optional<Long> betrag = Verguetungsregeln.centAus(e.path("betrag"));
+        if (betrag.isEmpty() || betrag.get() <= 0) f.add(new FeldFehler("betrag", "Bitte geben Sie den Rechnungsbetrag in Euro an."));
+        if (datei.isEmpty()) f.add(new FeldFehler("datei", "Bitte laden Sie die Rechnung als PDF, JPG oder PNG hoch."));
+        if (!f.isEmpty()) throw validierung(f);
+        ObjectNode r = wer(a.putObject("rechnung"), "erfasst", b);
+        r.put("nummer", t(e, "rechnungsnummer")).put("datum", datum.get().toString()).put("betragCent", betrag.get()).put("betrag", Verguetungsregeln.euro(betrag.get()))
+                .put("dateiId", datei.get().id()).put("dateiname", datei.get().name());
+        if (b.istExtern()) r.put("ueberPortal", true);
+        a.put("status", "RECHNUNG_EINGEGANGEN");
+        return "Rechnung " + t(e, "rechnungsnummer") + " über " + Verguetungsregeln.euro(betrag.get()) + " eingegangen" + (b.istExtern() ? " (Partnerportal)" : "");
+    }
+
+    /**
+     * Rechnung aus dem Partnerportal: Das Unternehmenskonto lädt sie zu einer erstellten Abrechnung hoch; sie landet in der
+     * Rechnungsprüfung der Abrechnung. Die Datei muss das Konto selbst hochgeladen haben.
+     */
+    public ObjectNode rechnungAusPortal(String id, String partnerId, JsonNode e, Benutzer konto) {
+        ObjectNode a = repo.abrechnung(id).filter(x -> partnerId.equals(t(x, "partnerId")))
+                .orElseThrow(() -> new ApiFehler(404, "Abrechnung nicht gefunden.", null, "NICHT_GEFUNDEN"));
+        String text = rechnungErfassen(a, e, konto, t(e, "dateiId").isEmpty() ? Optional.empty() : dateien.eigene(t(e, "dateiId"), konto.id));
+        verlauf(a, konto, text);
+        repo.abrechnungSpeichern(a);
+        protokoll(partnerId, "ABRECHNUNG", id, "RECHNUNG", konto, "Abrechnung " + id + ": " + text);
+        return a;
     }
 
     /** Bankverbindung eines Partners freigeben (Abrechnung, nicht die Person, die sie geändert hat). */
@@ -853,6 +892,7 @@ public class Verguetung {
             String ls = Verguetungsregeln.leadstatus(t(lead, "status"), vorgangStatus, !t(lead, "mitgliedAb").isEmpty(), t(v, "status"));
             boolean geaendert = !ls.equals(t(v, "leadStatus"));
             v.put("leadStatus", ls);
+            if (geaendert) portalVerlauf(v, ls);
             if ("VERLOREN".equals(t(lead, "status"))) {
                 status(v, "NICHT_ZUSTANDE_GEKOMMEN", null, "NICHT_ZUSTANDE_GEKOMMEN", "Mitgliedschaft nicht zustande gekommen ("
                         + Leadregeln.VERLUSTGRUENDE.getOrDefault(t(lead, "verlustgrund"), t(lead, "verlustgrund")) + ")");
@@ -955,6 +995,10 @@ public class Verguetung {
             repo.buchen(partnerId, null, "VORTRAG", "OFFEN", summe, d);
         }
         protokoll(partnerId, "ABRECHNUNG", id, "ERSTELLT", null, text);
+        ereignisse.publishEvent(new Portalmeldung(partnerId, null, "Abrechnung " + Verguetungsregeln.periodeText(periode),
+                summe > 0 && "RECHNUNG".equals(weg) ? "Ihre Abrechnung über " + Verguetungsregeln.euro(summe) + " liegt vor. Bitte stellen Sie Ihre Rechnung."
+                        : summe > 0 ? "Ihre Abrechnung über " + Verguetungsregeln.euro(summe) + " liegt vor; die Gutschrift erstellen wir."
+                        : "Ihre Abrechnung liegt vor (ohne Zahlung).", "/partnerportal/abrechnungen/" + id, true));
     }
 
     // ================================================================== Compliance-Kontrollen

@@ -273,6 +273,83 @@ public class Vertriebstrichter {
         }
     }
 
+    // ------------------------------------------------------------------ Partnerportal
+
+    /**
+     * Interessent aus dem Partnerportal: Lead mit Quelle „Vermittler“ und Vermittlung über denselben Weg wie in VitaSale. Damit das
+     * Portal nichts über den Bestand verrät, gibt es keine Meldung zu Dubletten oder bestehenden Mitgliedschaften: Eine mögliche
+     * Dublette geht in die Klärung der Vermittlung, ein bereits versichertes Mitglied wird als verloren abgeschlossen.
+     *
+     * @param d Angaben des Leads (bereits mit Quelle, Kanal, Herkunft, Einwilligung und Vermittler-ID)
+     */
+    public ObjectNode ausPortal(ObjectNode d, String hinweis, Benutzer konto) {
+        List<FeldFehler> fehler = Leadregeln.angabenPruefen(d, zeit.heute(), false);
+        if (!fehler.isEmpty()) throw validierung(fehler);
+        zuordnen(d, konto);
+        String email = d.path("email").asString("");
+        boolean mitglied = !email.isEmpty() && benutzer.nachKennung(email).filter(Benutzer::istVersicherter).isPresent();
+        String dublette = repo.alle().stream().filter(v -> Leadregeln.dublette(d, v).isPresent()).map(v -> v.path("nummer").asString()).findFirst().orElse(null);
+        ObjectNode l = neu(d, "NEU");
+        String gebiet = Vertriebsgebiete.ausPlz(d.path("plz").asString("")).orElse(null);
+        l.put("gebiet", gebiet);
+        if (gebiet != null) {
+            benutzer.mitRolle(Benutzer.VERTRIEB).stream().filter(x -> !x.gesperrt)
+                    .filter(x -> java.util.stream.StreamSupport.stream(x.profil.path("gebiete").spliterator(), false).anyMatch(g -> gebiet.equals(g.asString())))
+                    .findFirst().ifPresent(x -> l.put("zustaendigId", x.id));
+        }
+        String von = konto.vollerName() + " (Partnerportal)";
+        if (hinweis != null && !hinweis.isBlank()) l.withArray("notizen").addObject().put("zeitpunkt", zeit.jetztIso()).put("von", von).put("text", hinweis.strip());
+        repo.anlegen(l);
+        ereignis(l, "ANGELEGT", von, null, "NEU", "Lead über das Partnerportal übermittelt (" + l.path("partnerName").asString() + ", " + l.path("vermittlerId").asString() + ")");
+        if (dublette != null) ereignis(l, "SYSTEM", "System", null, null, "Mögliche Dublette zu Lead " + dublette + " – bitte prüfen (die Vermittlung geht in die Klärung)");
+        verguetung.erfassen(l, konto, false);
+        if (mitglied) {
+            l.put("status", "VERLOREN").put("verlustgrund", "SONSTIGES").put("verlustText", "Bereits Mitglied der VitaPlus");
+            repo.speichern(l);
+            ereignis(l, "STATUS", "System", "NEU", "VERLOREN", "Verloren: bereits Mitglied der VitaPlus (dem Partner wird nur „nicht zustande gekommen“ angezeigt)");
+        }
+        return l;
+    }
+
+    /** Angaben, die das Partnerportal korrigieren darf. Die Zuordnung zum Vermittler bleibt fest. */
+    public static final List<String> PORTAL_FELDER = List.of("vorname", "nachname", "email", "telefon", "plz", "ort");
+
+    /** Warum sich ein Lead im Portal nicht mehr korrigieren lässt (leer = korrigierbar). */
+    public static Optional<String> portalKorrekturGesperrt(JsonNode l) {
+        if (!"NEU".equals(l.path("status").asString()) || l.hasNonNull("letzterKontakt")) {
+            return Optional.of("Die VitaPlus hat bereits Kontakt aufgenommen; Korrekturen sind nur noch über eine Nachricht an Ihre Partnerbetreuung möglich.");
+        }
+        return Optional.empty();
+    }
+
+    /** Korrektur aus dem Partnerportal, solange noch niemand Kontakt aufgenommen hat. Liefert die geänderten Felder. */
+    public List<String> ausPortalKorrigieren(String leadId, JsonNode eingabe, Benutzer konto) {
+        ObjectNode l = repo.finden(leadId).orElseThrow(() -> new ApiFehler(404, "Vermittlung nicht gefunden.", null, "NICHT_GEFUNDEN"));
+        portalKorrekturGesperrt(l).ifPresent(g -> {
+            throw new ApiFehler(409, g, null, "KORREKTUR_NICHT_MOEGLICH");
+        });
+        ObjectNode vorher = l.deepCopy();
+        for (String f : PORTAL_FELDER) {
+            if (!eingabe.has(f)) continue;
+            String w = eingabe.path(f).asString("").strip();
+            if (w.isEmpty()) l.remove(f);
+            else l.put(f, w);
+        }
+        List<FeldFehler> fehler = Leadregeln.angabenPruefen(l, zeit.heute(), false);
+        if (!fehler.isEmpty()) throw validierung(fehler);
+        List<String> geaendert = new ArrayList<>();
+        for (String f : PORTAL_FELDER) if (!vorher.path(f).equals(l.path(f))) geaendert.add(f);
+        if (geaendert.isEmpty()) return geaendert;
+        l.put("gebiet", Vertriebsgebiete.ausPlz(l.path("plz").asString("")).orElse(null));
+        repo.speichern(l);
+        ereignis(l, "GEAENDERT", konto.vollerName() + " (Partnerportal)", null, null, "Angaben im Partnerportal korrigiert: " + String.join(", ", geaendert));
+        return geaendert;
+    }
+
+    public Optional<ObjectNode> lead(String id) {
+        return repo.finden(id);
+    }
+
     // ------------------------------------------------------------------ Pipeline
 
     public ObjectNode statusSetzen(String id, JsonNode eingabe, Benutzer b) {

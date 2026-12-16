@@ -1,0 +1,107 @@
+{
+ "quelle": "VitaSale Partnerportal: Dokumentbibliothek und Nachrichten",
+ "dokumente": [
+  {
+   "id": "PD-1",
+   "kategorie": "RICHTLINIE",
+   "titel": "Verhaltenskodex für Vertriebspartner",
+   "beschreibung": "Grundsätze für die Werbung um Mitglieder: keine unzulässigen Versprechen, keine Werbung um Kranke oder Ältere zur Risikoauswahl, keine Kaltakquise ohne Einwilligung, Wettbewerbsgrundsätze nach § 4a SGB V.",
+   "version": "2026-1",
+   "gueltigAb": "@heute-6M",
+   "bestaetigungPflicht": true,
+   "fuerVermittler": true,
+   "datei": "Verhaltenskodex_Vertriebspartner_2026-1.pdf",
+   "inhalt": ["Werbung nur mit wahren und vollständigen Angaben zu Leistungen und Beitrag.", "Keine Werbung mit Geschenken oder Prämien an Interessenten.", "Keine Auswahl von Interessenten nach Alter, Gesundheit oder Einkommen (Risikoselektion ist unzulässig).", "Telefon- und E-Mail-Werbung nur mit vorheriger ausdrücklicher Einwilligung (§ 7 UWG).", "Keine Gesundheitsangaben erfragen oder übermitteln."]
+  },
+  {
+   "id": "PD-2",
+   "kategorie": "RICHTLINIE",
+   "titel": "Datenschutz bei der Übermittlung von Interessenten",
+   "beschreibung": "Welche Daten übermittelt werden dürfen, wie die Einwilligung einzuholen und nachzuweisen ist und wie die Person informiert wird.",
+   "version": "PP-2026-12",
+   "gueltigAb": "@heute-1M",
+   "bestaetigungPflicht": true,
+   "fuerVermittler": true,
+   "datei": "Datenschutz_Interessenten_PP-2026-12.pdf",
+   "inhalt": ["Übermittelt werden nur Name, E-Mail-Adresse, Telefonnummer, Postleitzahl und Ort.", "Vor der Übermittlung braucht es eine Einwilligung in der aktuellen Fassung des Partnerportals.", "Die unterschriebene Erklärung ist hochzuladen; elektronische Einwilligungen sind mit Datum zu dokumentieren.", "Die Person ist über die Weitergabe an die VitaPlus zu informieren.", "Gesundheitsdaten werden nie erhoben oder übermittelt."]
+  },
+  {
+   "id": "PD-3",
+   "kategorie": "WERBEMATERIAL",
+   "titel": "Flyer „Gute Gründe für die VitaPlus“",
+   "beschreibung": "Druckvorlage mit den wichtigsten Leistungen und dem Zusatzbeitrag; von der Compliance freigegeben.",
+   "version": "2026-2",
+   "gueltigAb": "@heute-3M",
+   "fuerVermittler": true,
+   "datei": "Flyer_Gute_Gruende_2026-2.pdf",
+   "inhalt": ["Online-Geschäftsstelle rund um die Uhr", "Bonusprogramm für Vorsorge und Bewegung", "Zusatzbeitrag und Leistungen auf einen Blick"]
+  },
+  {
+   "id": "PD-4",
+   "kategorie": "INFORMATION",
+   "titel": "Leitfaden zum Partnerportal",
+   "beschreibung": "Interessenten übermitteln, Status verfolgen, Rechnungen hochladen und Nachrichten schreiben.",
+   "version": "1",
+   "gueltigAb": "@heute-1M",
+   "fuerVermittler": true,
+   "datei": "Leitfaden_Partnerportal.pdf",
+   "inhalt": ["Interessenten übermitteln: Einwilligung einholen, Formular ausfüllen, Erklärung hochladen.", "Status: Übermittelt, Kontakt aufgenommen, Mitgliedschaft bestätigt, Abgeschlossen.", "Abrechnung: monatlich; bei Abrechnungsweg Rechnung bitte genau den Betrag der Abrechnung in Rechnung stellen."]
+  },
+  {
+   "id": "PD-5",
+   "kategorie": "VERTRAG",
+   "partnerId": "P-1001",
+   "titel": "Anlage 2 zum Vertriebspartnervertrag: Vergütungsvereinbarung",
+   "beschreibung": "Vergütung je vermittelter Mitgliedschaft, Haftungszeit und Abrechnungsweg.",
+   "version": "1",
+   "gueltigAb": "@heute-1J",
+   "fuerVermittler": false,
+   "datei": "Anlage2_Verguetungsvereinbarung_P-1001.pdf",
+   "inhalt": ["Vergütung je Mitgliedschaft nach dem freigegebenen Vergütungsmodell, höchstens bis zum Höchstbetrag der Wettbewerbsgrundsätze.", "Haftungszeit zwölf Monate.", "Abrechnung monatlich gegen Rechnung."]
+  }
+ ],
+ "kenntnisnahmen": [
+  { "dokumentId": "PD-1", "benutzerId": "pv1", "zeitpunkt": "@heute-5M 09:30" }
+ ],
+ "nachrichten": [
+  {
+   "id": "PN-0901",
+   "partnerId": "P-1001",
+   "partnerName": "Finanzberatung Rhein GmbH",
+   "thema": "KONTAKT",
+   "status": "ERLEDIGT",
+   "betreff": "Neue Mitarbeiterin im Vertrieb",
+   "erstelltVonId": "pp1",
+   "erstelltVon": "Claudia Reuter",
+   "erstelltAm": "@heute-20T 10:15",
+   "geaendertAm": "@heute-19T 14:02",
+   "letzteSeite": "INTERN",
+   "gelesenIntern": true,
+   "gelesenPortal": true,
+   "beitraege": [
+    { "zeitpunkt": "@heute-20T 10:15", "von": "Claudia Reuter", "vonId": "pp1", "seite": "PORTAL", "text": "Guten Tag, ab nächstem Monat verstärkt uns eine neue Kollegin im Vertrieb. Welche Unterlagen brauchen Sie, damit sie vermitteln darf?" },
+    { "zeitpunkt": "@heute-19T 14:02", "von": "Malte Jansen", "vonId": "pb2", "seite": "INTERN", "text": "Guten Tag Frau Reuter, melden Sie die Kollegin bitte unter „Unternehmen“ als Vermittlerin und laden Sie dort die Verpflichtung auf das Sozialgeheimnis und den Schulungsnachweis hoch. Nach unserer Prüfung kann sie vermitteln." }
+   ]
+  },
+  {
+   "id": "PN-0902",
+   "partnerId": "P-1001",
+   "partnerName": "Finanzberatung Rhein GmbH",
+   "vermittlerId": "VM-1001",
+   "thema": "RUECKFRAGE",
+   "status": "BEANTWORTET",
+   "betreff": "Einwilligungserklärungen in neuer Fassung",
+   "bezug": "VN-0903",
+   "erstelltVonId": "pb2",
+   "erstelltVon": "Malte Jansen",
+   "erstelltAm": "@heute-2T 11:40",
+   "geaendertAm": "@heute-2T 11:40",
+   "letzteSeite": "INTERN",
+   "gelesenIntern": true,
+   "gelesenPortal": false,
+   "beitraege": [
+    { "zeitpunkt": "@heute-2T 11:40", "von": "Malte Jansen", "vonId": "pb2", "seite": "INTERN", "text": "Guten Tag Herr Lorenz, bitte reichen Sie zur Vermittlung VN-0903 die unterschriebene Einwilligungserklärung nach. Seit diesem Monat gilt die Fassung PP-2026-12; Sie finden sie im Leitfaden unter „Dokumente“." }
+   ]
+  }
+ ]
+}

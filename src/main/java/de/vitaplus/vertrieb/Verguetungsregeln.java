@@ -50,6 +50,16 @@ public final class Verguetungsregeln {
             "Vergütungsfähig – Prüfung offen", "GEPRUEFT", "Geprüft – Freigabe offen", "FREIGEGEBEN", "Freigegeben zur Abrechnung", "ABGERECHNET", "Abgerechnet",
             "STORNIERT", "Storniert");
 
+    /** Stand der Vergütung, wie ihn das Partnerportal zeigt (ohne interne Prüfschritte; OFFEN = noch keine Aussage). */
+    public static final Map<String, String> PORTALSTATUS = geordnet("KLAERUNG", "Zuordnung wird geprüft", "NICHT_ZUSTANDE_GEKOMMEN", "Keine Vergütung",
+            "NICHT_VERGUETUNGSFAEHIG", "Nicht vergütungsfähig", "VERGUETUNGSFAEHIG", "In Prüfung", "GEPRUEFT", "In Prüfung", "FREIGEGEBEN",
+            "Freigegeben für die nächste Abrechnung", "ABGERECHNET", "Abgerechnet", "STORNIERT", "Storniert");
+
+    /** Status einer Abrechnung im Partnerportal. */
+    public static final Map<String, String> PORTAL_ABRECHNUNGSSTATUS = geordnet("ERSTELLT", "Rechnung erwartet", "RECHNUNG_EINGEGANGEN", "Rechnung in Prüfung",
+            "GUTSCHRIFT_ERSTELLT", "Gutschrift erstellt", "GEPRUEFT", "Rechnung geprüft", "ZAHLUNG_FREIGEGEBEN", "Zahlung angewiesen", "BEZAHLT", "Bezahlt",
+            "VERRECHNET", "Ohne Zahlung (verrechnet)");
+
     /** Status, in denen eine Vermittlung eine Vergütung trägt oder tragen kann (für die Sperre der Doppelvergütung). */
     public static final List<String> VERGUETET = List.of("VERGUETUNGSFAEHIG", "GEPRUEFT", "FREIGEGEBEN", "ABGERECHNET");
 
