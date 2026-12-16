@@ -20,7 +20,8 @@ Frontend-Repo (`docs/api/openapi.json`, letzter erzeugter Stand); maßgeblich si
 | Inhalte, Service & Administration | `/api/inhalte/**`, `/api/suche`, `/api/leistungsfinder`, `/api/kontakt`, `/api/chat/**`, `/api/feedback`, `/api/analyse`, `/api/fehler`, `/api/admin/**` (30) | umgesetzt (Phase 5) |
 | Testdaten zurücksetzen | `/api/demo/zuruecksetzen` (1) | umgesetzt (Phase 6), nur im eigenen Testbestand |
 | Fragebögen mit Brief-PIN | `/api/einmalformular/**` (8), `/api/einmalformulare/**` (6), `/api/sb/einmalformulare/**` (4), `/api/demo/einmalformulare` (1) | umgesetzt, siehe [Fragebögen mit Brief-PIN](#fragebögen-mit-brief-pin) |
-| VitaSale (Vertrieb) | `/api/vertrieb/**` (56), `/api/oeffentlich/einladung/{token}` (1) | Leads & Pipeline, Partnermanagement und Vergütung, siehe [VitaSale](#vitasale-vertrieb) |
+| VitaSale (Vertrieb) | `/api/vertrieb/**` (69), `/api/oeffentlich/einladung/{token}` (1) | Leads & Pipeline, Partnermanagement, Vergütung und Partnerportal intern, siehe [VitaSale](#vitasale-vertrieb) |
+| Partnerportal | `/api/portal/**` (39) | externe Partner und Vermittler, siehe [Partnerportal](#partnerportal) |
 
 ## Lokal starten
 
@@ -356,6 +357,42 @@ Beträge in Cent.
 
 Die Startdaten (`startdaten/verguetung.json`, `startdaten/verguetungszugaenge.json`) enthalten zwei Personen in der Abrechnung, fünf
 freigegebene Modelle, einen offenen Modellantrag und vier Vermittlungen.
+
+### Partnerportal
+
+Externes Portal für Vertriebspartner (Pflichtenheft Abschnitt 15). Zwei Rollen: `EXTERNER_PARTNER` (Unternehmenskonto, sieht alles
+seines Partners) und `EXTERNER_VERMITTLER` (sieht nur eigene Vermittlungen, Positionen und Nachrichten). Externe Konten erreichen nur
+Endpunkte, die ihre Rolle ausdrücklich nennen (`@NurRolle`); ohne eingerichtete Authenticator-App nur die Einrichtung (403
+`ZWEI_FAKTOR_EINRICHTEN`). Konten in `vertrieb/Portalkonten.java`, Fachlichkeit in `vertrieb/Partnerportal.java`, Tabellen
+`portal_token` (V24), `portal_dokument`, `portal_kenntnisnahme`, `portal_nachricht`, `portal_benachrichtigung` (V25).
+
+- **Zugang:** Registrierung legt Konto und Partner (Status „Registrierung begonnen“) an, Bestätigungslink 7 Tage, Einladungen 14 Tage,
+  „Passwort vergessen“ 24 Stunden; immer dieselbe Antwort, ob die Adresse bekannt ist oder nicht. Vermittlungen erst nach Freigabe
+  durch die Partnerbetreuung; das Portal reicht die Registrierung nur ein.
+- **Übermittlung:** nur Name und Kontaktdaten, nur mit dokumentierter Einwilligung (Fassung PP-2026-12, höchstens 12 Monate alt,
+  schriftlich mit Datei); danach informiert die VitaPlus die Person per E-Mail (Art. 14 DSGVO). Es entsteht ein Lead mit Quelle
+  „Vermittler“ und die feste Vermittlung; Dubletten und bestehende Mitgliedschaften meldet das Portal nicht zurück.
+- **Sicht:** Stufen und Vergütungsstand statt Antrags- oder Versichertendaten; Abrechnungen mit Beleg (PDF) und Rechnungsupload in die
+  bestehende Rechnungsprüfung.
+- **Kommunikation:** Nachrichten mit Anhängen, Dokumentbibliothek mit Kenntnisnahme, Benachrichtigungen im Portal; E-Mails
+  enthalten nur den Hinweis auf eine Neuigkeit.
+- **Gesperrter Partner:** Anmeldung und Lesen bleiben möglich, Schreiben endet mit 409 `GESPERRT`.
+- **Protokoll:** jede schreibende Portalhandlung im Revisionsprotokoll des Partnermanagements.
+
+| Methode und Pfad | Zweck |
+|---|---|
+| `POST /api/portal/registrierung`, `…/aktivieren`, `GET`/`POST …/einladung`, `POST …/passwort/vergessen`, `…/passwort/neu` | öffentlicher Zugang |
+| `GET /api/portal/ich`, `/start`, `PUT …/konto/passwort` | eigenes Konto, Übersicht |
+| `GET …/konten`, `POST …/vermittler/{id}/einladung`, `POST …/konten/{id}/sperre` | Zugänge der Vermittler (Unternehmen) |
+| `GET`/`POST …/vermittlungen`, `GET …/vermittlungen/formular`, `GET`/`PUT …/vermittlungen/{id}`, `POST …/{id}/nachweise` | Vermittlungen übermitteln, ansehen, korrigieren |
+| `GET …/abrechnungen`, `…/{id}`, `…/{id}/beleg`, `POST …/{id}/rechnung` | Abrechnungen, Beleg, Rechnung |
+| `GET`/`PUT …/stammdaten`, `POST …/nachweise`, `…/vermittler`, `…/vermittler/{id}/nachweise`, `…/registrierung/einreichen` | Unternehmen |
+| `GET …/dokumente`, `…/{id}/inhalt`, `POST …/{id}/kenntnisnahme` | Dokumente |
+| `GET`/`POST …/nachrichten`, `GET …/{id}`, `POST …/{id}/antwort`, `GET …/benachrichtigungen` | Kommunikation |
+| `/api/vertrieb/portalnachrichten/**`, `/api/vertrieb/portaldokumente/**`, `/api/vertrieb/partner/{id}/portalkonten`, `…/portalnachrichten` | Gegenstücke in VitaSale |
+
+Die Startdaten (`startdaten/portalzugaenge.json`, `startdaten/portal.json`) enthalten vier Portalzugänge (Unternehmen und Vermittler
+von P-1001, eine Einzelvermittlerin, ein gesperrter Partner), fünf Dokumente und zwei Nachrichten (Zugänge siehe Frontend-README).
 
 ## E-Mail-Versand
 
