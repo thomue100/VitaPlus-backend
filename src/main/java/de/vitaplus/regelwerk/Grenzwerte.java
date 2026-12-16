@@ -60,10 +60,14 @@ public final class Grenzwerte {
         }
     }
 
-    /** 2024 und 2025: § 45 Abs. 2a SGB V in der Fassung des Pflegestudiumstärkungsgesetzes (Dezember 2023); 2026: § 45 Abs. 2a SGB V in der geltenden Fassung. */
-    private static final Kinderkrankengeld KINDERKRANKENGELD_ERHOEHT = new Kinderkrankengeld(15, 30, 35, 70);
-    /** Regelanspruch nach § 45 Abs. 2 Satz 1 und 2 SGB V – gilt nach geltendem Recht wieder ab 2027. */
-    private static final Kinderkrankengeld KINDERKRANKENGELD_REGEL = new Kinderkrankengeld(10, 20, 25, 50);
+    /**
+     * Befristete Sonderregel § 45 Abs. 2a SGB V: 2024 und 2025 in der Fassung des Pflegestudiumstärkungsgesetzes (Dezember 2023),
+     * 2026 in der geltenden Fassung („in dem Kalenderjahr 2026“). Eine Verlängerung über 2026 hinaus ist nicht beschlossen
+     * (Stand 16.12.2026; der Vorschlag des Bundesrats vom 20.11.2026, die 15 Tage dauerhaft zu sichern, wurde nicht übernommen).
+     */
+    private static final Kinderkrankengeld KINDERKRANKENGELD_ABS_2A_BEFRISTET = new Kinderkrankengeld(15, 30, 35, 70);
+    /** Dauerhafte Regel § 45 Abs. 2 Satz 1 und 2 SGB V – gilt nach geltendem Recht wieder ab 2027. */
+    private static final Kinderkrankengeld KINDERKRANKENGELD_ABS_2 = new Kinderkrankengeld(10, 20, 25, 50);
 
     /**
      * Quellen: Sozialversicherungs-Rechengrößenverordnungen 2025, 2026 und 2027 (Bezugsgröße, Jahresarbeitsentgeltgrenze,
@@ -71,9 +75,9 @@ public final class Grenzwerte {
      * Mindestlohn), § 45 SGB V (Kinderkrankengeld).
      */
     private static final List<Jahreswerte> TABELLE = List.of(
-            new Jahreswerte(2025, 535, 556, 73_800, 66_150, KINDERKRANKENGELD_ERHOEHT, true),
-            new Jahreswerte(2026, 565, 603, 77_400, 69_750, KINDERKRANKENGELD_ERHOEHT, true),
-            new Jahreswerte(2027, 590, 633, 84_150, 76_500, KINDERKRANKENGELD_REGEL, false));
+            new Jahreswerte(2025, 535, 556, 73_800, 66_150, KINDERKRANKENGELD_ABS_2A_BEFRISTET, true),
+            new Jahreswerte(2026, 565, 603, 77_400, 69_750, KINDERKRANKENGELD_ABS_2A_BEFRISTET, true),
+            new Jahreswerte(2027, 590, 633, 84_150, 76_500, KINDERKRANKENGELD_ABS_2, false));
 
     public static List<Jahreswerte> tabelle() {
         return TABELLE;
