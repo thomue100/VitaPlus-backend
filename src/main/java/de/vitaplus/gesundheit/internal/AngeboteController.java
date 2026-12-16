@@ -44,11 +44,6 @@ import tools.jackson.databind.node.ObjectNode;
 @RequestMapping("/api")
 public class AngeboteController {
 
-    static final List<String> FILIALEN = List.of("Berlin-Mitte, Friedrichstraße 112", "Hamburg-Altona, Große Bergstraße 45", "München-Schwabing, Leopoldstraße 78",
-            "Köln-Innenstadt, Hohe Straße 21", "Frankfurt, Zeil 90", "Leipzig, Petersstraße 15");
-    static final List<String> THEMEN = List.of("Mitgliedschaft & Versicherungsschutz", "Beiträge & Zahlungen", "Familienversicherung", "Krankengeld", "Zahnersatz",
-            "Pflege", "Bonusprogramm", "Auslandsaufenthalt", "Sonstiges");
-    static final int MAX_OFFENE_TERMINE = 3;
 
     record Challenge(String id, String titel, int zielwert, String einheit, int punkte, String bis) {
     }
@@ -62,9 +57,12 @@ public class AngeboteController {
     private final Zeit zeit;
     private final Kataloge kataloge;
     private final Postfach postfach;
+    private final de.vitaplus.gesundheit.Beratungstermine termine;
     private final ZoneId zone;
 
-    public AngeboteController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Kataloge kataloge, Postfach postfach, VitaPlusEigenschaften eigenschaften) {
+    public AngeboteController(JdbcClient jdbc, JsonMapper json, Zeit zeit, Kataloge kataloge, Postfach postfach, VitaPlusEigenschaften eigenschaften,
+                              de.vitaplus.gesundheit.Beratungstermine termine) {
+        this.termine = termine;
         this.jdbc = jdbc;
         this.json = json;
         this.zeit = zeit;
@@ -79,34 +77,6 @@ public class AngeboteController {
 
     // ------------------------------------------------------------------ Termine
 
-    private List<Map<String, Object>> slotsFuer(String datum, String kanal, String filiale) {
-        LocalDate d = Datum.parse(datum);
-        boolean freitag = d.getDayOfWeek() == java.time.DayOfWeek.FRIDAY;
-        int start = "VIDEO".equals(kanal) ? 9 * 60 : 8 * 60;
-        int ende = freitag ? 14 * 60 : "VIDEO".equals(kanal) ? 16 * 60 : 18 * 60;
-        List<ObjectNode> gebucht = dokumente("select daten from termin where daten ->> 'datum' = ? and daten ->> 'status' = 'GEBUCHT' and daten ->> 'kanal' = ?", datum, kanal)
-                .stream().filter(t -> !"FILIALE".equals(kanal) || String.valueOf(filiale).equals(t.path("filiale").asString(null))).toList();
-        List<Map<String, Object>> slots = new ArrayList<>();
-        for (int m = start; m < ende; m += 30) {
-            if (m >= 12 * 60 && m < 13 * 60 && "FILIALE".equals(kanal)) continue; // Mittagspause
-            String uhrzeit = "%02d:%02d".formatted(m / 60, m % 60);
-            int saat = (d.getDayOfMonth() * 31 + (d.getMonthValue() - 1) * 7 + m + (filiale != null ? filiale.length() : kanal.length())) % 10;
-            boolean frei = saat > 3 && gebucht.stream().noneMatch(t -> uhrzeit.equals(t.path("uhrzeit").asString()));
-            Map<String, Object> s = new LinkedHashMap<>();
-            s.put("uhrzeit", uhrzeit);
-            s.put("frei", frei);
-            slots.add(s);
-        }
-        return slots;
-    }
-
-    private void terminDatumPruefen(String datum) {
-        LocalDate d = Datum.parse(datum.isEmpty() ? "0000-01-01" : datum);
-        if (!d.isAfter(zeit.heute())) throw new ApiFehler(400, "Termine können frühestens für morgen gebucht werden.", "datum");
-        if (d.isAfter(zeit.heute().plusDays(60))) throw new ApiFehler(400, "Termine können höchstens 60 Tage im Voraus gebucht werden.", "datum");
-        if (Datum.istWochenende(d) || Datum.istFeiertag(d)) throw new ApiFehler(400, "An Wochenenden und Feiertagen sind keine Termine möglich.", "datum");
-    }
-
     @NurRolle("VERSICHERTER")
     @GetMapping("/termine")
     public List<ObjectNode> termine(Anfragekontext k) {
@@ -117,76 +87,21 @@ public class AngeboteController {
     @NurRolle("VERSICHERTER")
     @GetMapping("/termine/tage")
     public List<String> tage() {
-        List<String> l = new ArrayList<>();
-        for (int i = 1; i <= 60; i++) {
-            LocalDate d = zeit.heute().plusDays(i);
-            if (!Datum.istWochenende(d) && !Datum.istFeiertag(d)) l.add(d.toString());
-        }
-        return l;
+        return termine.tage();
     }
 
     @NurRolle("VERSICHERTER")
     @GetMapping("/termine/slots")
     public List<Map<String, Object>> slots(@RequestParam(required = false) String datum, @RequestParam(required = false) String kanal,
                                            @RequestParam(required = false) String filiale) {
-        String k = kanal == null || kanal.isEmpty() ? "TELEFON" : kanal;
-        String dt = datum == null ? "" : datum;
-        terminDatumPruefen(dt);
-        if ("FILIALE".equals(k) && (filiale == null || filiale.isEmpty())) throw new ApiFehler(400, "Bitte wählen Sie eine Filiale.", "filiale");
-        return slotsFuer(dt, k, filiale == null || filiale.isEmpty() ? null : filiale);
+        return termine.slots(datum, kanal, filiale);
     }
 
     @NurRolle("VERSICHERTER")
     @PostMapping("/termine")
     @Transactional
     public ObjectNode terminBuchen(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
-        Benutzer b = k.angemeldet();
-        JsonNode d = body == null ? json.createObjectNode() : body;
-        String thema = d.path("thema").asString(""), kanal = d.path("kanal").asString(""), filiale = d.path("filiale").asString(null);
-        if (!THEMEN.contains(thema)) throw new ApiFehler(400, "Bitte wählen Sie ein Thema.", "thema");
-        if (!List.of("FILIALE", "TELEFON", "VIDEO").contains(kanal)) throw new ApiFehler(400, "Bitte wählen Sie, wie die Beratung stattfinden soll.", "kanal");
-        if ("FILIALE".equals(kanal) && !FILIALEN.contains(String.valueOf(filiale))) throw new ApiFehler(400, "Bitte wählen Sie eine Filiale.", "filiale");
-        String telefon = JsWerte.wahr(d.path("telefon")) ? JsWerte.text(d.path("telefon")) : null;
-        if ("TELEFON".equals(kanal) && telefon == null) throw new ApiFehler(400, "Bitte geben Sie an, unter welcher Nummer wir Sie erreichen.", "telefon");
-        String anmerkung = JsWerte.wahr(d.path("anmerkung")) ? JsWerte.text(d.path("anmerkung")) : null;
-        if (anmerkung != null && anmerkung.length() > 500) throw new ApiFehler(400, "Die Anmerkung darf höchstens 500 Zeichen lang sein.", "anmerkung");
-        for (String f : List.of("datum", "uhrzeit")) {
-            JsonNode n = d.path(f);
-            if (n.isMissingNode() || n.isNull() || (n.isString() && n.stringValue().isBlank())) throw new ApiFehler(400, "Pflichtfeld", f, "PFLICHTFELD");
-        }
-        String datum = JsWerte.text(d.path("datum")), uhrzeit = JsWerte.text(d.path("uhrzeit"));
-        terminDatumPruefen(datum);
-        List<ObjectNode> offen = dokumente("select daten from termin where benutzer_id = ? and daten ->> 'status' = 'GEBUCHT'", b.id);
-        if (offen.size() >= MAX_OFFENE_TERMINE) throw new ApiFehler(409, "Sie können höchstens " + MAX_OFFENE_TERMINE + " offene Termine gleichzeitig haben.");
-        if (offen.stream().anyMatch(t -> datum.equals(t.path("datum").asString()))) throw new ApiFehler(409, "Sie haben an diesem Tag bereits einen Termin.", "datum");
-        if (offen.stream().anyMatch(t -> thema.equals(t.path("thema").asString()) && !"Sonstiges".equals(thema))) {
-            throw new ApiFehler(409, "Zu diesem Thema ist bereits ein Termin gebucht.", "thema");
-        }
-        Optional<Map<String, Object>> slot = slotsFuer(datum, kanal, filiale).stream()
-                .filter(s -> uhrzeit.equals(s.get("uhrzeit"))).findFirst();
-        if (slot.isEmpty() || !Boolean.TRUE.equals(slot.get().get("frei"))) {
-            throw new ApiFehler(409, "Dieser Termin wurde inzwischen vergeben. Bitte wählen Sie einen anderen.", "uhrzeit");
-        }
-        ObjectNode t = json.createObjectNode();
-        t.put("id", Ids.neu("t"));
-        t.put("benutzerId", b.id);
-        t.put("thema", thema);
-        t.put("kanal", kanal);
-        if ("FILIALE".equals(kanal)) t.put("filiale", filiale);
-        t.put("datum", datum);
-        t.put("uhrzeit", uhrzeit);
-        if ("TELEFON".equals(kanal)) t.put("telefon", telefon);
-        if (anmerkung != null) t.put("anmerkung", anmerkung);
-        t.put("status", "GEBUCHT");
-        t.put("gebuchtAm", zeit.jetztIso());
-        jdbc.sql("insert into termin (id, benutzer_id, daten) values (?, ?, cast(? as jsonb))").params(t.path("id").asString(), b.id, json.writeValueAsString(t)).update();
-        String wie = "FILIALE".equals(kanal) ? "in unserer Filiale " + filiale : "TELEFON".equals(kanal) ? "telefonisch unter " + telefon
-                : "per Video (den Link erhalten Sie am Vortag)";
-        postfach.nachricht(b, "Terminbestätigung " + Datum.format(datum) + " " + uhrzeit + " Uhr", Postfach.anrede(b)
-                        + ",\n\nvielen Dank für Ihre Terminbuchung zum Thema „" + thema + "“. Wir beraten Sie am " + Datum.format(datum) + " um " + uhrzeit + " Uhr " + wie
-                        + ".\n\nIhre VitaPlus",
-                Postfach.Optionen.von("ALLGEMEIN", null));
-        return t;
+        return termine.buchen(k.angemeldet(), body, null);
     }
 
     @NurRolle("VERSICHERTER")

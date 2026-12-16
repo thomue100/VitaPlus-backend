@@ -1,5 +1,5 @@
 {
- "quelle": "VitaSale Kundenservice: interne Bearbeitungshinweise (Beispiele)",
+ "quelle": "VitaSale Kundenservice: interne Bearbeitungshinweise, Kontakte aller Kanäle und Rückrufe (Beispiele)",
  "hinweise": [
   {
    "id": "kh-1",
@@ -36,6 +36,445 @@
    "wiedervorlage": "@heute-2T",
    "zustaendigId": "kb2",
    "zustaendig": "Deniz Yildiz"
+  }
+ ],
+ "kontakte": [
+  {
+   "id": "KT-001001",
+   "kanal": "EMAIL",
+   "richtung": "EIN",
+   "eingang": "@heute-6T",
+   "uhrzeit": "08:42",
+   "absender": {
+    "name": "Anna Schmidt",
+    "email": "anna.schmidt@example.de"
+   },
+   "betreff": "Mitgliedsbescheinigung für neuen Arbeitgeber",
+   "inhalt": "Guten Tag, ich beginne im kommenden Monat bei einem neuen Arbeitgeber. Können Sie mir eine aktuelle Mitgliedsbescheinigung schicken? Viele Grüße, Anna Schmidt",
+   "anliegen": "BESCHEINIGUNG",
+   "anliegenErkannt": true,
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "zuordnung": {
+    "art": "AUTOMATISCH",
+    "merkmal": "EMAIL"
+   },
+   "status": "IN_BEARBEITUNG",
+   "erfasstVon": "System",
+   "eingangsbestaetigung": {
+    "kanal": "EMAIL",
+    "an": "anna.schmidt@example.de"
+   },
+   "notizen": [
+    {
+     "von": "Mona Fischer",
+     "text": "Bescheinigung bei Mitgliedschaft & Beiträge angefordert.",
+     "uhrzeit": "09:20"
+    }
+   ],
+   "verlauf": [
+    {
+     "status": "ZUGEORDNET",
+     "text": "Anna Schmidt (K-A123456789) automatisch zugeordnet (E-Mail-Adresse)",
+     "von": "System",
+     "uhrzeit": "08:42"
+    },
+    {
+     "status": "ZUGEORDNET",
+     "text": "Eingangsbestätigung per E-Mail gesendet",
+     "von": "Mona Fischer",
+     "uhrzeit": "09:15"
+    },
+    {
+     "status": "IN_BEARBEITUNG",
+     "text": "In Bearbeitung",
+     "von": "Mona Fischer",
+     "uhrzeit": "09:20"
+    }
+   ]
+  },
+  {
+   "id": "KT-001002",
+   "kanal": "DIGITALER_POSTEINGANG",
+   "richtung": "EIN",
+   "eingang": "@heute-2T",
+   "uhrzeit": "07:55",
+   "absender": {
+    "name": "Heinz Albers",
+    "anschrift": "Heinz Albers, Bahnhofstraße 5, 30159 Hannover"
+   },
+   "betreff": "Brief: Frage zur Kündigungsfrist",
+   "inhalt": "Sehr geehrte Damen und Herren, bis wann muss ich kündigen, wenn ich zum 1. März die Krankenkasse wechseln möchte? Mit freundlichen Grüßen, Heinz Albers",
+   "anliegen": "MITGLIEDSCHAFT",
+   "anliegenErkannt": true,
+   "status": "NEU",
+   "erfasstVon": "Posteingang (Scan)",
+   "notizen": [],
+   "verlauf": [
+    {
+     "status": "NEU",
+     "text": "Eingang über Digitaler Posteingang (Scan)",
+     "von": "System",
+     "uhrzeit": "07:55"
+    }
+   ]
+  },
+  {
+   "id": "KT-001003",
+   "kanal": "WEBSITE",
+   "richtung": "EIN",
+   "eingang": "@heute-1T",
+   "uhrzeit": "16:20",
+   "absender": {
+    "name": "M. Schmidt",
+    "email": "m.schmidt@example.org",
+    "telefon": "0157 3344556"
+   },
+   "betreff": "Bitte um Rückruf",
+   "inhalt": "Bitte rufen Sie mich wegen meiner Beitragsrechnung zurück. Ich bin ab 10 Uhr erreichbar.",
+   "anliegen": "BEITRAG",
+   "anliegenErkannt": true,
+   "status": "NEU",
+   "erfasstVon": "Kontaktformular",
+   "notizen": [],
+   "verlauf": [
+    {
+     "status": "NEU",
+     "text": "Eingang über Website (Kontaktformular)",
+     "von": "System",
+     "uhrzeit": "16:20"
+    }
+   ]
+  },
+  {
+   "id": "KT-001004",
+   "kanal": "TELEFON",
+   "richtung": "EIN",
+   "eingang": "@heute-12T",
+   "uhrzeit": "10:05",
+   "absender": {
+    "telefon": "030 1234567"
+   },
+   "betreff": "Anruf: Leistungen",
+   "anliegen": "LEISTUNG",
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "zuordnung": {
+    "art": "IDENTIFIZIERT",
+    "merkmal": "Geburtsdatum und Postleitzahl",
+    "von": "Lisa Hoffmann"
+   },
+   "status": "ERLEDIGT",
+   "bearbeiterId": "kb1",
+   "bearbeiter": "Lisa Hoffmann",
+   "erfasstVon": "System",
+   "anruf": {
+    "rufnummer": "030 1234567",
+    "warteschlange": "LEISTUNGEN",
+    "wartezeitSek": 35,
+    "dauerSek": 260,
+    "identifikationVersuche": 0,
+    "aufzeichnung": false,
+    "identifiziert": {
+     "merkmale": "Geburtsdatum und Postleitzahl"
+    }
+   },
+   "notizen": [
+    {
+     "von": "Lisa Hoffmann",
+     "text": "Fragt nach dem Stand des Heil- und Kostenplans für Zahnersatz. Liegt der Leistungsabteilung vor; Rückmeldung nach Entscheidung zugesagt.",
+     "uhrzeit": "10:10"
+    }
+   ],
+   "verlauf": [
+    {
+     "status": "IM_GESPRAECH",
+     "text": "Anruf angenommen nach 35 s Wartezeit",
+     "von": "Lisa Hoffmann",
+     "uhrzeit": "10:05"
+    },
+    {
+     "status": "IM_GESPRAECH",
+     "text": "Anna Schmidt (K-A123456789) nach Identifikation zugeordnet (Geburtsdatum und Postleitzahl)",
+     "von": "Lisa Hoffmann",
+     "uhrzeit": "10:06"
+    },
+    {
+     "status": "ERLEDIGT",
+     "text": "Gespräch beendet (260 s)",
+     "von": "Lisa Hoffmann",
+     "uhrzeit": "10:10"
+    }
+   ]
+  },
+  {
+   "id": "KT-001005",
+   "kanal": "LIVECHAT",
+   "richtung": "EIN",
+   "eingang": "@heute-5T",
+   "uhrzeit": "19:10",
+   "absender": {
+    "name": "Max Mustermann"
+   },
+   "betreff": "Live-Chat: Gesundheitskarte verloren",
+   "inhalt": "Meine Gesundheitskarte ist weg. Was muss ich tun?",
+   "anliegen": "BESCHEINIGUNG",
+   "anliegenErkannt": true,
+   "kundenId": "K-B987654321",
+   "kundenName": "Max Mustermann",
+   "zuordnung": {
+    "art": "MANUELL",
+    "von": "Mona Fischer"
+   },
+   "status": "ERLEDIGT",
+   "erfasstVon": "Live-Chat",
+   "notizen": [
+    {
+     "von": "Mona Fischer",
+     "text": "Sperrung erklärt, Ersatzkarte über die App beantragen lassen.",
+     "uhrzeit": "19:18"
+    }
+   ],
+   "verlauf": [
+    {
+     "status": "ZUGEORDNET",
+     "text": "Max Mustermann (K-B987654321) zugeordnet",
+     "von": "Mona Fischer",
+     "uhrzeit": "19:11"
+    },
+    {
+     "status": "ERLEDIGT",
+     "text": "Erledigt",
+     "von": "Mona Fischer",
+     "uhrzeit": "19:18"
+    }
+   ]
+  },
+  {
+   "id": "KT-001006",
+   "kanal": "GESCHAEFTSSTELLE",
+   "richtung": "EIN",
+   "eingang": "@heute-3T",
+   "uhrzeit": "11:30",
+   "absender": {
+    "name": "Erika Weber"
+   },
+   "betreff": "Vorsprache: Beitragsbescheinigung für das Finanzamt",
+   "anliegen": "BEITRAG",
+   "kundenId": "K-C246813579",
+   "kundenName": "Erika Weber",
+   "zuordnung": {
+    "art": "MANUELL",
+    "von": "Mona Fischer"
+   },
+   "status": "ERLEDIGT",
+   "erfasstVon": "Mona Fischer",
+   "notizen": [
+    {
+     "von": "Mona Fischer",
+     "text": "Beitragsbescheinigung des Vorjahres ausgedruckt und mitgegeben.",
+     "uhrzeit": "11:40"
+    }
+   ],
+   "verlauf": [
+    {
+     "status": "ERLEDIGT",
+     "text": "Kontakt erfasst (Geschäftsstelle)",
+     "von": "Mona Fischer",
+     "uhrzeit": "11:40"
+    }
+   ]
+  },
+  {
+   "id": "KT-001007",
+   "kanal": "TELEFON",
+   "richtung": "EIN",
+   "eingang": "@heute",
+   "uhrzeit": "08:10",
+   "absender": {
+    "telefon": "040 7788990"
+   },
+   "betreff": "Anruf: Allgemeine Auskunft",
+   "anliegen": "SONSTIGES",
+   "status": "ERLEDIGT",
+   "bearbeiterId": "sc1",
+   "bearbeiter": "Mona Fischer",
+   "erfasstVon": "System",
+   "anruf": {
+    "rufnummer": "040 7788990",
+    "warteschlange": "ALLGEMEIN",
+    "wartezeitSek": 12,
+    "dauerSek": 140,
+    "identifikationVersuche": 0,
+    "aufzeichnung": false
+   },
+   "notizen": [
+    {
+     "von": "Mona Fischer",
+     "text": "Frage nach den Öffnungszeiten der Geschäftsstelle Hamburg – beantwortet, keine Sozialdaten.",
+     "uhrzeit": "08:13"
+    }
+   ],
+   "verlauf": [
+    {
+     "status": "ERLEDIGT",
+     "text": "Gespräch beendet (140 s)",
+     "von": "Mona Fischer",
+     "uhrzeit": "08:13"
+    }
+   ]
+  },
+  {
+   "id": "KT-001008",
+   "kanal": "TELEFON",
+   "richtung": "EIN",
+   "eingang": "@heute",
+   "uhrzeit": "09:30",
+   "absender": {
+    "telefon": "0176 2233445"
+   },
+   "betreff": "Anruf: Mitgliedschaft & Beiträge",
+   "anliegen": "BEITRAG",
+   "kundenId": "K-H192837465",
+   "kundenName": "Paul Weber",
+   "zuordnung": {
+    "art": "IDENTIFIZIERT",
+    "merkmal": "Geburtsdatum und Versichertennummer",
+    "von": "Deniz Yildiz"
+   },
+   "status": "WEITERGELEITET",
+   "abteilung": "MITGLIEDSCHAFT",
+   "bearbeiterId": "kb2",
+   "bearbeiter": "Deniz Yildiz",
+   "erfasstVon": "System",
+   "anruf": {
+    "rufnummer": "0176 2233445",
+    "warteschlange": "MITGLIEDSCHAFT",
+    "wartezeitSek": 48,
+    "dauerSek": 310,
+    "identifikationVersuche": 0,
+    "aufzeichnung": false,
+    "identifiziert": {
+     "merkmale": "Geburtsdatum und Versichertennummer"
+    }
+   },
+   "notizen": [
+    {
+     "von": "Deniz Yildiz",
+     "text": "Fragt nach der Beitragsberechnung bei zusätzlichem Minijob. An Mitgliedschaft & Beiträge weitergeleitet.",
+     "uhrzeit": "09:36"
+    }
+   ],
+   "verlauf": [
+    {
+     "status": "IM_GESPRAECH",
+     "text": "Anruf angenommen nach 48 s Wartezeit",
+     "von": "Deniz Yildiz",
+     "uhrzeit": "09:31"
+    },
+    {
+     "status": "WEITERGELEITET",
+     "text": "Weitergeleitet an Mitgliedschaft & Beiträge",
+     "von": "Deniz Yildiz",
+     "uhrzeit": "09:36"
+    }
+   ]
+  },
+  {
+   "id": "KT-001009",
+   "kanal": "VIDEO",
+   "richtung": "EIN",
+   "eingang": "@heute-8T",
+   "uhrzeit": "14:00",
+   "absender": {
+    "name": "Jonas Klein"
+   },
+   "betreff": "Videoberatung: Versicherungsschutz bei Auslandsaufenthalt",
+   "anliegen": "MITGLIEDSCHAFT",
+   "kundenId": "K-D135792468",
+   "kundenName": "Jonas Klein",
+   "zuordnung": {
+    "art": "MANUELL",
+    "von": "Deniz Yildiz"
+   },
+   "status": "ERLEDIGT",
+   "erfasstVon": "Deniz Yildiz",
+   "notizen": [
+    {
+     "von": "Deniz Yildiz",
+     "text": "Über Auslandskrankenschutz in der EU und Zusatzversicherung informiert.",
+     "uhrzeit": "14:25"
+    }
+   ],
+   "verlauf": [
+    {
+     "status": "ERLEDIGT",
+     "text": "Kontakt erfasst (Videoberatung)",
+     "von": "Deniz Yildiz",
+     "uhrzeit": "14:25"
+    }
+   ]
+  }
+ ],
+ "rueckrufe": [
+  {
+   "id": "RR-001001",
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "telefon": "030 1234567",
+   "datum": "@heute+1T",
+   "von": "09:00",
+   "bis": "11:00",
+   "anliegen": "BESCHEINIGUNG",
+   "notiz": "Möchte wissen, ob die Mitgliedsbescheinigung unterwegs ist (vormittags erreichbar).",
+   "zustaendig": "Team Kundenservice",
+   "kontaktId": "KT-001001",
+   "status": "OFFEN",
+   "erstellt": "@heute-6T",
+   "erstelltVon": "Mona Fischer",
+   "versuche": []
+  },
+  {
+   "id": "RR-001002",
+   "kundenId": "K-B987654321",
+   "kundenName": "Max Mustermann",
+   "telefon": "0152 9876543",
+   "datum": "@heute-1T",
+   "von": "14:00",
+   "bis": "16:00",
+   "anliegen": "FAMILIE",
+   "notiz": "Fragen zur Familienversicherung nach dem Studium.",
+   "zustaendigId": "kb2",
+   "zustaendig": "Deniz Yildiz",
+   "status": "OFFEN",
+   "erstellt": "@heute-4T",
+   "erstelltVon": "Deniz Yildiz",
+   "versuche": [
+    {
+     "zeitpunkt": "@heute-1T",
+     "uhrzeit": "14:20",
+     "ergebnis": "NICHT_ERREICHT",
+     "notiz": "Mailbox, keine Nachricht hinterlassen.",
+     "von": "Deniz Yildiz"
+    }
+   ]
+  },
+  {
+   "id": "RR-001003",
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "telefon": "030 1234567",
+   "datum": "@heute+2T",
+   "von": "10:00",
+   "bis": "12:00",
+   "anliegen": "LEISTUNG",
+   "notiz": "Rückmeldung zur Entscheidung über den Heil- und Kostenplan geben.",
+   "zustaendigId": "kb1",
+   "zustaendig": "Lisa Hoffmann",
+   "status": "OFFEN",
+   "erstellt": "@heute-12T",
+   "erstelltVon": "Lisa Hoffmann",
+   "versuche": []
   }
  ]
 }

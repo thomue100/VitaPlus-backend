@@ -428,6 +428,42 @@ Stand aus dem Bestand je Kunde), `kundenservice_einstellung`. Rollen `KUNDENBERA
 Die Startdaten (`startdaten/kundenservicezugaenge.json`, `startdaten/kundenservice.json`) enthalten zwei Personen in der Kundenberatung,
 eine im Servicecenter und drei Hinweise (Zugänge siehe Frontend-README).
 
+### Kundenservice: Kontaktcenter (Omnichannel)
+
+Pflichtenheft Abschnitt 4, ebenfalls im Modul `kundenservice` (`Kontaktcenter.java`, Regeln in `Kontaktregeln.java`). Eigene Tabellen
+(V27): `kundenkontakt` (Kontakte aller Kanäle mit Zuordnung, Notizen, Verlauf, Anrufdaten) und `rueckruf`.
+
+- **Kanäle:** Telefon, E-Mail, Website, Live-Chat, Chatbot, App, Brief, digitaler Posteingang, Video, Geschäftsstelle. Das Anliegen
+  wird aus Betreff und Text erkannt, wenn es nicht angegeben ist.
+- **Zuordnung:** automatisch, wenn E-Mail, Telefonnummer oder Versichertennummer genau eine Person treffen (eine genannte
+  Vorgangsnummer der Person wird mit verknüpft), sonst von Hand; Vorgänge nur, wenn sie offen sind.
+- **Doppelte Anliegen:** offene Kontakte derselben Person zum selben Vorgang oder mit demselben Anliegen innerhalb von 14 Tagen;
+  verknüpfen oder verwerfen.
+- **Bearbeitung:** Notizen, Weiterleitung an Fachabteilungen (mit Vorschlag), Status, Eingangsbestätigung (nur schriftlich, einmal),
+  Nachrichten mit Vorlagen über Postfach, E-Mail, Brief oder SMS (bestehender Versand); jeder Schritt im Verlauf und im
+  Revisionsprotokoll (Objekte `KONTAKT`, `RUECKRUF`).
+- **Telefonie (simuliert):** Warteschlangen mit Annahme, Identifikation über Geburtsdatum und PLZ oder Versichertennummer (nach drei
+  Fehlversuchen gesperrt), Weiterleitung, Gesprächsende mit Notiz; Kennzahlen mit Servicelevel (angenommen in 20 s). Keine
+  Aufzeichnung. Anrufe und Beispiel-Eingänge nur im Demo-Betrieb (`demo/anruf`, `demo/eingang`).
+- **Rückrufe:** an Werktagen 08–18 Uhr, höchstens 30 Tage voraus; nach drei erfolglosen Versuchen beendet, mit Nachricht ins Postfach.
+- **Termine:** `gesundheit/Beratungstermine.java` (öffentlich) belegt dieselben Zeiten wie die Terminbuchung im Portal; die
+  Geschäftsstelle zählt nur bei Terminen vor Ort.
+- **Servicecenter:** sieht Kontakte mit Leistungsbezug nur maskiert, nimmt keine Anrufe der Leistungsschlange an und sieht keine
+  Rückrufe mit Leistungsbezug.
+
+| Methode und Pfad (`/api/kundenservice`) | Zweck |
+|---|---|
+| `GET kataloge` | Kanäle, Anliegen, Abteilungen, Warteschlangen, Vorlagen, Grenzwerte |
+| `GET kontakte?status&kanal&q`, `POST kontakte`, `GET kontakte/{id}` | Eingangskorb, erfassen, Detail |
+| `POST kontakte/{id}/zuordnung`, `PUT …/anliegen`, `POST …/notizen` | Person/Vorgang, Anliegen, Notiz |
+| `POST kontakte/{id}/weiterleitung`, `…/status`, `…/verknuepfung`, `…/kein-doppel`, `…/eingangsbestaetigung` | Bearbeitung |
+| `GET telefonie`, `POST telefonie/annehmen`, `POST kontakte/{id}/identifizierung`, `…/ende` | Telefonie |
+| `GET kunden/{id}/vorlagen/{code}`, `POST kunden/{id}/nachrichten` | Vorlage füllen, Nachricht senden |
+| `GET rueckrufe?alle`, `POST kunden/{id}/rueckrufe`, `POST rueckrufe/{id}/versuch` | Rückrufe |
+| `GET termine/tage`, `GET termine/slots`, `POST kunden/{id}/termine` | Beratungstermin für die Person |
+| `GET statistik?tage` | Kennzahlen 1/7/30 Tage |
+| `POST demo/anruf`, `POST demo/eingang` | Demo: Anruf bzw. Eingang simulieren |
+
 ## E-Mail-Versand
 
 E-Mails (Passwort zurücksetzen, Willkommen, Eingangsbestätigung, Entscheidung, Mitgliedsbestätigung, Hinweis auf neue

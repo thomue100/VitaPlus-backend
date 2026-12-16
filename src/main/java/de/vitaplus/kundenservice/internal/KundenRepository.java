@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Tabellen {@code kundenhinweis}, {@code kundenabgleich} und {@code kundenservice_einstellung}. */
+/** Tabellen {@code kundenhinweis}, {@code kundenabgleich}, {@code kundenservice_einstellung}, {@code kundenkontakt} und {@code rueckruf}. */
 @Repository
 public class KundenRepository {
 
@@ -75,5 +75,69 @@ public class KundenRepository {
     }
 
     public record Abgleich(String stand, ObjectNode daten) {
+    }
+
+    // ------------------------------------------------------------------ Kontakte (Kontaktcenter)
+
+    private List<ObjectNode> liste(String sql, Object... parameter) {
+        return jdbc.sql(sql).params(parameter).query((rs, n) -> lesen(rs.getString(1))).list();
+    }
+
+    /** Nächste fortlaufende Nummer mit Präfix, z. B. KT-001234. */
+    public String naechsteNummer(String tabelle, String praefix) {
+        long n = jdbc.sql("select count(*) from " + ("rueckruf".equals(tabelle) ? "rueckruf" : "kundenkontakt")).query(Long.class).single();
+        return praefix + "%06d".formatted(1001 + n);
+    }
+
+    public Optional<ObjectNode> kontakt(String id) {
+        return jdbc.sql("select daten from kundenkontakt where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    /** Alle Kontakte, neueste zuerst. */
+    public List<ObjectNode> kontakte() {
+        return liste("select daten from kundenkontakt order by eingang desc");
+    }
+
+    public List<ObjectNode> kontakteVon(String kundenId) {
+        return liste("select daten from kundenkontakt where kunden_id = ? order by eingang desc", kundenId);
+    }
+
+    public List<ObjectNode> kontakteZumVorgang(String vorgangId) {
+        return liste("select daten from kundenkontakt where daten ->> 'vorgangId' = ? order by eingang desc", vorgangId);
+    }
+
+    /** Wartende Anrufe, älteste zuerst. */
+    public List<ObjectNode> wartendeAnrufe() {
+        return liste("select daten from kundenkontakt where status = 'WARTEND' order by eingang");
+    }
+
+    public void kontaktSpeichern(ObjectNode k) {
+        jdbc.sql("""
+                        insert into kundenkontakt (id, kunden_id, status, eingang, daten) values (?, ?, ?, ?, cast(? as jsonb))
+                        on conflict (id) do update set kunden_id = excluded.kunden_id, status = excluded.status, daten = excluded.daten""")
+                .params(k.path("id").asString(), k.path("kundenId").isString() ? k.path("kundenId").asString() : null, k.path("status").asString(),
+                        k.path("eingang").asString(), json.writeValueAsString(k)).update();
+    }
+
+    // ------------------------------------------------------------------ Rückrufe
+
+    public Optional<ObjectNode> rueckruf(String id) {
+        return jdbc.sql("select daten from rueckruf where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    public List<ObjectNode> rueckrufe() {
+        return liste("select daten from rueckruf order by faellig");
+    }
+
+    public List<ObjectNode> rueckrufeVon(String kundenId) {
+        return liste("select daten from rueckruf where kunden_id = ? order by faellig", kundenId);
+    }
+
+    public void rueckrufSpeichern(ObjectNode r) {
+        jdbc.sql("""
+                        insert into rueckruf (id, kunden_id, status, faellig, daten) values (?, ?, ?, ?, cast(? as jsonb))
+                        on conflict (id) do update set status = excluded.status, faellig = excluded.faellig, daten = excluded.daten""")
+                .params(r.path("id").asString(), r.path("kundenId").asString(), r.path("status").asString(),
+                        r.path("datum").asString() + "T" + r.path("von").asString(), json.writeValueAsString(r)).update();
     }
 }

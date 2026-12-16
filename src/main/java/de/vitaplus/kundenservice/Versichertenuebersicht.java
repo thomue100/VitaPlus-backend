@@ -276,7 +276,7 @@ public class Versichertenuebersicht {
         o.set("ansprechpartner", ansprechpartner(k, vorgangsliste));
         List<ObjectNode> hinweise = repo.hinweise(k.kundenId()).stream().filter(h -> Kundenregeln.sichtbar(h, b)).toList();
         o.set("hinweise", json.valueToTree(hinweise));
-        o.set("aufgaben", aufgaben(k, hinweise));
+        o.set("aufgaben", aufgaben(k, hinweise, b));
         o.set("aenderungen", k.konto() == null ? json.createArrayNode() : json.valueToTree(aenderungen.liste(k.konto().id).stream().limit(20).toList()));
         if (leistung && k.konto() != null) {
             ObjectNode l = o.putObject("leistung");
@@ -524,6 +524,20 @@ public class Versichertenuebersicht {
                         "KONTAKT".equals(art) ? "KONTAKT" : "INTERN", h.path("text").asString(art), "Vertrieb"));
             }
         }
+        for (ObjectNode c : repo.kontakteVon(k.kundenId())) {
+            // Versand an Personen mit Online-Konto steht schon über Postfach bzw. Postausgang im Verlauf
+            if (c.path("versand").asBoolean(false) && k.konto() != null) continue;
+            if (Kontaktregeln.WARTEND.equals(c.path("status").asString())) continue;
+            boolean geschuetzt = Kontaktregeln.leistungsbezogen(c) && !leistung;
+            ObjectNode e = kontakt(c.path("eingang").asString(""), c.path("kanal").asString(""), c.path("richtung").asString("EIN"),
+                    geschuetzt ? Kontaktregeln.GESCHUETZT : c.path("betreff").asString(""), "Kontaktcenter");
+            e.put("kontaktId", c.path("id").asString());
+            e.put("status", c.path("status").asString(""));
+            if (!c.path("vorgangNummer").asString("").isEmpty()) e.put("vorgangNummer", c.path("vorgangNummer").asString());
+            if (leistung && !c.path("inhalt").asString("").isEmpty()) e.put("text", c.path("inhalt").asString());
+            e.put("geschuetzt", geschuetzt);
+            l.add(e);
+        }
         l.sort(Comparator.comparing((ObjectNode e) -> e.path("zeitpunkt").asString("")).reversed());
         return json.valueToTree(l);
     }
@@ -647,7 +661,7 @@ public class Versichertenuebersicht {
     }
 
     /** Zugeordnete Aufgaben: offene Wiedervorlagen aus Hinweisen und anstehende Beratungstermine. */
-    private ArrayNode aufgaben(Kunde k, List<ObjectNode> hinweise) {
+    private ArrayNode aufgaben(Kunde k, List<ObjectNode> hinweise, Benutzer aktuell) {
         List<ObjectNode> l = new ArrayList<>();
         String heute = zeit.jetztLokal().toLocalDate().toString();
         for (ObjectNode h : hinweise) {
@@ -664,8 +678,86 @@ public class Versichertenuebersicht {
                         .put("zustaendig", "Kundenberatung").put("ueberfaellig", false));
             }
         }
+        boolean leistung = Kundenregeln.leistungsbezug(aktuell);
+        for (ObjectNode r : repo.rueckrufeVon(k.kundenId())) {
+            if (!Kontaktregeln.RUECKRUF_OFFEN.equals(r.path("status").asString())) continue;
+            boolean geschuetzt = Kontaktregeln.leistungsbezogen(r) && !leistung;
+            l.add(json.createObjectNode().put("art", "RUECKRUF").put("datum", r.path("datum").asString())
+                    .put("text", "Rückruf " + r.path("von").asString("") + "–" + r.path("bis").asString("") + " Uhr unter " + r.path("telefon").asString("")
+                            + (geschuetzt ? "" : r.path("notiz").asString("").isEmpty() ? "" : ": " + r.path("notiz").asString()))
+                    .put("zustaendig", r.path("zustaendig").asString("")).put("rueckrufId", r.path("id").asString())
+                    .put("ueberfaellig", r.path("datum").asString().compareTo(heute) < 0));
+        }
         l.sort(Comparator.comparing((ObjectNode e) -> e.path("datum").asString("")));
         return json.valueToTree(l);
+    }
+
+    // ------------------------------------------------------------------ Für das Kontaktcenter
+
+    /** Angaben zur Person hinter einer Kunden-ID, soweit das Kontaktcenter sie für Zuordnung, Identifikation und Versand braucht. */
+    record Person(String kundenId, String art, String name, Benutzer konto, String email, String telefon, String mobil, String geburtsdatum,
+                  String plz, String anschrift, String versichertennummer, String anrede) {
+    }
+
+    /** Die Person zu einer Kunden-ID – oder 404. */
+    Person person(String kundenId) {
+        Kunde k = kunde(kundenId);
+        if (k.konto() != null) {
+            Benutzer x = k.konto();
+            JsonNode a = x.profil.path("adresse");
+            return new Person(k.kundenId(), k.art(), x.vorname + " " + x.nachname, x, x.email, x.profilText("telefon"), x.profilText("mobil"),
+                    String.valueOf(x.geburtsdatum), a.path("plz").asString(null), anschrift(x.vorname + " " + x.nachname, a), x.versichertennummer, Postfach.anrede(x));
+        }
+        if (k.stammsatz() != null) {
+            ObjectNode d = k.stammsatz();
+            String name = d.path("vorname").asString("") + " " + d.path("nachname").asString("");
+            String an = d.path("anrede").asString("");
+            String anrede = "FRAU".equals(an) ? "Sehr geehrte Frau " + d.path("nachname").asString("") : "HERR".equals(an) ? "Sehr geehrter Herr " + d.path("nachname").asString("") : "Guten Tag " + name;
+            return new Person(k.kundenId(), k.art(), name, null, d.path("email").asString(null), d.path("telefon").asString(null), d.path("mobil").asString(null),
+                    d.path("geburtsdatum").asString(null), d.path("adresse").path("plz").asString(null), anschrift(name, d.path("adresse")), k.versichertennummer(), anrede);
+        }
+        if (k.familienmitglied() != null) {
+            ObjectNode f = k.familienmitglied();
+            String name = f.path("vorname").asString("") + " " + f.path("nachname").asString("");
+            return new Person(k.kundenId(), k.art(), name, null, null, null, null, f.path("geburtsdatum").asString(null), null, null, k.versichertennummer(), "Guten Tag " + name);
+        }
+        ObjectNode ld = k.lead();
+        String name = ld.path("vorname").asString("") + " " + ld.path("nachname").asString("");
+        return new Person(k.kundenId(), k.art(), name, null, ld.path("email").asString(null), ld.path("telefon").asString(null), null,
+                ld.path("geburtsdatum").asString(null), ld.path("plz").asString(null), null, null, "Guten Tag " + name);
+    }
+
+    private static String anschrift(String name, JsonNode a) {
+        if (!a.isObject() || a.path("plz").asString("").isEmpty()) return null;
+        return name + ", " + (a.path("strasse").asString("") + " " + a.path("hausnummer").asString("")).strip() + ", " + a.path("plz").asString("") + " " + a.path("ort").asString("");
+    }
+
+    /**
+     * Mögliche Personen zu einem eingehenden Kontakt: gleiche E-Mail-Adresse, gleiche Telefonnummer (alle Ziffern) oder
+     * Versichertennummer. Jeder Treffer nennt das passende Merkmal.
+     */
+    List<Map<String, Object>> kandidaten(String email, String telefon, List<String> versichertennummern) {
+        String z = Kundenregeln.telefonZiffern(telefon);
+        String mail = email == null ? "" : email.strip();
+        Map<String, Map<String, Object>> m = new LinkedHashMap<>();
+        for (Treffer t : bestandUndInteressenten()) {
+            String merkmal = null;
+            if (t.versichertennummer() != null && versichertennummern.contains(t.versichertennummer())) merkmal = "VERSICHERTENNUMMER";
+            else if (!mail.isEmpty() && t.email() != null && t.email().equalsIgnoreCase(mail)) merkmal = "EMAIL";
+            else if (z.length() >= Kundenregeln.MIN_TELEFONZIFFERN && t.telefone().contains(z)) merkmal = "TELEFON";
+            if (merkmal == null || m.containsKey(t.kundenId())) continue;
+            Map<String, Object> a = t.anzeige();
+            a.put("merkmal", merkmal);
+            m.put(t.kundenId(), a);
+        }
+        return new ArrayList<>(m.values());
+    }
+
+    /** Vorgänge der Person (ohne Entwürfe) in der Sicht der Rolle. */
+    List<ObjectNode> vorgaengeVon(String kundenId, boolean leistung) {
+        Kunde k = kunde(kundenId);
+        if (k.konto() == null) return List.of();
+        return vorgaenge.vonBenutzer(k.konto().id).stream().filter(v -> !"ENTWURF".equals(v.path("status").asString())).map(v -> vorgang(v, leistung)).toList();
     }
 
     // ------------------------------------------------------------------ Änderungen

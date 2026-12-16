@@ -1,0 +1,1192 @@
+package de.vitaplus.kundenservice;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.gemeinsam.ApiFehler;
+import de.vitaplus.gemeinsam.Datum;
+import de.vitaplus.gemeinsam.Zeit;
+import de.vitaplus.gesundheit.Beratungstermine;
+import de.vitaplus.kommunikation.Postfach;
+import de.vitaplus.kommunikation.Versand;
+import de.vitaplus.kundenservice.Versichertenuebersicht.Person;
+import de.vitaplus.kundenservice.internal.KundenRepository;
+import de.vitaplus.vertrieb.Partnerverwaltung;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
+/**
+ * Kontaktcenter (Omnichannel): Kontakte aller Kanäle zentral erfassen, automatisch oder von Hand einer Person und einem offenen
+ * Vorgang zuordnen, Gesprächsnotizen, doppelte Anliegen erkennen, an Abteilungen weiterleiten, Nachrichten mit Vorlagen versenden,
+ * Eingangsbestätigungen, Rückrufe und Beratungstermine. Die Telefonie ist simuliert (Warteschlangen, Annahme, Identifikation,
+ * Weiterleitung, Statistik); Gespräche werden nicht aufgezeichnet.
+ * <p>
+ * Jede Handlung steht im Revisionsprotokoll von VitaSale (Objekte {@code KONTAKT} und {@code RUECKRUF}).
+ */
+@Service
+public class Kontaktcenter {
+
+    private static final String KONTAKT = "KONTAKT";
+    private static final String RUECKRUF = "RUECKRUF";
+
+    private final Versichertenuebersicht uebersicht;
+    private final KundenRepository repo;
+    private final Partnerverwaltung revision;
+    private final Postfach postfach;
+    private final Versand versand;
+    private final Beratungstermine termine;
+    private final JsonMapper json;
+    private final Zeit zeit;
+
+    public Kontaktcenter(Versichertenuebersicht uebersicht, KundenRepository repo, Partnerverwaltung revision, Postfach postfach, Versand versand,
+                         Beratungstermine termine, JsonMapper json, Zeit zeit) {
+        this.uebersicht = uebersicht;
+        this.repo = repo;
+        this.revision = revision;
+        this.postfach = postfach;
+        this.versand = versand;
+        this.termine = termine;
+        this.json = json;
+        this.zeit = zeit;
+    }
+
+    // ------------------------------------------------------------------ Hilfen
+
+    private static String t(JsonNode n, String feld) {
+        JsonNode x = n.path(feld);
+        return x.isString() ? x.asString().strip() : "";
+    }
+
+    private static String text(JsonNode d, String feld, int max, String bezeichnung) {
+        String s = t(d, feld);
+        if (s.length() > max) throw new ApiFehler(400, bezeichnung + " darf höchstens " + max + " Zeichen lang sein.", feld);
+        return s;
+    }
+
+    private long sekundenSeit(String iso) {
+        if (iso == null || iso.isEmpty()) return 0;
+        try {
+            return Math.max(0, Duration.between(LocalDateTime.parse(iso.substring(0, Math.min(19, iso.length()))), zeit.jetztLokal()).getSeconds());
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    private static String kurz(String s, int n) {
+        return s.length() <= n ? s : s.substring(0, n - 1) + "…";
+    }
+
+    private ObjectNode kontaktOderFehler(String id) {
+        return repo.kontakt(id).orElseThrow(() -> new ApiFehler(404, "Diesen Kontakt gibt es nicht.", null, "NICHT_GEFUNDEN"));
+    }
+
+    private void verlauf(ObjectNode c, String text, Benutzer b) {
+        c.withArray("verlauf").addObject().put("zeitpunkt", zeit.jetztIso()).put("status", c.path("status").asString())
+                .put("text", text).put("von", b == null ? "System" : b.vollerName());
+    }
+
+    private void protokoll(String objekt, String id, String aktion, Benutzer b, String text) {
+        revision.revisionEintragen(objekt, id, aktion, b, text, null);
+    }
+
+    private static String kanalText(String k) {
+        return Kontaktregeln.KANAELE.getOrDefault(k, "SMS".equals(k) ? "SMS" : k);
+    }
+
+    /** Ein Kontakt in der Sicht der Rolle: Ohne Leistungsbezug der Rolle kein Wortlaut bei Anliegen mit Leistungsbezug. */
+    private ObjectNode ansicht(ObjectNode c, Benutzer b) {
+        ObjectNode o = c.deepCopy();
+        boolean geschuetzt = Kontaktregeln.leistungsbezogen(c) && !Kundenregeln.leistungsbezug(b);
+        o.put("geschuetzt", geschuetzt);
+        if (geschuetzt) {
+            o.put("betreff", Kontaktregeln.GESCHUETZT);
+            o.remove("inhalt");
+            for (JsonNode n : o.withArray("notizen")) ((ObjectNode) n).put("text", "Notiz mit Leistungsbezug");
+        }
+        o.put("kanalText", kanalText(t(c, "kanal")));
+        o.put("statusText", Kontaktregeln.STATUS.getOrDefault(t(c, "status"), t(c, "status")));
+        o.put("anliegenText", Kontaktregeln.ANLIEGEN.getOrDefault(t(c, "anliegen"), ""));
+        if (!t(c, "abteilung").isEmpty()) o.put("abteilungText", Kontaktregeln.ABTEILUNGEN.get(t(c, "abteilung")));
+        if (c.path("anruf").isObject()) {
+            ObjectNode a = (ObjectNode) o.path("anruf");
+            a.put("warteschlangeText", Kontaktregeln.WARTESCHLANGEN.getOrDefault(t(a, "warteschlange"), ""));
+            if (Kontaktregeln.WARTEND.equals(t(c, "status"))) a.put("wartetSek", sekundenSeit(t(a, "eingereiht")));
+            if (Kontaktregeln.IM_GESPRAECH.equals(t(c, "status"))) a.put("laeuftSek", sekundenSeit(t(a, "beginn")));
+        }
+        return o;
+    }
+
+    /** Kurzform für Listen verknüpfter Kontakte. */
+    private ObjectNode kurzansicht(ObjectNode c, Benutzer b) {
+        ObjectNode a = ansicht(c, b);
+        ObjectNode o = json.createObjectNode();
+        for (String f : List.of("id", "kanal", "kanalText", "richtung", "eingang", "betreff", "status", "statusText", "anliegenText", "vorgangNummer", "kundenId", "kundenName")) {
+            if (a.has(f)) o.set(f, a.get(f));
+        }
+        return o;
+    }
+
+    /** Katalogwerte für die Oberfläche. */
+    public ObjectNode kataloge(Benutzer b) {
+        ObjectNode o = json.createObjectNode();
+        o.set("kanaele", json.valueToTree(Kontaktregeln.KANAELE));
+        o.set("anliegen", json.valueToTree(Kontaktregeln.ANLIEGEN));
+        o.set("anliegenMitLeistungsbezug", json.valueToTree(Kontaktregeln.ANLIEGEN_MIT_LEISTUNGSBEZUG));
+        o.set("abteilungen", json.valueToTree(Kontaktregeln.ABTEILUNGEN));
+        o.set("status", json.valueToTree(Kontaktregeln.STATUS));
+        ArrayNode w = o.putArray("warteschlangen");
+        Kontaktregeln.WARTESCHLANGEN.forEach((code, txt) -> w.addObject().put("code", code).put("text", txt).put("darf", Kontaktregeln.darfWarteschlange(code, b)));
+        ArrayNode v = o.putArray("vorlagen");
+        for (Kontaktregeln.Vorlage x : Kontaktregeln.VORLAGEN) v.addObject().put("code", x.code()).put("titel", x.titel());
+        o.set("versandkanaele", json.valueToTree(Kontaktregeln.VERSANDKANAELE));
+        o.putObject("termine").set("themen", json.valueToTree(Beratungstermine.THEMEN));
+        ((ObjectNode) o.path("termine")).set("filialen", json.valueToTree(Beratungstermine.FILIALEN));
+        o.putObject("rueckruf").put("ab", Kontaktregeln.RUECKRUF_AB).put("bis", Kontaktregeln.RUECKRUF_BIS).put("maxVersuche", Kontaktregeln.MAX_RUECKRUFVERSUCHE);
+        o.put("leistungsbezug", Kundenregeln.leistungsbezug(b));
+        o.put("servicelevelSekunden", Kontaktregeln.SERVICELEVEL_SEKUNDEN);
+        return o;
+    }
+
+    // ------------------------------------------------------------------ Eingangskorb
+
+    /**
+     * Kontakte für den Eingangskorb, neueste zuerst. Filter {@code status}: OFFEN (alles außer erledigt und wartenden Anrufen),
+     * NEU, ALLE oder ein einzelner Status.
+     */
+    public Map<String, Object> liste(String status, String kanal, String suche, Benutzer b) {
+        String s = status == null || status.isBlank() ? "OFFEN" : status;
+        String q = suche == null ? "" : suche.strip().toLowerCase(java.util.Locale.ROOT);
+        List<ObjectNode> alle = repo.kontakte();
+        List<ObjectNode> l = new ArrayList<>();
+        for (ObjectNode c : alle) {
+            String st = t(c, "status");
+            if (Kontaktregeln.WARTEND.equals(st) && !"ALLE".equals(s) && !Kontaktregeln.WARTEND.equals(s)) continue;
+            boolean passt = switch (s) {
+                case "ALLE" -> true;
+                case "OFFEN" -> !Kontaktregeln.ERLEDIGT.equals(st);
+                default -> s.equals(st);
+            };
+            if (!passt) continue;
+            if (kanal != null && !kanal.isBlank() && !kanal.equals(t(c, "kanal"))) continue;
+            ObjectNode a = ansicht(c, b);
+            if (!q.isEmpty()) {
+                String heu = String.join(" ", t(a, "id"), t(a, "kundenName"), t(a, "kundenId"), t(a, "betreff"), t(a.path("absender"), "name"),
+                        t(a.path("absender"), "email"), t(a.path("absender"), "telefon"), t(a, "vorgangNummer")).toLowerCase(java.util.Locale.ROOT);
+                if (!heu.contains(q)) continue;
+            }
+            a.remove("verlauf");
+            a.remove("notizen");
+            a.remove("inhalt");
+            l.add(a);
+            if (l.size() >= 200) break;
+        }
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("kontakte", l);
+        m.put("neu", alle.stream().filter(c -> Kontaktregeln.NEU.equals(t(c, "status"))).count());
+        m.put("offen", alle.stream().filter(c -> !List.of(Kontaktregeln.ERLEDIGT, Kontaktregeln.WARTEND).contains(t(c, "status"))).count());
+        m.put("wartend", alle.stream().filter(c -> Kontaktregeln.WARTEND.equals(t(c, "status"))).count());
+        return m;
+    }
+
+    /** Ein Kontakt mit allem, was zur Bearbeitung gehört: Vorschläge, mögliche Doppel, verknüpfte Kontakte, offene Vorgänge der Person. */
+    public ObjectNode detail(String id, Benutzer b) {
+        ObjectNode c = kontaktOderFehler(id);
+        boolean leistung = Kundenregeln.leistungsbezug(b);
+        ObjectNode o = ansicht(c, b);
+        String kundenId = t(c, "kundenId");
+        if (kundenId.isEmpty()) {
+            o.set("vorschlaege", json.valueToTree(vorschlaege(c)));
+        } else {
+            Person p = uebersicht.person(kundenId);
+            o.putObject("person").put("kundenId", p.kundenId()).put("name", p.name()).put("art", p.art()).put("onlineKonto", p.konto() != null);
+            o.set("vorgaenge", json.valueToTree(uebersicht.vorgaengeVon(kundenId, leistung).stream().filter(v -> v.path("offen").asBoolean(false)).toList()));
+        }
+        ArrayNode doppel = o.putArray("doppel");
+        if (!Kontaktregeln.ERLEDIGT.equals(t(c, "status"))) {
+            for (JsonNode x : c.path("moeglicheDoppel")) repo.kontakt(x.asString()).ifPresent(d -> doppel.add(kurzansicht(d, b)));
+        }
+        ArrayNode verkn = o.putArray("verknuepft");
+        for (JsonNode x : c.path("verknuepftMit")) repo.kontakt(x.asString()).ifPresent(d -> verkn.add(kurzansicht(d, b)));
+        ArrayNode zumVorgang = o.putArray("vorgangskontakte");
+        if (!t(c, "vorgangId").isEmpty()) {
+            for (ObjectNode d : repo.kontakteZumVorgang(t(c, "vorgangId"))) if (!id.equals(t(d, "id"))) zumVorgang.add(kurzansicht(d, b));
+        }
+        if (!t(c, "anliegen").isEmpty()) {
+            String vorschlag = Kontaktregeln.ZUSTAENDIGKEIT.get(t(c, "anliegen"));
+            if (vorschlag != null) o.put("abteilungVorschlag", vorschlag);
+        }
+        boolean meinGespraech = Kontaktregeln.IM_GESPRAECH.equals(t(c, "status")) && b.id.equals(t(c, "bearbeiterId"));
+        ObjectNode r = o.putObject("rechte");
+        r.put("gespraech", meinGespraech);
+        r.put("identifizieren", meinGespraech && kundenId.isEmpty() && !c.path("anruf").path("identifikationGesperrt").asBoolean(false));
+        r.put("bearbeiten", !c.path("versand").asBoolean(false) && !List.of(Kontaktregeln.WARTEND).contains(t(c, "status"))
+                && (!Kontaktregeln.IM_GESPRAECH.equals(t(c, "status")) || meinGespraech));
+        r.put("eingangsbestaetigung", "EIN".equals(t(c, "richtung")) && !Kontaktregeln.MUENDLICH.contains(t(c, "kanal")) && !c.has("eingangsbestaetigung"));
+        r.put("anliegenAendern", leistung || !Kontaktregeln.leistungsbezogen(c));
+        return o;
+    }
+
+    private List<Map<String, Object>> vorschlaege(ObjectNode c) {
+        String telefon = t(c.path("absender"), "telefon");
+        if (telefon.isEmpty()) telefon = t(c.path("anruf"), "rufnummer");
+        List<Map<String, Object>> l = uebersicht.kandidaten(t(c.path("absender"), "email"), telefon,
+                Kontaktregeln.versichertennummernIn(t(c, "betreff"), t(c, "inhalt")));
+        if (c.path("anruf").isObject()) {
+            // Am Telefon vor der Identifikation nur, was zur Rückfrage nötig ist
+            for (Map<String, Object> m : l) {
+                m.remove("geburtsdatum");
+                m.remove("versichertennummer");
+            }
+        }
+        return l;
+    }
+
+    // ------------------------------------------------------------------ Erfassen und automatische Zuordnung
+
+    /** Neuen Kontakt anlegen (gemeinsamer Teil für Erfassung, Demo-Eingang und Anruf). */
+    private ObjectNode neu(String kanal, String richtung, String betreff, String inhalt, ObjectNode absender, String anliegen, Benutzer b) {
+        ObjectNode c = json.createObjectNode();
+        c.put("id", repo.naechsteNummer("kundenkontakt", "KT-"));
+        c.put("kanal", kanal);
+        c.put("richtung", richtung);
+        c.put("eingang", zeit.jetztIso());
+        c.set("absender", absender == null ? json.createObjectNode() : absender);
+        c.put("betreff", betreff);
+        if (inhalt != null && !inhalt.isEmpty()) c.put("inhalt", inhalt);
+        if (anliegen == null || anliegen.isEmpty()) {
+            c.put("anliegen", Kontaktregeln.anliegenErkennen(betreff, inhalt));
+            c.put("anliegenErkannt", true);
+        } else {
+            c.put("anliegen", anliegen);
+        }
+        c.put("status", Kontaktregeln.NEU);
+        c.put("erfasstVon", b == null ? "System" : b.vollerName());
+        c.putArray("notizen");
+        c.putArray("verlauf");
+        return c;
+    }
+
+    /** Eindeutig erkannte Person (E-Mail, Telefon oder Versichertennummer) und genannte Vorgangsnummer automatisch zuordnen. */
+    private void automatischZuordnen(ObjectNode c) {
+        if (!t(c, "kundenId").isEmpty()) return;
+        List<Map<String, Object>> k = vorschlaege(c);
+        if (k.size() != 1) {
+            if (k.size() > 1) verlauf(c, "Automatische Zuordnung nicht eindeutig (" + k.size() + " mögliche Personen)", null);
+            return;
+        }
+        String merkmal = String.valueOf(k.get(0).get("merkmal"));
+        zuordnungSetzen(c, String.valueOf(k.get(0).get("kundenId")), "AUTOMATISCH", merkmal, null);
+        for (String nr : Kontaktregeln.vorgangsnummernIn(t(c, "betreff"), t(c, "inhalt"))) {
+            Optional<ObjectNode> v = uebersicht.vorgaengeVon(t(c, "kundenId"), true).stream().filter(x -> nr.equals(t(x, "nummer"))).findFirst();
+            if (v.isPresent()) {
+                c.put("vorgangId", t(v.get(), "id")).put("vorgangNummer", nr);
+                verlauf(c, "Vorgang " + nr + " automatisch verknüpft", null);
+                break;
+            }
+        }
+    }
+
+    private void zuordnungSetzen(ObjectNode c, String kundenId, String art, String merkmal, Benutzer b) {
+        Person p = uebersicht.person(kundenId);
+        boolean wechsel = !t(c, "kundenId").isEmpty() && !t(c, "kundenId").equals(p.kundenId());
+        c.put("kundenId", p.kundenId()).put("kundenName", p.name());
+        ObjectNode z = c.putObject("zuordnung").put("art", art).put("am", zeit.jetztIso());
+        if (merkmal != null) z.put("merkmal", merkmal);
+        if (b != null) z.put("von", b.vollerName());
+        if (wechsel) c.remove(List.of("vorgangId", "vorgangNummer"));
+        if (Kontaktregeln.NEU.equals(t(c, "status"))) c.put("status", Kontaktregeln.ZUGEORDNET);
+        String wie = switch (art) {
+            case "AUTOMATISCH" -> "automatisch zugeordnet (" + merkmalText(merkmal) + ")";
+            case "IDENTIFIZIERT" -> "nach Identifikation zugeordnet (" + merkmal + ")";
+            default -> "zugeordnet";
+        };
+        verlauf(c, p.name() + " (" + p.kundenId() + ") " + wie, b);
+        doppelPruefen(c);
+    }
+
+    private static String merkmalText(String m) {
+        return switch (String.valueOf(m)) {
+            case "EMAIL" -> "E-Mail-Adresse";
+            case "TELEFON" -> "Telefonnummer";
+            case "VERSICHERTENNUMMER" -> "Versichertennummer";
+            default -> String.valueOf(m);
+        };
+    }
+
+    /**
+     * Automatische Erkennung doppelter Anliegen: andere, noch nicht erledigte Kontakte derselben Person zum selben Vorgang oder mit
+     * demselben Anliegen (außer „Sonstiges“) innerhalb von {@value Kontaktregeln#DOPPEL_TAGE} Tagen.
+     */
+    private void doppelPruefen(ObjectNode c) {
+        if (c.path("doppelGeprueft").asBoolean(false) || t(c, "kundenId").isEmpty()) return;
+        LocalDate tag = LocalDate.parse(t(c, "eingang").substring(0, 10));
+        List<String> ids = new ArrayList<>();
+        for (ObjectNode d : repo.kontakteVon(t(c, "kundenId"))) {
+            if (t(d, "id").equals(t(c, "id")) || d.path("versand").asBoolean(false) || Kontaktregeln.ERLEDIGT.equals(t(d, "status"))) continue;
+            if (verknuepft(c, t(d, "id"))) continue;
+            boolean gleicherVorgang = !t(c, "vorgangId").isEmpty() && t(c, "vorgangId").equals(t(d, "vorgangId"));
+            boolean gleichesAnliegen = !"SONSTIGES".equals(t(c, "anliegen")) && t(c, "anliegen").equals(t(d, "anliegen"))
+                    && Math.abs(Duration.between(tag.atStartOfDay(), LocalDate.parse(t(d, "eingang").substring(0, 10)).atStartOfDay()).toDays()) <= Kontaktregeln.DOPPEL_TAGE;
+            if (gleicherVorgang || gleichesAnliegen) ids.add(t(d, "id"));
+        }
+        c.set("moeglicheDoppel", json.valueToTree(ids));
+        if (!ids.isEmpty()) verlauf(c, "Mögliches doppeltes Anliegen erkannt: " + String.join(", ", ids), null);
+    }
+
+    private static boolean verknuepft(ObjectNode c, String id) {
+        for (JsonNode x : c.path("verknuepftMit")) if (id.equals(x.asString())) return true;
+        return false;
+    }
+
+    private ObjectNode absender(JsonNode d) {
+        JsonNode a = d.path("absender");
+        ObjectNode o = json.createObjectNode();
+        for (String f : List.of("name", "email", "telefon", "anschrift")) {
+            String s = t(a, f);
+            if (s.length() > 200) throw new ApiFehler(400, "Die Angabe ist zu lang.", "absender." + f);
+            if (!s.isEmpty()) o.put(f, s);
+        }
+        if (o.has("telefon") && !Kundenregeln.telefonGueltig(t(o, "telefon"))) throw new ApiFehler(400, "Bitte geben Sie eine gültige Telefonnummer an.", "absender.telefon");
+        return o;
+    }
+
+    /**
+     * Kontakt von Hand erfassen, z. B. ein Gespräch in der Geschäftsstelle oder eine Videoberatung. Ohne angegebene Person ordnet das
+     * Kontaktcenter automatisch zu, wenn E-Mail, Telefonnummer oder Versichertennummer eindeutig passen.
+     */
+    @Transactional
+    public ObjectNode erfassen(JsonNode eingabe, Benutzer b) {
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String kanal = t(d, "kanal");
+        if (!Kontaktregeln.KANAELE.containsKey(kanal)) throw new ApiFehler(400, "Bitte wählen Sie den Kanal.", "kanal");
+        String richtung = t(d, "richtung").isEmpty() ? "EIN" : t(d, "richtung");
+        if (!List.of("EIN", "AUS").contains(richtung)) throw new ApiFehler(400, "Bitte wählen Sie die Richtung.", "richtung");
+        String betreff = text(d, "betreff", Kontaktregeln.MAX_BETREFF, "Der Betreff");
+        if (betreff.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie einen Betreff an.", "betreff");
+        String inhalt = text(d, "inhalt", Kontaktregeln.MAX_TEXT, "Der Inhalt");
+        String anliegen = t(d, "anliegen");
+        if (!anliegen.isEmpty() && !Kontaktregeln.ANLIEGEN.containsKey(anliegen)) throw new ApiFehler(400, "Unbekanntes Anliegen.", "anliegen");
+        ObjectNode c = neu(kanal, richtung, betreff, inhalt, absender(d), anliegen, b);
+        verlauf(c, "Kontakt erfasst (" + kanalText(kanal) + ")", b);
+        String kundenId = t(d, "kundenId");
+        if (!kundenId.isEmpty()) zuordnungSetzen(c, kundenId, "MANUELL", null, b);
+        else automatischZuordnen(c);
+        String vorgangId = t(d, "vorgangId");
+        if (!vorgangId.isEmpty()) vorgangSetzen(c, vorgangId, b);
+        if (d.path("erledigt").asBoolean(false) && !t(c, "kundenId").isEmpty()) {
+            c.put("status", Kontaktregeln.ERLEDIGT);
+            verlauf(c, "Bei Erfassung abgeschlossen", b);
+        }
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, t(c, "id"), "ERFASST", b, "Kontakt erfasst: " + kanalText(kanal) + (t(c, "kundenId").isEmpty() ? "" : ", " + t(c, "kundenId")));
+        return detail(t(c, "id"), b);
+    }
+
+    // ------------------------------------------------------------------ Bearbeiten
+
+    private ObjectNode bearbeitbar(String id, Benutzer b) {
+        ObjectNode c = kontaktOderFehler(id);
+        if (c.path("versand").asBoolean(false)) throw new ApiFehler(409, "Versandte Nachrichten lassen sich nicht bearbeiten.", null, "VERSANDT");
+        String st = t(c, "status");
+        if (Kontaktregeln.WARTEND.equals(st)) throw new ApiFehler(409, "Der Anruf wartet noch in der Warteschlange.", null, "WARTEND");
+        if (Kontaktregeln.IM_GESPRAECH.equals(st) && !b.id.equals(t(c, "bearbeiterId"))) {
+            throw new ApiFehler(409, "Das Gespräch führt gerade eine andere Person.", null, "IM_GESPRAECH");
+        }
+        return c;
+    }
+
+    private void vorgangSetzen(ObjectNode c, String vorgangId, Benutzer b) {
+        if (vorgangId.isEmpty()) {
+            if (c.has("vorgangId")) verlauf(c, "Verknüpfung mit Vorgang " + t(c, "vorgangNummer") + " entfernt", b);
+            c.remove(List.of("vorgangId", "vorgangNummer"));
+            return;
+        }
+        if (t(c, "kundenId").isEmpty()) throw new ApiFehler(400, "Bitte ordnen Sie den Kontakt zuerst einer Person zu.", "vorgangId");
+        if (vorgangId.equals(t(c, "vorgangId"))) return;
+        ObjectNode v = uebersicht.vorgaengeVon(t(c, "kundenId"), true).stream().filter(x -> vorgangId.equals(t(x, "id"))).findFirst()
+                .orElseThrow(() -> new ApiFehler(400, "Dieser Vorgang gehört nicht zu der Person.", "vorgangId"));
+        if (!v.path("offen").asBoolean(false)) throw new ApiFehler(400, "Zuordnen lassen sich nur offene Vorgänge.", "vorgangId");
+        c.put("vorgangId", vorgangId).put("vorgangNummer", t(v, "nummer"));
+        verlauf(c, "Mit Vorgang " + t(v, "nummer") + " verknüpft", b);
+        doppelPruefen(c);
+    }
+
+    /** Kontakt einer Person und optional einem offenen Vorgang zuordnen (Abnahmekriterium 4.5). */
+    @Transactional
+    public ObjectNode zuordnen(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String kundenId = t(d, "kundenId");
+        if (kundenId.isEmpty()) throw new ApiFehler(400, "Bitte wählen Sie die Person.", "kundenId");
+        boolean identifiziert = "IDENTIFIZIERT".equals(t(c.path("zuordnung"), "art"));
+        if (identifiziert && !kundenId.equals(t(c, "kundenId"))) {
+            throw new ApiFehler(409, "Der Anruf gehört zu einer identifizierten Person; die Zuordnung lässt sich nicht ändern.", null, "IDENTIFIZIERT");
+        }
+        if (!kundenId.equals(t(c, "kundenId"))) zuordnungSetzen(c, kundenId, "MANUELL", null, b);
+        if (d.has("vorgangId")) vorgangSetzen(c, t(d, "vorgangId"), b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "ZUGEORDNET", b, "Kontakt " + id + " zugeordnet: " + t(c, "kundenId") + (t(c, "vorgangNummer").isEmpty() ? "" : ", Vorgang " + t(c, "vorgangNummer")));
+        return detail(id, b);
+    }
+
+    @Transactional
+    public ObjectNode anliegenAendern(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        String anliegen = eingabe == null ? "" : t(eingabe, "anliegen");
+        if (!Kontaktregeln.ANLIEGEN.containsKey(anliegen)) throw new ApiFehler(400, "Bitte wählen Sie das Anliegen.", "anliegen");
+        if (Kontaktregeln.leistungsbezogen(c) && !Kundenregeln.leistungsbezug(b)) {
+            throw new ApiFehler(403, "Anliegen mit Leistungsbezug ändert nur die Kundenberatung.", null, "KEIN_LEISTUNGSBEZUG");
+        }
+        if (anliegen.equals(t(c, "anliegen"))) return detail(id, b);
+        c.put("anliegen", anliegen).put("anliegenErkannt", false);
+        verlauf(c, "Anliegen geändert: " + Kontaktregeln.ANLIEGEN.get(anliegen), b);
+        c.remove("doppelGeprueft");
+        doppelPruefen(c);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "ANLIEGEN", b, "Anliegen geändert");
+        return detail(id, b);
+    }
+
+    /** Gesprächsnotiz bzw. Bearbeitungsnotiz ergänzen. */
+    @Transactional
+    public ObjectNode notiz(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        String s = text(eingabe == null ? json.createObjectNode() : eingabe, "text", Kontaktregeln.MAX_NOTIZ, "Die Notiz");
+        if (s.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie eine Notiz ein.", "text");
+        notizAnhaengen(c, s, b);
+        if (List.of(Kontaktregeln.NEU, Kontaktregeln.ZUGEORDNET).contains(t(c, "status")) && !t(c, "kundenId").isEmpty()) {
+            c.put("status", Kontaktregeln.IN_BEARBEITUNG);
+            verlauf(c, "In Bearbeitung", b);
+        }
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "NOTIZ", b, "Notiz ergänzt");
+        return detail(id, b);
+    }
+
+    private void notizAnhaengen(ObjectNode c, String s, Benutzer b) {
+        c.withArray("notizen").addObject().put("zeitpunkt", zeit.jetztIso()).put("von", b.vollerName()).put("text", s);
+    }
+
+    /**
+     * Weiterleiten: an eine Abteilung (der Kontakt gilt dann als weitergeleitet) oder – bei einem laufenden Anruf – in eine andere
+     * Warteschlange (Anrufweiterleitung).
+     */
+    @Transactional
+    public ObjectNode weiterleiten(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String hinweis = text(d, "text", Kontaktregeln.MAX_NOTIZ, "Der Hinweis");
+        boolean gespraech = Kontaktregeln.IM_GESPRAECH.equals(t(c, "status"));
+        String ziel = t(d, "warteschlange");
+        if (!ziel.isEmpty()) {
+            if (!gespraech) throw new ApiFehler(400, "In eine Warteschlange lassen sich nur laufende Anrufe weiterleiten.", "warteschlange");
+            if (!Kontaktregeln.WARTESCHLANGEN.containsKey(ziel)) throw new ApiFehler(400, "Unbekannte Warteschlange.", "warteschlange");
+            ObjectNode a = (ObjectNode) c.path("anruf");
+            a.withArray("weiterleitungen").addObject().put("zeitpunkt", zeit.jetztIso()).put("ziel", ziel).put("von", b.vollerName());
+            a.put("warteschlange", ziel).put("eingereiht", zeit.jetztIso());
+            if (!hinweis.isEmpty()) notizAnhaengen(c, hinweis, b);
+            c.put("status", Kontaktregeln.WARTEND);
+            c.remove(List.of("bearbeiterId", "bearbeiter"));
+            verlauf(c, "Anruf weitergeleitet an Warteschlange „" + Kontaktregeln.WARTESCHLANGEN.get(ziel) + "“", b);
+            repo.kontaktSpeichern(c);
+            protokoll(KONTAKT, id, "WEITERGELEITET", b, "Anruf weitergeleitet an " + Kontaktregeln.WARTESCHLANGEN.get(ziel));
+            return detail(id, b);
+        }
+        String abteilung = t(d, "abteilung");
+        if (!Kontaktregeln.ABTEILUNGEN.containsKey(abteilung)) throw new ApiFehler(400, "Bitte wählen Sie die Abteilung.", "abteilung");
+        if (t(c, "kundenId").isEmpty()) throw new ApiFehler(400, "Bitte ordnen Sie den Kontakt vor der Weiterleitung einer Person zu.", "kundenId");
+        if (gespraech) gespraechEnde(c);
+        if (!hinweis.isEmpty()) notizAnhaengen(c, hinweis, b);
+        c.put("status", Kontaktregeln.WEITERGELEITET).put("abteilung", abteilung);
+        verlauf(c, "Weitergeleitet an " + Kontaktregeln.ABTEILUNGEN.get(abteilung), b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "WEITERGELEITET", b, "Weitergeleitet an " + Kontaktregeln.ABTEILUNGEN.get(abteilung));
+        return detail(id, b);
+    }
+
+    /** Kommunikationsstatus setzen: in Bearbeitung (auch wieder öffnen) oder erledigt. */
+    @Transactional
+    public ObjectNode statusSetzen(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        if (Kontaktregeln.IM_GESPRAECH.equals(t(c, "status"))) throw new ApiFehler(409, "Bitte beenden Sie zuerst das Gespräch.", null, "IM_GESPRAECH");
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String status = t(d, "status");
+        if (!List.of(Kontaktregeln.IN_BEARBEITUNG, Kontaktregeln.ERLEDIGT).contains(status)) throw new ApiFehler(400, "Unbekannter Status.", "status");
+        if (Kontaktregeln.IN_BEARBEITUNG.equals(status) && t(c, "kundenId").isEmpty()) {
+            throw new ApiFehler(400, "Bitte ordnen Sie den Kontakt zuerst einer Person zu.", "kundenId");
+        }
+        String hinweis = text(d, "text", Kontaktregeln.MAX_NOTIZ, "Der Hinweis");
+        if (Kontaktregeln.ERLEDIGT.equals(status) && t(c, "kundenId").isEmpty() && hinweis.isEmpty()) {
+            throw new ApiFehler(400, "Bitte begründen Sie, warum der Kontakt ohne Zuordnung erledigt ist.", "text");
+        }
+        if (!hinweis.isEmpty()) notizAnhaengen(c, hinweis, b);
+        boolean wieder = Kontaktregeln.ERLEDIGT.equals(t(c, "status")) && Kontaktregeln.IN_BEARBEITUNG.equals(status);
+        c.put("status", status);
+        verlauf(c, wieder ? "Wieder geöffnet" : Kontaktregeln.STATUS.get(status), b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "STATUS", b, "Status: " + Kontaktregeln.STATUS.get(status));
+        return detail(id, b);
+    }
+
+    /** Zwei Kontakte derselben Person verknüpfen (kanalübergreifend); optional diesen als Doppel abschließen. */
+    @Transactional
+    public ObjectNode verknuepfen(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String mitId = t(d, "mitId");
+        if (mitId.equals(id)) throw new ApiFehler(400, "Ein Kontakt lässt sich nicht mit sich selbst verknüpfen.", "mitId");
+        ObjectNode m = repo.kontakt(mitId).orElseThrow(() -> new ApiFehler(400, "Diesen Kontakt gibt es nicht.", "mitId"));
+        if (t(c, "kundenId").isEmpty() || !t(c, "kundenId").equals(t(m, "kundenId"))) {
+            throw new ApiFehler(409, "Verknüpfen lassen sich nur Kontakte derselben Person.", null, "ANDERE_PERSON");
+        }
+        if (!verknuepft(c, mitId)) c.withArray("verknuepftMit").add(mitId);
+        if (!verknuepft(m, id)) m.withArray("verknuepftMit").add(id);
+        List<String> rest = new ArrayList<>();
+        for (JsonNode x : c.path("moeglicheDoppel")) if (!mitId.equals(x.asString())) rest.add(x.asString());
+        c.set("moeglicheDoppel", json.valueToTree(rest));
+        if (t(c, "vorgangId").isEmpty() && !t(m, "vorgangId").isEmpty()) {
+            c.put("vorgangId", t(m, "vorgangId")).put("vorgangNummer", t(m, "vorgangNummer"));
+            verlauf(c, "Vorgang " + t(m, "vorgangNummer") + " aus " + mitId + " übernommen", b);
+        }
+        boolean doppel = d.path("alsDoppel").asBoolean(false);
+        if (doppel) {
+            if (Kontaktregeln.IM_GESPRAECH.equals(t(c, "status"))) gespraechEnde(c);
+            c.put("status", Kontaktregeln.ERLEDIGT);
+            // Abgeschlossen: weitere Hinweise auf Doppel sind gegenstandslos
+            c.set("moeglicheDoppel", json.createArrayNode());
+            c.put("doppelGeprueft", true);
+            verlauf(c, "Als Doppel zu " + mitId + " abgeschlossen", b);
+        } else {
+            verlauf(c, "Verknüpft mit " + mitId, b);
+        }
+        verlauf(m, "Weiterer Kontakt " + id + " (" + kanalText(t(c, "kanal")) + ") verknüpft" + (doppel ? " – Doppel" : ""), b);
+        repo.kontaktSpeichern(c);
+        repo.kontaktSpeichern(m);
+        protokoll(KONTAKT, id, "VERKNUEPFT", b, "Verknüpft mit " + mitId + (doppel ? " (Doppel)" : ""));
+        return detail(id, b);
+    }
+
+    /** Hinweis auf mögliche Doppel verwerfen. */
+    @Transactional
+    public ObjectNode keinDoppel(String id, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        c.set("moeglicheDoppel", json.createArrayNode());
+        c.put("doppelGeprueft", true);
+        verlauf(c, "Kein doppeltes Anliegen", b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "VERKNUEPFT", b, "Hinweis auf Doppel verworfen");
+        return detail(id, b);
+    }
+
+    // ------------------------------------------------------------------ Versand, Vorlagen, Eingangsbestätigung
+
+    private static String ausfuellen(String vorlage, Map<String, String> werte) {
+        String s = vorlage;
+        for (Map.Entry<String, String> e : werte.entrySet()) s = s.replace("{" + e.getKey() + "}", e.getValue());
+        return s;
+    }
+
+    private Map<String, String> platzhalter(String anrede, String vorgangNummer, String eingang, String abteilung, Benutzer b) {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("anrede", anrede);
+        m.put("vorgang", vorgangNummer == null || vorgangNummer.isEmpty() ? "" : " zu Ihrem Vorgang " + vorgangNummer);
+        m.put("vorgangKurz", vorgangNummer == null || vorgangNummer.isEmpty() ? "" : " (" + vorgangNummer + ")");
+        m.put("eingang", Datum.format((eingang == null || eingang.isEmpty() ? zeit.heute().toString() : eingang.substring(0, 10))));
+        m.put("abteilung", abteilung == null || abteilung.isEmpty() ? "[Abteilung]" : abteilung);
+        m.put("mitarbeiter", b.vollerName());
+        return m;
+    }
+
+    /** Vorlage für eine Person ausgefüllt, optional mit Bezug auf einen Vorgang oder Kontakt. */
+    public ObjectNode vorlage(String kundenId, String code, String vorgangId, String kontaktId, Benutzer b) {
+        Kontaktregeln.Vorlage v = Kontaktregeln.vorlage(code);
+        if (v == null) throw new ApiFehler(404, "Diese Vorlage gibt es nicht.", null, "NICHT_GEFUNDEN");
+        Person p = uebersicht.person(kundenId);
+        String nummer = null, eingang = null, abteilung = null;
+        if (kontaktId != null && !kontaktId.isBlank()) {
+            ObjectNode c = repo.kontakt(kontaktId).filter(x -> p.kundenId().equals(t(x, "kundenId"))).orElse(null);
+            if (c != null) {
+                eingang = t(c, "eingang");
+                nummer = t(c, "vorgangNummer");
+                abteilung = Kontaktregeln.ABTEILUNGEN.get(t(c, "abteilung"));
+            }
+        }
+        if (vorgangId != null && !vorgangId.isBlank()) {
+            nummer = uebersicht.vorgaengeVon(p.kundenId(), true).stream().filter(x -> vorgangId.equals(t(x, "id"))).map(x -> t(x, "nummer")).findFirst().orElse(nummer);
+        }
+        Map<String, String> w = platzhalter(p.anrede(), nummer, eingang, abteilung, b);
+        return json.createObjectNode().put("code", v.code()).put("titel", v.titel()).put("betreff", ausfuellen(v.betreff(), w)).put("text", ausfuellen(v.text(), w));
+    }
+
+    /** Zustellen über den gewählten Kanal; liefert die Empfangsangabe. */
+    private String zustellen(String kanal, Person p, String an, String betreff, String text, String vorgangId) {
+        Benutzer konto = p == null ? null : p.konto();
+        switch (kanal) {
+            case "POSTFACH" -> {
+                if (konto == null) throw new ApiFehler(409, "Ohne Online-Konto gibt es kein Postfach. Bitte wählen Sie E-Mail oder Brief.", "kanal", "KEIN_KONTO");
+                Postfach.Optionen o = Postfach.Optionen.von("KONTAKT", "Kundenservice VitaPlus");
+                postfach.nachricht(konto, betreff, text, vorgangId == null || vorgangId.isEmpty() ? o : o.zumVorgang(vorgangId));
+                return "Postfach";
+            }
+            case "EMAIL" -> {
+                String ziel = an != null && !an.isEmpty() ? an : p == null ? null : p.email();
+                if (ziel == null || ziel.isEmpty()) throw new ApiFehler(409, "Es ist keine E-Mail-Adresse bekannt.", "kanal", "KEIN_EMPFANGSWEG");
+                versand.versenden(Versand.Kanal.EMAIL, ziel, betreff, text, null, konto == null ? null : konto.id, konto == null);
+                return ziel;
+            }
+            case "BRIEF" -> {
+                String ziel = an != null && !an.isEmpty() ? an : p == null ? null : p.anschrift();
+                if (ziel == null || ziel.isEmpty()) throw new ApiFehler(409, "Es ist keine Anschrift bekannt.", "kanal", "KEIN_EMPFANGSWEG");
+                versand.versenden(Versand.Kanal.BRIEF, ziel, betreff, text, null, konto == null ? null : konto.id, konto == null);
+                return ziel;
+            }
+            case "SMS" -> {
+                String ziel = p == null ? null : p.mobil();
+                if (ziel == null || ziel.isEmpty()) throw new ApiFehler(409, "Es ist keine Mobilnummer bekannt.", "kanal", "KEIN_EMPFANGSWEG");
+                if (text.length() > Kontaktregeln.MAX_SMS) throw new ApiFehler(400, "Eine SMS darf höchstens " + Kontaktregeln.MAX_SMS + " Zeichen lang sein.", "text");
+                versand.versenden(Versand.Kanal.SMS, ziel, "", text, null, konto == null ? null : konto.id, konto == null);
+                return ziel;
+            }
+            default -> throw new ApiFehler(400, "Bitte wählen Sie den Versandweg.", "kanal");
+        }
+    }
+
+    private static String kontaktkanal(String versandkanal) {
+        return switch (versandkanal) {
+            case "POSTFACH" -> "APP";
+            case "SMS" -> "SMS";
+            default -> versandkanal;
+        };
+    }
+
+    /** Gesendete Nachricht als ausgehenden Kontakt festhalten. */
+    private ObjectNode versandFesthalten(String versandkanal, Person p, String betreff, String text, String anliegen, String vorgangId, String vorgangNummer, Benutzer b) {
+        ObjectNode c = neu(kontaktkanal(versandkanal), "AUS", betreff, text, json.createObjectNode(), anliegen, b);
+        c.put("versand", true);
+        c.put("status", Kontaktregeln.ERLEDIGT);
+        if (p != null) c.put("kundenId", p.kundenId()).put("kundenName", p.name());
+        if (vorgangId != null && !vorgangId.isEmpty()) c.put("vorgangId", vorgangId).put("vorgangNummer", vorgangNummer);
+        verlauf(c, "Versandt per " + Kontaktregeln.VERSANDKANAELE.get(versandkanal), b);
+        repo.kontaktSpeichern(c);
+        return c;
+    }
+
+    /** Nachricht an eine versicherte Person senden (Postfach, E-Mail, Brief oder SMS), frei oder aus einer Vorlage. */
+    @Transactional
+    public ObjectNode nachrichtSenden(String kundenId, JsonNode eingabe, Benutzer b) {
+        Person p = uebersicht.person(kundenId);
+        if ("INTERESSENT".equals(p.art())) {
+            throw new ApiFehler(409, "Interessenten schreibt der Vertrieb an – dort ist die Einwilligung in die Ansprache dokumentiert.", null, "INTERESSENT");
+        }
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String kanal = t(d, "kanal");
+        if (!Kontaktregeln.VERSANDKANAELE.containsKey(kanal)) throw new ApiFehler(400, "Bitte wählen Sie den Versandweg.", "kanal");
+        String betreff = text(d, "betreff", Kontaktregeln.MAX_BETREFF, "Der Betreff");
+        if (betreff.isEmpty() && !"SMS".equals(kanal)) throw new ApiFehler(400, "Bitte geben Sie einen Betreff an.", "betreff");
+        String inhalt = text(d, "text", Kontaktregeln.MAX_TEXT, "Der Text");
+        if (inhalt.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie den Text ein.", "text");
+        if (inhalt.contains("[bitte ergänzen]") || inhalt.contains("[Antwort ergänzen]") || inhalt.contains("[Abteilung]")) {
+            throw new ApiFehler(400, "Bitte ersetzen Sie die Platzhalter in eckigen Klammern.", "text");
+        }
+        String vorgangId = t(d, "vorgangId"), vorgangNummer = "";
+        if (!vorgangId.isEmpty()) {
+            vorgangNummer = uebersicht.vorgaengeVon(p.kundenId(), true).stream().filter(x -> vorgangId.equals(t(x, "id"))).map(x -> t(x, "nummer")).findFirst()
+                    .orElseThrow(() -> new ApiFehler(400, "Dieser Vorgang gehört nicht zu der Person.", "vorgangId"));
+        }
+        ObjectNode bezug = null;
+        String kontaktId = t(d, "kontaktId");
+        if (!kontaktId.isEmpty()) {
+            bezug = repo.kontakt(kontaktId).filter(x -> p.kundenId().equals(t(x, "kundenId")))
+                    .orElseThrow(() -> new ApiFehler(400, "Dieser Kontakt gehört nicht zu der Person.", "kontaktId"));
+        }
+        String betreffText = betreff.isEmpty() ? "SMS" : betreff;
+        String an = zustellen(kanal, p, null, betreffText, inhalt, vorgangId);
+        ObjectNode c = versandFesthalten(kanal, p, betreffText, inhalt, bezug == null ? Kontaktregeln.anliegenErkennen(betreff, inhalt) : t(bezug, "anliegen"),
+                vorgangId, vorgangNummer, b);
+        if (bezug != null) {
+            verlauf(bezug, "Antwort per " + Kontaktregeln.VERSANDKANAELE.get(kanal) + " gesendet (" + t(c, "id") + ")", b);
+            if (List.of(Kontaktregeln.NEU, Kontaktregeln.ZUGEORDNET).contains(t(bezug, "status"))) {
+                bezug.put("status", Kontaktregeln.IN_BEARBEITUNG);
+                verlauf(bezug, "In Bearbeitung", b);
+            }
+            repo.kontaktSpeichern(bezug);
+        }
+        protokoll(KONTAKT, t(c, "id"), "VERSANDT", b, "Nachricht per " + Kontaktregeln.VERSANDKANAELE.get(kanal) + " an " + p.kundenId());
+        return json.createObjectNode().put("id", t(c, "id")).put("kanal", kanal).put("an", "POSTFACH".equals(kanal) ? "Postfach" : an);
+    }
+
+    /** Eingangsbestätigung über den Kanal des Eingangs (E-Mail, Brief bzw. Postfach); einmal je Kontakt. */
+    @Transactional
+    public ObjectNode eingangsbestaetigung(String id, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        String kanal = t(c, "kanal");
+        if (!"EIN".equals(t(c, "richtung")) || Kontaktregeln.MUENDLICH.contains(kanal)) {
+            throw new ApiFehler(409, "Eingangsbestätigungen gibt es nur für schriftliche Eingänge.", null, "NICHT_SCHRIFTLICH");
+        }
+        if (c.has("eingangsbestaetigung")) throw new ApiFehler(409, "Der Eingang ist bereits bestätigt.", null, "BEREITS_BESTAETIGT");
+        Person p = t(c, "kundenId").isEmpty() ? null : uebersicht.person(t(c, "kundenId"));
+        String email = t(c.path("absender"), "email"), anschrift = t(c.path("absender"), "anschrift");
+        String weg;
+        if ("EMAIL".equals(kanal)) weg = "EMAIL";
+        else if (List.of("BRIEF", "DIGITALER_POSTEINGANG").contains(kanal)) weg = "BRIEF";
+        else weg = p != null && p.konto() != null ? "POSTFACH" : "EMAIL";
+        String an = "EMAIL".equals(weg) ? email : "BRIEF".equals(weg) ? anschrift : null;
+        if (p == null && (an == null || an.isEmpty())) {
+            throw new ApiFehler(409, "Ohne Zuordnung und ohne Absenderangabe lässt sich der Eingang nicht bestätigen.", null, "KEIN_EMPFANGSWEG");
+        }
+        String name = t(c.path("absender"), "name");
+        String anrede = p != null ? p.anrede() : name.isEmpty() ? "Guten Tag" : "Guten Tag " + name;
+        Kontaktregeln.Vorlage v = Kontaktregeln.vorlage("EINGANGSBESTAETIGUNG");
+        Map<String, String> w = platzhalter(anrede, t(c, "vorgangNummer"), t(c, "eingang"), null, b);
+        String betreff = ausfuellen(v.betreff(), w), text = ausfuellen(v.text(), w);
+        String ziel = zustellen(weg, p, an, betreff, text, t(c, "vorgangId"));
+        ObjectNode aus = versandFesthalten(weg, p, betreff, text, t(c, "anliegen"), t(c, "vorgangId"), t(c, "vorgangNummer"), b);
+        c.putObject("eingangsbestaetigung").put("am", zeit.jetztIso()).put("kanal", weg).put("an", ziel).put("kontaktId", t(aus, "id"));
+        verlauf(c, "Eingangsbestätigung per " + Kontaktregeln.VERSANDKANAELE.get(weg) + " gesendet", b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "BESTAETIGUNG", b, "Eingangsbestätigung per " + Kontaktregeln.VERSANDKANAELE.get(weg));
+        return detail(id, b);
+    }
+
+    // ------------------------------------------------------------------ Telefonie (simuliert)
+
+    private Optional<ObjectNode> aktivesGespraech(Benutzer b) {
+        return repo.kontakte().stream().filter(c -> Kontaktregeln.IM_GESPRAECH.equals(t(c, "status")) && b.id.equals(t(c, "bearbeiterId"))).findFirst();
+    }
+
+    /** Warteschlangen mit wartenden Anrufen, das eigene Gespräch und die Kennzahlen des Tages. */
+    public ObjectNode telefonie(Benutzer b) {
+        ObjectNode o = json.createObjectNode();
+        List<ObjectNode> wartend = repo.wartendeAnrufe();
+        ArrayNode ws = o.putArray("warteschlangen");
+        Kontaktregeln.WARTESCHLANGEN.forEach((code, txt) -> {
+            List<ObjectNode> l = wartend.stream().filter(c -> code.equals(t(c.path("anruf"), "warteschlange"))).toList();
+            ws.addObject().put("code", code).put("text", txt).put("wartend", l.size()).put("darf", Kontaktregeln.darfWarteschlange(code, b))
+                    .put("laengsteWartezeitSek", l.stream().mapToLong(c -> sekundenSeit(t(c.path("anruf"), "eingereiht"))).max().orElse(0));
+        });
+        ArrayNode liste = o.putArray("anrufe");
+        for (ObjectNode c : wartend) {
+            ObjectNode a = ansicht(c, b);
+            liste.addObject().put("id", t(a, "id")).put("rufnummer", t(a.path("anruf"), "rufnummer")).put("warteschlange", t(a.path("anruf"), "warteschlange"))
+                    .put("warteschlangeText", t(a.path("anruf"), "warteschlangeText")).put("wartetSek", a.path("anruf").path("wartetSek").asLong(0))
+                    .put("weitergeleitet", c.path("anruf").path("weiterleitungen").size() > 0);
+        }
+        aktivesGespraech(b).ifPresentOrElse(c -> o.set("gespraech", ansicht(c, b)), () -> o.putNull("gespraech"));
+        o.set("heute", anrufkennzahlen(zeit.heute(), zeit.heute()));
+        o.put("aufzeichnung", false);
+        return o;
+    }
+
+    /** Demo: eingehenden Anruf in eine Warteschlange stellen (statt einer echten CTI-Schnittstelle). */
+    @Transactional
+    public ObjectNode anrufSimulieren(JsonNode eingabe, Benutzer b) {
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String rufnummer = t(d, "rufnummer");
+        if (rufnummer.isEmpty() || !Kundenregeln.telefonGueltig(rufnummer) || Kundenregeln.telefonZiffern(rufnummer).length() < Kundenregeln.MIN_TELEFONZIFFERN) {
+            throw new ApiFehler(400, "Bitte geben Sie eine gültige Rufnummer an.", "rufnummer");
+        }
+        String ws = t(d, "warteschlange").isEmpty() ? "ALLGEMEIN" : t(d, "warteschlange");
+        if (!Kontaktregeln.WARTESCHLANGEN.containsKey(ws)) throw new ApiFehler(400, "Unbekannte Warteschlange.", "warteschlange");
+        String anliegen = switch (ws) {
+            case "LEISTUNGEN" -> "LEISTUNG";
+            case "MITGLIEDSCHAFT" -> "MITGLIEDSCHAFT";
+            default -> "SONSTIGES";
+        };
+        ObjectNode c = neu("TELEFON", "EIN", "Anruf: " + Kontaktregeln.WARTESCHLANGEN.get(ws), null, json.createObjectNode(), anliegen, null);
+        c.put("status", Kontaktregeln.WARTEND);
+        c.putObject("anruf").put("rufnummer", rufnummer).put("warteschlange", ws).put("eingereiht", t(c, "eingang"))
+                .put("identifikationVersuche", 0).put("aufzeichnung", false);
+        verlauf(c, "Eingehender Anruf von " + rufnummer + " (Demo)", null);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, t(c, "id"), "ANRUF", b, "Eingehender Anruf simuliert (" + Kontaktregeln.WARTESCHLANGEN.get(ws) + ")");
+        return telefonie(b);
+    }
+
+    /** Den am längsten wartenden Anruf einer Warteschlange annehmen. */
+    @Transactional
+    public ObjectNode annehmen(JsonNode eingabe, Benutzer b) {
+        String ws = eingabe == null ? "" : t(eingabe, "warteschlange");
+        if (!ws.isEmpty() && !Kontaktregeln.WARTESCHLANGEN.containsKey(ws)) throw new ApiFehler(400, "Unbekannte Warteschlange.", "warteschlange");
+        if (!ws.isEmpty() && !Kontaktregeln.darfWarteschlange(ws, b)) {
+            throw new ApiFehler(403, "Anrufe zu Leistungen nimmt die Kundenberatung an.", null, "KEIN_LEISTUNGSBEZUG");
+        }
+        if (aktivesGespraech(b).isPresent()) throw new ApiFehler(409, "Bitte beenden Sie zuerst das laufende Gespräch.", null, "GESPRAECH_LAEUFT");
+        ObjectNode c = repo.wartendeAnrufe().stream()
+                .filter(x -> ws.isEmpty() ? Kontaktregeln.darfWarteschlange(t(x.path("anruf"), "warteschlange"), b) : ws.equals(t(x.path("anruf"), "warteschlange")))
+                .min(Comparator.comparing((ObjectNode x) -> t(x.path("anruf"), "eingereiht")))
+                .orElseThrow(() -> new ApiFehler(404, "In dieser Warteschlange wartet kein Anruf.", null, "KEIN_ANRUF"));
+        ObjectNode a = (ObjectNode) c.path("anruf");
+        long wartezeit = sekundenSeit(t(a, "eingereiht")) + a.path("wartezeitSek").asLong(0);
+        a.put("wartezeitSek", wartezeit);
+        if (!a.has("beginn")) a.put("beginn", zeit.jetztIso());
+        c.put("status", Kontaktregeln.IM_GESPRAECH).put("bearbeiterId", b.id).put("bearbeiter", b.vollerName());
+        verlauf(c, "Anruf angenommen nach " + wartezeit + " s Wartezeit", b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, t(c, "id"), "ANRUF", b, "Anruf angenommen (" + Kontaktregeln.WARTESCHLANGEN.get(t(a, "warteschlange")) + ")");
+        return detail(t(c, "id"), b);
+    }
+
+    /**
+     * Identifikation am Telefon: Geburtsdatum und Postleitzahl oder Versichertennummer müssen zum Bestand passen. Erst danach ist der
+     * Anruf der Person zugeordnet und die Versichertenübersicht öffnet sich; nach {@value Kontaktregeln#MAX_IDENTIFIKATIONSVERSUCHE}
+     * Fehlversuchen gibt es im Gespräch keine Auskunft zu Sozialdaten mehr.
+     */
+    @Transactional(noRollbackFor = ApiFehler.class)
+    public ObjectNode identifizieren(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = kontaktOderFehler(id);
+        if (!Kontaktregeln.IM_GESPRAECH.equals(t(c, "status")) || !b.id.equals(t(c, "bearbeiterId"))) {
+            throw new ApiFehler(409, "Identifizieren lässt sich nur im eigenen laufenden Gespräch.", null, "KEIN_GESPRAECH");
+        }
+        ObjectNode a = (ObjectNode) c.path("anruf");
+        if (a.path("identifikationGesperrt").asBoolean(false)) {
+            throw new ApiFehler(409, "Die Identifikation ist in diesem Gespräch dreimal gescheitert. Bitte keine Auskunft zu Sozialdaten geben.", null, "IDENTIFIKATION_GESPERRT");
+        }
+        if (!t(c, "kundenId").isEmpty()) throw new ApiFehler(409, "Der Anruf ist bereits einer Person zugeordnet.", null, "IDENTIFIZIERT");
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String kundenId = t(d, "kundenId");
+        if (kundenId.isEmpty()) throw new ApiFehler(400, "Bitte wählen Sie die Person.", "kundenId");
+        if (kundenId.startsWith(Kundenregeln.INTERESSENTEN)) {
+            throw new ApiFehler(400, "Interessenten ordnen Sie über „Zuordnen“ zu – zu ihnen gibt es keine Sozialdaten.", "kundenId");
+        }
+        Person p = uebersicht.person(kundenId);
+        String geb = t(d, "geburtsdatum"), plz = t(d, "plz"), vnr = t(d, "versichertennummer").toUpperCase(java.util.Locale.ROOT);
+        if (geb.isEmpty()) throw new ApiFehler(400, "Bitte erfragen Sie das Geburtsdatum.", "geburtsdatum");
+        if (plz.isEmpty() && vnr.isEmpty()) throw new ApiFehler(400, "Bitte erfragen Sie zusätzlich die Postleitzahl oder die Versichertennummer.", "plz");
+        boolean passt = geb.equals(p.geburtsdatum()) && (plz.isEmpty() || plz.equals(p.plz())) && (vnr.isEmpty() || vnr.equals(p.versichertennummer()));
+        if (!passt) {
+            int versuche = a.path("identifikationVersuche").asInt(0) + 1;
+            a.put("identifikationVersuche", versuche);
+            boolean gesperrt = versuche >= Kontaktregeln.MAX_IDENTIFIKATIONSVERSUCHE;
+            if (gesperrt) a.put("identifikationGesperrt", true);
+            verlauf(c, gesperrt ? "Identifikation dreimal gescheitert – keine Auskunft zu Sozialdaten" : "Identifikation gescheitert (Versuch " + versuche + ")", b);
+            repo.kontaktSpeichern(c);
+            protokoll(KONTAKT, id, "IDENTIFIKATION", b, "Identifikation gescheitert (Versuch " + versuche + ")");
+            throw new ApiFehler(422, gesperrt
+                    ? "Die Angaben passen nicht. Die Identifikation ist für dieses Gespräch gesperrt – bitte keine Auskunft zu Sozialdaten geben."
+                    : "Die Angaben passen nicht zu der gewählten Person. Noch " + (Kontaktregeln.MAX_IDENTIFIKATIONSVERSUCHE - versuche) + " Versuch(e).",
+                    null, gesperrt ? "IDENTIFIKATION_GESPERRT" : "IDENTIFIKATION_FEHLGESCHLAGEN");
+        }
+        String merkmale = "Geburtsdatum" + (plz.isEmpty() ? "" : " und Postleitzahl") + (vnr.isEmpty() ? "" : " und Versichertennummer");
+        a.putObject("identifiziert").put("am", zeit.jetztIso()).put("merkmale", merkmale);
+        zuordnungSetzen(c, kundenId, "IDENTIFIZIERT", merkmale, b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "IDENTIFIZIERT", b, "Anrufende Person identifiziert: " + p.kundenId() + " (" + merkmale + ")");
+        return detail(id, b);
+    }
+
+    private void gespraechEnde(ObjectNode c) {
+        ObjectNode a = (ObjectNode) c.path("anruf");
+        if (!a.isObject() || a.has("ende")) return;
+        a.put("ende", zeit.jetztIso());
+        a.put("dauerSek", sekundenSeit(t(a, "beginn")));
+    }
+
+    /** Gespräch beenden: erledigt oder in Bearbeitung (ohne Zuordnung bleibt der Kontakt im Eingangskorb). */
+    @Transactional
+    public ObjectNode beenden(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = kontaktOderFehler(id);
+        if (!Kontaktregeln.IM_GESPRAECH.equals(t(c, "status")) || !b.id.equals(t(c, "bearbeiterId"))) {
+            throw new ApiFehler(409, "Beenden lässt sich nur das eigene laufende Gespräch.", null, "KEIN_GESPRAECH");
+        }
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String notiz = text(d, "notiz", Kontaktregeln.MAX_NOTIZ, "Die Notiz");
+        String ergebnis = t(d, "ergebnis").isEmpty() ? Kontaktregeln.ERLEDIGT : t(d, "ergebnis");
+        if (!List.of(Kontaktregeln.ERLEDIGT, Kontaktregeln.IN_BEARBEITUNG).contains(ergebnis)) throw new ApiFehler(400, "Unbekanntes Ergebnis.", "ergebnis");
+        if (!notiz.isEmpty()) notizAnhaengen(c, notiz, b);
+        gespraechEnde(c);
+        String status = t(c, "kundenId").isEmpty() && Kontaktregeln.IN_BEARBEITUNG.equals(ergebnis) ? Kontaktregeln.NEU : ergebnis;
+        c.put("status", status);
+        verlauf(c, "Gespräch beendet (" + c.path("anruf").path("dauerSek").asLong(0) + " s)", b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "BEENDET", b, "Gespräch beendet: " + Kontaktregeln.STATUS.get(status));
+        return detail(id, b);
+    }
+
+    // ------------------------------------------------------------------ Rückrufe
+
+    private ObjectNode rueckrufAnsicht(ObjectNode r, Benutzer b) {
+        ObjectNode o = r.deepCopy();
+        boolean geschuetzt = Kontaktregeln.leistungsbezogen(r) && !Kundenregeln.leistungsbezug(b);
+        o.put("geschuetzt", geschuetzt);
+        if (geschuetzt) o.put("notiz", "");
+        o.put("anliegenText", geschuetzt ? Kontaktregeln.GESCHUETZT : Kontaktregeln.ANLIEGEN.getOrDefault(t(r, "anliegen"), ""));
+        LocalDateTime jetzt = zeit.jetztLokal();
+        LocalDateTime ab = LocalDateTime.parse(t(r, "datum") + "T" + t(r, "von") + ":00");
+        LocalDateTime bis = LocalDateTime.parse(t(r, "datum") + "T" + t(r, "bis") + ":00");
+        boolean offen = Kontaktregeln.RUECKRUF_OFFEN.equals(t(r, "status"));
+        o.put("faellig", offen && !jetzt.isBefore(ab));
+        o.put("ueberfaellig", offen && jetzt.isAfter(bis));
+        o.put("statusText", switch (t(r, "status")) {
+            case Kontaktregeln.RUECKRUF_OFFEN -> "Offen";
+            case Kontaktregeln.RUECKRUF_ERLEDIGT -> "Erreicht";
+            default -> "Nicht erreicht";
+        });
+        return o;
+    }
+
+    private ObjectNode rueckrufOderFehler(String id) {
+        return repo.rueckruf(id).orElseThrow(() -> new ApiFehler(404, "Diesen Rückruf gibt es nicht.", null, "NICHT_GEFUNDEN"));
+    }
+
+    /** Rückrufliste: offene Rückrufe (eigene und des Teams); Rückrufe zu Leistungen nur für die Kundenberatung. */
+    public List<ObjectNode> rueckrufe(boolean alle, Benutzer b) {
+        boolean leistung = Kundenregeln.leistungsbezug(b);
+        return repo.rueckrufe().stream()
+                .filter(r -> leistung || !Kontaktregeln.leistungsbezogen(r))
+                .filter(r -> alle || Kontaktregeln.RUECKRUF_OFFEN.equals(t(r, "status")))
+                .filter(r -> alle || t(r, "zustaendigId").isEmpty() || b.id.equals(t(r, "zustaendigId")))
+                .map(r -> rueckrufAnsicht(r, b)).toList();
+    }
+
+    /** Rückruf vereinbaren: Nummer, Tag und Zeitfenster (Servicezeiten), Anliegen, optional zuständige Person. */
+    @Transactional
+    public ObjectNode rueckrufAnlegen(String kundenId, JsonNode eingabe, Benutzer b) {
+        Person p = uebersicht.person(kundenId);
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String telefon = t(d, "telefon");
+        if (telefon.isEmpty()) telefon = p.telefon() != null && !p.telefon().isEmpty() ? p.telefon() : p.mobil() == null ? "" : p.mobil();
+        if (telefon.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie die Rückrufnummer an.", "telefon");
+        if (!Kundenregeln.telefonGueltig(telefon)) throw new ApiFehler(400, "Bitte geben Sie eine gültige Telefonnummer an.", "telefon");
+        LocalDate datum = de.vitaplus.gemeinsam.Pruefregeln.datum(t(d, "datum")).orElseThrow(() -> new ApiFehler(400, "Bitte wählen Sie den Tag.", "datum"));
+        if (datum.isBefore(zeit.heute())) throw new ApiFehler(400, "Der Tag darf nicht in der Vergangenheit liegen.", "datum");
+        if (datum.isAfter(zeit.heute().plusDays(30))) throw new ApiFehler(400, "Rückrufe lassen sich höchstens 30 Tage im Voraus vereinbaren.", "datum");
+        if (Datum.istWochenende(datum) || Datum.istFeiertag(datum)) throw new ApiFehler(400, "An Wochenenden und Feiertagen rufen wir nicht zurück.", "datum");
+        String von = t(d, "von"), bis = t(d, "bis");
+        if (!von.matches("\\d{2}:\\d{2}")) throw new ApiFehler(400, "Bitte geben Sie den Beginn des Zeitfensters an.", "von");
+        if (!bis.matches("\\d{2}:\\d{2}")) throw new ApiFehler(400, "Bitte geben Sie das Ende des Zeitfensters an.", "bis");
+        if (von.compareTo(Kontaktregeln.RUECKRUF_AB) < 0 || bis.compareTo(Kontaktregeln.RUECKRUF_BIS) > 0) {
+            throw new ApiFehler(400, "Rückrufe sind zwischen " + Kontaktregeln.RUECKRUF_AB + " und " + Kontaktregeln.RUECKRUF_BIS + " Uhr möglich.", "von");
+        }
+        if (von.compareTo(bis) >= 0) throw new ApiFehler(400, "Das Ende muss nach dem Beginn liegen.", "bis");
+        if (datum.equals(zeit.heute()) && bis.compareTo(zeit.jetztLokal().toLocalTime().toString().substring(0, 5)) <= 0) {
+            throw new ApiFehler(400, "Dieses Zeitfenster ist heute schon vorbei.", "bis");
+        }
+        String anliegen = t(d, "anliegen").isEmpty() ? "SONSTIGES" : t(d, "anliegen");
+        if (!Kontaktregeln.ANLIEGEN.containsKey(anliegen)) throw new ApiFehler(400, "Unbekanntes Anliegen.", "anliegen");
+        String notiz = text(d, "notiz", 500, "Die Notiz");
+        String zustaendigId = t(d, "zustaendigId"), zustaendig = "Team Kundenservice";
+        if (!zustaendigId.isEmpty()) {
+            Map<String, Object> m = uebersicht.mitarbeitende().stream().filter(x -> zustaendigId.equals(x.get("id"))).findFirst()
+                    .orElseThrow(() -> new ApiFehler(400, "Bitte wählen Sie eine Person aus dem Kundenservice.", "zustaendigId"));
+            if (Kontaktregeln.leistungsbezogenesAnliegen(anliegen) && !Benutzer.KUNDENBERATER.equals(m.get("rolle"))) {
+                throw new ApiFehler(400, "Rückrufe zu Leistungen übernimmt die Kundenberatung.", "zustaendigId");
+            }
+            zustaendig = String.valueOf(m.get("name"));
+        }
+        String kontaktId = t(d, "kontaktId");
+        ObjectNode bezug = kontaktId.isEmpty() ? null : repo.kontakt(kontaktId).filter(x -> p.kundenId().equals(t(x, "kundenId"))).orElse(null);
+        ObjectNode r = json.createObjectNode();
+        r.put("id", repo.naechsteNummer("rueckruf", "RR-"));
+        r.put("kundenId", p.kundenId()).put("kundenName", p.name()).put("telefon", telefon);
+        r.put("datum", datum.toString()).put("von", von).put("bis", bis);
+        r.put("anliegen", anliegen).put("notiz", notiz);
+        if (!zustaendigId.isEmpty()) r.put("zustaendigId", zustaendigId);
+        r.put("zustaendig", zustaendig);
+        if (bezug != null) r.put("kontaktId", kontaktId);
+        r.put("status", Kontaktregeln.RUECKRUF_OFFEN);
+        r.put("erstellt", zeit.jetztIso()).put("erstelltVon", b.vollerName());
+        r.putArray("versuche");
+        repo.rueckrufSpeichern(r);
+        if (bezug != null) {
+            verlauf(bezug, "Rückruf " + t(r, "id") + " vereinbart für " + Datum.format(datum.toString()) + ", " + von + "–" + bis + " Uhr", b);
+            repo.kontaktSpeichern(bezug);
+        }
+        protokoll(RUECKRUF, t(r, "id"), "ANGELEGT", b, "Rückruf vereinbart: " + p.kundenId() + ", " + datum + " " + von + "–" + bis);
+        return rueckrufAnsicht(r, b);
+    }
+
+    /**
+     * Rückrufversuch festhalten. Jeder Versuch steht als ausgehender Anruf im Kontaktverlauf. Nach dem dritten erfolglosen Versuch
+     * endet der Rückruf; Personen mit Online-Konto erhalten dann eine Nachricht im Postfach.
+     */
+    @Transactional
+    public ObjectNode rueckrufVersuch(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode r = rueckrufOderFehler(id);
+        if (Kontaktregeln.leistungsbezogen(r) && !Kundenregeln.leistungsbezug(b)) {
+            throw new ApiFehler(403, "Rückrufe zu Leistungen übernimmt die Kundenberatung.", null, "KEIN_LEISTUNGSBEZUG");
+        }
+        if (!Kontaktregeln.RUECKRUF_OFFEN.equals(t(r, "status"))) throw new ApiFehler(409, "Dieser Rückruf ist bereits abgeschlossen.", null, "ABGESCHLOSSEN");
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        String ergebnis = t(d, "ergebnis");
+        if (!List.of("ERREICHT", "NICHT_ERREICHT").contains(ergebnis)) throw new ApiFehler(400, "Bitte wählen Sie das Ergebnis.", "ergebnis");
+        String notiz = text(d, "notiz", Kontaktregeln.MAX_NOTIZ, "Die Notiz");
+        if ("ERREICHT".equals(ergebnis) && notiz.isEmpty()) throw new ApiFehler(400, "Bitte halten Sie das Gespräch in einer Notiz fest.", "notiz");
+        r.withArray("versuche").addObject().put("zeitpunkt", zeit.jetztIso()).put("ergebnis", ergebnis).put("notiz", notiz).put("von", b.vollerName());
+        int versuche = r.path("versuche").size();
+        Person p = uebersicht.person(t(r, "kundenId"));
+        boolean erreicht = "ERREICHT".equals(ergebnis);
+        ObjectNode c = neu("TELEFON", "AUS", "Rückruf " + id + ": " + (erreicht ? "erreicht" : "nicht erreicht (Versuch " + versuche + ")"),
+                notiz, json.createObjectNode().put("telefon", t(r, "telefon")), t(r, "anliegen"), b);
+        c.put("kundenId", p.kundenId()).put("kundenName", p.name()).put("status", Kontaktregeln.ERLEDIGT).put("rueckrufId", id);
+        c.putObject("zuordnung").put("art", "RUECKRUF").put("am", zeit.jetztIso()).put("von", b.vollerName());
+        verlauf(c, "Rückrufversuch festgehalten", b);
+        repo.kontaktSpeichern(c);
+        if (erreicht) {
+            r.put("status", Kontaktregeln.RUECKRUF_ERLEDIGT);
+        } else if (versuche >= Kontaktregeln.MAX_RUECKRUFVERSUCHE) {
+            r.put("status", Kontaktregeln.RUECKRUF_NICHT_ERREICHT);
+            if (p.konto() != null) {
+                Kontaktregeln.Vorlage v = Kontaktregeln.vorlage("RUECKRUF_NICHT_ERREICHT");
+                Map<String, String> w = platzhalter(p.anrede(), null, null, null, b);
+                String betreff = ausfuellen(v.betreff(), w), text = ausfuellen(v.text(), w);
+                zustellen("POSTFACH", p, null, betreff, text, null);
+                versandFesthalten("POSTFACH", p, betreff, text, t(r, "anliegen"), null, null, b);
+                r.put("benachrichtigt", true);
+            }
+        }
+        repo.rueckrufSpeichern(r);
+        protokoll(RUECKRUF, id, "VERSUCH", b, "Rückrufversuch: " + (erreicht ? "erreicht" : "nicht erreicht") + " (Versuch " + versuche + ")");
+        return rueckrufAnsicht(r, b);
+    }
+
+    // ------------------------------------------------------------------ Termine
+
+    public List<String> termintage() {
+        return termine.tage();
+    }
+
+    public List<Map<String, Object>> terminslots(String datum, String kanal, String filiale) {
+        return termine.slots(datum, kanal, filiale);
+    }
+
+    /** Beratungstermin (Telefon, Video oder Geschäftsstelle) für eine versicherte Person mit Online-Konto buchen. */
+    @Transactional
+    public ObjectNode terminBuchen(String kundenId, JsonNode eingabe, Benutzer b) {
+        Person p = uebersicht.person(kundenId);
+        if (p.konto() == null) {
+            throw new ApiFehler(409, "Beratungstermine lassen sich hier nur für Versicherte mit Online-Konto buchen.", null, "KEIN_KONTO");
+        }
+        ObjectNode t = termine.buchen(p.konto(), eingabe, b.vollerName());
+        String kontaktId = eingabe == null ? "" : t(eingabe, "kontaktId");
+        if (!kontaktId.isEmpty()) {
+            repo.kontakt(kontaktId).filter(x -> p.kundenId().equals(t(x, "kundenId"))).ifPresent(c -> {
+                verlauf(c, "Beratungstermin vereinbart für " + Datum.format(t(t, "datum")) + ", " + t(t, "uhrzeit") + " Uhr", b);
+                repo.kontaktSpeichern(c);
+            });
+        }
+        protokoll(KONTAKT, p.kundenId(), "TERMIN", b, "Beratungstermin gebucht: " + t(t, "datum") + " " + t(t, "uhrzeit") + " (" + t(t, "kanal") + ")");
+        return t;
+    }
+
+    // ------------------------------------------------------------------ Statistik
+
+    private ObjectNode anrufkennzahlen(LocalDate von, LocalDate bis) {
+        List<ObjectNode> anrufe = repo.kontakte().stream()
+                .filter(c -> "TELEFON".equals(t(c, "kanal")) && "EIN".equals(t(c, "richtung")))
+                .filter(c -> imZeitraum(c, von, bis)).toList();
+        List<ObjectNode> angenommen = anrufe.stream().filter(c -> c.path("anruf").has("beginn")).toList();
+        ObjectNode o = json.createObjectNode();
+        o.put("eingegangen", anrufe.size());
+        o.put("angenommen", angenommen.size());
+        o.put("wartendJetzt", anrufe.stream().filter(c -> Kontaktregeln.WARTEND.equals(t(c, "status"))).count());
+        o.put("wartezeitDurchschnittSek", Math.round(angenommen.stream().mapToLong(c -> c.path("anruf").path("wartezeitSek").asLong(0)).average().orElse(0)));
+        List<ObjectNode> beendet = angenommen.stream().filter(c -> c.path("anruf").has("dauerSek")).toList();
+        o.put("gespraechsdauerDurchschnittSek", Math.round(beendet.stream().mapToLong(c -> c.path("anruf").path("dauerSek").asLong(0)).average().orElse(0)));
+        long imServicelevel = angenommen.stream().filter(c -> c.path("anruf").path("wartezeitSek").asLong(0) <= Kontaktregeln.SERVICELEVEL_SEKUNDEN).count();
+        if (angenommen.isEmpty()) o.putNull("servicelevelProzent");
+        else o.put("servicelevelProzent", Math.round(100.0 * imServicelevel / angenommen.size()));
+        o.put("weitergeleitet", anrufe.stream().filter(c -> c.path("anruf").path("weiterleitungen").size() > 0 || Kontaktregeln.WEITERGELEITET.equals(t(c, "status"))).count());
+        o.put("identifiziert", anrufe.stream().filter(c -> "IDENTIFIZIERT".equals(t(c.path("zuordnung"), "art"))).count());
+        return o;
+    }
+
+    private static boolean imZeitraum(ObjectNode c, LocalDate von, LocalDate bis) {
+        String tag = t(c, "eingang").length() >= 10 ? t(c, "eingang").substring(0, 10) : "";
+        return tag.compareTo(von.toString()) >= 0 && tag.compareTo(bis.toString()) <= 0;
+    }
+
+    /** Statistische Auswertung der letzten {@code tage} Tage (einschließlich heute). */
+    public ObjectNode statistik(int tage) {
+        int n = Math.max(1, Math.min(tage, 90));
+        LocalDate bis = zeit.heute(), von = bis.minusDays(n - 1L);
+        List<ObjectNode> kontakte = repo.kontakte().stream().filter(c -> imZeitraum(c, von, bis)).toList();
+        ObjectNode o = json.createObjectNode();
+        o.put("von", von.toString()).put("bis", bis.toString()).put("tage", n);
+        ObjectNode kanaele = o.putObject("eingehendNachKanal");
+        Kontaktregeln.KANAELE.keySet().forEach(k -> kanaele.put(k, kontakte.stream().filter(c -> "EIN".equals(t(c, "richtung")) && k.equals(t(c, "kanal"))).count()));
+        o.put("eingehend", kontakte.stream().filter(c -> "EIN".equals(t(c, "richtung"))).count());
+        o.put("ausgehend", kontakte.stream().filter(c -> "AUS".equals(t(c, "richtung"))).count());
+        ObjectNode z = o.putObject("zuordnung");
+        List<ObjectNode> ein = kontakte.stream().filter(c -> "EIN".equals(t(c, "richtung"))).toList();
+        for (String art : List.of("AUTOMATISCH", "IDENTIFIZIERT", "MANUELL")) z.put(art, ein.stream().filter(c -> art.equals(t(c.path("zuordnung"), "art"))).count());
+        z.put("offen", ein.stream().filter(c -> t(c, "kundenId").isEmpty() && !Kontaktregeln.ERLEDIGT.equals(t(c, "status"))).count());
+        ObjectNode st = o.putObject("status");
+        Kontaktregeln.STATUS.keySet().forEach(s -> st.put(s, ein.stream().filter(c -> s.equals(t(c, "status"))).count()));
+        ObjectNode ab = o.putObject("weiterleitungen");
+        Kontaktregeln.ABTEILUNGEN.keySet().forEach(a -> ab.put(a, ein.stream().filter(c -> a.equals(t(c, "abteilung"))).count()));
+        o.put("doppelErkannt", ein.stream().filter(c -> c.path("verknuepftMit").size() > 0 || c.path("moeglicheDoppel").size() > 0).count());
+        o.put("eingangsbestaetigungen", ein.stream().filter(c -> c.has("eingangsbestaetigung")).count());
+        o.set("anrufe", anrufkennzahlen(von, bis));
+        List<ObjectNode> rr = repo.rueckrufe();
+        LocalDateTime jetzt = zeit.jetztLokal();
+        ObjectNode r = o.putObject("rueckrufe");
+        r.put("offen", rr.stream().filter(x -> Kontaktregeln.RUECKRUF_OFFEN.equals(t(x, "status"))).count());
+        r.put("ueberfaellig", rr.stream().filter(x -> Kontaktregeln.RUECKRUF_OFFEN.equals(t(x, "status"))
+                && jetzt.isAfter(LocalDateTime.parse(t(x, "datum") + "T" + t(x, "bis") + ":00"))).count());
+        r.put("erreicht", rr.stream().filter(x -> Kontaktregeln.RUECKRUF_ERLEDIGT.equals(t(x, "status"))).count());
+        r.put("nichtErreicht", rr.stream().filter(x -> Kontaktregeln.RUECKRUF_NICHT_ERREICHT.equals(t(x, "status"))).count());
+        return o;
+    }
+
+    // ------------------------------------------------------------------ Demo: Eingänge
+
+    private record Beispiel(String kanal, String name, String email, String telefon, String anschrift, String betreff, String inhalt) {
+    }
+
+    private static final List<Beispiel> BEISPIELE = List.of(
+            new Beispiel("EMAIL", "Anna Schmidt", "anna.schmidt@example.de", null, null, "Noch einmal: Mitgliedsbescheinigung",
+                    "Guten Tag, ich hatte letzte Woche schon geschrieben – mein neuer Arbeitgeber braucht die Mitgliedsbescheinigung bis Freitag. Können Sie sie mir schicken?"),
+            new Beispiel("DIGITALER_POSTEINGANG", "Erika Weber", null, null, "Erika Weber, Lindwurmstraße 88, 80337 München", "Brief: Antrag auf Zuzahlungsbefreiung",
+                    "Versichertennummer C246813579. Hiermit beantrage ich die Befreiung von den Zuzahlungen für das laufende Jahr. Quittungen liegen bei."),
+            new Beispiel("WEBSITE", "Sabine Krause", "s.krause@example.org", "0171 5550199", null, "Familienversicherung für meinen Mann",
+                    "Mein Mann ist ab nächstem Monat nicht mehr beschäftigt. Kann er bei mir familienversichert werden? Bitte um Rückruf."),
+            new Beispiel("LIVECHAT", "Max Mustermann", "max.mustermann@example.de", null, null, "Übergabe aus dem Live-Chat: Studienbescheinigung",
+                    "Kunde fragt, ob die Studienbescheinigung für das Wintersemester schon eingegangen ist."),
+            new Beispiel("CHATBOT", null, null, null, null, "Übergabe vom Chatbot: Familienfragebogen",
+                    "Der digitale Assistent konnte die Frage nicht beantworten. Angaben im Chat: Versichertennummer A123456789, Vorgang VP-2026-001150. Frage: Welche Unterlagen fehlen noch?"),
+            new Beispiel("APP", "Paul Weber", "paul.weber@example.de", null, null, "Umzug – neue Anschrift",
+                    "Ich bin umgezogen und habe die neue Adresse in der App eingetragen. Muss ich noch etwas tun?"),
+            new Beispiel("BRIEF", "Karl Weber", null, null, "Karl Weber, Am Markt 3, 04109 Leipzig", "Brief: Frage zur Beitragshöhe",
+                    "Sehr geehrte Damen und Herren, mein Beitrag ist gestiegen. Bitte erklären Sie mir die Berechnung."));
+
+    /** Demo: einen Beispiel-Eingang über einen Kanal erzeugen (statt echter E-Mail-, Post- oder Chat-Anbindung). */
+    @Transactional
+    public ObjectNode eingangSimulieren(JsonNode eingabe, Benutzer b) {
+        String kanal = eingabe == null ? "" : t(eingabe, "kanal");
+        List<Beispiel> passend = BEISPIELE.stream().filter(x -> kanal.isEmpty() || x.kanal().equals(kanal)).toList();
+        if (passend.isEmpty()) throw new ApiFehler(400, "Für diesen Kanal gibt es keinen Beispiel-Eingang. Telefonate bitte über „Anruf simulieren“.", "kanal");
+        long schon = repo.kontakte().stream().filter(c -> c.path("demo").asBoolean(false)).count();
+        Beispiel x = passend.get((int) (schon % passend.size()));
+        ObjectNode a = json.createObjectNode();
+        if (x.name() != null) a.put("name", x.name());
+        if (x.email() != null) a.put("email", x.email());
+        if (x.telefon() != null) a.put("telefon", x.telefon());
+        if (x.anschrift() != null) a.put("anschrift", x.anschrift());
+        ObjectNode c = neu(x.kanal(), "EIN", x.betreff(), x.inhalt(), a, null, null);
+        c.put("demo", true);
+        verlauf(c, "Eingang über " + kanalText(x.kanal()) + " (Demo)", null);
+        automatischZuordnen(c);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, t(c, "id"), "ERFASST", b, "Eingang simuliert: " + kanalText(x.kanal()));
+        return detail(t(c, "id"), b);
+    }
+
+    /** Für die Versichertenübersicht: offener Anruf der Person, der gerade geführt wird. */
+    public Optional<String> laufendesGespraech(String kundenId, Benutzer b) {
+        return aktivesGespraech(b).filter(c -> Objects.equals(kundenId, t(c, "kundenId"))).map(c -> t(c, "id"));
+    }
+}

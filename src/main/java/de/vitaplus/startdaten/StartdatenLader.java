@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -340,6 +340,48 @@ public class StartdatenLader implements ApplicationRunner {
             jdbc.sql("insert into kundenhinweis (id, kunden_id, sichtbarkeit, erstellt, daten) values (?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
                     .params(o.path("id").asString(), o.path("kundenId").asString(), o.path("sichtbarkeit").asString(), o.path("erstellt").asString(),
                             json.writeValueAsString(o)).update();
+        }
+        java.time.format.DateTimeFormatter iso = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+        for (JsonNode k : f.path("kontakte")) {
+            ObjectNode o = ((ObjectNode) k).deepCopy();
+            String tag = o.path("eingang").asString();
+            String eingang = tag + "T" + o.path("uhrzeit").asString("09:00") + ":00";
+            o.remove("uhrzeit");
+            o.put("eingang", eingang);
+            java.time.LocalDateTime beginn = java.time.LocalDateTime.parse(eingang);
+            if (o.path("anruf").isObject()) {
+                ObjectNode a = (ObjectNode) o.path("anruf");
+                a.put("eingereiht", eingang);
+                beginn = beginn.plusSeconds(a.path("wartezeitSek").asLong(0));
+                a.put("beginn", beginn.format(iso));
+                a.put("ende", beginn.plusSeconds(a.path("dauerSek").asLong(0)).format(iso));
+                if (a.path("identifiziert").isObject()) ((ObjectNode) a.path("identifiziert")).put("am", beginn.plusSeconds(40).format(iso));
+            }
+            for (String f2 : List.of("zuordnung", "eingangsbestaetigung")) {
+                if (o.path(f2).isObject() && !o.path(f2).has("am")) ((ObjectNode) o.path(f2)).put("am", eingang);
+            }
+            for (String f2 : List.of("notizen", "verlauf")) {
+                for (JsonNode e : o.withArray(f2)) {
+                    ObjectNode x = (ObjectNode) e;
+                    x.put("zeitpunkt", tag + "T" + x.path("uhrzeit").asString("09:00") + ":00");
+                    x.remove("uhrzeit");
+                }
+            }
+            jdbc.sql("insert into kundenkontakt (id, kunden_id, status, eingang, daten) values (?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.path("kundenId").isString() ? o.path("kundenId").asString() : null, o.path("status").asString(), eingang,
+                            json.writeValueAsString(o)).update();
+        }
+        for (JsonNode r : f.path("rueckrufe")) {
+            ObjectNode o = ((ObjectNode) r).deepCopy();
+            o.put("erstellt", o.path("erstellt").asString() + "T10:00:00");
+            for (JsonNode e : o.withArray("versuche")) {
+                ObjectNode x = (ObjectNode) e;
+                x.put("zeitpunkt", x.path("zeitpunkt").asString() + "T" + x.path("uhrzeit").asString("09:00") + ":00");
+                x.remove("uhrzeit");
+            }
+            jdbc.sql("insert into rueckruf (id, kunden_id, status, faellig, daten) values (?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.path("kundenId").asString(), o.path("status").asString(),
+                            o.path("datum").asString() + "T" + o.path("von").asString(), json.writeValueAsString(o)).update();
         }
     }
 
