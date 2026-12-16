@@ -1,0 +1,173 @@
+{
+ "quelle": "VitaSale Kundenservice: Zugänge für Kundenberatung und Servicecenter",
+ "benutzer": [
+  {
+   "id": "kb1",
+   "rolle": "KUNDENBERATER",
+   "email": "lisa.hoffmann@vitaplus.de",
+   "passwort": "Kundenberatung#Lisa1",
+   "anrede": "FRAU",
+   "vorname": "Lisa",
+   "nachname": "Hoffmann",
+   "geburtsdatum": "1988-05-17",
+   "team": "Kundenservice",
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   }
+  },
+  {
+   "id": "kb2",
+   "rolle": "KUNDENBERATER",
+   "email": "deniz.yildiz@vitaplus.de",
+   "passwort": "Kundenberatung#Deniz1",
+   "anrede": "HERR",
+   "vorname": "Deniz",
+   "nachname": "Yildiz",
+   "geburtsdatum": "1991-11-02",
+   "team": "Kundenservice",
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   }
+  },
+  {
+   "id": "sc1",
+   "rolle": "SERVICECENTER",
+   "email": "mona.fischer@vitaplus.de",
+   "passwort": "Servicecenter#Mona1",
+   "anrede": "FRAU",
+   "vorname": "Mona",
+   "nachname": "Fischer",
+   "geburtsdatum": "1996-02-23",
+   "team": "Kundenservice",
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   }
+  }
+ ]
+}

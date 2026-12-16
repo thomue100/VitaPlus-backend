@@ -26,6 +26,11 @@ public class Benutzer {
     public static final String AUDITOR = "AUDITOR";
     /** Vergütung (VitaSale): Abrechnungsmitarbeiter – Vergütungsprüfung, Rechnungsprüfung, Zahlungsfreigabe. */
     public static final String ABRECHNUNG = "ABRECHNUNG";
+    /** Kundenservice (VitaSale): Kundenberatung (Versichertenservice) und Servicecenter (telefonischer Kundenservice). */
+    public static final String KUNDENBERATER = "KUNDENBERATER";
+    public static final String SERVICECENTER = "SERVICECENTER";
+    /** Rollen mit Zugriff auf die Versichertenübersicht (360°); die Sachbearbeitung zusätzlich mit Gesundheitsdaten. */
+    public static final java.util.List<String> KUNDENSERVICEROLLEN = java.util.List.of(KUNDENBERATER, SERVICECENTER);
     /** Partnerportal (VitaSale): externe Konten eines Partnerunternehmens bzw. eines einzelnen Vermittlers. */
     public static final String EXTERNER_PARTNER = "EXTERNER_PARTNER";
     public static final String EXTERNER_VERMITTLER = "EXTERNER_VERMITTLER";
@@ -34,12 +39,13 @@ public class Benutzer {
     /** Rollen mit Zugriff auf das Partnermanagement; der Auditor nur lesend auf Protokolle. */
     public static final java.util.List<String> PARTNERROLLEN = java.util.List.of(PARTNERBETREUER, COMPLIANCE, VERTRIEBSLEITUNG, AUDITOR);
     /** Alle Rollen des internen Bereichs VitaSale. */
-    public static final java.util.List<String> VITASALE_ROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG, PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG);
+    public static final java.util.List<String> VITASALE_ROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG, PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG,
+            KUNDENBERATER, SERVICECENTER);
     /** Rollen, die in Vertriebsgebieten arbeiten (mindestens ein Gebiet Pflicht). */
     public static final java.util.List<String> GEBIETSROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, PARTNERBETREUER);
     /** Alle Rollen für Mitarbeitende (zweiter Faktor Pflicht). */
     public static final java.util.List<String> MITARBEITERROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN", VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG,
-            PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG);
+            PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG, KUNDENBERATER, SERVICECENTER);
 
     public String id;
     public String rolle;

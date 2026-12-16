@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -63,7 +63,8 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("co2", "VitaPlusDemo-Robert1"), java.util.Map.entry("au1", "VitaPlusDemo-Ingrid1"),
             java.util.Map.entry("ab1", "VitaPlusDemo-Katrin1"), java.util.Map.entry("ab2", "VitaPlusDemo-Oliver1"),
             java.util.Map.entry("pp1", "VitaPlusDemo-Claudia"), java.util.Map.entry("pv1", "VitaPlusDemo-Stefan1"), java.util.Map.entry("pp2", "VitaPlusDemo-PetraL1"),
-            java.util.Map.entry("pp3", "VitaPlusDemo-RicoN01"));
+            java.util.Map.entry("pp3", "VitaPlusDemo-RicoN01"), java.util.Map.entry("kb1", "VitaPlusDemo-Lisa-01"),
+            java.util.Map.entry("kb2", "VitaPlusDemo-Deniz01"), java.util.Map.entry("sc1", "VitaPlusDemo-Mona-01"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -114,7 +115,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -324,6 +325,24 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /** Beispiele interner Hinweise der Versichertenübersicht (Kundenservice), relativ zum heutigen Datum. */
+    private void kundenserviceLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/kundenservice.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode h : f.path("hinweise")) {
+            ObjectNode o = ((ObjectNode) h).deepCopy();
+            o.put("erstellt", o.path("erstellt").asString() + "T09:15:00");
+            o.put("erledigt", false);
+            jdbc.sql("insert into kundenhinweis (id, kunden_id, sichtbarkeit, erstellt, daten) values (?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.path("kundenId").asString(), o.path("sichtbarkeit").asString(), o.path("erstellt").asString(),
+                            json.writeValueAsString(o)).update();
+        }
+    }
+
     /** Dokumentbibliothek (mit erzeugten Beispiel-PDFs), Kenntnisnahmen und Nachrichten des Partnerportals. */
     private void portalLaden() {
         JsonNode f;
@@ -430,6 +449,8 @@ public class StartdatenLader implements ApplicationRunner {
             case "verguetungszugaenge" -> zugaengeLaden("startdaten/verguetungszugaenge.json");
             case "portalzugaenge" -> zugaengeLaden("startdaten/portalzugaenge.json");
             case "portal" -> portalLaden();
+            case "kundenservicezugaenge" -> zugaengeLaden("startdaten/kundenservicezugaenge.json");
+            case "kundenservice" -> kundenserviceLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);

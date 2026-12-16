@@ -23,4 +23,10 @@ public class Dokumente {
         jdbc.sql("insert into dokument (id, benutzer_id, daten) values (?, ?, cast(? as jsonb))")
                 .params(dokument.path("id").asString(), dokument.path("benutzerId").asString(), json.writeValueAsString(dokument)).update();
     }
+
+    /** Dokumente einer Person, neueste zuerst. */
+    public java.util.List<ObjectNode> vonBenutzer(String benutzerId) {
+        return jdbc.sql("select daten from dokument where benutzer_id = ? order by coalesce(daten ->> 'angefordertAm', daten ->> 'erstelltAm', daten ->> 'datum', '') desc").param(benutzerId)
+                .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
+    }
 }

@@ -1044,6 +1044,17 @@ public class Partnerverwaltung {
         return m;
     }
 
+    /**
+     * Eintrag ins revisionssichere Protokoll von VitaSale (Hash-Kette) für andere Module, z. B. Zugriffe auf die Versichertenübersicht.
+     *
+     * @param zusatz weitere Angaben (etwa geänderte Felder), ohne Gesundheitsdaten
+     */
+    public void revisionEintragen(String objekt, String objektId, String aktion, Benutzer b, String text, ObjectNode zusatz) {
+        ObjectNode e = protokoll(null, objekt, objektId, aktion, b, text);
+        if (zusatz != null) zusatz.properties().forEach(x -> { if (!e.has(x.getKey())) e.set(x.getKey(), x.getValue()); });
+        repo.protokollieren(e);
+    }
+
     ObjectNode protokoll(String partnerId, String objekt, String objektId, String aktion, Benutzer b, String text) {
         ObjectNode e = json.createObjectNode();
         e.put("zeitpunkt", zeit.jetztIso());

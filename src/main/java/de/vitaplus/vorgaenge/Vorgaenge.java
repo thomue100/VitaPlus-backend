@@ -59,6 +59,10 @@ public class Vorgaenge {
         this.zeit = zeit;
     }
 
+    public static String statusText(String status) {
+        return STATUS_TEXT.getOrDefault(status, status);
+    }
+
     public static boolean offen(JsonNode v) {
         return OFFENE_STATUS.contains(v.path("status").asString());
     }

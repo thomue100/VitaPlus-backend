@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /** Bonusprogramm und Termine (Tabellen {@code bonusmassnahme}, {@code termin}) für andere Module. */
 @Service
@@ -41,5 +42,11 @@ public class Gesundheitsangebote {
         return jdbc.sql("select daten from bonusmassnahme where benutzer_id = ?").param(benutzerId).query((rs, n) -> json.readTree(rs.getString(1))).list().stream()
                 .filter(e -> e.path("datum").asString().startsWith(String.valueOf(jahr)) && !"ABGELEHNT".equals(e.path("status").asString()))
                 .mapToInt(e -> e.path("punkte").asInt()).sum();
+    }
+
+    /** Beratungstermine einer Person (Telefon, Geschäftsstelle), neueste zuerst. */
+    public java.util.List<ObjectNode> termine(String benutzerId) {
+        return jdbc.sql("select daten from termin where benutzer_id = ? order by daten ->> 'datum' desc, daten ->> 'uhrzeit' desc").param(benutzerId)
+                .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
     }
 }

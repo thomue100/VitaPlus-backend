@@ -1,0 +1,41 @@
+{
+ "quelle": "VitaSale Kundenservice: interne Bearbeitungshinweise (Beispiele)",
+ "hinweise": [
+  {
+   "id": "kh-1",
+   "kundenId": "K-A123456789",
+   "sichtbarkeit": "SERVICE",
+   "erstellt": "@heute-40T",
+   "text": "Wünscht Rückrufe möglichst vormittags; tagsüber im Büro schlecht erreichbar.",
+   "vonId": "kb1",
+   "von": "Lisa Hoffmann",
+   "rolle": "KUNDENBERATER"
+  },
+  {
+   "id": "kh-2",
+   "kundenId": "K-A123456789",
+   "sichtbarkeit": "LEISTUNG",
+   "erstellt": "@heute-12T",
+   "text": "Fragt nach dem Stand der Zahnersatzversorgung. Heil- und Kostenplan liegt der Leistungsabteilung vor; Rückmeldung zusagen, sobald entschieden.",
+   "vonId": "kb1",
+   "von": "Lisa Hoffmann",
+   "rolle": "KUNDENBERATER",
+   "wiedervorlage": "@heute+3T",
+   "zustaendigId": "kb1",
+   "zustaendig": "Lisa Hoffmann"
+  },
+  {
+   "id": "kh-3",
+   "kundenId": "K-B987654321",
+   "sichtbarkeit": "SERVICE",
+   "erstellt": "@heute-20T",
+   "text": "Studienbescheinigung für das Wintersemester angekündigt, aber noch nicht eingegangen – beim nächsten Kontakt nachfragen.",
+   "vonId": "sc1",
+   "von": "Mona Fischer",
+   "rolle": "SERVICECENTER",
+   "wiedervorlage": "@heute-2T",
+   "zustaendigId": "kb2",
+   "zustaendig": "Deniz Yildiz"
+  }
+ ]
+}

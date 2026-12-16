@@ -29,6 +29,12 @@ public class FamilieRepository {
         return alle(hauptversicherterId).stream().filter(f -> "AKTIV".equals(f.path("status").asString())).toList();
     }
 
+    /** Alle Familienangehörigen mit eigener Versichertennummer (für die Suche im Kundenservice). */
+    public List<ObjectNode> mitVersichertennummer() {
+        return jdbc.sql("select daten from familienmitglied where coalesce(daten ->> 'versichertennummer', '') <> '' order by nr")
+                .query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).list();
+    }
+
     public java.util.Optional<ObjectNode> finden(String id) {
         return jdbc.sql("select daten from familienmitglied where id = ?").param(id).query((rs, n) -> (ObjectNode) json.readTree(rs.getString(1))).optional();
     }

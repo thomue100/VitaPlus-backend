@@ -41,19 +41,7 @@ import tools.jackson.databind.node.ObjectNode;
 @RequestMapping("/api")
 public class KontoController {
 
-    record Einwilligungsart(String code, String titel, String text, String pflichtFuer) {
-    }
-
-    static final List<Einwilligungsart> EINWILLIGUNGEN = List.of(
-            new Einwilligungsart("BONUS_DATEN", "Verarbeitung meiner Daten im Bonusprogramm",
-                    "Ich willige ein, dass die VitaPlus die von mir eingereichten Nachweise zur Berechnung meines Bonus verarbeitet.", "BONUS"),
-            new Einwilligungsart("PERSONALISIERTE_INFOS", "Individuelle Gesundheitsinformationen",
-                    "Die VitaPlus darf meine Abrechnungsdaten auswerten, um mich gezielt über passende Vorsorge- und Versorgungsangebote zu informieren (§ 68b SGB V).", null),
-            new Einwilligungsart("WERBUNG_EMAIL", "Angebote per E-Mail", "Ich möchte Informationen zu Zusatzangeboten, Aktionen und Kursen per E-Mail erhalten.", null),
-            new Einwilligungsart("WERBUNG_TELEFON", "Telefonische Beratung", "Die VitaPlus darf mich zu Zusatzangeboten telefonisch kontaktieren.", null),
-            new Einwilligungsart("KUNDENBEFRAGUNG", "Teilnahme an Kundenbefragungen", "Ich nehme gelegentlich an Befragungen zur Servicequalität teil.", null),
-            new Einwilligungsart("DIGITALER_ASSISTENT", "Digitaler Assistent",
-                    "Meine Eingaben im Service-Chat dürfen zur Beantwortung automatisiert ausgewertet werden.", "CHAT"));
+    private static final List<de.vitaplus.konto.Einwilligungen.Art> EINWILLIGUNGEN = de.vitaplus.konto.Einwilligungen.ARTEN;
 
     private final BenutzerRepository benutzer;
     private final SitzungRepository sitzungen;
@@ -342,23 +330,7 @@ public class KontoController {
     }
 
     private List<Map<String, Object>> einwilligungen(Benutzer b) {
-        Map<String, JsonNode> vorhanden = new LinkedHashMap<>();
-        jdbc.sql("select code, daten from einwilligung where benutzer_id = ?").param(b.id)
-                .query((rs, n) -> vorhanden.put(rs.getString(1), json.readTree(rs.getString(2)))).list();
-        List<Map<String, Object>> l = new ArrayList<>();
-        for (Einwilligungsart d : EINWILLIGUNGEN) {
-            JsonNode e = vorhanden.get(d.code());
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("code", d.code());
-            m.put("titel", d.titel());
-            m.put("text", d.text());
-            if (d.pflichtFuer() != null) m.put("pflichtFuer", d.pflichtFuer());
-            m.put("erteilt", e != null && e.path("erteilt").asBoolean(false));
-            m.put("zeitpunkt", e == null ? json.nullNode() : e.path("zeitpunkt"));
-            m.put("historie", e == null ? json.createArrayNode() : e.path("historie"));
-            l.add(m);
-        }
-        return l;
+        return einwilligungen.uebersicht(b.id);
     }
 
     @NurRolle("VERSICHERTER")
@@ -366,7 +338,7 @@ public class KontoController {
     @Transactional
     public List<Map<String, Object>> einwilligungSetzen(@PathVariable String code, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
         Benutzer b = k.angemeldet();
-        Einwilligungsart def = EINWILLIGUNGEN.stream().filter(x -> x.code().equals(code)).findFirst()
+        de.vitaplus.konto.Einwilligungen.Art def = EINWILLIGUNGEN.stream().filter(x -> x.code().equals(code)).findFirst()
                 .orElseThrow(() -> new ApiFehler(404, "Unbekannte Einwilligung"));
         boolean erteilt = body != null && JsWerte.wahr(body.path("erteilt"));
         boolean bonusTeilnahme = JsWerte.wahr(b.profil.path("bonusTeilnahmeSeit"));

@@ -152,6 +152,9 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | ingrid.vossberg@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2SLOM5ZGSZBR` |
 | katrin.lorenz@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2S3BORZGS3RR` |
 | oliver.brandes@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2T3MNF3GK4RR` |
+| lisa.hoffmann@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TDJONQS2MBR` |
+| deniz.yildiz@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2RDFNZUXUMBR` |
+| mona.fischer@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TLPNZQS2MBR` |
 
 ## Grenzwerte und Familienversicherung
 
@@ -394,6 +397,37 @@ Endpunkte, die ihre Rolle ausdrücklich nennen (`@NurRolle`); ohne eingerichtete
 Die Startdaten (`startdaten/portalzugaenge.json`, `startdaten/portal.json`) enthalten vier Portalzugänge (Unternehmen und Vermittler
 von P-1001, eine Einzelvermittlerin, ein gesperrter Partner), fünf Dokumente und zwei Nachrichten (Zugänge siehe Frontend-README).
 
+### Kundenservice (Versichertenübersicht 360°)
+
+Modul `kundenservice` (Pflichtenheft Abschnitt 3): führt vorhandene Daten über die öffentlichen Klassen der Fachmodule zusammen und
+legt keine neuen Fachdaten an. Eigene Tabellen (V26): `kundenhinweis` (interne Hinweise mit Wiedervorlage), `kundenabgleich` (letzter
+Stand aus dem Bestand je Kunde), `kundenservice_einstellung`. Rollen `KUNDENBERATER` und `SERVICECENTER` (VitaSale, Authenticator-App).
+
+- **Kunden-ID:** `K-<Versichertennummer>` für Versicherte (mit oder ohne Online-Konto, auch Familienversicherte), `I-<Lead>` für Interessenten.
+- **Suche** nur nach zulässigen Merkmalen: Name ab 3 Zeichen (optional Geburtsdatum), Versichertennummer/Kunden-ID, E-Mail, Telefon ab 6
+  Ziffern; höchstens 25 Treffer ohne Kontaktdaten.
+- **Rechte** (`kundenservice/Kundenregeln.java`): Das Servicecenter sieht keine Angaben mit Leistungs- oder Gesundheitsbezug
+  (Sozialgeheimnis, § 35 SGB I); die Kundenberatung sieht alles. Alle anderen Rollen erhalten 403.
+- **Bestand:** Stammdaten und Versicherungsstatus (`versicherung.Versicherungsstatus`, dieselbe Logik wie `/api/versicherung`) werden
+  live gelesen und als Abgleich gespeichert. Ist der Bestand nicht erreichbar (Demo-Schalter), liefert die Übersicht den letzten
+  Abgleich mit `bestand.aktuell=false` und sperrt Änderungen (503 `BESTAND_NICHT_ERREICHBAR`).
+- **Änderungen:** Telefon, Mobil, Sprache, Kontaktwege (Anlass Pflicht) landen in der Änderungshistorie der Person, bei Telefonnummern
+  zusätzlich als Postfach-Nachricht; Widerruf nur für Werbe-Einwilligungen. Jeder Aufruf, jede Änderung und jeder Hinweis steht im
+  Revisionsprotokoll von VitaSale (Objekt `KUNDE`, Hash-Kette).
+
+| Methode und Pfad | Zweck |
+|---|---|
+| `GET /api/kundenservice/kunden?q=…&geburtsdatum=…` | Suche |
+| `GET /api/kundenservice/kunden/{kundenId}` | Versichertenübersicht |
+| `PUT …/kunden/{kundenId}/kontakt` | Kontaktdaten und Kontaktwege ändern |
+| `POST …/kunden/{kundenId}/einwilligungen/{code}/widerruf` | Widerruf erfassen |
+| `POST …/kunden/{kundenId}/hinweise`, `…/hinweise/{id}/erledigt` | interne Hinweise, Wiedervorlage erledigen |
+| `GET /api/kundenservice/wiedervorlagen`, `…/mitarbeitende` | eigene Wiedervorlagen, mögliche Zuständige |
+| `GET`/`PUT /api/kundenservice/demo/bestand` | Demo: Bestandssystem erreichbar oder nicht |
+
+Die Startdaten (`startdaten/kundenservicezugaenge.json`, `startdaten/kundenservice.json`) enthalten zwei Personen in der Kundenberatung,
+eine im Servicecenter und drei Hinweise (Zugänge siehe Frontend-README).
+
 ## E-Mail-Versand
 
 E-Mails (Passwort zurücksetzen, Willkommen, Eingangsbestätigung, Entscheidung, Mitgliedsbestätigung, Hinweis auf neue
@@ -503,6 +537,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
     ├── bearbeitung    Entscheidungen, Hintergrundverarbeitung (Dunkelverarbeitung, Zahllauf, Antworten), Sachbearbeitung
     ├── betrieb        Inhalte (FAQ, Glossar, Meldungen), Suche, Chat-Assistent, Feedback, Monitoring, Administration
     ├── vertrieb       VitaSale: Leads, Pipeline, Einwilligung, Dubletten, Wiedervorlagen, Conversion; Partner, Vermittler, Verträge, Revisionsprotokoll
+    ├── kundenservice  VitaSale: Versichertenübersicht (360°), interne Hinweise, Abgleich mit dem Bestand
     ├── startdaten     Startdaten (Testpersonen, Vorgänge, Familienfälle, Vertrieb)
     └── demo           Postausgang, Störung, Zeitraffer, Testszenarien
 
@@ -538,7 +573,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
   | `gemeinsam.Datenauskunft` | `familie`, `kommunikation`, `gesundheit`, `versicherung` | Bereiche der Datenauskunft (Art. 15 DSGVO), zusammengesetzt von `konto` |
 
 - **Jede Tabelle hat genau ein Besitzer-Modul.** Nur dieses spricht sie per SQL an; andere Module nutzen seine öffentlichen Klassen
-  (z. B. `dateien.Dateiablage`, `versicherung.Gesundheitskarten`, `benutzer.Stammdaten`, `konto.Einwilligungen`, `kommunikation.Postausgang`).
+  (z. B. `dateien.Dateiablage`, `versicherung.Gesundheitskarten`, `benutzer.Stammdaten`, `konto.Einwilligungen`, `konto.Aenderungshistorie`, `kommunikation.Postausgang`).
   Eine neue Tabelle bekommt ihr Besitzer-Modul mit der Migration, die sie anlegt. Ausnahme: `startdaten` lädt die Testdaten
   in alle Tabellen.
 

@@ -88,6 +88,11 @@ public class Vertriebstrichter {
         return repo.alle().stream().filter(l -> Leadregeln.sichtbar(l, b)).toList();
     }
 
+    /** Alle Leads unabhängig von der Vertriebszuständigkeit – nur für die Versichertenübersicht des Kundenservice. */
+    public List<ObjectNode> alleLeads() {
+        return repo.alle();
+    }
+
     public List<ObjectNode> historie(String leadId) {
         return repo.historie(leadId);
     }
