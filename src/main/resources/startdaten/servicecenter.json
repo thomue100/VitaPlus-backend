@@ -1,0 +1,43 @@
+{
+  "quelle": "VitaSale Modul 4 – Servicecenter und Mitarbeiterverwaltung (erfundene Testdaten)",
+  "teams": [
+    { "id": "T-1", "name": "Kundenservice Berlin", "standort": "BERLIN", "abteilung": "LEISTUNGEN", "leitungId": "tl1", "aktiv": true, "angelegt": "@heute-2J 09:00" },
+    { "id": "T-2", "name": "Mitgliedschaft Leipzig", "standort": "LEIPZIG", "abteilung": "MITGLIEDSCHAFT", "leitungId": "tl1", "aktiv": true, "angelegt": "@heute-3M 09:00" }
+  ],
+  "profile": [
+    { "benutzerId": "kb1", "teamId": "T-1", "skills": ["ALLGEMEIN", "MITGLIEDSCHAFT", "LEISTUNGEN"], "sprachen": ["de", "en"], "durchwahl": "4711", "anwesenheit": "VERFUEGBAR" },
+    { "benutzerId": "kb2", "teamId": "T-1", "skills": ["ALLGEMEIN", "LEISTUNGEN"], "sprachen": ["de", "tr"], "durchwahl": "4712", "anwesenheit": "VERFUEGBAR" },
+    { "benutzerId": "sc1", "teamId": "T-1", "skills": ["ALLGEMEIN", "MITGLIEDSCHAFT"], "sprachen": ["de", "ru"], "durchwahl": "4720", "anwesenheit": "VERFUEGBAR" },
+    { "benutzerId": "tl1", "teamId": "T-1", "skills": ["ALLGEMEIN", "MITGLIEDSCHAFT", "LEISTUNGEN"], "sprachen": ["de"], "durchwahl": "4700", "anwesenheit": "VERFUEGBAR" }
+  ],
+  "verlauf": {
+    "hinweis": "Tageswerte der letzten 89 Tage (ohne heute) werden beim Laden erzeugt; Kennzahlen je Arbeitstag und Person.",
+    "personen": {
+      "kb1": { "kontakte": [22, 32], "gespraechSek": [240, 320], "erstloesung": [68, 82] },
+      "kb2": { "kontakte": [20, 30], "gespraechSek": [260, 360], "erstloesung": [62, 78] },
+      "sc1": { "kontakte": [26, 38], "gespraechSek": [150, 230], "erstloesung": [74, 88] },
+      "tl1": { "kontakte": [2, 7], "gespraechSek": [300, 480], "erstloesung": [60, 85] }
+    }
+  },
+  "bewertungen": [
+    {
+      "id": "QB-1001", "kontaktId": "KT-001004", "kontaktEingang": "@heute-12T 10:05", "kanalText": "Telefon", "anliegenText": "Leistungen",
+      "mitarbeiterId": "kb1", "mitarbeiter": "Lisa Hoffmann", "bewerterId": "tl1", "bewerter": "Thomas Reuter", "am": "@heute-10T 14:30",
+      "kriterien": { "GESPRAECHSFUEHRUNG": 4, "IDENTIFIKATION": 4, "ANLIEGEN": 3, "AUSKUNFT": 3, "LOESUNG": 2, "DOKUMENTATION": 3 },
+      "prozent": 79,
+      "staerken": "Sehr freundliche Gesprächsführung, Identifikation vollständig und ohne Daten vorzusagen.",
+      "entwicklung": "Nächste Schritte konkreter zusagen: wann die Leistungsabteilung entscheidet und wie die Rückmeldung kommt.",
+      "loeschenAm": "@heute+12M-10T",
+      "kenntnisnahme": { "am": "@heute-9T 09:15", "stellungnahme": "Danke – die Entscheidungsfrist der Leistungsabteilung war mir nicht bekannt, ich frage künftig nach." }
+    },
+    {
+      "id": "QB-1002", "kontaktId": "KT-001008", "kontaktEingang": "@heute 09:30", "kanalText": "Telefon", "anliegenText": "Beitrag",
+      "mitarbeiterId": "kb2", "mitarbeiter": "Deniz Yildiz", "bewerterId": "tl1", "bewerter": "Thomas Reuter", "am": "@heute 11:00",
+      "kriterien": { "GESPRAECHSFUEHRUNG": 3, "IDENTIFIKATION": 3, "ANLIEGEN": 4, "AUSKUNFT": null, "LOESUNG": 3, "DOKUMENTATION": 2 },
+      "prozent": 75,
+      "staerken": "Anliegen schnell erfasst und richtig an die Beitragsabteilung weitergeleitet.",
+      "entwicklung": "Die Gesprächsnotiz sollte den Grund der Weiterleitung nennen.",
+      "loeschenAm": "@heute+12M"
+    }
+  ]
+}

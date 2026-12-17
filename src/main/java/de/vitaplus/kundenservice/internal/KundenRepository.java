@@ -7,7 +7,10 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Tabellen {@code kundenhinweis}, {@code kundenabgleich}, {@code kundenservice_einstellung}, {@code kundenkontakt} und {@code rueckruf}. */
+/**
+ * Tabellen des Moduls kundenservice: Hinweise, Abgleich, Einstellungen, Kontakte, Rückrufe, CRM-Vorgänge mit Konfiguration,
+ * Wissensartikel und Servicecenter (Teams, Mitarbeiterprofile, Tageswerte, Gesprächsbewertungen).
+ */
 @Repository
 public class KundenRepository {
 
@@ -192,6 +195,83 @@ public class KundenRepository {
 
     public void wissensartikelLoeschen(String id) {
         jdbc.sql("delete from wissensartikel where id = ?").param(id).update();
+    }
+
+    // ------------------------------------------------------------------ Servicecenter (Modul 4)
+
+    public List<ObjectNode> serviceteams() {
+        return liste("select daten from serviceteam order by id");
+    }
+
+    public Optional<ObjectNode> serviceteam(String id) {
+        return jdbc.sql("select daten from serviceteam where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    /** Nächste Teamnummer T-<laufende Nummer>. */
+    public String naechsteTeamnummer() {
+        long n = jdbc.sql("select coalesce(max(substring(id from 3)::int), 0) from serviceteam where id ~ '^T-[0-9]+$'").query(Long.class).single();
+        return "T-" + (n + 1);
+    }
+
+    public void serviceteamSpeichern(ObjectNode t) {
+        jdbc.sql("insert into serviceteam (id, daten) values (?, cast(? as jsonb)) on conflict (id) do update set daten = excluded.daten")
+                .params(t.path("id").asString(), json.writeValueAsString(t)).update();
+    }
+
+    public List<ObjectNode> mitarbeiterprofile() {
+        return liste("select daten from mitarbeiterprofil order by benutzer_id");
+    }
+
+    public Optional<ObjectNode> mitarbeiterprofil(String benutzerId) {
+        return jdbc.sql("select daten from mitarbeiterprofil where benutzer_id = ?").param(benutzerId).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    public void mitarbeiterprofilSpeichern(String benutzerId, ObjectNode p) {
+        p.put("benutzerId", benutzerId);
+        jdbc.sql("insert into mitarbeiterprofil (benutzer_id, daten) values (?, cast(? as jsonb)) on conflict (benutzer_id) do update set daten = excluded.daten")
+                .params(benutzerId, json.writeValueAsString(p)).update();
+    }
+
+    /** Festgeschriebene Tageswerte im Zeitraum (einschließlich), nach Tag geordnet. */
+    public List<Tageswert> kennzahlen(java.time.LocalDate von, java.time.LocalDate bis) {
+        return jdbc.sql("select tag, schluessel, daten from servicekennzahl where tag between ? and ? order by tag, schluessel").params(von, bis)
+                .query((rs, n) -> new Tageswert(rs.getObject(1, java.time.LocalDate.class), rs.getString(2), lesen(rs.getString(3)))).list();
+    }
+
+    public void kennzahlSpeichern(java.time.LocalDate tag, String schluessel, ObjectNode daten) {
+        jdbc.sql("insert into servicekennzahl (tag, schluessel, daten) values (?, ?, cast(? as jsonb)) on conflict (tag, schluessel) do update set daten = excluded.daten")
+                .params(tag, schluessel, json.writeValueAsString(daten)).update();
+    }
+
+    /** Löscht alle Tageswerte vor dem Stichtag (Aufbewahrungsfrist); liefert die Anzahl. */
+    public int kennzahlenVorLoeschen(java.time.LocalDate stichtag) {
+        return jdbc.sql("delete from servicekennzahl where tag < ?").param(stichtag).update();
+    }
+
+    public record Tageswert(java.time.LocalDate tag, String schluessel, ObjectNode daten) {
+    }
+
+    public List<ObjectNode> gespraechsbewertungen() {
+        return liste("select daten from gespraechsbewertung order by daten ->> 'am' desc");
+    }
+
+    public Optional<ObjectNode> gespraechsbewertung(String id) {
+        return jdbc.sql("select daten from gespraechsbewertung where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    public String naechsteBewertungsnummer() {
+        long n = jdbc.sql("select coalesce(max(substring(id from 4)::int), 1000) from gespraechsbewertung where id ~ '^QB-[0-9]+$'").query(Long.class).single();
+        return "QB-" + (n + 1);
+    }
+
+    public void gespraechsbewertungSpeichern(ObjectNode b) {
+        jdbc.sql("insert into gespraechsbewertung (id, daten) values (?, cast(? as jsonb)) on conflict (id) do update set daten = excluded.daten")
+                .params(b.path("id").asString(), json.writeValueAsString(b)).update();
+    }
+
+    /** Löscht Bewertungen, deren Löschdatum erreicht ist; liefert die Anzahl. */
+    public int abgelaufeneBewertungenLoeschen(java.time.LocalDate heute) {
+        return jdbc.sql("delete from gespraechsbewertung where (daten ->> 'loeschenAm')::date <= ?").param(heute).update();
     }
 
     /** Konfiguration: Tabelle vorgangsart, vorgangsworkflow oder eskalationsregel. */

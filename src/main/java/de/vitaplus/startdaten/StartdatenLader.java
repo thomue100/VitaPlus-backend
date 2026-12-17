@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "gespraechsbewertung", "servicekennzahl", "mitarbeiterprofil", "serviceteam", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -117,7 +117,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -404,6 +404,71 @@ public class StartdatenLader implements ApplicationRunner {
     }
 
     /**
+     * VitaSale Modul 4: Teams, Mitarbeiterprofile, Gesprächsbewertungen und ein Verlauf der Tageswerte für die letzten 89 Tage
+     * (ohne heute; nur Arbeitstage), damit Dashboard und persönliche Kennzahlen Werte zeigen. Der Verlauf ist reproduzierbar
+     * (Zufall mit dem Tag als Startwert).
+     */
+    private void servicecenterLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/servicecenter.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode t : f.path("teams")) {
+            jdbc.sql("insert into serviceteam (id, daten) values (?, cast(? as jsonb)) on conflict do nothing").params(t.path("id").asString(), json.writeValueAsString(t)).update();
+        }
+        for (JsonNode p : f.path("profile")) {
+            jdbc.sql("insert into mitarbeiterprofil (benutzer_id, daten) values (?, cast(? as jsonb)) on conflict do nothing")
+                    .params(p.path("benutzerId").asString(), json.writeValueAsString(p)).update();
+        }
+        for (JsonNode q : f.path("bewertungen")) {
+            ObjectNode o = ((ObjectNode) q).deepCopy();
+            for (String feld : List.of("kontaktEingang", "am")) o.put(feld, o.path(feld).asString().replace(' ', 'T'));
+            jdbc.sql("insert into gespraechsbewertung (id, daten) values (?, cast(? as jsonb)) on conflict do nothing").params(o.path("id").asString(), json.writeValueAsString(o)).update();
+        }
+        JsonNode personen = f.path("verlauf").path("personen");
+        LocalDate heute = zeit.heute();
+        for (LocalDate d = heute.minusDays(89); d.isBefore(heute); d = d.plusDays(1)) {
+            if (!de.vitaplus.gemeinsam.Kalender.istArbeitstag(d, de.vitaplus.gemeinsam.Kalender.STANDARD)) continue;
+            java.util.Random r = new java.util.Random(d.toEpochDay());
+            ObjectNode g = json.createObjectNode();
+            long angenommenGesamt = 0;
+            for (var e : personen.properties()) {
+                JsonNode v = e.getValue();
+                long kontakte = zwischen(r, v.path("kontakte")), angenommen = Math.round(kontakte * 0.8), sek = zwischen(r, v.path("gespraechSek"));
+                long erst = Math.round(angenommen * zwischen(r, v.path("erstloesung")) / 100.0);
+                ObjectNode p = json.createObjectNode().put("kontakte", kontakte).put("bearbeitet", Math.max(0, kontakte - r.nextInt(3))).put("angenommen", angenommen)
+                        .put("gespraeche", angenommen).put("gespraechszeitSek", angenommen * sek).put("kategorisiert", angenommen).put("erstloesung", erst);
+                tageswertSchreiben(d, e.getKey(), p);
+                for (String feld : List.of("kontakte", "bearbeitet", "gespraeche", "gespraechszeitSek", "kategorisiert", "erstloesung")) {
+                    g.put(feld, g.path(feld).asLong(0) + p.path(feld).asLong());
+                }
+                angenommenGesamt += angenommen;
+            }
+            long anrufe = angenommenGesamt + Math.round(angenommenGesamt * (4 + r.nextInt(5)) / 100.0);
+            ObjectNode k = g.putObject("kanaele").put("TELEFON", anrufe).put("EMAIL", 15 + r.nextInt(16)).put("WEBSITE", 5 + r.nextInt(8))
+                    .put("LIVECHAT", 4 + r.nextInt(7)).put("DIGITALER_POSTEINGANG", 8 + r.nextInt(13)).put("GESCHAEFTSSTELLE", 2 + r.nextInt(5));
+            long eingegangen = 0;
+            for (var e : k.properties()) eingegangen += e.getValue().asLong();
+            long mitPerson = Math.round(eingegangen * 0.85);
+            g.put("eingegangen", eingegangen).put("anrufe", anrufe).put("angeboten", anrufe).put("angenommen", angenommenGesamt)
+                    .put("wartezeitSek", angenommenGesamt * (12 + r.nextInt(29))).put("imServicelevel", Math.round(angenommenGesamt * (70 + r.nextInt(23)) / 100.0))
+                    .put("wartezeitMaxSek", 60 + r.nextInt(141)).put("mitPerson", mitPerson).put("wiederkontakt", Math.round(mitPerson * (7 + r.nextInt(8)) / 100.0));
+            tageswertSchreiben(d, "GESAMT", g);
+        }
+    }
+
+    private static long zwischen(java.util.Random r, JsonNode bereich) {
+        long von = bereich.path(0).asLong(), bis = bereich.path(1).asLong();
+        return von + (bis > von ? r.nextLong(bis - von + 1) : 0);
+    }
+
+    private void tageswertSchreiben(LocalDate tag, String schluessel, ObjectNode daten) {
+        jdbc.sql("insert into servicekennzahl (tag, schluessel, daten) values (?, ?, cast(? as jsonb)) on conflict do nothing").params(tag, schluessel, json.writeValueAsString(daten)).update();
+    }
+
+    /**
      * VitaSale Modul 3: Vorgangsarten, Workflows, Eskalationsregeln und Beispielvorgänge. Vorhandene Kontakte aus dem Kontaktcenter
      * werden mit ihrem Vorgang verknüpft, sofern sie noch keinen haben (auch in Testbeständen, die vor Modul 3 entstanden sind).
      */
@@ -552,6 +617,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "vorgangsmanagement" -> vorgangsmanagementLaden();
             case "wissenszugaenge" -> zugaengeLaden("startdaten/wissenszugaenge.json");
             case "wissen" -> wissenLaden();
+            case "servicecenter" -> servicecenterLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);

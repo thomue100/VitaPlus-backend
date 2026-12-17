@@ -841,6 +841,11 @@ public class Kontaktcenter {
             throw new ApiFehler(403, "Anrufe zu Leistungen nimmt die Kundenberatung an.", null, "KEIN_LEISTUNGSBEZUG");
         }
         if (aktivesGespraech(b).isPresent()) throw new ApiFehler(409, "Bitte beenden Sie zuerst das laufende Gespräch.", null, "GESPRAECH_LAEUFT");
+        String anwesenheit = repo.mitarbeiterprofil(b.id).map(p -> t(p, "anwesenheit")).orElse("");
+        if (!anwesenheit.isEmpty() && !Servicecenterregeln.NIMMT_ANRUFE.contains(anwesenheit)) {
+            throw new ApiFehler(409, "Ihr Status ist „" + Servicecenterregeln.ANWESENHEIT.getOrDefault(anwesenheit, anwesenheit)
+                    + "“. Bitte melden Sie sich zuerst verfügbar.", null, "NICHT_VERFUEGBAR");
+        }
         ObjectNode c = repo.wartendeAnrufe().stream()
                 .filter(x -> ws.isEmpty() ? Kontaktregeln.darfWarteschlange(t(x.path("anruf"), "warteschlange"), b) : ws.equals(t(x.path("anruf"), "warteschlange")))
                 .min(Comparator.comparing((ObjectNode x) -> t(x.path("anruf"), "eingereiht")))
@@ -922,14 +927,46 @@ public class Kontaktcenter {
         String notiz = text(d, "notiz", Kontaktregeln.MAX_NOTIZ, "Die Notiz");
         String ergebnis = t(d, "ergebnis").isEmpty() ? Kontaktregeln.ERLEDIGT : t(d, "ergebnis");
         if (!List.of(Kontaktregeln.ERLEDIGT, Kontaktregeln.IN_BEARBEITUNG).contains(ergebnis)) throw new ApiFehler(400, "Unbekanntes Ergebnis.", "ergebnis");
+        String loesung = t(d, "loesung");
+        if (!loesung.isEmpty() && !Servicecenterregeln.LOESUNGEN.containsKey(loesung)) throw new ApiFehler(400, "Unbekannte Lösungsart.", "loesung");
+        if ("ERSTLOESUNG".equals(loesung) && !Kontaktregeln.ERLEDIGT.equals(ergebnis)) {
+            throw new ApiFehler(400, "Im Gespräch gelöst passt nur zum Ergebnis „Erledigt“.", "loesung");
+        }
+        ObjectNode leitfaden = d.path("leitfaden").isObject() ? leitfadenPruefen(d.path("leitfaden")) : null;
         if (!notiz.isEmpty()) notizAnhaengen(c, notiz, b);
         gespraechEnde(c);
+        if (!loesung.isEmpty()) {
+            c.put("loesung", loesung);
+            c.put("loesungText", Servicecenterregeln.LOESUNGEN.get(loesung));
+        }
+        if (leitfaden != null) ((ObjectNode) c.path("anruf")).set("leitfaden", leitfaden);
         String status = t(c, "kundenId").isEmpty() && Kontaktregeln.IN_BEARBEITUNG.equals(ergebnis) ? Kontaktregeln.NEU : ergebnis;
         c.put("status", status);
         verlauf(c, "Gespräch beendet (" + c.path("anruf").path("dauerSek").asLong(0) + " s)", b);
         repo.kontaktSpeichern(c);
         protokoll(KONTAKT, id, "BEENDET", b, "Gespräch beendet: " + Kontaktregeln.STATUS.get(status));
         return detail(id, b);
+    }
+
+    /** Abgehakte Schritte eines Gesprächsleitfadens (Modul 4) prüfen: freigegebene Fassung eines Leitfadens, gültige Schrittnummern. */
+    private ObjectNode leitfadenPruefen(JsonNode l) {
+        String id = t(l, "artikelId");
+        ObjectNode a = repo.wissensartikel(id).filter(x -> "LEITFADEN".equals(t(x, "art")))
+                .orElseThrow(() -> new ApiFehler(400, "Diesen Gesprächsleitfaden gibt es nicht.", "leitfaden"));
+        int nr = l.path("version").asInt(0);
+        JsonNode fassung = null;
+        for (JsonNode f : a.path("versionen")) if (f.path("nr").asInt() == nr && !"ENTWURF".equals(t(f, "status")) && !"IN_PRUEFUNG".equals(t(f, "status"))) fassung = f;
+        if (fassung == null) throw new ApiFehler(400, "Diese Fassung des Leitfadens gibt es nicht.", "leitfaden");
+        int schritte = fassung.path("abschnitte").size();
+        java.util.TreeSet<Integer> erledigt = new java.util.TreeSet<>();
+        for (JsonNode x : l.path("erledigt")) {
+            if (!x.isIntegralNumber() || x.asInt() < 0 || x.asInt() >= schritte) throw new ApiFehler(400, "Ungültiger Schritt im Leitfaden.", "leitfaden");
+            erledigt.add(x.asInt());
+        }
+        ObjectNode o = json.createObjectNode().put("artikelId", id).put("version", nr).put("titel", t(fassung, "titel")).put("schritte", schritte);
+        ArrayNode e = o.putArray("erledigt");
+        erledigt.forEach(e::add);
+        return o;
     }
 
     // ------------------------------------------------------------------ Rückrufe

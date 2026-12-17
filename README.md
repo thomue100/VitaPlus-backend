@@ -535,6 +535,45 @@ Die Startdaten (`startdaten/wissenszugaenge.json`, `startdaten/wissen.json`) ent
 Artikel, darunter Kinderkrankengeld mit dem Wechsel der Anspruchstage zum 1. Januar 2027, einen abgelaufenen, einen zur Überprüfung
 fälligen, einen gemeldeten, einen regionalen und einen eingereichten Artikel.
 
+### Kundenservice: Servicecenter und Mitarbeiterverwaltung
+
+Pflichtenheft Abschnitt 6 (Modul 4), im Modul `kundenservice` (`Servicecenter.java`, Regeln in `Servicecenterregeln.java`). Tabellen
+(V30): `serviceteam`, `mitarbeiterprofil`, `servicekennzahl` (Tageswerte), `gespraechsbewertung`. Das Pflichtenheft nennt keine
+Abnahmekriterien; die eigenen stehen im Prüfrepo.
+
+- **Teams und Profile:** Teams mit Servicecenter-Standort (Berlin, Leipzig, München), Abteilung und Teamleitung; Profile mit Team,
+  Skills (Warteschlangen; ohne Leistungsbezug keine Leistungsschlange), Sprachen, Durchwahl und Anwesenheit. Teams, Teamzuordnung und
+  Service-Level-Ziele pflegt die CRM-Administration, Skills/Sprachen/Durchwahl auch die eigene Teamleitung. Rollen werden nur angezeigt.
+- **Anwesenheit:** Verfügbar, Nacharbeit, Pause, Besprechung/Schulung, Abwesend; Anrufe nimmt nur an, wer verfügbar ist oder in der
+  Nacharbeit (sonst 409 `NICHT_VERFUEGBAR`).
+- **Telefonat:** Gesprächsleitfäden aus dem Wissensmanagement (freigegebene Leitfäden zum Anliegen oder ohne Bezug), Schritte
+  abhakbar; beim Beenden Lösungsart (im Gespräch gelöst, Vorgang, Rückruf, weitergeleitet, ohne Lösung) – Grundlage der
+  Erstlösungsquote. „Im Gespräch gelöst“ nur mit dem Ergebnis „Erledigt“.
+- **Service-Dashboard:** eingehende und bearbeitete Kontakte, Ø Bearbeitungs- und Wartezeit, offene und überfällige Vorgänge,
+  Erstlösungs- und Wiederkontaktquote (erneuter Kontakt derselben Person binnen N Tagen), Service-Level (angenommen binnen N Sekunden)
+  gegen das Ziel; heute, 7, 30 oder 90 Tage; Livestand je Warteschlange; Teamwerte erst ab drei Mitgliedern. Vergangene Tage werden
+  beim ersten Abruf aus den Kontakten festgeschrieben, Tageswerte älter als 90 Tage gelöscht.
+- **Persönliche Kennzahlen (eng begrenzt, Dienstvereinbarung, § 26 BDSG):** nur die Person selbst und ihre eigene Teamleitung, keine
+  Rangliste, erst ab 20 Kontakten, höchstens die letzten 90 Tage; jeder Abruf durch die Teamleitung wird protokolliert.
+- **Stichproben-Coaching:** Die Teamleitung bewertet Kontakte ihres Teams aus den letzten 30 Tagen (nicht eigene, je Kontakt einmal)
+  nach sechs Kriterien (1–4 oder nicht beurteilbar). Die Person sieht jede Bewertung und nimmt einmal Stellung. Keine Aufzeichnung;
+  Löschung nach 12 Monaten.
+- **Aufgabenverteilung:** Arbeitsvorrat je Teammitglied und nicht zugewiesene Vorgänge mit Vorschlag (anwesend, passend berechtigt,
+  geringster Vorrat); zugewiesen wird über `/api/kundenservice/vorgaenge/{id}/zustaendigkeit`.
+- **Nachvollziehbarkeit:** Revisionsprotokoll (Objekt `SERVICECENTER`).
+
+| Methode und Pfad (`/api/servicecenter`) | Zweck | Rollen |
+|---|---|---|
+| `GET`, `GET dashboard?zeitraum`, `GET personal` | Übersicht, Dashboard, Teams und Mitarbeitende | KB, SC, TL, CRM-Admin |
+| `POST teams`, `PUT teams/{id}`, `PUT ziele` | Teams, Service-Level-Ziele | CRM-Admin |
+| `PUT mitarbeitende/{id}` | Profil (Team nur CRM-Admin) | TL (eigenes Team), CRM-Admin |
+| `PUT anwesenheit`, `GET leitfaeden?anliegen`, `GET auswertung?mitarbeiter&von&bis` | Status, Leitfäden, persönliche Kennzahlen | KB, SC, TL |
+| `GET aufgabenverteilung`, `GET stichprobe`, `POST bewertungen` | Teamsteuerung und Coaching | TL |
+| `GET bewertungen`, `POST bewertungen/{id}/kenntnisnahme` | eigene Bewertungen, Stellungnahme | KB, SC, TL |
+
+Die Startdaten (`startdaten/servicecenter.json`) enthalten zwei Teams, die Profile von Lisa Hoffmann, Deniz Yildiz, Mona Fischer und
+Thomas Reuter, zwei Bewertungen und erzeugen einen reproduzierbaren Verlauf der letzten 89 Arbeitstage (Tageswerte).
+
 ## E-Mail-Versand
 
 E-Mails (Passwort zurücksetzen, Willkommen, Eingangsbestätigung, Entscheidung, Mitgliedsbestätigung, Hinweis auf neue

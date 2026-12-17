@@ -205,6 +205,16 @@ public class Vorgangsmanagement {
         return a;
     }
 
+    /** Kurzansichten aller für die Person sichtbaren Vorgänge (Service-Dashboard, Aufgabenverteilung im Servicecenter). */
+    public List<ObjectNode> kurzansichten(Benutzer b) {
+        pruefen();
+        Map<String, ObjectNode> arten = arten();
+        Map<String, ObjectNode> wf = workflows();
+        List<ObjectNode> l = new ArrayList<>();
+        for (ObjectNode v : repo.servicevorgaenge()) if (sichtbar(v, b)) l.add(kurz(v, arten, wf));
+        return l;
+    }
+
     public ObjectNode kataloge(Benutzer b) {
         boolean leistung = Kundenregeln.leistungsbezug(b);
         ObjectNode o = json.createObjectNode();

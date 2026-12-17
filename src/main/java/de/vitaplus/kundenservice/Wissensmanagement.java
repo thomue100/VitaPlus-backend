@@ -314,6 +314,27 @@ public class Wissensmanagement {
         return l;
     }
 
+    /**
+     * Gesprächsleitfäden für ein Telefonat (Modul 4): freigegebene, gültige Leitfäden für die Rolle, die zum Anliegen passen
+     * oder für alle Anliegen gelten (ohne Bezug); jeder Abschnitt ist ein Schritt.
+     */
+    public ArrayNode leitfaeden(Benutzer b, String anliegen) {
+        ArrayNode l = json.createArrayNode();
+        for (ObjectNode x : repo.wissensartikel()) {
+            if (!"LEITFADEN".equals(t(x, "art")) || !sichtbar(x, b) || x.path("zurueckgezogen").isObject()) continue;
+            ObjectNode f = aktuelle(x);
+            if (f == null || !Wissensregeln.fuerRolle(f, b.rolle)) continue;
+            JsonNode bezug = f.path("bezuege").path("anliegen");
+            boolean allgemein = !bezug.isArray() || bezug.isEmpty(), passt = false;
+            for (JsonNode v : bezug) if (anliegen != null && anliegen.equals(v.asString(""))) passt = true;
+            if (!allgemein && !passt) continue;
+            ObjectNode o = l.addObject().put("id", t(x, "id")).put("version", f.path("nr").asInt()).put("titel", t(f, "titel")).put("passend", passt);
+            ArrayNode schritte = o.putArray("schritte");
+            for (JsonNode ab : f.path("abschnitte")) schritte.addObject().put("ueberschrift", t(ab, "ueberschrift")).put("text", t(ab, "text"));
+        }
+        return l;
+    }
+
     /** Fassung für die Ausgabe (ohne interne Personenkennungen). */
     private ObjectNode fassungAusgabe(ObjectNode f) {
         ObjectNode o = f.deepCopy();
