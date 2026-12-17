@@ -9,7 +9,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Tabellen des Moduls kundenservice: Hinweise, Abgleich, Einstellungen, Kontakte, Rückrufe, CRM-Vorgänge mit Konfiguration,
- * Wissensartikel und Servicecenter (Teams, Mitarbeiterprofile, Tageswerte, Gesprächsbewertungen).
+ * Wissensartikel, Servicecenter (Teams, Mitarbeiterprofile, Tageswerte, Gesprächsbewertungen) und Zufriedenheitsbefragungen.
  */
 @Repository
 public class KundenRepository {
@@ -272,6 +272,32 @@ public class KundenRepository {
     /** Löscht Bewertungen, deren Löschdatum erreicht ist; liefert die Anzahl. */
     public int abgelaufeneBewertungenLoeschen(java.time.LocalDate heute) {
         return jdbc.sql("delete from gespraechsbewertung where (daten ->> 'loeschenAm')::date <= ?").param(heute).update();
+    }
+
+    // ------------------------------------------------------------------ Zufriedenheitsbefragungen (Beschwerdemanagement)
+
+    public List<ObjectNode> befragungen() {
+        return liste("select daten from zufriedenheitsbefragung order by daten ->> 'eingeladen' desc, id");
+    }
+
+    public Optional<ObjectNode> befragung(String id) {
+        return jdbc.sql("select daten from zufriedenheitsbefragung where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    public void befragungSpeichern(ObjectNode b) {
+        jdbc.sql("insert into zufriedenheitsbefragung (id, daten) values (?, cast(? as jsonb)) on conflict (id) do update set daten = excluded.daten")
+                .params(b.path("id").asString(), json.writeValueAsString(b)).update();
+    }
+
+    /** Löscht Befragungen, deren Löschdatum erreicht ist; liefert die Anzahl. */
+    public int abgelaufeneBefragungenLoeschen(java.time.LocalDate heute) {
+        return jdbc.sql("delete from zufriedenheitsbefragung where (daten ->> 'loeschenAm')::date <= ?").param(heute).update();
+    }
+
+    /** Nach Fristablauf ohne Antwort: Bezug zur Person entfernen. */
+    public int befragungenAnonymisieren(java.time.LocalDate heute) {
+        return jdbc.sql("update zufriedenheitsbefragung set daten = daten - 'benutzerId' where daten ->> 'benutzerId' is not null and (daten ->> 'antwortBis')::date < ?")
+                .param(heute).update();
     }
 
     /** Konfiguration: Tabelle vorgangsart, vorgangsworkflow oder eskalationsregel. */

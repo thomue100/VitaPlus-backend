@@ -158,6 +158,7 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | thomas.reuter@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2VDIN5WWC4ZR` |
 | carina.wolff@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2Q3BOJUW4YJR` |
 | jana.koehler@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2STBNZQS2MBR` |
+| sabine.krause@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2S3SMF2XGZJR` |
 
 ## Grenzwerte und Familienversicherung
 
@@ -573,6 +574,43 @@ Abnahmekriterien; die eigenen stehen im Prüfrepo.
 
 Die Startdaten (`startdaten/servicecenter.json`) enthalten zwei Teams, die Profile von Lisa Hoffmann, Deniz Yildiz, Mona Fischer und
 Thomas Reuter, zwei Bewertungen und erzeugen einen reproduzierbaren Verlauf der letzten 89 Arbeitstage (Tageswerte).
+
+### Kundenservice: Beschwerdemanagement
+
+Pflichtenheft Abschnitt 8 (Modul 6), im Modul `kundenservice` (`Beschwerdemanagement.java`, `Befragungen.java`, Regeln in
+`Beschwerderegeln.java`). Beschwerden sind Vorgänge der Art `BESCHWERDE` (Modul 3) mit dem Zusatzobjekt `beschwerde`; damit hat
+jede Beschwerde Nummer, Verantwortliche/n und Status (Abnahmekriterium 8.2). Migration V31: Rolle `BESCHWERDEMANAGEMENT`, Tabelle
+`zufriedenheitsbefragung`.
+
+- **Rolle Beschwerdemanagement:** sieht und legt nur Beschwerden an (sonst 403 `NUR_BESCHWERDEN`), keine 360°-Sicht und keine
+  Kontakte – die Person prüft es über `GET personen/{kundenId}`; darf bei Beschwerden Fristen ändern und Eskalationen übernehmen.
+  Zuweisbar ist es nur bei Beschwerden (`nurBeschwerden` in den Katalogen).
+- **Erfassung:** Kategorie, Eingangskanal (aus dem Kontakt übernommen), Aufsichtsbeschwerde; Wiederholung = frühere Beschwerde
+  derselben Person in 12 Monaten. Aufsicht oder Wiederholung heben die Priorität auf mindestens Hoch. Eingangsbestätigung binnen zwei
+  Arbeitstagen (Postfach versendet, Telefon/Brief/E-Mail werden dokumentiert, einmal).
+- **Abschluss** erst mit Kategorie, Ursache, Ergebnis und Lösung (409 `BESCHWERDE_UNVOLLSTAENDIG`); danach Einladung zur
+  Zufriedenheitsbefragung ins Postfach (Nachricht mit `verweis` auf `/befragung/{id}`).
+- **Befragung:** nur die eingeladene Person, einmal, 1–5 Sterne + ≤ 500 Zeichen, 30 Tage; nach Antwort oder Fristablauf ohne
+  `benutzerId`, Löschung nach 12 Monaten; ausgewertet nur zusammengefasst und erst ab 5 Antworten.
+- **Betroffene Mitarbeitende:** `betroffenId` setzt nur das Beschwerdemanagement (Mitarbeiterrolle, nicht die bearbeitende Person);
+  der Name erscheint nur für das Beschwerdemanagement und nach einmaliger Weitergabe für die Teamleitung des Teams der Person – nie
+  in Historie, Revisionsprotokoll oder Bericht. Die betroffene Person ist nicht zuweisbar (409 `BETROFFEN`).
+- **Qualitätsbericht:** Zeitraum ≤ 24 Monate (Standard 12), Eingang/Abschluss je Monat, Quote je 1.000 Kontakte (ab 100 Kontakten),
+  berechtigt-, Wiederholungs- und Fristquoten, Ø Dauer, Verteilungen, Maßnahmen, Zufriedenheit; keine Werte je Person.
+- **Nachvollziehbarkeit:** Revisionsprotokoll Objekt `BESCHWERDE` (`GEAENDERT`, `EINGANG_BESTAETIGT`, `LOESUNG`, `WEITERGEGEBEN`).
+
+| Methode und Pfad | Zweck | Rollen |
+|---|---|---|
+| `GET /api/kundenservice/beschwerden` | Kataloge, Grenzen, Hinweise | KB, SC, TL, BM |
+| `GET …/beschwerden/cockpit`, `GET …/beschwerden/bericht?von&bis` | Cockpit, Qualitätsbericht | TL, BM |
+| `GET …/beschwerden/personen/{kundenId}` | Personenprüfung ohne 360°-Sicht | BM |
+| `PUT …/beschwerden/{id}`, `POST …/{id}/bestaetigung`, `PUT …/{id}/loesung` | Angaben, Eingangsbestätigung, Lösung | KB, SC, TL, BM |
+| `POST …/beschwerden/{id}/weitergabe` | Weitergabe an die Teamleitung | BM |
+| `GET /api/befragungen/{id}`, `POST /api/befragungen/{id}/antwort` | Befragung beantworten | Versicherte |
+
+Die Startdaten (`startdaten/beschwerdezugaenge.json`, `startdaten/beschwerden.json`) enthalten das Beschwerdemanagement (Sabine
+Krause), fünf offene und neun abgeschlossene Beschwerden der letzten zehn Monate mit Befragungsantworten und einen noch nicht
+erfassten Beschwerdekontakt.
 
 ## E-Mail-Versand
 

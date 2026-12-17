@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "gespraechsbewertung", "servicekennzahl", "mitarbeiterprofil", "serviceteam", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "zufriedenheitsbefragung", "gespraechsbewertung", "servicekennzahl", "mitarbeiterprofil", "serviceteam", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -66,7 +66,7 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("pp3", "VitaPlusDemo-RicoN01"), java.util.Map.entry("kb1", "VitaPlusDemo-Lisa-01"),
             java.util.Map.entry("kb2", "VitaPlusDemo-Deniz01"), java.util.Map.entry("sc1", "VitaPlusDemo-Mona-01"),
             java.util.Map.entry("tl1", "VitaPlusDemo-Thomas1"), java.util.Map.entry("ca1", "VitaPlusDemo-Carina1"),
-            java.util.Map.entry("wr1", "VitaPlusDemo-Jana-01"));
+            java.util.Map.entry("wr1", "VitaPlusDemo-Jana-01"), java.util.Map.entry("bm1", "VitaPlusDemo-Krause1"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -117,7 +117,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -408,6 +408,93 @@ public class StartdatenLader implements ApplicationRunner {
      * (ohne heute; nur Arbeitstage), damit Dashboard und persönliche Kennzahlen Werte zeigen. Der Verlauf ist reproduzierbar
      * (Zufall mit dem Tag als Startwert).
      */
+    /**
+     * VitaSale Modul 6: Beispielbeschwerden (offen und abgeschlossen) als CRM-Vorgänge, Beschwerdeangaben zum Bestand aus Modul 3,
+     * ein noch nicht erfasster Kontakt mit dem Anliegen Beschwerde und anonyme Antworten der Zufriedenheitsbefragung. Fristen,
+     * Bestätigungsfristen, Wiederholungen und die Historie ergeben sich wie im Betrieb.
+     */
+    private void beschwerdenLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/beschwerden.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        f.path("ergaenzungen").properties().forEach(e -> jdbc.sql("update servicevorgang set daten = daten || cast(? as jsonb) where id = ? and not jsonb_exists(daten, 'beschwerde')")
+                .params(json.writeValueAsString(e.getValue()), e.getKey()).update());
+        // Frühere Beschwerden je Person (Bestand und diese Datei) für die Wiederholungserkennung
+        java.util.Map<String, List<String[]>> frueher = new java.util.HashMap<>();
+        jdbc.sql("select kunden_id, nummer, daten ->> 'erstellt' from servicevorgang where daten ->> 'art' = 'BESCHWERDE'")
+                .query((rs, n) -> frueher.computeIfAbsent(rs.getString(1), k -> new ArrayList<>()).add(new String[]{rs.getString(2), rs.getString(3)})).list();
+        for (JsonNode v : f.path("vorgaenge")) frueher.computeIfAbsent(v.path("kundenId").asString(), k -> new ArrayList<>())
+                .add(new String[]{v.path("id").asString(), v.path("erstellt").asString()});
+        for (JsonNode v : f.path("vorgaenge")) {
+            ObjectNode o = ((ObjectNode) v).deepCopy();
+            String erstellt = o.path("erstellt").asString();
+            LocalDate tag = LocalDate.parse(erstellt.substring(0, 10));
+            o.put("nummer", o.path("id").asString()).put("art", de.vitaplus.kundenservice.Beschwerderegeln.ART).put("abteilung", "BESCHWERDEMANAGEMENT")
+                    .put("workflow", "STANDARD").put("leistungsbezug", false).put("pausiertTage", 0).put("eskalationsrunde", 0);
+            for (String a : List.of("aufgaben", "kommentare", "dokumente", "eskalationen")) o.withArray(a);
+            if (!o.has("frist")) {
+                o.put("frist", de.vitaplus.kundenservice.Vorgangsregeln.plusArbeitstage(tag,
+                        de.vitaplus.kundenservice.Vorgangsregeln.fristTage(10, o.path("prioritaet").asString("NORMAL"))).toString());
+            }
+            ObjectNode bs = o.withObject("beschwerde");
+            if (!bs.has("bestaetigungsfrist")) bs.put("bestaetigungsfrist", de.vitaplus.kundenservice.Beschwerderegeln.bestaetigungsfrist(tag).toString());
+            tools.jackson.databind.node.ArrayNode nummern = json.createArrayNode();
+            for (String[] x : frueher.getOrDefault(o.path("kundenId").asString(), List.of())) {
+                LocalDate t = LocalDate.parse(x[1].substring(0, 10));
+                if (!x[0].equals(o.path("id").asString()) && t.isBefore(tag) && !t.isBefore(tag.minusMonths(de.vitaplus.kundenservice.Beschwerderegeln.WIEDERHOLUNG_MONATE))) {
+                    nummern.add(x[0]);
+                }
+            }
+            if (!nummern.isEmpty()) bs.putObject("wiederholung").put("anzahl", nummern.size()).set("nummern", nummern);
+            // Historie wie im Betrieb
+            tools.jackson.databind.node.ArrayNode verlauf = o.putArray("verlauf");
+            java.util.function.BiConsumer<String, String[]> eintrag = (zp, tv) -> verlauf.addObject().put("zeitpunkt", zp).put("schritt", tv[0]).put("text", tv[1]).put("von", tv[2]);
+            eintrag.accept(erstellt, new String[]{"EINGANG", "Vorgang angelegt: Beschwerde, Priorität " + de.vitaplus.kundenservice.Vorgangsregeln.prioritaetText(
+                    o.path("prioritaet").asString()) + ", Frist " + de.vitaplus.gemeinsam.Datum.format(o.path("frist").asString()), o.path("erstelltVon").asString()});
+            if (bs.has("wiederholung")) eintrag.accept(erstellt, new String[]{"EINGANG", "Wiederholungsbeschwerde: " + nummern.size() + " frühere Beschwerde(n) in 12 Monaten", "System"});
+            if (bs.path("bestaetigung").isObject()) {
+                eintrag.accept(bs.path("bestaetigung").path("am").asString(), new String[]{"EINGANG", "Eingang bestätigt", bs.path("bestaetigung").path("von").asString()});
+            }
+            if (bs.path("loesung").isObject()) {
+                eintrag.accept(bs.path("loesung").path("am").asString(), new String[]{o.path("status").asString(), "Lösung dokumentiert", bs.path("loesung").path("von").asString()});
+            }
+            String geaendert = erstellt;
+            if (o.path("abschluss").isObject()) {
+                geaendert = o.path("abschluss").path("am").asString();
+                eintrag.accept(geaendert, new String[]{"ABGESCHLOSSEN", "Abgeschlossen: " + o.path("abschluss").path("vermerk").asString(), o.path("abschluss").path("von").asString()});
+                if (bs.path("befragung").path("eingeladen").asBoolean(false)) eintrag.accept(geaendert, new String[]{"ABGESCHLOSSEN", "Zur Zufriedenheitsbefragung eingeladen (Postfach)", "System"});
+            } else if (bs.path("loesung").isObject()) {
+                geaendert = bs.path("loesung").path("am").asString();
+            } else if (bs.path("bestaetigung").isObject()) {
+                geaendert = bs.path("bestaetigung").path("am").asString();
+            }
+            o.put("geaendert", geaendert);
+            jdbc.sql("insert into servicevorgang (id, nummer, kunden_id, status, frist, daten) values (?, ?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.path("nummer").asString(), o.path("kundenId").asString(), o.path("status").asString(),
+                            o.path("frist").asString(""), json.writeValueAsString(o)).update();
+        }
+        for (JsonNode k : f.path("kontakte")) {
+            ObjectNode o = ((ObjectNode) k).deepCopy();
+            String eingang = o.path("eingang").asString() + "T" + o.path("uhrzeit").asString("09:00") + ":00";
+            o.remove("uhrzeit");
+            o.put("eingang", eingang);
+            for (JsonNode e : o.withArray("verlauf")) {
+                ((ObjectNode) e).put("zeitpunkt", eingang);
+                ((ObjectNode) e).remove("uhrzeit");
+            }
+            if (o.path("zuordnung").isObject()) ((ObjectNode) o.path("zuordnung")).put("am", eingang);
+            jdbc.sql("insert into kundenkontakt (id, kunden_id, status, eingang, daten) values (?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.path("kundenId").asString(), o.path("status").asString(), eingang, json.writeValueAsString(o)).update();
+        }
+        for (JsonNode b : f.path("befragungen")) {
+            jdbc.sql("insert into zufriedenheitsbefragung (id, daten) values (?, cast(? as jsonb)) on conflict do nothing")
+                    .params(b.path("id").asString(), json.writeValueAsString(b)).update();
+        }
+    }
+
     private void servicecenterLaden() {
         JsonNode f;
         try (InputStream in = new ClassPathResource("startdaten/servicecenter.json").getInputStream()) {
@@ -618,6 +705,8 @@ public class StartdatenLader implements ApplicationRunner {
             case "wissenszugaenge" -> zugaengeLaden("startdaten/wissenszugaenge.json");
             case "wissen" -> wissenLaden();
             case "servicecenter" -> servicecenterLaden();
+            case "beschwerdezugaenge" -> zugaengeLaden("startdaten/beschwerdezugaenge.json");
+            case "beschwerden" -> beschwerdenLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);

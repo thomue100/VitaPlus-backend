@@ -1,0 +1,61 @@
+{
+  "quelle": "VitaSale Beschwerdemanagement: Zugang des Beschwerdemanagements",
+  "benutzer": [
+    {
+      "id": "bm1",
+      "rolle": "BESCHWERDEMANAGEMENT",
+      "email": "sabine.krause@vitaplus.de",
+      "passwort": "Beschwerde#Sabine1",
+      "anrede": "FRAU",
+      "vorname": "Sabine",
+      "nachname": "Krause",
+      "geburtsdatum": "1979-04-23",
+      "team": "Beschwerdemanagement",
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2019-01-01",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      }
+    }
+  ]
+}

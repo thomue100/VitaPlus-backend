@@ -96,9 +96,9 @@ public final class Vorgangsregeln {
         return n;
     }
 
-    /** Darf die Person Vorgänge bearbeiten (Kundenberatung, Servicecenter, Teamleitung)? */
+    /** Darf die Person Vorgänge bearbeiten (Kundenberatung, Servicecenter, Teamleitung; das Beschwerdemanagement nur Beschwerden)? */
     public static boolean bearbeitet(Benutzer b) {
-        return b != null && List.of(Benutzer.KUNDENBERATER, Benutzer.SERVICECENTER, Benutzer.TEAMLEITER).contains(b.rolle);
+        return b != null && List.of(Benutzer.KUNDENBERATER, Benutzer.SERVICECENTER, Benutzer.TEAMLEITER, Benutzer.BESCHWERDEMANAGEMENT).contains(b.rolle);
     }
 
     public static boolean teamleitung(Benutzer b) {
@@ -107,7 +107,13 @@ public final class Vorgangsregeln {
 
     /** Wer einen Vorgang zugewiesen bekommen kann; Vorgänge mit Leistungsbezug nicht das Servicecenter. */
     public static boolean zuweisbar(Benutzer x, boolean leistungsbezug) {
+        return zuweisbar(x, leistungsbezug, false);
+    }
+
+    /** Wie oben; Beschwerden zusätzlich das Beschwerdemanagement (das nur Beschwerden bearbeitet). */
+    public static boolean zuweisbar(Benutzer x, boolean leistungsbezug, boolean beschwerde) {
         if (x == null || x.gesperrt) return false;
+        if (Benutzer.BESCHWERDEMANAGEMENT.equals(x.rolle)) return beschwerde && !leistungsbezug;
         if (Benutzer.SERVICECENTER.equals(x.rolle)) return !leistungsbezug;
         return Benutzer.KUNDENBERATER.equals(x.rolle) || Benutzer.TEAMLEITER.equals(x.rolle);
     }

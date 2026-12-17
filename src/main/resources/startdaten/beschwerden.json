@@ -1,0 +1,665 @@
+{
+ "quelle": "VitaSale Beschwerdemanagement: Beispielbeschwerden (offen und abgeschlossen), anonyme Antworten der Zufriedenheitsbefragung",
+ "vorgaenge": [
+  {
+   "id": "VG-2026-001009",
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "titel": "Mehrfach nicht zur Hotline durchgekommen",
+   "beschreibung": "Frau Schmidt schreibt, sie habe an drei Tagen jeweils über 20 Minuten in der Warteschleife gehangen und dann aufgegeben.",
+   "prioritaet": "NORMAL",
+   "status": "EINGANG",
+   "erstellt": "@heute-1T 09:30",
+   "erstelltVon": "Mona Fischer",
+   "beschwerde": {
+    "kategorie": "ERREICHBARKEIT",
+    "kanal": "EMAIL",
+    "aufsicht": false
+   }
+  },
+  {
+   "id": "VG-2026-001010",
+   "kundenId": "K-B987654321",
+   "kundenName": "Max Mustermann",
+   "titel": "Erneut lange Wartezeit auf die Erstattung",
+   "beschreibung": "Herr Mustermann beschwert sich erneut: Die Erstattung der Brillenrechnung dauere schon sechs Wochen.",
+   "prioritaet": "HOCH",
+   "status": "BEARBEITUNG",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-6T 14:10",
+   "erstelltVon": "Sabine Krause",
+   "beschwerde": {
+    "kategorie": "BEARBEITUNGSDAUER",
+    "kanal": "APP",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-5T 08:30",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "PROZESS",
+    "ursacheNotiz": "Erstattung wartete auf eine Rückfrage beim Optiker, die Person wurde nicht informiert."
+   }
+  },
+  {
+   "id": "VG-2026-001011",
+   "kundenId": "K-C246813579",
+   "kundenName": "Erika Weber",
+   "titel": "Aufsichtsbeschwerde: Ablehnung der Haushaltshilfe",
+   "beschreibung": "Das Bundesamt für Soziale Sicherung leitet eine Beschwerde von Frau Weber weiter und bittet um Stellungnahme.",
+   "prioritaet": "HOCH",
+   "status": "KLASSIFIZIERUNG",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-9T 11:00",
+   "erstelltVon": "Sabine Krause",
+   "beschwerde": {
+    "kategorie": "LEISTUNGSENTSCHEIDUNG",
+    "kanal": "BRIEF",
+    "aufsicht": true
+   }
+  },
+  {
+   "id": "VG-2026-001012",
+   "kundenId": "K-D135792468",
+   "kundenName": "Jonas Klein",
+   "titel": "Unfreundliche Auskunft am Telefon",
+   "beschreibung": "Herr Klein fühlte sich bei einem Anruf zur Mitgliedschaft abgewimmelt; die Auskunft sei zudem falsch gewesen.",
+   "prioritaet": "NORMAL",
+   "status": "BEARBEITUNG",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-3T 16:20",
+   "erstelltVon": "Sabine Krause",
+   "beschwerde": {
+    "kategorie": "VERHALTEN",
+    "kanal": "TELEFON",
+    "aufsicht": false,
+    "betroffenId": "kb2",
+    "bestaetigung": {
+     "am": "@heute-3T 16:25",
+     "weg": "TELEFON",
+     "von": "Sabine Krause"
+    }
+   }
+  },
+  {
+   "id": "VG-2026-001013",
+   "kundenId": "K-H192837465",
+   "kundenName": "Paul Weber",
+   "titel": "Online-Geschäftsstelle: Dokument-Upload bricht ab",
+   "beschreibung": "Herr Weber konnte seine Bescheinigung nicht hochladen und musste sie per Post schicken.",
+   "prioritaet": "NORMAL",
+   "status": "RUECKMELDUNG",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-12T 10:15",
+   "erstelltVon": "Sabine Krause",
+   "beschwerde": {
+    "kategorie": "DIGITAL",
+    "kanal": "WEBSITE",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-11T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "TECHNIK",
+    "ursacheNotiz": "Fehler beim Upload großer PDF-Dateien, inzwischen behoben.",
+    "massnahme": "Hinweis auf die Größenbegrenzung im Upload-Dialog",
+    "loesung": {
+     "ergebnis": "BERECHTIGT",
+     "text": "Entschuldigung, Fehler erklärt und behoben; die per Post geschickte Bescheinigung ist erfasst.",
+     "am": "@heute-2T 11:00",
+     "von": "Sabine Krause"
+    }
+   }
+  },
+  {
+   "id": "VG-2026-001014",
+   "kundenId": "K-H192837465",
+   "kundenName": "Paul Weber",
+   "titel": "Beitragsbescheid fehlerhaft",
+   "beschreibung": "",
+   "prioritaet": "NORMAL",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-10M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-10M+9T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "BEITRAG",
+    "kanal": "BRIEF",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-10M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "BEARBEITUNGSFEHLER",
+    "loesung": {
+     "ergebnis": "BERECHTIGT",
+     "text": "Bescheid korrigiert, zu viel gezahlte Beiträge erstattet.",
+     "am": "@heute-10M+9T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-10M+9T"
+    },
+    "massnahme": "Vier-Augen-Prüfung bei manuellen Beitragskorrekturen"
+   }
+  },
+  {
+   "id": "VG-2026-001015",
+   "kundenId": "K-C246813579",
+   "kundenName": "Erika Weber",
+   "titel": "Lange Wartezeit in der Hotline",
+   "beschreibung": "",
+   "prioritaet": "NORMAL",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-9M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-9M+4T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "ERREICHBARKEIT",
+    "kanal": "TELEFON",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-9M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "PROZESS",
+    "loesung": {
+     "ergebnis": "BERECHTIGT",
+     "text": "Rückruf angeboten, Anliegen erledigt.",
+     "am": "@heute-9M+4T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-9M+4T"
+    }
+   }
+  },
+  {
+   "id": "VG-2026-001016",
+   "kundenId": "K-D135792468",
+   "kundenName": "Jonas Klein",
+   "titel": "Ablehnung der Reha nicht nachvollziehbar",
+   "beschreibung": "",
+   "prioritaet": "NORMAL",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-8M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-8M+16T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "LEISTUNGSENTSCHEIDUNG",
+    "kanal": "EMAIL",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-8M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "RECHTSLAGE",
+    "loesung": {
+     "ergebnis": "UNBERECHTIGT",
+     "text": "Rechtslage erläutert; Hinweis auf den Widerspruch gegeben.",
+     "am": "@heute-8M+16T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-8M+16T"
+    }
+   }
+  },
+  {
+   "id": "VG-2026-001017",
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "titel": "Werbeanruf ohne Einwilligung",
+   "beschreibung": "",
+   "prioritaet": "NORMAL",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-6M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-6M+7T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "VERTRIEB",
+    "kanal": "TELEFON",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-6M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "DRITTE",
+    "loesung": {
+     "ergebnis": "BERECHTIGT",
+     "text": "Entschuldigung; Rufnummer gesperrt, Partner abgemahnt.",
+     "am": "@heute-6M+7T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-6M+7T"
+    },
+    "massnahme": "Vertriebspartner abgemahnt; Einwilligung wird vor Anrufen geprüft"
+   }
+  },
+  {
+   "id": "VG-2026-001018",
+   "kundenId": "K-C246813579",
+   "kundenName": "Erika Weber",
+   "titel": "Schreiben zur Familienversicherung unverständlich",
+   "beschreibung": "",
+   "prioritaet": "NORMAL",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-5M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-5M+5T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "KOMMUNIKATION",
+    "kanal": "BRIEF",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-5M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "KOMMUNIKATION",
+    "loesung": {
+     "ergebnis": "TEILWEISE",
+     "text": "Inhalt telefonisch erklärt.",
+     "am": "@heute-5M+5T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-5M+5T"
+    },
+    "massnahme": "Musterschreiben Familienversicherung in einfacher Sprache"
+   }
+  },
+  {
+   "id": "VG-2026-001019",
+   "kundenId": "K-D135792468",
+   "kundenName": "Jonas Klein",
+   "titel": "App-Anmeldung funktioniert nicht",
+   "beschreibung": "",
+   "prioritaet": "NORMAL",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-4M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-4M+2T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "DIGITAL",
+    "kanal": "APP",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-4M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "TECHNIK",
+    "loesung": {
+     "ergebnis": "BERECHTIGT",
+     "text": "Störung behoben, Anmeldung wieder möglich.",
+     "am": "@heute-4M+2T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-4M+2T"
+    }
+   }
+  },
+  {
+   "id": "VG-2026-001020",
+   "kundenId": "K-H192837465",
+   "kundenName": "Paul Weber",
+   "titel": "Unfreundliche Behandlung in der Geschäftsstelle",
+   "beschreibung": "",
+   "prioritaet": "NORMAL",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-3M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-3M+6T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "VERHALTEN",
+    "kanal": "GESCHAEFTSSTELLE",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-3M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "VERHALTEN",
+    "loesung": {
+     "ergebnis": "TEILWEISE",
+     "text": "Entschuldigung ausgesprochen, mit dem Team besprochen.",
+     "am": "@heute-3M+6T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-3M+6T"
+    },
+    "massnahme": "Kommunikationstraining für das Team der Geschäftsstelle"
+   }
+  },
+  {
+   "id": "VG-2026-001021",
+   "kundenId": "K-C246813579",
+   "kundenName": "Erika Weber",
+   "titel": "Erstattung dauert zu lange",
+   "beschreibung": "",
+   "prioritaet": "HOCH",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-2M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-2M+8T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "BEARBEITUNGSDAUER",
+    "kanal": "EMAIL",
+    "aufsicht": true,
+    "bestaetigung": {
+     "am": "@heute-2M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "PROZESS",
+    "loesung": {
+     "ergebnis": "BERECHTIGT",
+     "text": "Erstattung ausgezahlt; Stellungnahme an die Aufsicht.",
+     "am": "@heute-2M+8T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-2M+8T"
+    },
+    "massnahme": "Zwischennachricht bei Erstattungen nach zehn Arbeitstagen"
+   }
+  },
+  {
+   "id": "VG-2026-001022",
+   "kundenId": "K-D135792468",
+   "kundenName": "Jonas Klein",
+   "titel": "Datenauskunft unvollständig",
+   "beschreibung": "",
+   "prioritaet": "NORMAL",
+   "status": "ABGESCHLOSSEN",
+   "bearbeiterId": "bm1",
+   "erstellt": "@heute-1M 10:00",
+   "erstelltVon": "Sabine Krause",
+   "abschluss": {
+    "am": "@heute-1M+5T 15:00",
+    "von": "Sabine Krause",
+    "vermerk": "Beschwerde beantwortet."
+   },
+   "beschwerde": {
+    "kategorie": "DATENSCHUTZ",
+    "kanal": "EMAIL",
+    "aufsicht": false,
+    "bestaetigung": {
+     "am": "@heute-1M+1T 09:00",
+     "weg": "POSTFACH",
+     "von": "Sabine Krause"
+    },
+    "ursache": "BEARBEITUNGSFEHLER",
+    "loesung": {
+     "ergebnis": "BERECHTIGT",
+     "text": "Vollständige Auskunft nachgereicht.",
+     "am": "@heute-1M+5T 14:00",
+     "von": "Sabine Krause"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-1M+5T"
+    }
+   }
+  }
+ ],
+ "befragungen": [
+  {
+   "id": "BF-DEMO00001",
+   "kategorie": "BEITRAG",
+   "kanal": "BRIEF",
+   "ergebnis": "BERECHTIGT",
+   "eingeladen": "@heute-10M+9T",
+   "antwortBis": "@heute-10M+9T+30T",
+   "beantwortet": true,
+   "loeschenAm": "@heute-10M+9T+12M",
+   "antwort": {
+    "sterne": 4,
+    "text": "Schnell und freundlich geklärt.",
+    "am": "@heute-10M+9T+3T"
+   }
+  },
+  {
+   "id": "BF-DEMO00002",
+   "kategorie": "ERREICHBARKEIT",
+   "kanal": "TELEFON",
+   "ergebnis": "BERECHTIGT",
+   "eingeladen": "@heute-9M+4T",
+   "antwortBis": "@heute-9M+4T+30T",
+   "beantwortet": true,
+   "loeschenAm": "@heute-9M+4T+12M",
+   "antwort": {
+    "sterne": 5,
+    "text": "",
+    "am": "@heute-9M+4T+3T"
+   }
+  },
+  {
+   "id": "BF-DEMO00003",
+   "kategorie": "LEISTUNGSENTSCHEIDUNG",
+   "kanal": "EMAIL",
+   "ergebnis": "UNBERECHTIGT",
+   "eingeladen": "@heute-8M+16T",
+   "antwortBis": "@heute-8M+16T+30T",
+   "beantwortet": false,
+   "loeschenAm": "@heute-8M+16T+12M"
+  },
+  {
+   "id": "BF-DEMO00004",
+   "kategorie": "VERTRIEB",
+   "kanal": "TELEFON",
+   "ergebnis": "BERECHTIGT",
+   "eingeladen": "@heute-6M+7T",
+   "antwortBis": "@heute-6M+7T+30T",
+   "beantwortet": true,
+   "loeschenAm": "@heute-6M+7T+12M",
+   "antwort": {
+    "sterne": 2,
+    "text": "Die Antwort kam spät und war wenig hilfreich.",
+    "am": "@heute-6M+7T+3T"
+   }
+  },
+  {
+   "id": "BF-DEMO00005",
+   "kategorie": "KOMMUNIKATION",
+   "kanal": "BRIEF",
+   "ergebnis": "TEILWEISE",
+   "eingeladen": "@heute-5M+5T",
+   "antwortBis": "@heute-5M+5T+30T",
+   "beantwortet": true,
+   "loeschenAm": "@heute-5M+5T+12M",
+   "antwort": {
+    "sterne": 4,
+    "text": "",
+    "am": "@heute-5M+5T+3T"
+   }
+  },
+  {
+   "id": "BF-DEMO00006",
+   "kategorie": "DIGITAL",
+   "kanal": "APP",
+   "ergebnis": "BERECHTIGT",
+   "eingeladen": "@heute-4M+2T",
+   "antwortBis": "@heute-4M+2T+30T",
+   "beantwortet": true,
+   "loeschenAm": "@heute-4M+2T+12M",
+   "antwort": {
+    "sterne": 3,
+    "text": "Gut erklärt, danke.",
+    "am": "@heute-4M+2T+3T"
+   }
+  },
+  {
+   "id": "BF-DEMO00007",
+   "kategorie": "VERHALTEN",
+   "kanal": "GESCHAEFTSSTELLE",
+   "ergebnis": "TEILWEISE",
+   "eingeladen": "@heute-3M+6T",
+   "antwortBis": "@heute-3M+6T+30T",
+   "beantwortet": true,
+   "loeschenAm": "@heute-3M+6T+12M",
+   "antwort": {
+    "sterne": 5,
+    "text": "Sehr zufrieden.",
+    "am": "@heute-3M+6T+3T"
+   }
+  },
+  {
+   "id": "BF-DEMO00008",
+   "kategorie": "BEARBEITUNGSDAUER",
+   "kanal": "EMAIL",
+   "ergebnis": "BERECHTIGT",
+   "eingeladen": "@heute-2M+8T",
+   "antwortBis": "@heute-2M+8T+30T",
+   "beantwortet": false,
+   "loeschenAm": "@heute-2M+8T+12M"
+  },
+  {
+   "id": "BF-DEMO00009",
+   "kategorie": "DATENSCHUTZ",
+   "kanal": "EMAIL",
+   "ergebnis": "BERECHTIGT",
+   "eingeladen": "@heute-1M+5T",
+   "antwortBis": "@heute-1M+5T+30T",
+   "beantwortet": true,
+   "loeschenAm": "@heute-1M+5T+12M",
+   "antwort": {
+    "sterne": 1,
+    "text": "Ich fühle mich nicht ernst genommen.",
+    "am": "@heute-1M+5T+3T"
+   }
+  },
+  {
+   "id": "BF-DEMO00010",
+   "kategorie": "BEARBEITUNGSDAUER",
+   "kanal": "TELEFON",
+   "ergebnis": "TEILWEISE",
+   "eingeladen": "@heute-22T",
+   "antwortBis": "@heute+8T",
+   "beantwortet": true,
+   "loeschenAm": "@heute-22T+12M",
+   "antwort": {
+    "sterne": 4,
+    "text": "Nach dem Anruf war alles klar.",
+    "am": "@heute-20T"
+   }
+  }
+ ],
+ "ergaenzungen": {
+  "VG-2026-001006": {
+   "beschwerde": {
+    "kategorie": "BEARBEITUNGSDAUER",
+    "kanal": "TELEFON",
+    "aufsicht": false,
+    "bestaetigungsfrist": "@heute-28T",
+    "bestaetigung": {
+     "am": "@heute-30T 11:05",
+     "weg": "TELEFON",
+     "von": "Deniz Yildiz"
+    },
+    "ursache": "PROZESS",
+    "ursacheNotiz": "Bescheid wartete auf eine interne Rückfrage.",
+    "loesung": {
+     "ergebnis": "TEILWEISE",
+     "text": "Telefonisch erläutert, Entschuldigung ausgesprochen.",
+     "am": "@heute-23T 10:00",
+     "von": "Deniz Yildiz"
+    },
+    "befragung": {
+     "eingeladen": true,
+     "am": "@heute-22T"
+    }
+   }
+  }
+ },
+ "kontakte": [
+  {
+   "id": "KT-001010",
+   "kanal": "EMAIL",
+   "richtung": "EIN",
+   "eingang": "@heute-2T",
+   "uhrzeit": "17:05",
+   "absender": {
+    "name": "Jonas Klein",
+    "email": "jonas.klein@example.de"
+   },
+   "betreff": "Beschwerde über die Bearbeitung meines Antrags",
+   "inhalt": "Guten Tag, ich bin sehr unzufrieden: Auf meine Nachfrage zur Reha habe ich seit zwei Wochen keine Antwort. Jonas Klein",
+   "anliegen": "BESCHWERDE",
+   "anliegenErkannt": true,
+   "kundenId": "K-D135792468",
+   "kundenName": "Jonas Klein",
+   "zuordnung": {
+    "art": "AUTOMATISCH",
+    "merkmal": "EMAIL"
+   },
+   "status": "ZUGEORDNET",
+   "erfasstVon": "System",
+   "verlauf": [
+    {
+     "status": "ZUGEORDNET",
+     "text": "Jonas Klein (K-D135792468) automatisch zugeordnet (E-Mail-Adresse)",
+     "von": "System",
+     "uhrzeit": "17:05"
+    }
+   ]
+  }
+ ]
+}

@@ -59,7 +59,15 @@ public class Postfach {
         nachricht(empfaenger, betreff, text, new Optionen(kategorie, absender, null, wichtig, null, null, null));
     }
 
+    /** Verweis auf eine Seite der Online-Geschäftsstelle, die die Nachricht als Schaltfläche zeigt (z. B. eine Befragung). */
+    public record Verweis(String pfad, String text) {
+    }
+
     public ObjectNode nachricht(Benutzer empfaenger, String betreff, String text, Optionen o) {
+        return nachricht(empfaenger, betreff, text, o, null);
+    }
+
+    public ObjectNode nachricht(Benutzer empfaenger, String betreff, String text, Optionen o, Verweis verweis) {
         String id = Ids.neu("n");
         String datum = zeit.jetztIso();
         String kategorie = o.kategorie() == null ? "ALLGEMEIN" : o.kategorie();
@@ -80,6 +88,7 @@ public class Postfach {
         n.put("wichtig", wichtig);
         if (o.antwortAufId() != null) n.put("antwortAufId", o.antwortAufId());
         if (o.vorgangId() != null) n.put("vorgangId", o.vorgangId());
+        if (verweis != null) n.putObject("verweis").put("pfad", verweis.pfad()).put("text", verweis.text());
         jdbc.sql("insert into nachricht (id, benutzer_id, datum, daten) values (?, ?, ?, cast(? as jsonb))")
                 .params(id, empfaenger.id, datum, json.writeValueAsString(n)).update();
 

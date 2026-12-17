@@ -54,15 +54,17 @@ public class Vorgangsmanagement {
     private final Partnerverwaltung revision;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final Befragungen befragungen;
 
     public Vorgangsmanagement(Versichertenuebersicht uebersicht, KundenRepository repo, BenutzerRepository benutzer, Partnerverwaltung revision,
-                              JsonMapper json, Zeit zeit) {
+                              JsonMapper json, Zeit zeit, Befragungen befragungen) {
         this.uebersicht = uebersicht;
         this.repo = repo;
         this.benutzer = benutzer;
         this.revision = revision;
         this.json = json;
         this.zeit = zeit;
+        this.befragungen = befragungen;
     }
 
     // ------------------------------------------------------------------ Hilfen
@@ -92,7 +94,7 @@ public class Vorgangsmanagement {
         return LocalDate.parse(iso.substring(0, 10));
     }
 
-    private void verlauf(ObjectNode v, String text, Benutzer b) {
+    void verlauf(ObjectNode v, String text, Benutzer b) {
         v.withArray("verlauf").addObject().put("zeitpunkt", zeit.jetztIso()).put("schritt", t(v, "status")).put("text", text)
                 .put("von", b == null ? "System" : b.vollerName());
     }
@@ -154,13 +156,25 @@ public class Vorgangsmanagement {
         return !t(v, "fristPausiertSeit").isEmpty();
     }
 
-    /** Sieht die Person diesen Vorgang? Vorgänge mit Leistungsbezug nur Kundenberatung und Teamleitung. */
-    private static boolean sichtbar(ObjectNode v, Benutzer b) {
+    /**
+     * Sieht die Person diesen Vorgang? Vorgänge mit Leistungsbezug nur Kundenberatung und Teamleitung; das Beschwerdemanagement sieht
+     * nur Beschwerden.
+     */
+    static boolean sichtbar(ObjectNode v, Benutzer b) {
+        if (Beschwerderegeln.beschwerdemanagement(b) && !Beschwerderegeln.istBeschwerde(v)) return false;
         return Vorgangsregeln.bearbeitet(b) && (!v.path("leistungsbezug").asBoolean(false) || Kundenregeln.leistungsbezug(b));
+    }
+
+    /** Teamleitung – bei Beschwerden auch das Beschwerdemanagement: Fristen setzen, Eskalationen übernehmen. */
+    private static boolean leitet(ObjectNode v, Benutzer b) {
+        return Vorgangsregeln.teamleitung(b) || (Beschwerderegeln.beschwerdemanagement(b) && Beschwerderegeln.istBeschwerde(v));
     }
 
     private ObjectNode vorgangOderFehler(String id, Benutzer b) {
         ObjectNode v = repo.servicevorgang(id).orElseThrow(() -> new ApiFehler(404, "Diesen Vorgang gibt es nicht.", null, "NICHT_GEFUNDEN"));
+        if (Beschwerderegeln.beschwerdemanagement(b) && !Beschwerderegeln.istBeschwerde(v)) {
+            throw new ApiFehler(403, "Das Beschwerdemanagement bearbeitet nur Beschwerden.", null, "NUR_BESCHWERDEN");
+        }
         if (!sichtbar(v, b)) throw new ApiFehler(403, "Vorgänge mit Leistungsbezug bearbeitet die Kundenberatung.", null, "KEIN_LEISTUNGSBEZUG");
         return v;
     }
@@ -172,10 +186,25 @@ public class Vorgangsmanagement {
     }
 
     private Benutzer zustaendig(String id, boolean leistungsbezug, String feld) {
+        return zustaendig(id, leistungsbezug, false, feld);
+    }
+
+    private Benutzer zustaendig(String id, boolean leistungsbezug, boolean beschwerde, String feld) {
         Benutzer x = benutzer.nachId(id).orElse(null);
-        if (x == null || !Vorgangsregeln.zuweisbar(x, leistungsbezug)) {
+        if (x == null || !Vorgangsregeln.zuweisbar(x, leistungsbezug, beschwerde)) {
             throw new ApiFehler(400, leistungsbezug ? "Vorgänge mit Leistungsbezug lassen sich nur der Kundenberatung oder der Teamleitung zuweisen."
+                    : beschwerde ? "Bitte wählen Sie eine Person aus Beschwerdemanagement, Kundenberatung, Servicecenter oder Teamleitung."
                     : "Bitte wählen Sie eine Person aus Kundenberatung, Servicecenter oder Teamleitung.", feld);
+        }
+        return x;
+    }
+
+    /** Zuständigkeit an einem bestehenden Vorgang: eine Beschwerde nie der Person, die sie betrifft. */
+    private Benutzer zustaendigFuer(ObjectNode v, String id, String feld) {
+        boolean beschwerde = Beschwerderegeln.istBeschwerde(v);
+        Benutzer x = zustaendig(id, v.path("leistungsbezug").asBoolean(false), beschwerde, feld);
+        if (beschwerde && x.id.equals(t(v.path("beschwerde"), "betroffenId"))) {
+            throw new ApiFehler(409, "Diese Beschwerde betrifft die gewählte Person; bitte weisen Sie sie jemand anderem zu.", feld, "BETROFFEN");
         }
         return x;
     }
@@ -191,15 +220,76 @@ public class Vorgangsmanagement {
         return Vorgangsregeln.plusArbeitstage(start, tage + v.path("pausiertTage").asInt(0)).toString();
     }
 
+    // ------------------------------------------------------------------ Beschwerden (Modul 6)
+
+    private static List<String> textListe(JsonNode a) {
+        List<String> l = new ArrayList<>();
+        a.forEach(x -> l.add(x.asString("")));
+        return l;
+    }
+
+    /** Beschwerdeangaben beim Anlegen: Kategorie und Kanal (optional, geprüft), Aufsichtsbeschwerde, Bestätigungsfrist, Wiederholung. */
+    private ObjectNode beschwerdeErfassen(JsonNode d, String kundenId) {
+        String kategorie = t(d, "kategorie"), kanal = t(d, "kanal");
+        if (!kategorie.isEmpty() && !Beschwerderegeln.KATEGORIEN.containsKey(kategorie)) throw new ApiFehler(400, "Bitte wählen Sie die Kategorie.", "kategorie");
+        if (!kanal.isEmpty() && !Kontaktregeln.KANAELE.containsKey(kanal)) throw new ApiFehler(400, "Bitte wählen Sie den Eingangskanal.", "kanal");
+        ObjectNode bs = json.createObjectNode();
+        bs.put("kategorie", kategorie).put("kanal", kanal).put("aufsicht", d.path("aufsicht").asBoolean(false))
+                .put("bestaetigungsfrist", Beschwerderegeln.bestaetigungsfrist(heute()).toString());
+        LocalDate ab = Datum.plusMonate(heute(), -Beschwerderegeln.WIEDERHOLUNG_MONATE);
+        ArrayNode fruehere = json.createArrayNode();
+        for (ObjectNode x : repo.servicevorgaengeVon(kundenId)) {
+            if (Beschwerderegeln.istBeschwerde(x) && !datum(t(x, "erstellt")).isBefore(ab)) fruehere.add(t(x, "nummer"));
+        }
+        if (!fruehere.isEmpty()) bs.putObject("wiederholung").put("anzahl", fruehere.size()).set("nummern", fruehere);
+        return bs;
+    }
+
+    /**
+     * Beschwerdeangaben für die Anzeige. Die betroffene Person (bei Beschwerden über Mitarbeitende) sieht nur das Beschwerdemanagement
+     * und – nach Weitergabe – die benannte Teamleitung.
+     */
+    ObjectNode beschwerdeAnsicht(ObjectNode v, Benutzer b) {
+        JsonNode bs = v.path("beschwerde");
+        ObjectNode o = json.createObjectNode();
+        bs.properties().forEach(e -> {
+            if (Beschwerderegeln.SICHTBARE_FELDER.contains(e.getKey())) o.set(e.getKey(), e.getValue().deepCopy());
+        });
+        o.put("kategorieText", Beschwerderegeln.KATEGORIEN.getOrDefault(t(bs, "kategorie"), ""));
+        o.put("kanalText", Kontaktregeln.KANAELE.getOrDefault(t(bs, "kanal"), ""));
+        o.put("ursacheText", Beschwerderegeln.URSACHEN.getOrDefault(t(bs, "ursache"), ""));
+        if (bs.path("loesung").isObject()) {
+            ((ObjectNode) o.path("loesung")).put("ergebnisText", Beschwerderegeln.ERGEBNISSE.getOrDefault(t(bs.path("loesung"), "ergebnis"), ""));
+        }
+        if (bs.path("bestaetigung").isObject()) {
+            ((ObjectNode) o.path("bestaetigung")).put("wegText", Beschwerderegeln.BESTAETIGUNGSWEGE.getOrDefault(t(bs.path("bestaetigung"), "weg"),
+                    Kontaktregeln.VERSANDKANAELE.getOrDefault(t(bs.path("bestaetigung"), "weg"), t(bs.path("bestaetigung"), "weg"))));
+        }
+        boolean offen = !abgeschlossen(v);
+        String frist = t(bs, "bestaetigungsfrist");
+        o.put("bestaetigungUeberfaellig", offen && !bs.path("bestaetigung").isObject() && !frist.isEmpty() && heute().isAfter(LocalDate.parse(frist)));
+        o.set("fehlt", json.valueToTree(Beschwerderegeln.fehltZumAbschluss(v)));
+        String betroffen = t(bs, "betroffenId");
+        boolean bm = Beschwerderegeln.beschwerdemanagement(b);
+        boolean empfaenger = b != null && b.id.equals(t(bs.path("weitergabe"), "anId"));
+        o.put("betrifftPerson", !betroffen.isEmpty());
+        if (!betroffen.isEmpty() && (bm || empfaenger)) o.put("betroffenId", betroffen).put("betroffenName", name(betroffen));
+        o.putObject("rechte").put("aendern", offen).put("betroffen", bm && offen).put("weitergeben", bm && !betroffen.isEmpty() && !bs.path("weitergabe").isObject());
+        return o;
+    }
+
     // ------------------------------------------------------------------ Kataloge
 
-    /** Mitarbeitende, denen Vorgänge zugewiesen werden können. */
-    private ArrayNode zuweisbare() {
+    /** Mitarbeitende, denen Vorgänge zugewiesen werden können; das Beschwerdemanagement nur bei Beschwerden ({@code nurBeschwerden}). */
+    private ArrayNode zuweisbare(boolean mitBeschwerdemanagement) {
         ArrayNode a = json.createArrayNode();
-        for (String r : List.of(Benutzer.KUNDENBERATER, Benutzer.SERVICECENTER, Benutzer.TEAMLEITER)) {
+        List<String> rollen = mitBeschwerdemanagement ? List.of(Benutzer.BESCHWERDEMANAGEMENT, Benutzer.KUNDENBERATER, Benutzer.SERVICECENTER, Benutzer.TEAMLEITER)
+                : List.of(Benutzer.KUNDENBERATER, Benutzer.SERVICECENTER, Benutzer.TEAMLEITER);
+        for (String r : rollen) {
             for (Benutzer x : benutzer.mitRolle(r)) {
                 if (x.gesperrt) continue;
-                a.addObject().put("id", x.id).put("name", x.vollerName()).put("rolle", x.rolle).put("leistungsbezug", Vorgangsregeln.zuweisbar(x, true));
+                a.addObject().put("id", x.id).put("name", x.vollerName()).put("rolle", x.rolle).put("leistungsbezug", Vorgangsregeln.zuweisbar(x, true))
+                        .put("nurBeschwerden", Benutzer.BESCHWERDEMANAGEMENT.equals(x.rolle));
             }
         }
         return a;
@@ -221,6 +311,7 @@ public class Vorgangsmanagement {
         ArrayNode arten = o.putArray("arten");
         for (ObjectNode a : arten().values()) {
             if (!leistung && a.path("leistungsbezug").asBoolean(false)) continue;
+            if (Beschwerderegeln.beschwerdemanagement(b) && !Beschwerderegeln.ART.equals(t(a, "code"))) continue;
             arten.add(a.deepCopy());
         }
         ArrayNode wf = o.putArray("workflows");
@@ -231,7 +322,7 @@ public class Vorgangsmanagement {
         o.set("bedingungen", json.valueToTree(Vorgangsregeln.BEDINGUNGEN));
         o.set("einheiten", json.valueToTree(Vorgangsregeln.EINHEITEN));
         o.set("stufen", json.valueToTree(Vorgangsregeln.STUFEN));
-        o.set("mitarbeitende", zuweisbare());
+        o.set("mitarbeitende", zuweisbare(true));
         o.putObject("rechte").put("leistungsbezug", leistung).put("teamleitung", Vorgangsregeln.teamleitung(b))
                 .put("konfigurieren", b != null && Benutzer.CRM_ADMINISTRATOR.equals(b.rolle)).put("bearbeiten", Vorgangsregeln.bearbeitet(b));
         o.putObject("grenzen").put("titel", Vorgangsregeln.MAX_TITEL).put("text", Vorgangsregeln.MAX_TEXT).put("kommentar", Vorgangsregeln.MAX_KOMMENTAR)
@@ -465,6 +556,21 @@ public class Vorgangsmanagement {
         pruefen();
         String kundenId = t(u, "kundenId");
         u.set("servicevorgaenge", vonKunde(kundenId, b));
+        // Beschwerdehistorie: Beschwerden des Beschwerdemanagements neben den Beschwerden aus dem Portal
+        Map<String, ObjectNode> arten = arten();
+        Map<String, ObjectNode> wf = workflows();
+        ArrayNode beschwerden = u.withArray("beschwerden");
+        for (ObjectNode v : repo.servicevorgaengeVon(kundenId)) {
+            if (!Beschwerderegeln.istBeschwerde(v) || !sichtbar(v, b)) continue;
+            ObjectNode k = kurz(v, arten, wf);
+            String kat = Beschwerderegeln.KATEGORIEN.getOrDefault(t(v.path("beschwerde"), "kategorie"), "");
+            ObjectNode e = beschwerden.addObject();
+            e.put("id", t(v, "id")).put("nummer", t(v, "nummer")).put("typ", Beschwerderegeln.ART).put("typText", "Beschwerde" + (kat.isEmpty() ? "" : " – " + kat))
+                    .put("titel", t(v, "titel")).put("status", t(v, "status")).put("statusText", t(k, "schrittText")).put("offen", k.path("offen").asBoolean())
+                    .put("erstelltAm", t(v, "erstellt")).put("geaendertAm", t(v, "geaendert")).put("team", t(k, "abteilungText")).put("geschuetzt", false).put("crm", true);
+            if (!t(k, "bearbeiter").isEmpty()) e.put("bearbeiter", t(k, "bearbeiter"));
+            if (k.path("offen").asBoolean() && !t(v, "frist").isEmpty()) e.put("frist", t(v, "frist"));
+        }
         ArrayNode aufgaben = u.withArray("aufgaben");
         String heute = heute().toString();
         List<String> schon = new ArrayList<>();
@@ -569,9 +675,16 @@ public class Vorgangsmanagement {
                     .put("statusText", Kontaktregeln.STATUS.getOrDefault(t(c, "status"), t(c, "status")));
         }
         boolean offen = !abgeschlossen(v);
-        o.set("mitarbeitende", zuweisbare());
+        boolean beschwerde = Beschwerderegeln.istBeschwerde(v);
+        ArrayNode mit = zuweisbare(beschwerde);
+        if (beschwerde) {
+            String betroffen = t(v.path("beschwerde"), "betroffenId");
+            for (int i = mit.size() - 1; i >= 0; i--) if (betroffen.equals(t(mit.get(i), "id"))) mit.remove(i);
+            o.set("beschwerde", beschwerdeAnsicht(v, b));
+        }
+        o.set("mitarbeitende", mit);
         o.putObject("rechte").put("bearbeiten", offen).put("teamleitung", Vorgangsregeln.teamleitung(b))
-                .put("fristAendern", offen && Vorgangsregeln.teamleitung(b)).put("quittieren", offen && Vorgangsregeln.teamleitung(b) && eskalationOffen(v))
+                .put("fristAendern", offen && leitet(v, b)).put("quittieren", offen && leitet(v, b) && eskalationOffen(v))
                 .put("wiedereroeffnen", !offen);
         revision.revisionEintragen(VORGANG, t(v, "id"), "ANGESEHEN", b, "Vorgang aufgerufen", null);
         return o;
@@ -592,6 +705,10 @@ public class Vorgangsmanagement {
         ObjectNode art = arten().get(artCode);
         if (art == null || !art.path("aktiv").asBoolean(true)) throw new ApiFehler(400, "Bitte wählen Sie die Vorgangsart.", "art");
         boolean leistungsbezug = art.path("leistungsbezug").asBoolean(false);
+        boolean beschwerde = Beschwerderegeln.ART.equals(artCode);
+        if (Beschwerderegeln.beschwerdemanagement(b) && !beschwerde) {
+            throw new ApiFehler(403, "Das Beschwerdemanagement legt nur Beschwerden an.", "art", "NUR_BESCHWERDEN");
+        }
         if (leistungsbezug && !Kundenregeln.leistungsbezug(b)) {
             throw new ApiFehler(403, "Vorgänge mit Leistungsbezug legt die Kundenberatung an.", "art", "KEIN_LEISTUNGSBEZUG");
         }
@@ -599,6 +716,12 @@ public class Vorgangsmanagement {
         String beschreibung = text(d, "beschreibung", Vorgangsregeln.MAX_TEXT, "Die Beschreibung");
         String prio = t(d, "prioritaet").isEmpty() ? "NORMAL" : t(d, "prioritaet");
         if (!Vorgangsregeln.PRIORITAETEN.containsKey(prio)) throw new ApiFehler(400, "Bitte wählen Sie die Priorität.", "prioritaet");
+        ObjectNode bs = beschwerde ? beschwerdeErfassen(d, p.kundenId()) : null;
+        String prioHinweis = "";
+        if (bs != null && (bs.path("aufsicht").asBoolean(false) || bs.has("wiederholung")) && Vorgangsregeln.rang(prio) < Vorgangsregeln.rang("HOCH")) {
+            prioHinweis = "; Priorität " + Vorgangsregeln.prioritaetText(prio) + " → Hoch (" + (bs.path("aufsicht").asBoolean(false) ? "Aufsichtsbeschwerde" : "Wiederholungsbeschwerde") + ")";
+            prio = "HOCH";
+        }
         String abteilung = t(d, "abteilung").isEmpty() ? t(art, "abteilung") : t(d, "abteilung");
         if (!Kontaktregeln.ABTEILUNGEN.containsKey(abteilung)) throw new ApiFehler(400, "Bitte wählen Sie die Abteilung.", "abteilung");
         ObjectNode wf = workflows().get(t(art, "workflow"));
@@ -612,16 +735,28 @@ public class Vorgangsmanagement {
                 .put("erstelltVon", b.vollerName()).put("geaendert", zeit.jetztIso()).put("pausiertTage", 0).put("eskalationsrunde", 0);
         v.put("frist", frist(v, art));
         String bid = t(d, "bearbeiterId");
-        if (!bid.isEmpty()) v.put("bearbeiterId", zustaendig(bid, leistungsbezug, "bearbeiterId").id);
+        if (!bid.isEmpty()) v.put("bearbeiterId", zustaendig(bid, leistungsbezug, beschwerde, "bearbeiterId").id);
+        if (bs != null) v.set("beschwerde", bs);
         String fid = t(d, "fachvorgangId");
         if (!fid.isEmpty()) fachvorgangSetzen(v, fid, b);
         verlauf(v, "Vorgang angelegt: " + t(art, "name") + ", Priorität " + Vorgangsregeln.prioritaetText(prio) + ", Frist " + Datum.format(t(v, "frist"))
-                + (bid.isEmpty() ? "" : ", zugewiesen an " + name(bid)), b);
+                + (bid.isEmpty() ? "" : ", zugewiesen an " + name(bid)) + prioHinweis, b);
+        if (bs != null && bs.has("wiederholung")) {
+            verlauf(v, "Wiederholungsbeschwerde: " + bs.path("wiederholung").path("anzahl").asInt() + " frühere Beschwerde(n) in "
+                    + Beschwerderegeln.WIEDERHOLUNG_MONATE + " Monaten (" + String.join(", ", textListe(bs.path("wiederholung").path("nummern"))) + ")", null);
+        }
         String kontaktId = t(d, "kontaktId");
         if (!kontaktId.isEmpty()) {
             ObjectNode c = repo.kontakt(kontaktId).orElseThrow(() -> new ApiFehler(400, "Diesen Kontakt gibt es nicht.", "kontaktId"));
             if (!p.kundenId().equals(t(c, "kundenId"))) throw new ApiFehler(400, "Der Kontakt gehört zu einer anderen Person.", "kontaktId");
             v.putObject("quelle").put("kontaktId", kontaktId).put("kanal", t(c, "kanal"));
+            if (bs != null) {
+                if (t(bs, "kanal").isEmpty()) bs.put("kanal", t(c, "kanal"));
+                if (c.path("eingangsbestaetigung").isObject()) {
+                    JsonNode eb = c.path("eingangsbestaetigung");
+                    bs.putObject("bestaetigung").put("am", t(eb, "am")).put("weg", t(eb, "kanal")).put("von", "Kontaktcenter").put("quelle", "Kontakt " + kontaktId);
+                }
+            }
             c.put("vorgangId", nummer).put("vorgangNummer", nummer);
             c.withArray("verlauf").addObject().put("zeitpunkt", zeit.jetztIso()).put("status", t(c, "status"))
                     .put("text", "Vorgang " + nummer + " angelegt und verknüpft").put("von", b.vollerName());
@@ -703,7 +838,7 @@ public class Vorgangsmanagement {
                     v.remove("bearbeiterId");
                 }
             } else if (!bid.equals(t(v, "bearbeiterId"))) {
-                Benutzer z = zustaendig(bid, leistung, "bearbeiterId");
+                Benutzer z = zustaendigFuer(v, bid, "bearbeiterId");
                 v.put("bearbeiterId", z.id);
                 teile.add("zugewiesen an " + z.vollerName());
             }
@@ -745,7 +880,7 @@ public class Vorgangsmanagement {
     @Transactional
     public ObjectNode frist(String id, JsonNode d, Benutzer b) {
         ObjectNode v = offenerVorgang(id, b);
-        if (!Vorgangsregeln.teamleitung(b)) throw new ApiFehler(403, "Fristen ändert die Teamleitung.", null, "NUR_TEAMLEITUNG");
+        if (!leitet(v, b)) throw new ApiFehler(403, "Fristen ändert die Teamleitung.", null, "NUR_TEAMLEITUNG");
         LocalDate f;
         try {
             f = LocalDate.parse(t(d, "frist"));
@@ -771,7 +906,7 @@ public class Vorgangsmanagement {
         ObjectNode a = json.createObjectNode();
         a.put("id", "a" + (v.path("aufgaben").size() + 1)).put("text", txt).put("angelegt", zeit.jetztIso()).put("von", b.vollerName()).put("erledigt", false);
         String zid = t(d, "zustaendigId");
-        if (!zid.isEmpty()) a.put("zustaendigId", zustaendig(zid, v.path("leistungsbezug").asBoolean(false), "zustaendigId").id);
+        if (!zid.isEmpty()) a.put("zustaendigId", zustaendigFuer(v, zid, "zustaendigId").id);
         String f = t(d, "faellig");
         if (!f.isEmpty()) {
             try {
@@ -893,6 +1028,14 @@ public class Vorgangsmanagement {
         for (JsonNode a : v.path("aufgaben")) {
             if (!a.path("erledigt").asBoolean(false)) throw new ApiFehler(409, "Bitte erledigen Sie zuerst die offenen Aufgaben.", null, "OFFENE_AUFGABEN");
         }
+        boolean beschwerde = Beschwerderegeln.istBeschwerde(v);
+        if (beschwerde) {
+            List<String> fehlt = Beschwerderegeln.fehltZumAbschluss(v);
+            if (!fehlt.isEmpty()) {
+                throw new ApiFehler(409, "Zum Abschluss der Beschwerde fehlen: " + String.join(", ", fehlt) + ". Bitte ergänzen Sie sie unter „Beschwerde“.",
+                        null, "BESCHWERDE_UNVOLLSTAENDIG");
+            }
+        }
         ObjectNode w = workflowVon(v);
         List<JsonNode> s = schritte(w);
         String alt = schritt(w, t(v, "status")) == null ? t(v, "status") : t(schritt(w, t(v, "status")), "name");
@@ -907,6 +1050,10 @@ public class Vorgangsmanagement {
         }
         bearbeitet(v);
         verlauf(v, "Abgeschlossen (aus „" + alt + "“): " + vermerk, b);
+        if (beschwerde) {
+            String befragung = befragungen.einladen(v);
+            if (befragung != null) verlauf(v, befragung, null);
+        }
         repo.servicevorgangSpeichern(v);
         protokoll(id, "ABGESCHLOSSEN", b, "Vorgang abgeschlossen");
         return detail(id, b);
@@ -939,7 +1086,7 @@ public class Vorgangsmanagement {
     @Transactional
     public ObjectNode quittieren(String id, JsonNode d, Benutzer b) {
         ObjectNode v = offenerVorgang(id, b);
-        if (!Vorgangsregeln.teamleitung(b)) throw new ApiFehler(403, "Eskalationen bearbeitet die Teamleitung.", null, "NUR_TEAMLEITUNG");
+        if (!leitet(v, b)) throw new ApiFehler(403, "Eskalationen bearbeitet die Teamleitung.", null, "NUR_TEAMLEITUNG");
         if (!eskalationOffen(v)) throw new ApiFehler(409, "Es gibt keine offene Eskalation.", null, "KEINE_ESKALATION");
         String massnahme = pflicht(d, "massnahme", Vorgangsregeln.MAX_KOMMENTAR, "Die Maßnahme", "Bitte halten Sie die Maßnahme fest.");
         for (JsonNode e : v.path("eskalationen")) {
