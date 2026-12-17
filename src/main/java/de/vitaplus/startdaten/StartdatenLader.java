@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -65,7 +65,8 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("pp1", "VitaPlusDemo-Claudia"), java.util.Map.entry("pv1", "VitaPlusDemo-Stefan1"), java.util.Map.entry("pp2", "VitaPlusDemo-PetraL1"),
             java.util.Map.entry("pp3", "VitaPlusDemo-RicoN01"), java.util.Map.entry("kb1", "VitaPlusDemo-Lisa-01"),
             java.util.Map.entry("kb2", "VitaPlusDemo-Deniz01"), java.util.Map.entry("sc1", "VitaPlusDemo-Mona-01"),
-            java.util.Map.entry("tl1", "VitaPlusDemo-Thomas1"), java.util.Map.entry("ca1", "VitaPlusDemo-Carina1"));
+            java.util.Map.entry("tl1", "VitaPlusDemo-Thomas1"), java.util.Map.entry("ca1", "VitaPlusDemo-Carina1"),
+            java.util.Map.entry("wr1", "VitaPlusDemo-Jana-01"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -116,7 +117,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -386,6 +387,22 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /** VitaSale Modul 7: Beispielartikel des Wissensmanagements (Fassungen, Gültigkeit, Prüfung, Meldung, Freigabe). */
+    private void wissenLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/wissen.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode a : f.path("artikel")) {
+            ObjectNode o = ((ObjectNode) a).deepCopy();
+            if (o.path("letztePruefung").isNull()) o.remove("letztePruefung");
+            jdbc.sql("insert into wissensartikel (id, art, daten) values (?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.path("art").asString(), json.writeValueAsString(o)).update();
+        }
+    }
+
     /**
      * VitaSale Modul 3: Vorgangsarten, Workflows, Eskalationsregeln und Beispielvorgänge. Vorhandene Kontakte aus dem Kontaktcenter
      * werden mit ihrem Vorgang verknüpft, sofern sie noch keinen haben (auch in Testbeständen, die vor Modul 3 entstanden sind).
@@ -533,6 +550,8 @@ public class StartdatenLader implements ApplicationRunner {
             case "kundenservice" -> kundenserviceLaden();
             case "vorgangszugaenge" -> zugaengeLaden("startdaten/vorgangszugaenge.json");
             case "vorgangsmanagement" -> vorgangsmanagementLaden();
+            case "wissenszugaenge" -> zugaengeLaden("startdaten/wissenszugaenge.json");
+            case "wissen" -> wissenLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);

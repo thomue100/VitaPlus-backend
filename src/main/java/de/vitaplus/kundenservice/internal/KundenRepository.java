@@ -169,6 +169,31 @@ public class KundenRepository {
                         v.path("frist").asString(""), json.writeValueAsString(v)).update();
     }
 
+    // ------------------------------------------------------------------ Wissensartikel (Modul 7)
+
+    /** Nächste Artikelnummer WA-<laufende Nummer> im Testbestand. */
+    public String naechsteArtikelnummer() {
+        long n = jdbc.sql("select coalesce(max(substring(id from 4)::int), 1000) from wissensartikel where id ~ '^WA-[0-9]+$'").query(Long.class).single();
+        return "WA-" + (n + 1);
+    }
+
+    public Optional<ObjectNode> wissensartikel(String id) {
+        return jdbc.sql("select daten from wissensartikel where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    public List<ObjectNode> wissensartikel() {
+        return liste("select daten from wissensartikel order by id");
+    }
+
+    public void wissensartikelSpeichern(ObjectNode a) {
+        jdbc.sql("insert into wissensartikel (id, art, daten) values (?, ?, cast(? as jsonb)) on conflict (id) do update set art = excluded.art, daten = excluded.daten")
+                .params(a.path("id").asString(), a.path("art").asString(), json.writeValueAsString(a)).update();
+    }
+
+    public void wissensartikelLoeschen(String id) {
+        jdbc.sql("delete from wissensartikel where id = ?").param(id).update();
+    }
+
     /** Konfiguration: Tabelle vorgangsart, vorgangsworkflow oder eskalationsregel. */
     public List<ObjectNode> konfiguration(String tabelle) {
         return liste("select daten from " + konfigTabelle(tabelle) + " order by (daten ->> 'reihenfolge')::int nulls last, " + ("eskalationsregel".equals(tabelle) ? "id" : "code"));

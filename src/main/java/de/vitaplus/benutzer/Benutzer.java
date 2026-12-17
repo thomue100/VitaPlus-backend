@@ -32,6 +32,8 @@ public class Benutzer {
     /** Vorgangsmanagement (VitaSale): Teamleitung im Kundenservice (Eskalationen, Zuweisung, Fristen) und CRM-Administration (Konfiguration). */
     public static final String TEAMLEITER = "TEAMLEITER";
     public static final String CRM_ADMINISTRATOR = "CRM_ADMINISTRATOR";
+    /** Wissensmanagement (VitaSale): Redaktion der Wissensartikel (Anlegen, Fassungen, Freigabe im Vier-Augen-Prinzip). */
+    public static final String WISSENSREDAKTION = "WISSENSREDAKTION";
     /** Rollen mit Zugriff auf die Versichertenübersicht (360°); die Sachbearbeitung zusätzlich mit Gesundheitsdaten. */
     public static final java.util.List<String> KUNDENSERVICEROLLEN = java.util.List.of(KUNDENBERATER, SERVICECENTER, TEAMLEITER);
     /** Partnerportal (VitaSale): externe Konten eines Partnerunternehmens bzw. eines einzelnen Vermittlers. */
@@ -43,12 +45,13 @@ public class Benutzer {
     public static final java.util.List<String> PARTNERROLLEN = java.util.List.of(PARTNERBETREUER, COMPLIANCE, VERTRIEBSLEITUNG, AUDITOR);
     /** Alle Rollen des internen Bereichs VitaSale. */
     public static final java.util.List<String> VITASALE_ROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG, PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG,
-            KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR);
+            KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR, WISSENSREDAKTION);
     /** Rollen, die in Vertriebsgebieten arbeiten (mindestens ein Gebiet Pflicht). */
     public static final java.util.List<String> GEBIETSROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, PARTNERBETREUER);
     /** Alle Rollen für Mitarbeitende (zweiter Faktor Pflicht). */
     public static final java.util.List<String> MITARBEITERROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN", VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG,
-            PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG, KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR);
+            PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG, KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR,
+            WISSENSREDAKTION);
 
     public String id;
     public String rolle;

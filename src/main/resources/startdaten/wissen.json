@@ -1,0 +1,1046 @@
+{
+  "quelle": "VitaSale Wissensmanagement: Beispielartikel (Rechtsstand Dezember 2026)",
+  "artikel": [
+    {
+      "id": "WA-1001",
+      "art": "LEISTUNG",
+      "erstellt": "@heute-3M 09:10",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-3M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Anspruch, Beginn, Höhe und Dauer des Krankengeldes für Mitglieder mit Anspruch auf Krankengeld.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Anspruch",
+              "text": "Krankengeld erhalten Mitglieder, die arbeitsunfähig sind oder auf Kosten der Krankenkasse stationär behandelt werden (§ 44 SGB V). Kein Anspruch besteht unter anderem für Familienversicherte und Studierende."
+            },
+            {
+              "ueberschrift": "Beginn",
+              "text": "Der Anspruch entsteht von dem Tag der ärztlichen Feststellung der Arbeitsunfähigkeit an (§ 46 SGB V). Beschäftigte erhalten in der Regel zunächst sechs Wochen Entgeltfortzahlung vom Arbeitgeber; solange ruht das Krankengeld."
+            },
+            {
+              "ueberschrift": "Höhe",
+              "text": "70 % des regelmäßig erzielten Arbeitsentgelts (Regelentgelt), höchstens 90 % des Nettoarbeitsentgelts (§ 47 SGB V)."
+            },
+            {
+              "ueberschrift": "Dauer",
+              "text": "Wegen derselben Krankheit höchstens 78 Wochen innerhalb von drei Jahren, gerechnet vom Tag des Beginns der Arbeitsunfähigkeit an (§ 48 SGB V)."
+            },
+            {
+              "ueberschrift": "Im Gespräch",
+              "text": "Keine Zusagen zu Anspruch oder Betrag am Telefon – über das Krankengeld entscheidet die Fachabteilung im Fachsystem. Legen Sie bei Fragen zum Einzelfall einen Vorgang „Krankengeldanfrage“ an."
+            }
+          ],
+          "schlagwoerter": [
+            "Arbeitsunfähigkeit",
+            "AU",
+            "Entgeltfortzahlung",
+            "78 Wochen"
+          ],
+          "fundstelle": "§§ 44–51 SGB V",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [
+              "KRANKENGELD"
+            ],
+            "anliegen": [
+              "KRANKENGELD"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Krankengeld",
+          "erstellt": "@heute-3M 09:10",
+          "gueltigAb": "@heute-3M",
+          "freigegeben": {
+            "am": "@heute-3M 11:30",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-3M 09:10",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1002",
+      "art": "LEISTUNG",
+      "erstellt": "@heute-11M 10:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-1M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 2"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Anspruchstage und Voraussetzungen für das Jahr 2026 (befristete Sonderregel).",
+          "abschnitte": [
+            {
+              "ueberschrift": "Voraussetzungen",
+              "text": "Das Kind ist krank, gesetzlich versichert und hat das zwölfte Lebensjahr noch nicht vollendet (oder ist behindert und auf Hilfe angewiesen); eine andere im Haushalt lebende Person kann die Betreuung nicht übernehmen; das Mitglied hat selbst Anspruch auf Krankengeld."
+            },
+            {
+              "ueberschrift": "Anspruchstage 2026",
+              "text": "Für das Jahr 2026 gilt die befristete Regel des § 45 Abs. 2a SGB V: je Kind 15 Arbeitstage, für Alleinerziehende 30 Arbeitstage; insgesamt höchstens 35 Arbeitstage, für Alleinerziehende höchstens 70 Arbeitstage im Kalenderjahr."
+            },
+            {
+              "ueberschrift": "Höhe",
+              "text": "In der Regel 90 % des ausgefallenen Nettoarbeitsentgelts; die genaue Berechnung übernimmt die Fachabteilung."
+            }
+          ],
+          "schlagwoerter": [
+            "Kind krank",
+            "Betreuung",
+            "Arbeitstage",
+            "Alleinerziehende"
+          ],
+          "fundstelle": "§ 45 Abs. 1, 2 und 2a SGB V",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [
+              "KRANKENGELD"
+            ],
+            "anliegen": [
+              "KRANKENGELD"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "2026-12-31",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Kinderkrankengeld",
+          "erstellt": "@heute-11M 10:00",
+          "gueltigAb": "2026-01-01",
+          "freigegeben": {
+            "am": "@heute-11M 15:00",
+            "von": "Thomas Reuter"
+          }
+        },
+        {
+          "nr": 2,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Anspruchstage und Voraussetzungen ab 2027 (Regelung des § 45 Abs. 2 SGB V).",
+          "abschnitte": [
+            {
+              "ueberschrift": "Voraussetzungen",
+              "text": "Das Kind ist krank, gesetzlich versichert und hat das zwölfte Lebensjahr noch nicht vollendet (oder ist behindert und auf Hilfe angewiesen); eine andere im Haushalt lebende Person kann die Betreuung nicht übernehmen; das Mitglied hat selbst Anspruch auf Krankengeld."
+            },
+            {
+              "ueberschrift": "Anspruchstage ab 2027",
+              "text": "Je Kind 10 Arbeitstage, für Alleinerziehende 20 Arbeitstage; insgesamt höchstens 25 Arbeitstage, für Alleinerziehende höchstens 50 Arbeitstage im Kalenderjahr (§ 45 Abs. 2 SGB V)."
+            },
+            {
+              "ueberschrift": "Höhe",
+              "text": "In der Regel 90 % des ausgefallenen Nettoarbeitsentgelts; die genaue Berechnung übernimmt die Fachabteilung."
+            }
+          ],
+          "schlagwoerter": [
+            "Kind krank",
+            "Betreuung",
+            "Arbeitstage",
+            "Alleinerziehende"
+          ],
+          "fundstelle": "§ 45 Abs. 1 und 2 SGB V",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [
+              "KRANKENGELD"
+            ],
+            "anliegen": [
+              "KRANKENGELD"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "Die befristete Regel des § 45 Abs. 2a SGB V gilt nur für 2026; ab 2027 gelten wieder die Tage nach § 45 Abs. 2.",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Kinderkrankengeld",
+          "erstellt": "@heute-1M 09:00",
+          "gueltigAb": "2027-01-01",
+          "freigegeben": {
+            "am": "@heute-1M 14:00",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-11M 10:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1003",
+      "art": "LEITFADEN",
+      "erstellt": "@heute-14M 08:30",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-14M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Wie Anrufende sicher identifiziert werden, bevor Auskünfte gegeben werden.",
+          "abschnitte": [
+            {
+              "ueberschrift": "1. Begrüßung",
+              "text": "Name der Krankenkasse und eigener Name; fragen, worum es geht."
+            },
+            {
+              "ueberschrift": "2. Identifikation",
+              "text": "Vor jeder Auskunft zu Versicherung, Leistungen oder Beiträgen: Geburtsdatum und Postleitzahl oder die Versichertennummer abfragen und im Kontaktcenter erfassen. Nach drei Fehlversuchen ist die Identifikation für das Gespräch gesperrt."
+            },
+            {
+              "ueberschrift": "3. Ohne Identifikation",
+              "text": "Nur allgemeine Auskünfte (z. B. Öffnungszeiten, allgemeine Leistungsinformationen). Einen Rückruf an die hinterlegte Telefonnummer anbieten."
+            },
+            {
+              "ueberschrift": "4. Abschluss",
+              "text": "Anliegen zusammenfassen, nächste Schritte nennen, Kontakt im Kontaktcenter abschließen."
+            }
+          ],
+          "schlagwoerter": [
+            "Anruf",
+            "Identifizierung",
+            "Datenschutz",
+            "Telefon"
+          ],
+          "fundstelle": "",
+          "regionen": [],
+          "rollen": [
+            "KUNDENBERATER",
+            "SERVICECENTER",
+            "TEAMLEITER"
+          ],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": []
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Gesprächsleitfaden: Identifikation am Telefon",
+          "erstellt": "@heute-14M 08:30",
+          "gueltigAb": "@heute-14M",
+          "freigegeben": {
+            "am": "@heute-14M 10:00",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-14M 08:30",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1004",
+      "art": "LEITFADEN",
+      "erstellt": "@heute-2M 13:00",
+      "erstelltVon": "Thomas Reuter",
+      "letztePruefung": {
+        "am": "@heute-2M",
+        "von": "Jana Köhler",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Beschwerden ernst nehmen, vollständig aufnehmen und als Vorgang weitergeben.",
+          "abschnitte": [
+            {
+              "ueberschrift": "1. Zuhören",
+              "text": "Ausreden lassen, nicht rechtfertigen; Verständnis zeigen."
+            },
+            {
+              "ueberschrift": "2. Aufnehmen",
+              "text": "Worum geht es, seit wann, was erwartet die Person? Belege erfragen. Alles im Kontakt festhalten."
+            },
+            {
+              "ueberschrift": "3. Vorgang",
+              "text": "Einen Vorgang „Beschwerde“ anlegen (Abteilung Beschwerdemanagement); die Frist ergibt sich aus der Vorgangsart."
+            },
+            {
+              "ueberschrift": "4. Zusagen",
+              "text": "Nur zusagen, was Sie selbst einhalten: dass sich das Beschwerdemanagement meldet, und bis wann."
+            }
+          ],
+          "schlagwoerter": [
+            "Reklamation",
+            "Unzufriedenheit",
+            "Beschwerdemanagement"
+          ],
+          "fundstelle": "",
+          "regionen": [],
+          "rollen": [
+            "KUNDENBERATER",
+            "SERVICECENTER",
+            "TEAMLEITER"
+          ],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [
+              "BESCHWERDE"
+            ],
+            "anliegen": [
+              "BESCHWERDE"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Thomas Reuter",
+          "bearbeiterIds": [
+            "tl1"
+          ],
+          "bearbeitet": [
+            "Thomas Reuter"
+          ],
+          "titel": "Gesprächsleitfaden: Beschwerden annehmen",
+          "erstellt": "@heute-2M 13:00",
+          "gueltigAb": "@heute-2M",
+          "freigegeben": {
+            "am": "@heute-2M 16:00",
+            "von": "Jana Köhler"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-2M 13:00",
+          "text": "Artikel angelegt",
+          "von": "Thomas Reuter"
+        }
+      ]
+    },
+    {
+      "id": "WA-1005",
+      "art": "PROZESS",
+      "erstellt": "@heute-5M 09:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-5M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Vom eingehenden Kontakt zum CRM-Vorgang mit Zuständigkeit und Frist.",
+          "abschnitte": [
+            {
+              "ueberschrift": "1. Kontakt zuordnen",
+              "text": "Im Kontakt die Person zuordnen (automatisch oder von Hand)."
+            },
+            {
+              "ueberschrift": "2. Vorgang anlegen",
+              "text": "„Vorgang anlegen“ wählen, Vorgangsart und Titel angeben; der Kontakt wird mit dem neuen Vorgang verknüpft."
+            },
+            {
+              "ueberschrift": "3. Zuständigkeit",
+              "text": "Abteilung und – falls bekannt – zuständige Person setzen. Vorgänge mit Leistungsbezug bearbeitet die Kundenberatung."
+            },
+            {
+              "ueberschrift": "4. Workflow",
+              "text": "Den Vorgang durch die Schritte führen; Leistungsentscheidungen trifft die Fachabteilung im Fachsystem."
+            }
+          ],
+          "schlagwoerter": [
+            "Kontaktcenter",
+            "Vorgang",
+            "Workflow",
+            "Zuordnung"
+          ],
+          "fundstelle": "",
+          "regionen": [],
+          "rollen": [
+            "KUNDENBERATER",
+            "SERVICECENTER",
+            "TEAMLEITER"
+          ],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": []
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Vorgang aus einem Kontakt anlegen",
+          "erstellt": "@heute-5M 09:00",
+          "gueltigAb": "@heute-5M",
+          "freigegeben": {
+            "am": "@heute-5M 12:00",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-5M 09:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ],
+      "meldungen": [
+        {
+          "id": "m1",
+          "am": "@heute-3T 10:15",
+          "von": "Deniz Yildiz",
+          "vonId": "kb2",
+          "text": "Schritt 2: Der Knopf heißt im Kontakt inzwischen „Neuer Vorgang“, nicht „Vorgang anlegen“.",
+          "fassung": 1,
+          "offen": true
+        }
+      ]
+    },
+    {
+      "id": "WA-1006",
+      "art": "ARBEITSANWEISUNG",
+      "erstellt": "@heute-6M 09:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-6M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Sozialdaten dürfen nur an Berechtigte gegeben werden.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Grundsatz",
+              "text": "Sozialdaten unterliegen dem Sozialgeheimnis (§ 35 SGB I). Auskünfte erhalten die Versicherten selbst."
+            },
+            {
+              "ueberschrift": "Angehörige und Dritte",
+              "text": "Nur mit schriftlicher Vollmacht oder bei gesetzlicher Vertretung (Eltern minderjähriger Kinder, Betreuung mit passendem Aufgabenkreis). Vollmacht im Vorgang zuordnen."
+            },
+            {
+              "ueberschrift": "Gesundheitsdaten",
+              "text": "Diagnosen und Behandlungsdaten nie am Telefon an Dritte – auch nicht mit Vollmacht; stattdessen schriftlich an die berechtigte Person."
+            }
+          ],
+          "schlagwoerter": [
+            "Sozialgeheimnis",
+            "Vollmacht",
+            "Datenschutz",
+            "Betreuer"
+          ],
+          "fundstelle": "§ 35 SGB I, §§ 67 ff. SGB X",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": []
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Auskünfte an Angehörige und Dritte",
+          "erstellt": "@heute-6M 09:00",
+          "gueltigAb": "@heute-6M",
+          "freigegeben": {
+            "am": "@heute-6M 11:00",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-6M 09:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1007",
+      "art": "FAQ",
+      "erstellt": "@heute-11M 09:00",
+      "erstelltVon": "Thomas Reuter",
+      "letztePruefung": {
+        "am": "@heute-11M",
+        "von": "Jana Köhler",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Bis zu welchem Einkommen Angehörige 2026 familienversichert sein können.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Frage",
+              "text": "Wie viel darf ein Angehöriger 2026 verdienen, um familienversichert zu bleiben?"
+            },
+            {
+              "ueberschrift": "Antwort",
+              "text": "Das Gesamteinkommen darf regelmäßig im Monat ein Siebtel der monatlichen Bezugsgröße nicht überschreiten – 2026 sind das 565 €. Bei einer geringfügigen Beschäftigung (Minijob) gilt die Geringfügigkeitsgrenze von 603 € im Monat."
+            }
+          ],
+          "schlagwoerter": [
+            "Familienversicherung",
+            "Einkommen",
+            "Minijob",
+            "565",
+            "603"
+          ],
+          "fundstelle": "§ 10 Abs. 1 Satz 1 Nr. 5 SGB V",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [
+              "FAMILIENVERSICHERUNG"
+            ],
+            "anliegen": [
+              "FAMILIE"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "2026-12-31",
+          "aenderungsgrund": "",
+          "autor": "Thomas Reuter",
+          "bearbeiterIds": [
+            "tl1"
+          ],
+          "bearbeitet": [
+            "Thomas Reuter"
+          ],
+          "titel": "Familienversicherung: Einkommensgrenze 2026",
+          "erstellt": "@heute-11M 09:00",
+          "gueltigAb": "2026-01-01",
+          "freigegeben": {
+            "am": "@heute-11M 14:00",
+            "von": "Jana Köhler"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-11M 09:00",
+          "text": "Artikel angelegt",
+          "von": "Thomas Reuter"
+        }
+      ]
+    },
+    {
+      "id": "WA-1008",
+      "art": "RECHT",
+      "erstellt": "@heute-4M 09:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-4M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Fristen der Krankenkasse für Entscheidungen über Leistungsanträge und Folgen der Fristüberschreitung.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Fristen",
+              "text": "Über einen Antrag auf Leistungen entscheidet die Krankenkasse zügig, spätestens drei Wochen nach Antragseingang; holt sie eine gutachtliche Stellungnahme des Medizinischen Dienstes ein, innerhalb von fünf Wochen. Im vertragszahnärztlichen Gutachterverfahren entscheidet sie innerhalb von sechs Wochen."
+            },
+            {
+              "ueberschrift": "Mitteilungspflicht",
+              "text": "Kann die Frist nicht eingehalten werden, teilt die Krankenkasse dies den Leistungsberechtigten unter Darlegung der Gründe rechtzeitig schriftlich oder elektronisch mit."
+            },
+            {
+              "ueberschrift": "Folge",
+              "text": "Erfolgt keine Mitteilung eines hinreichenden Grundes, gilt die Leistung nach Ablauf der Frist als genehmigt. Die Fristen überwacht das Fachsystem; CRM-Vorgänge haben eigene, interne Servicefristen."
+            }
+          ],
+          "schlagwoerter": [
+            "Frist",
+            "drei Wochen",
+            "fünf Wochen",
+            "Medizinischer Dienst",
+            "Gutachten"
+          ],
+          "fundstelle": "§ 13 Abs. 3a SGB V",
+          "regionen": [],
+          "rollen": [
+            "KUNDENBERATER",
+            "TEAMLEITER",
+            "WISSENSREDAKTION",
+            "COMPLIANCE"
+          ],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [
+              "LEISTUNGSANFRAGE",
+              "HILFSMITTEL",
+              "REHA",
+              "ZAHNERSATZ",
+              "HAUSHALTSHILFE"
+            ],
+            "anliegen": [
+              "LEISTUNG"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Entscheidungsfristen bei Leistungsanträgen (Genehmigungsfiktion)",
+          "erstellt": "@heute-4M 09:00",
+          "gueltigAb": "@heute-4M",
+          "freigegeben": {
+            "am": "@heute-4M 13:00",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-4M 09:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1009",
+      "art": "ZUSTAENDIGKEIT",
+      "erstellt": "@heute-2M 08:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-2M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Welche Abteilung welche Anliegen bearbeitet.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Leistungen",
+              "text": "Leistungsanträge und -anfragen (Hilfsmittel, Reha, Zahnersatz, Haushaltshilfe, Zuzahlungsbefreiung)."
+            },
+            {
+              "ueberschrift": "Krankengeld",
+              "text": "Krankengeld und Kinderkrankengeld."
+            },
+            {
+              "ueberschrift": "Pflegekasse",
+              "text": "Pflegeleistungen und Pflegeberatung."
+            },
+            {
+              "ueberschrift": "Mitgliedschaft & Beiträge",
+              "text": "Mitgliedschaft, Familienversicherung, Kassenwechsel, Beiträge."
+            },
+            {
+              "ueberschrift": "Beschwerdemanagement",
+              "text": "Beschwerden aller Art."
+            },
+            {
+              "ueberschrift": "Datenschutz",
+              "text": "Auskunftsersuchen nach Art. 15 DSGVO, Widerspruch, Löschung."
+            },
+            {
+              "ueberschrift": "Kundenberatung",
+              "text": "Allgemeine Serviceanliegen, Bescheinigungen, Adressänderungen."
+            }
+          ],
+          "schlagwoerter": [
+            "Abteilung",
+            "weiterleiten",
+            "wer ist zuständig"
+          ],
+          "fundstelle": "",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": []
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Zuständigkeitsverzeichnis Kundenservice",
+          "erstellt": "@heute-2M 08:00",
+          "gueltigAb": "@heute-2M",
+          "freigegeben": {
+            "am": "@heute-2M 09:30",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-2M 08:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1010",
+      "art": "PROZESS",
+      "erstellt": "@heute-1M 10:00",
+      "erstelltVon": "Thomas Reuter",
+      "letztePruefung": {
+        "am": "@heute-1M",
+        "von": "Jana Köhler",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Wie Arbeitstage gezählt werden und welche regionalen Feiertage zu beachten sind.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Servicefristen",
+              "text": "Interne Servicefristen der Vorgänge zählen Arbeitstage (Montag bis Freitag) ohne die bundeseinheitlichen Feiertage, weil das Servicecenter bundesweit arbeitet."
+            },
+            {
+              "ueberschrift": "Termine vor Ort",
+              "text": "Bei Terminen in einer Geschäftsstelle gelten zusätzlich die Feiertage des Bundeslandes."
+            }
+          ],
+          "schlagwoerter": [
+            "Arbeitstag",
+            "Feiertag",
+            "Frist",
+            "Bundesland"
+          ],
+          "fundstelle": "",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [
+            {
+              "region": "BE",
+              "text": "Berlin: Internationaler Frauentag am 8. März ist Feiertag."
+            },
+            {
+              "region": "BY",
+              "text": "Bayern: Heilige Drei Könige (6. Januar), Fronleichnam und Allerheiligen sind Feiertage; Mariä Himmelfahrt nur in Gemeinden mit überwiegend katholischer Bevölkerung."
+            },
+            {
+              "region": "SN",
+              "text": "Sachsen: Buß- und Bettag (Mittwoch vor dem letzten Sonntag im November) ist Feiertag."
+            }
+          ],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": []
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Thomas Reuter",
+          "bearbeiterIds": [
+            "tl1"
+          ],
+          "bearbeitet": [
+            "Thomas Reuter"
+          ],
+          "titel": "Fristen und Feiertage",
+          "erstellt": "@heute-1M 10:00",
+          "gueltigAb": "@heute-1M",
+          "freigegeben": {
+            "am": "@heute-1M 15:00",
+            "von": "Jana Köhler"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-1M 10:00",
+          "text": "Artikel angelegt",
+          "von": "Thomas Reuter"
+        }
+      ]
+    },
+    {
+      "id": "WA-1011",
+      "art": "LEISTUNG",
+      "erstellt": "@heute-2M 11:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-2M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Besonderheiten der Beratungstermine in München.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Adresse",
+              "text": "Leopoldstraße 78, München-Schwabing."
+            },
+            {
+              "ueberschrift": "Termine",
+              "text": "Beratungstermine vor Ort über die Terminvergabe in der Versichertenübersicht; mittags (12–13 Uhr) keine Termine. An bayerischen Feiertagen geschlossen."
+            }
+          ],
+          "schlagwoerter": [
+            "Geschäftsstelle",
+            "Termin",
+            "München"
+          ],
+          "fundstelle": "",
+          "regionen": [
+            "BY"
+          ],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": []
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Beratung vor Ort: Geschäftsstelle München-Schwabing",
+          "erstellt": "@heute-2M 11:00",
+          "gueltigAb": "@heute-2M",
+          "freigegeben": {
+            "am": "@heute-2M 12:00",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-2M 11:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1012",
+      "art": "FAQ",
+      "erstellt": "@heute-2T 09:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": null,
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "ZUR_FREIGABE",
+          "zusammenfassung": "Ersatz für eine verlorene oder defekte elektronische Gesundheitskarte.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Frage",
+              "text": "Was tun, wenn die Gesundheitskarte verloren oder defekt ist?"
+            },
+            {
+              "ueberschrift": "Antwort",
+              "text": "Die Karte im Online-Portal oder telefonisch sperren lassen und eine Ersatzkarte bestellen. Bis zum Eintreffen stellt die Krankenkasse auf Wunsch eine Ersatzbescheinigung für den Arztbesuch aus."
+            }
+          ],
+          "schlagwoerter": [
+            "eGK",
+            "Karte",
+            "Ersatzkarte",
+            "verloren"
+          ],
+          "fundstelle": "",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": [
+              "BESCHEINIGUNG"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Gesundheitskarte verloren – was tun?",
+          "erstellt": "@heute-2T 09:00",
+          "gueltigAb": "@heute+1T",
+          "eingereicht": {
+            "am": "@heute-1T 16:00",
+            "von": "Jana Köhler"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-2T 09:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1013",
+      "art": "FAQ",
+      "erstellt": "@heute-23M 09:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-23M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Höhe des durchschnittlichen Zusatzbeitragssatzes im Jahr 2025.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Antwort",
+              "text": "Der durchschnittliche Zusatzbeitragssatz für 2025 betrug 2,5 %."
+            }
+          ],
+          "schlagwoerter": [
+            "Zusatzbeitrag",
+            "Beitragssatz",
+            "2025"
+          ],
+          "fundstelle": "§ 242a SGB V",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": [
+              "BEITRAG"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "2025-12-31",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Durchschnittlicher Zusatzbeitrag 2025",
+          "erstellt": "@heute-23M 09:00",
+          "gueltigAb": "2025-01-01",
+          "freigegeben": {
+            "am": "@heute-23M 10:00",
+            "von": "Thomas Reuter"
+          }
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-23M 09:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    }
+  ]
+}

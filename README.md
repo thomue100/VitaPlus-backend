@@ -157,6 +157,7 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | mona.fischer@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TLPNZQS2MBR` |
 | thomas.reuter@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2VDIN5WWC4ZR` |
 | carina.wolff@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2Q3BOJUW4YJR` |
+| jana.koehler@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2STBNZQS2MBR` |
 
 ## Grenzwerte und Familienversicherung
 
@@ -498,6 +499,41 @@ Kontakte aus dem Kontaktcenter werden CRM-Vorgängen zugeordnet. Vorgangsarten, 
 
 Die Startdaten (`startdaten/vorgangszugaenge.json`, `startdaten/vorgangsmanagement.json`) enthalten die Teamleitung, die
 CRM-Administration, 13 Vorgangsarten, drei Workflows, fünf Eskalationsregeln und acht Beispielvorgänge.
+
+### Kundenservice: Wissensmanagement
+
+Pflichtenheft Abschnitt 9, im Modul `kundenservice` (`Wissensmanagement.java`, Regeln in `Wissensregeln.java`). Wissensartikel
+liegen als JSON-Dokumente in der Tabelle `wissensartikel` (V29, Nummer `WA-<laufende Nummer>`); jeder Artikel hat Fassungen mit
+Gültigkeitszeitraum, Freigabe und Verlauf.
+
+- **Arten:** Leistung, Prozess, Leitfaden (Gesprächsleitfäden), Arbeitsanweisung, FAQ, Rechtliche Grundlage (Fundstelle Pflicht),
+  Zuständigkeit.
+- **Rollen:** lesen alle internen VitaSale-Rollen außer der Revision (`AUDITOR`); eine Fassung kann auf Zielrollen und
+  Bundesländer beschränkt werden und regionale Hinweise je Bundesland tragen (wer dort arbeitet, sieht sie oben). Pflegen dürfen
+  `WISSENSREDAKTION` (neu) und `TEAMLEITER`.
+- **Fassungen:** Entwurf (unvollständig speicherbar) → zur Freigabe (vollständig geprüft, gültig frühestens ab heute, ab Fassung 2
+  mit Änderungsgrund) → freigegeben durch eine **zweite Person** (wer bearbeitet oder eingereicht hat, gibt nicht frei; sonst 409
+  `VIER_AUGEN`) oder mit Begründung zurück an den Entwurf. Bei der Freigabe endet die bisherige Fassung am Vortag (oder gilt als
+  ersetzt, wenn sie nicht früher beginnt). Maßgeblich ist die heute gültige Fassung, sonst die angekündigte, sonst die abgelaufene;
+  ältere Fassungen bleiben lesbar (`?version=`).
+- **Veraltet:** Überprüfung je Artikel nach Intervall (1–36 Monate, Standard 12; die Freigabe zählt als Überprüfung), Meldungen
+  von Mitarbeitenden (je Person eine offene), abgelaufene Gültigkeit. Die Redaktion hat Arbeitslisten für Entwürfe, Freigaben,
+  fällige Überprüfungen, Meldungen und zurückgezogene Artikel.
+- **Suche:** alle Begriffe müssen vorkommen (Umlaute ausgeschrieben); Titel zählt mehr als Schlagwort, Fundstelle und Inhalt.
+  Vorgänge (Vorgangsart) und Kontakte (Anliegen) schlagen passende gültige Artikel vor.
+- **Nachvollziehbarkeit:** Verlauf je Artikel und Revisionsprotokoll (Objekt `WISSENSARTIKEL`).
+
+| Methode und Pfad (`/api/wissen`) | Zweck |
+|---|---|
+| `GET kataloge`, `GET ?q&art&region&ansicht`, `GET passend?vorgangsart&anliegen`, `GET {id}?version` | Lesen und Suchen |
+| `POST {id}/meldungen` | Artikel als veraltet melden (alle Lesenden) |
+| `POST`, `POST {id}/fassungen`, `PUT {id}/entwurf`, `DELETE {id}/entwurf` | Artikel und Fassungen anlegen, Entwurf bearbeiten oder verwerfen |
+| `POST {id}/einreichung`, `…/freigabe`, `…/rueckgabe` | Freigabeprozess |
+| `POST {id}/pruefung`, `…/zurueckziehen`, `…/reaktivieren`, `…/meldungen/{meldung}/erledigt` | Pflege |
+
+Die Startdaten (`startdaten/wissenszugaenge.json`, `startdaten/wissen.json`) enthalten die Wissensredaktion (Jana Köhler) und 13
+Artikel, darunter Kinderkrankengeld mit dem Wechsel der Anspruchstage zum 1. Januar 2027, einen abgelaufenen, einen zur Überprüfung
+fälligen, einen gemeldeten, einen regionalen und einen eingereichten Artikel.
 
 ## E-Mail-Versand
 
