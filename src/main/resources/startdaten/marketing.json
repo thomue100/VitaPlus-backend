@@ -1,0 +1,156 @@
+{
+  "quelle": "VitaSale Marketing (Modul 5): Vorlagen, Kampagnen in allen Status, eine versandte Kampagne an Interessenten mit Reaktionen, Strecken",
+  "vorlagen": [
+    {
+      "id": "VL-001", "name": "Willkommen – Ihre Vorteile", "zweck": "INFORMATION", "kanal": "EMAIL", "aktiv": true,
+      "betreff": "Willkommen bei der VitaPlus, {vorname}!",
+      "text": "{anrede},\n\nschön, dass Sie da sind! In der Online-Geschäftsstelle finden Sie alles rund um Ihre Mitgliedschaft: Ihre Gesundheitskarte, Anträge, Ihr Postfach und unsere Satzungsleistungen – etwa Zuschüsse zu Gesundheitskursen und zur professionellen Zahnreinigung.\n\nIhre VitaPlus",
+      "linkZiel": "/leistungen", "linkText": "Leistungen ansehen",
+      "geaendert": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-3M 10:00" }
+    },
+    {
+      "id": "VL-002", "name": "Bonusprogramm vorstellen", "zweck": "INFORMATION", "kanal": "PUSH", "aktiv": true,
+      "betreff": "Punkte sammeln mit dem VitaPlus-Bonus",
+      "text": "Vorsorge, Impfungen, Sportabzeichen: Für vieles, was Ihrer Gesundheit guttut, gibt es Bonuspunkte – und dafür Prämien. Jetzt in der App anmelden.",
+      "linkZiel": "/bonus", "linkText": "Zum Bonusprogramm",
+      "geaendert": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-3M 10:20" }
+    },
+    {
+      "id": "VL-003", "name": "Gesundheitskurse – Angebot", "zweck": "WERBUNG", "kanal": "EMAIL", "aktiv": true,
+      "betreff": "{vorname}, neue Gesundheitskurse in Ihrer Nähe",
+      "text": "{anrede},\n\nim neuen Kursprogramm finden Sie Rückenfit, Yoga, Ernährungs- und Entspannungskurse. Zertifizierte Kurse bezuschussen wir zweimal im Jahr.\n\nIhre VitaPlus",
+      "linkZiel": "/kurse", "linkText": "Kurse ansehen",
+      "geaendert": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-2M 09:15" }
+    },
+    {
+      "id": "VL-004", "name": "Einladung zur Beratung (Interessenten)", "zweck": "WERBUNG", "kanal": "EMAIL", "aktiv": true,
+      "betreff": "Ihre persönliche Beratung zur VitaPlus",
+      "text": "{anrede},\n\nvielen Dank für Ihr Interesse an der VitaPlus. Gern beraten wir Sie persönlich zu Mitgliedschaft, Bonusprogramm und Zusatzleistungen – telefonisch, per Video oder in der Geschäftsstelle.\n\nIhre VitaPlus",
+      "linkZiel": "/mitglied-werden", "linkText": "Jetzt Mitglied werden",
+      "geaendert": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-2M 09:40" }
+    },
+    {
+      "id": "VL-005", "name": "Zufriedenheit mit der Online-Geschäftsstelle", "zweck": "BEFRAGUNG", "kanal": "EMAIL", "aktiv": true,
+      "betreff": "Wie zufrieden sind Sie mit unserer Online-Geschäftsstelle?",
+      "text": "{anrede},\n\nIhre Meinung hilft uns, besser zu werden. Die Befragung dauert eine Minute; Ihre Antwort werten wir ohne Bezug zu Ihrer Person aus.\n\nIhre VitaPlus",
+      "frage": "Wie zufrieden sind Sie insgesamt mit der Online-Geschäftsstelle der VitaPlus?",
+      "linkText": "Zur Befragung",
+      "geaendert": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-1M 11:00" }
+    }
+  ],
+  "kampagnen": [
+    {
+      "id": "KA-2026-001", "name": "Gesundheitstage – Nachfassen", "status": "VERSANDT",
+      "ziel": "Interessentinnen und Interessenten aus Messen und Empfehlungen zur Beratung einladen.",
+      "zweck": "WERBUNG", "kanal": "EMAIL", "zielaktion": "MITGLIEDSCHAFT", "vorlageId": "VL-004",
+      "betreff": "Danke für Ihr Interesse – wir beraten Sie gern",
+      "text": "{anrede},\n\nvielen Dank für Ihr Interesse an der VitaPlus. Gern beraten wir Sie persönlich zu Mitgliedschaft, Bonusprogramm und Zusatzleistungen.\n\nIhre VitaPlus",
+      "linkZiel": "/mitglied-werden", "linkText": "Jetzt Mitglied werden",
+      "zielgruppe": { "personenkreis": "INTERESSENTEN" },
+      "angelegt": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-5T 09:10" },
+      "eingereicht": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-5T 09:30" },
+      "freigabe": { "id": "co1", "name": "Hanna Berger", "am": "@heute-3T 11:45", "text": "Einwilligungen aus dem Vertrieb geprüft." },
+      "versand": { "am": "@heute-2T 15:00", "empfaenger": 9, "treffer": 17,
+        "ausgeschlossen": { "KEINE_EINWILLIGUNG": 5, "WIDERSPRUCH": 0, "KEINE_ANSCHRIFT": 3, "MITTEILUNGEN_AUS": 0, "KONTAKTGRENZE": 0 } },
+      "verlauf": [
+        { "am": "@heute-5T 09:10", "aktion": "ANGELEGT", "von": "Vanessa Kessler" },
+        { "am": "@heute-5T 09:30", "aktion": "EINGEREICHT", "von": "Vanessa Kessler" },
+        { "am": "@heute-3T 11:45", "aktion": "FREIGEGEBEN", "von": "Hanna Berger", "text": "Einwilligungen aus dem Vertrieb geprüft." },
+        { "am": "@heute-2T 15:00", "aktion": "VERSANDT", "von": "Vanessa Kessler", "text": "9 Empfänger/innen" }
+      ]
+    },
+    {
+      "id": "KA-2026-002", "name": "Wintercheck – persönliche Beratung", "status": "FREIGEGEBEN",
+      "ziel": "Interessentinnen und Interessenten vor dem Jahreswechsel zum Wechsel beraten.",
+      "zweck": "WERBUNG", "kanal": "EMAIL", "zielaktion": "MITGLIEDSCHAFT", "vorlageId": "VL-004",
+      "betreff": "Ihre persönliche Beratung zur VitaPlus",
+      "text": "{anrede},\n\nzum Jahreswechsel lohnt sich ein Blick auf Ihre Krankenkasse. Gern beraten wir Sie persönlich zu Mitgliedschaft, Bonusprogramm und Zusatzleistungen – telefonisch, per Video oder in der Geschäftsstelle.\n\nIhre VitaPlus",
+      "linkZiel": "/mitglied-werden", "linkText": "Jetzt Mitglied werden",
+      "zielgruppe": { "personenkreis": "INTERESSENTEN" },
+      "angelegt": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-2T 10:00" },
+      "eingereicht": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-2T 10:20" },
+      "freigabe": { "id": "co1", "name": "Hanna Berger", "am": "@heute-1T 16:10" },
+      "verlauf": [
+        { "am": "@heute-2T 10:00", "aktion": "ANGELEGT", "von": "Vanessa Kessler" },
+        { "am": "@heute-2T 10:20", "aktion": "EINGEREICHT", "von": "Vanessa Kessler" },
+        { "am": "@heute-1T 16:10", "aktion": "FREIGEGEBEN", "von": "Hanna Berger" }
+      ]
+    },
+    {
+      "id": "KA-2026-003", "name": "Bonusprogramm 2027 – Neuerungen", "status": "EINGEREICHT",
+      "ziel": "Teilnehmende über die neuen Prämien 2027 informieren.",
+      "zweck": "INFORMATION", "kanal": "EMAIL", "zielaktion": "KEINE",
+      "betreff": "{vorname}, das ist neu im Bonusprogramm 2027",
+      "text": "{anrede},\n\nab Januar gibt es neue Prämien: mehr Punkte für Vorsorgeuntersuchungen und erstmals Punkte für das digitale Rückentraining.\n\nIhre VitaPlus",
+      "linkZiel": "/bonus", "linkText": "Zum Bonusprogramm",
+      "zielgruppe": { "personenkreis": "VERSICHERTE", "bonus": "TEILNEHMER" },
+      "angelegt": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-1T 09:00" },
+      "eingereicht": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-1T 09:25" },
+      "verlauf": [
+        { "am": "@heute-1T 09:00", "aktion": "ANGELEGT", "von": "Vanessa Kessler" },
+        { "am": "@heute-1T 09:25", "aktion": "EINGEREICHT", "von": "Vanessa Kessler" }
+      ]
+    },
+    {
+      "id": "KA-2026-004", "name": "Familien: Vorsorge für Kinder", "status": "ENTWURF",
+      "ziel": "Familien an die U-Untersuchungen und Zahnvorsorge erinnern.",
+      "zweck": "INFORMATION", "kanal": "BRIEF", "zielaktion": "KEINE",
+      "betreff": "Vorsorge für Ihre Kinder – was die VitaPlus übernimmt",
+      "text": "{anrede},\n\nVorsorgeuntersuchungen, Zahnvorsorge und Impfungen für Kinder übernehmen wir vollständig. Eine Übersicht finden Sie in der Online-Geschäftsstelle.\n\nIhre VitaPlus",
+      "linkZiel": "/vorsorge", "linkText": "Vorsorge & Ziele",
+      "zielgruppe": { "personenkreis": "VERSICHERTE", "mitKindern": true },
+      "angelegt": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-0T 08:30" },
+      "verlauf": [ { "am": "@heute-0T 08:30", "aktion": "ANGELEGT", "von": "Vanessa Kessler" } ]
+    },
+    {
+      "id": "KA-2026-005", "name": "Rückenkurs für Berufstätige", "status": "ZURUECKGEGEBEN",
+      "ziel": "Berufstätige für den Rückenkurs gewinnen.",
+      "zweck": "WERBUNG", "kanal": "PUSH", "zielaktion": "KURSBUCHUNG",
+      "betreff": "Rückenfit nach Feierabend",
+      "text": "Der neue Rückenkurs am Abend – von allen Kassen voll erstattet. Jetzt Platz sichern!",
+      "linkZiel": "/kurse", "linkText": "Kurse ansehen",
+      "zielgruppe": { "personenkreis": "VERSICHERTE", "beschaeftigung": ["ANGESTELLT", "SELBSTSTAENDIG"] },
+      "angelegt": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-4T 13:00" },
+      "eingereicht": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-4T 13:20" },
+      "rueckgabe": { "id": "co2", "name": "Robert Kühn", "am": "@heute-3T 10:05", "grund": "Die Aussage „von allen Kassen voll erstattet“ ist nicht belegt und irreführend. Bitte auf unseren Zuschuss (zweimal im Jahr) umstellen." },
+      "verlauf": [
+        { "am": "@heute-4T 13:00", "aktion": "ANGELEGT", "von": "Vanessa Kessler" },
+        { "am": "@heute-4T 13:20", "aktion": "EINGEREICHT", "von": "Vanessa Kessler" },
+        { "am": "@heute-3T 10:05", "aktion": "ZURUECKGEGEBEN", "von": "Robert Kühn", "text": "Die Aussage „von allen Kassen voll erstattet“ ist nicht belegt und irreführend. Bitte auf unseren Zuschuss (zweimal im Jahr) umstellen." }
+      ]
+    }
+  ],
+  "versand": {
+    "KA-2026-001": [
+      { "kundenId": "I-ld001" },
+      { "kundenId": "I-ld003", "klicks": 2, "ersterKlick": "@heute-2T 18:20" },
+      { "kundenId": "I-ld005", "klicks": 1, "ersterKlick": "@heute-1T 08:05" },
+      { "kundenId": "I-ld006" },
+      { "kundenId": "I-ld007" },
+      { "kundenId": "I-ld013", "klicks": 1, "ersterKlick": "@heute-2T 16:40" },
+      { "kundenId": "I-ld019" },
+      { "kundenId": "I-ld021" },
+      { "kundenId": "I-ld024" }
+    ]
+  },
+  "strecken": [
+    {
+      "id": "ST-001", "name": "Willkommensstrecke Neumitglieder", "ausloeser": "NEUES_MITGLIED", "status": "AKTIV", "aktivSeit": "@heute-60T",
+      "schritte": [ { "tag": 0, "vorlageId": "VL-001" }, { "tag": 14, "vorlageId": "VL-002" } ],
+      "angelegt": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-62T 10:00" },
+      "eingereicht": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-62T 10:30" },
+      "freigabe": { "id": "co1", "name": "Hanna Berger", "am": "@heute-60T 09:00" },
+      "verlauf": [
+        { "am": "@heute-62T 10:00", "aktion": "ANGELEGT", "von": "Vanessa Kessler" },
+        { "am": "@heute-62T 10:30", "aktion": "EINGEREICHT", "von": "Vanessa Kessler" },
+        { "am": "@heute-60T 09:00", "aktion": "FREIGEGEBEN", "von": "Hanna Berger" }
+      ]
+    },
+    {
+      "id": "ST-002", "name": "Begrüßung neuer Interessenten", "ausloeser": "NEUER_INTERESSENT", "status": "ENTWURF",
+      "schritte": [ { "tag": 1, "vorlageId": "VL-004" } ],
+      "angelegt": { "id": "mk1", "name": "Vanessa Kessler", "am": "@heute-1T 14:00" },
+      "verlauf": [ { "am": "@heute-1T 14:00", "aktion": "ANGELEGT", "von": "Vanessa Kessler" } ]
+    }
+  ]
+}

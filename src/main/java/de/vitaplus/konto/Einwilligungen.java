@@ -29,12 +29,15 @@ public class Einwilligungen {
                     "Die VitaPlus darf meine Abrechnungsdaten auswerten, um mich gezielt über passende Vorsorge- und Versorgungsangebote zu informieren (§ 68b SGB V).", null),
             new Art("WERBUNG_EMAIL", "Angebote per E-Mail", "Ich möchte Informationen zu Zusatzangeboten, Aktionen und Kursen per E-Mail erhalten.", null),
             new Art("WERBUNG_TELEFON", "Telefonische Beratung", "Die VitaPlus darf mich zu Zusatzangeboten telefonisch kontaktieren.", null),
+            new Art("WERBUNG_POST", "Angebote per Brief", "Ich möchte Informationen zu Zusatzangeboten, Aktionen und Kursen per Brief erhalten.", null),
+            new Art("WERBUNG_PUSH", "Angebote als App-Mitteilung",
+                    "Ich möchte Informationen zu Zusatzangeboten, Aktionen und Kursen als Mitteilung in der App bzw. Online-Geschäftsstelle erhalten.", null),
             new Art("KUNDENBEFRAGUNG", "Teilnahme an Kundenbefragungen", "Ich nehme gelegentlich an Befragungen zur Servicequalität teil.", null),
             new Art("DIGITALER_ASSISTENT", "Digitaler Assistent",
                     "Meine Eingaben im Service-Chat dürfen zur Beantwortung automatisiert ausgewertet werden.", "CHAT"));
 
     /** Einwilligungen zu Werbung und Befragungen: ein Widerruf darf auch über den Kundenservice erfasst werden. */
-    public static final List<String> WERBLICH = List.of("WERBUNG_EMAIL", "WERBUNG_TELEFON", "KUNDENBEFRAGUNG");
+    public static final List<String> WERBLICH = List.of("WERBUNG_EMAIL", "WERBUNG_TELEFON", "WERBUNG_POST", "WERBUNG_PUSH", "KUNDENBEFRAGUNG");
 
     private final JdbcClient jdbc;
     private final JsonMapper json;

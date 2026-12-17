@@ -74,12 +74,15 @@ public class Versichertenuebersicht {
     private final KundenRepository repo;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final de.vitaplus.marketing.Marketing marketing;
 
     public Versichertenuebersicht(BenutzerRepository benutzer, Stammdaten stammdaten, FamilieRepository familie, VorgangRepository vorgaenge,
                                   NachrichtRepository nachrichten, Postausgang postausgang, Postfach postfach, Einwilligungen einwilligungen,
                                   Aenderungshistorie aenderungen, Gesundheitsangebote angebote, Bestaende bestaende, Dokumente dokumente,
                                   Versicherungsstatus versicherungsstatus, Vertriebstrichter trichter, Partnerverwaltung revision,
-                                  Formularkatalog formulare, KundenRepository repo, JsonMapper json, Zeit zeit) {
+                                  Formularkatalog formulare, KundenRepository repo, JsonMapper json, Zeit zeit,
+                                  de.vitaplus.marketing.Marketing marketing) {
+        this.marketing = marketing;
         this.benutzer = benutzer;
         this.stammdaten = stammdaten;
         this.familie = familie;
@@ -608,6 +611,10 @@ public class Versichertenuebersicht {
             p.put("kontaktErlaubt", "JA".equals(k.lead().path("einwilligung").asString()));
             p.put("einwilligungNachweis", k.lead().path("einwilligungNachweis").asString(null));
         }
+        if (k.kundenId().startsWith(Kundenregeln.VERSICHERTE) && !"FAMILIENVERSICHERT".equals(k.art())) {
+            // Widerspruch gegen allgemeine Informationen (Marketing, Modul 5); Werbung nur mit Einwilligung (siehe Einwilligungen)
+            p.put("informationswiderspruch", marketing.widerspruch(k.kundenId()));
+        }
         return p;
     }
 
@@ -621,7 +628,7 @@ public class Versichertenuebersicht {
         return o;
     }
 
-    /** Zugeordnete Kampagnen: Herkunft aus dem Vertrieb (Lead) bis zur Mitgliedschaft; Marketingkampagnen folgen mit Modul 5. */
+    /** Zugeordnete Kampagnen: Herkunft aus dem Vertrieb (Lead) bis zur Mitgliedschaft und die Kampagnenhistorie des Marketings. */
     private ArrayNode kampagnen(Kunde k) {
         ArrayNode a = json.createArrayNode();
         List<ObjectNode> leads = k.lead() != null ? List.of(k.lead())
@@ -632,6 +639,15 @@ public class Versichertenuebersicht {
             o.put("art", "VERTRIEB").put("bezeichnung", "Lead " + l.path("nummer").asString("")).put("quelle", l.path("quelle").asString(""))
                     .put("kanal", l.path("kanal").asString("")).put("herkunft", l.path("herkunft").asString("")).put("status", l.path("status").asString(""))
                     .put("seit", l.path("erstelltAm").asString(""));
+        }
+        List<String> ids = new java.util.ArrayList<>(List.of(k.kundenId()));
+        for (ObjectNode l : leads) ids.add(Kundenregeln.interessentId(l.path("id").asString()));
+        for (String id : new java.util.LinkedHashSet<>(ids)) {
+            for (ObjectNode m : marketing.historie(id)) {
+                ObjectNode o = a.addObject();
+                o.put("art", "MARKETING");
+                o.setAll(m);
+            }
         }
         return a;
     }

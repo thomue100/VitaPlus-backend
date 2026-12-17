@@ -49,7 +49,7 @@ public class Datenkopie {
 
     /** Reihenfolge der Bereiche in der Auskunft */
     private static final List<String> REIHENFOLGE = List.of("familie", "vorgaenge", "nachrichten", "bonus", "gesundheitskarten", "termine",
-            "beitragskonto", "zuzahlungen", "leistungsdaten", "einwilligungen", "vollmachten", "protokoll");
+            "beitragskonto", "zuzahlungen", "leistungsdaten", "einwilligungen", "informationswiderspruch", "marketing", "vollmachten", "protokoll");
 
     /** Eigene Tabellen des Moduls konto */
     private List<JsonNode> eigene(String tabelle, String benutzerId) {
@@ -84,6 +84,7 @@ public class Datenkopie {
             Map.entry("vorgaenge", "Vorgänge und Anträge"), Map.entry("nachrichten", "Nachrichten im Postfach"), Map.entry("bonus", "Bonusprogramm"),
             Map.entry("gesundheitskarten", "Gesundheitskarten"), Map.entry("termine", "Termine"), Map.entry("beitragskonto", "Beitragskonto"),
             Map.entry("zuzahlungen", "Zuzahlungen"), Map.entry("leistungsdaten", "Abgerechnete Leistungen"), Map.entry("einwilligungen", "Einwilligungen"),
+            Map.entry("informationswiderspruch", "Widerspruch gegen Informationen"), Map.entry("marketing", "Kampagnen: Sendungen und Reaktionen"),
             Map.entry("vollmachten", "Vollmachten"), Map.entry("protokoll", "Protokoll der Zugriffe und Anmeldungen"));
 
     /** PDF-Übersicht der Datenkopie */

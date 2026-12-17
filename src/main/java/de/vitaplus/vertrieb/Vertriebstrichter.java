@@ -351,6 +351,21 @@ public class Vertriebstrichter {
         return geaendert;
     }
 
+    /**
+     * Widerruf der Werbeeinwilligung durch die Person selbst (z. B. Abmeldelink einer Marketingkampagne): Einwilligung „Nein“, der
+     * Widerruf steht in der Lead-Historie. Ohne Wirkung, wenn keine Einwilligung vorlag.
+     */
+    public void werbeeinwilligungWiderrufen(String leadId, String quelle) {
+        Optional<ObjectNode> o = repo.finden(leadId);
+        if (o.isEmpty() || !"JA".equals(o.get().path("einwilligung").asString())) return;
+        ObjectNode l = o.get();
+        l.put("einwilligung", "NEIN");
+        l.remove("einwilligungAm");
+        l.remove("einwilligungNachweis");
+        repo.speichern(l);
+        ereignis(l, "GEAENDERT", "Interessent/in selbst", null, null, "Werbeeinwilligung widerrufen (" + quelle + ")");
+    }
+
     public Optional<ObjectNode> lead(String id) {
         return repo.finden(id);
     }

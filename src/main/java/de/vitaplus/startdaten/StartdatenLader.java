@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "zufriedenheitsbefragung", "gespraechsbewertung", "servicekennzahl", "mitarbeiterprofil", "serviceteam", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "kampagnenversand", "kampagne", "kommunikationsvorlage", "kommunikationsstrecke", "werbewiderspruch", "zufriedenheitsbefragung", "gespraechsbewertung", "servicekennzahl", "mitarbeiterprofil", "serviceteam", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -66,7 +66,8 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("pp3", "VitaPlusDemo-RicoN01"), java.util.Map.entry("kb1", "VitaPlusDemo-Lisa-01"),
             java.util.Map.entry("kb2", "VitaPlusDemo-Deniz01"), java.util.Map.entry("sc1", "VitaPlusDemo-Mona-01"),
             java.util.Map.entry("tl1", "VitaPlusDemo-Thomas1"), java.util.Map.entry("ca1", "VitaPlusDemo-Carina1"),
-            java.util.Map.entry("wr1", "VitaPlusDemo-Jana-01"), java.util.Map.entry("bm1", "VitaPlusDemo-Krause1"));
+            java.util.Map.entry("wr1", "VitaPlusDemo-Jana-01"), java.util.Map.entry("bm1", "VitaPlusDemo-Krause1"),
+            java.util.Map.entry("mk1", "VitaPlusDemo-Vanessa"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -117,7 +118,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden", "marketingzugaenge", "marketing");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -495,6 +496,61 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /**
+     * VitaSale Modul 5: Vorlagen, Kampagnen in allen Status, die Sendungen einer versandten Kampagne an Interessenten (mit Klicks) und
+     * Strecken; eine aktive Strecke erhält den freigegebenen Inhalt ihrer Vorlagen.
+     */
+    private void marketingLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/marketing.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        java.util.Map<String, JsonNode> vorlagen = new java.util.HashMap<>();
+        for (JsonNode v : f.path("vorlagen")) {
+            vorlagen.put(v.path("id").asString(), v);
+            jdbc.sql("insert into kommunikationsvorlage (id, daten) values (?, cast(? as jsonb)) on conflict do nothing")
+                    .params(v.path("id").asString(), json.writeValueAsString(v)).update();
+        }
+        java.util.Map<String, JsonNode> kampagnen = new java.util.HashMap<>();
+        for (JsonNode k : f.path("kampagnen")) {
+            kampagnen.put(k.path("id").asString(), k);
+            jdbc.sql("insert into kampagne (id, daten) values (?, cast(? as jsonb)) on conflict do nothing")
+                    .params(k.path("id").asString(), json.writeValueAsString(k)).update();
+        }
+        f.path("versand").properties().forEach(e -> {
+            JsonNode k = kampagnen.get(e.getKey());
+            String am = k.path("versand").path("am").asString();
+            for (JsonNode x : e.getValue()) {
+                ObjectNode v = json.createObjectNode();
+                v.put("id", de.vitaplus.gemeinsam.Ids.neu("mv")).put("quelleId", e.getKey()).put("quelleArt", "KAMPAGNE").put("quelleName", k.path("name").asString())
+                        .put("kundenId", x.path("kundenId").asString()).put("zweck", k.path("zweck").asString()).put("kanal", k.path("kanal").asString())
+                        .put("betreff", k.path("betreff").asString()).put("am", am).put("zustellungAm", am.substring(0, 10))
+                        .put("token", de.vitaplus.gemeinsam.Ids.zufall(24)).put("zielaktion", k.path("zielaktion").asString("KEINE"))
+                        .put("klicks", x.path("klicks").asInt(0));
+                if (k.has("linkZiel")) v.put("linkZiel", k.path("linkZiel").asString());
+                if (x.has("ersterKlick")) v.put("ersterKlick", x.path("ersterKlick").asString());
+                jdbc.sql("insert into kampagnenversand (id, quelle_id, kunden_id, token, daten) values (?, ?, ?, ?, cast(? as jsonb)) on conflict do nothing")
+                        .params(v.path("id").asString(), e.getKey(), v.path("kundenId").asString(), v.path("token").asString(), json.writeValueAsString(v)).update();
+            }
+        });
+        for (JsonNode st : f.path("strecken")) {
+            ObjectNode o = ((ObjectNode) st).deepCopy();
+            if ("AKTIV".equals(o.path("status").asString())) {
+                tools.jackson.databind.node.ArrayNode inhalt = o.putArray("freigegebenerInhalt");
+                for (JsonNode sc : st.path("schritte")) {
+                    JsonNode v = vorlagen.get(sc.path("vorlageId").asString());
+                    ObjectNode c = inhalt.addObject();
+                    for (String feld : List.of("zweck", "kanal", "betreff", "text", "linkZiel", "linkText", "frage")) if (v.has(feld)) c.set(feld, v.get(feld));
+                    c.put("tag", sc.path("tag").asInt()).put("vorlageId", v.path("id").asString()).put("vorlageName", v.path("name").asString());
+                }
+            }
+            jdbc.sql("insert into kommunikationsstrecke (id, daten) values (?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), json.writeValueAsString(o)).update();
+        }
+    }
+
     private void servicecenterLaden() {
         JsonNode f;
         try (InputStream in = new ClassPathResource("startdaten/servicecenter.json").getInputStream()) {
@@ -707,6 +763,8 @@ public class StartdatenLader implements ApplicationRunner {
             case "servicecenter" -> servicecenterLaden();
             case "beschwerdezugaenge" -> zugaengeLaden("startdaten/beschwerdezugaenge.json");
             case "beschwerden" -> beschwerdenLaden();
+            case "marketingzugaenge" -> zugaengeLaden("startdaten/marketingzugaenge.json");
+            case "marketing" -> marketingLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);

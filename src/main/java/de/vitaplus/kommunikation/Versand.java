@@ -17,7 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Service
 public class Versand {
 
-    public enum Kanal { EMAIL, SMS, BRIEF }
+    /** PUSH: Mitteilung in App bzw. Online-Geschäftsstelle (im Demo-Postausgang sichtbar) */
+    public enum Kanal { EMAIL, SMS, BRIEF, PUSH }
 
     public record Link(String text, String ziel) {
     }

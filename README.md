@@ -159,6 +159,7 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | carina.wolff@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2Q3BOJUW4YJR` |
 | jana.koehler@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2STBNZQS2MBR` |
 | sabine.krause@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2S3SMF2XGZJR` |
+| vanessa.kessler@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2VTBNZSXG43B` |
 
 ## Grenzwerte und Familienversicherung
 
@@ -611,6 +612,51 @@ jede Beschwerde Nummer, Verantwortliche/n und Status (Abnahmekriterium 8.2). Mig
 Die Startdaten (`startdaten/beschwerdezugaenge.json`, `startdaten/beschwerden.json`) enthalten das Beschwerdemanagement (Sabine
 Krause), fünf offene und neun abgeschlossene Beschwerden der letzten zehn Monate mit Befragungsantworten und einen noch nicht
 erfassten Beschwerdekontakt.
+
+### Marketing Automation und Mitgliederbindung
+
+Pflichtenheft Abschnitt 7 (Modul 5), eigenes Modul `marketing` (`Marketing.java`, `Zielgruppen.java`, Regeln in
+`Marketingregeln.java`); Marketingdaten liegen getrennt von den Fachdaten (12.4). Migration V32: Rolle `MARKETING`, Tabellen
+`kampagne`, `kommunikationsvorlage`, `kommunikationsstrecke`, `kampagnenversand` (Versandprotokoll mit Reaktionen) und
+`werbewiderspruch`; Kanal `PUSH` im Postausgang. Neue Einwilligungen `WERBUNG_POST` und `WERBUNG_PUSH` (Modul `konto`).
+
+- **Freigabe:** Marketing legt an und reicht ein, Compliance gibt frei oder gibt mit Begründung zurück (403 `NUR_MARKETING` bzw.
+  `NUR_COMPLIANCE`); versandt wird nur Freigegebenes – sofort oder am geplanten Tag. Strecken werden mit dem eingereichten Inhalt
+  freigegeben; jede Änderung setzt sie in den Entwurf zurück.
+- **Rechtsgrundlage je Zweck:** Werbung nur mit Einwilligung für den Kanal (`WERBUNG_EMAIL`, `WERBUNG_POST`, `WERBUNG_PUSH`),
+  Interessenten nur mit Werbeeinwilligung aus dem Vertrieb und nur per E-Mail; Information (Satzungsleistungen, Bonus, allgemeine
+  Vorsorge) an Versicherte bis zum Widerspruch; Befragungen nur mit `KUNDENBEFRAGUNG`. Geprüft wird zum Versandzeitpunkt.
+  Familienversicherte werden nicht direkt angeschrieben. Kontaktgrenze: höchstens 2 Sendungen je Person in 30 Tagen.
+- **Zielgruppen** nur aus Stammdaten: Personenkreis, Alter, Mitglied seit, Kinder, Beschäftigung, Bundesland, Bonusprogramm. Jedes
+  andere Kriterium – insbesondere Gesundheits- und Leistungsdaten – wird abgewiesen (400 `KRITERIUM_UNZULAESSIG`). Die Vorschau
+  liefert nur Anzahlen mit Ausschlussgründen.
+- **Messung ohne Öffnungspixel:** jede Sendung hat ein zufälliges Token (`/k/{token}`): Klick, Abmeldung, Befragungsantwort;
+  Zielaktionen (Bonusanmeldung, Kursbuchung, Mitgliedschaft, Antwort) werden nachträglich festgestellt. Auswertung erst ab 10
+  Empfängerinnen und Empfängern, Befragungsverteilung ab 5 Antworten; Antworten ohne Bezug zur Person. Je Person nur in der
+  Kampagnenhistorie der Versichertenübersicht und in der Datenauskunft. Versandprotokoll 24 Monate.
+- **Abmeldung** über den Link: widerruft die Einwilligung des Kanals bzw. der Befragung, bei Interessenten die Werbeeinwilligung
+  (Lead-Historie), bei Information den Widerspruch. Widerspruch auch in der Online-Geschäftsstelle und durch den Kundenservice.
+- **Zeitsteuerung:** fällige Kampagnen und Streckenschritte laufen beim Aufruf der Kampagnenliste (kein Zeitplaner im kostenlosen
+  Betrieb); Streckenschritte höchstens 7 Tage nachgeholt.
+- **Nachvollziehbarkeit:** Verlauf an Kampagne und Strecke; Revisionsprotokoll `KAMPAGNE`, `STRECKE`, `VORLAGE`,
+  `WERBEWIDERSPRUCH` (`WIDERSPRUCH_ERFASST`, `WIDERSPRUCH_AUFGEHOBEN`), Abmeldungen als `ABMELDUNG` an der Kampagne.
+
+| Methode und Pfad | Zweck | Rollen |
+|---|---|---|
+| `GET /api/marketing/kataloge`, `POST /api/marketing/vorschau`, `GET /api/marketing/einwilligungen` | Kataloge, Zielgruppenvorschau, Einwilligungsübersicht (Anzahlen) | MK, CO |
+| `GET`/`POST /api/marketing/kampagnen`, `GET`/`PUT …/kampagnen/{id}` | Kampagnen (Anlegen und Ändern nur MK) | MK, CO |
+| `POST …/kampagnen/{id}/einreichung`, `…/versand`, `…/abbruch` | Einreichen, Versenden, Abbrechen | MK |
+| `POST …/kampagnen/{id}/freigabe`, `…/rueckgabe` | Freigabe, Rückgabe mit Begründung | CO |
+| `GET`/`POST /api/marketing/vorlagen`, `PUT …/vorlagen/{id}` | Kommunikationsvorlagen | MK (lesen auch CO) |
+| `GET`/`POST /api/marketing/strecken`, `PUT …/{id}`, `POST …/{id}/einreichung`, `…/pause`, `…/fortsetzung` | Kommunikationsstrecken | MK (lesen auch CO) |
+| `POST …/strecken/{id}/freigabe`, `…/rueckgabe` | Freigabe der Strecke | CO |
+| `GET`/`PUT /api/marketing/mein-widerspruch` | Widerspruch gegen Informationen | Versicherte |
+| `PUT /api/marketing/personen/{kundenId}/widerspruch` | Widerspruch im Auftrag der Person | KB, SC, TL |
+| `GET /api/oeffentlich/marketing/{token}`, `POST …/klick`, `…/abmeldung`, `…/antwort` | Kampagnenlink | öffentlich |
+
+Die Startdaten (`startdaten/marketingzugaenge.json`, `startdaten/marketing.json`) enthalten das Marketing (Vanessa Kessler), fünf
+Vorlagen, Kampagnen in jedem Status (eine an 9 Interessenten versandt – unter der Auswertungsgrenze –, eine freigegebene an 11), eine
+aktive Willkommensstrecke und einen Streckenentwurf.
 
 ## E-Mail-Versand
 

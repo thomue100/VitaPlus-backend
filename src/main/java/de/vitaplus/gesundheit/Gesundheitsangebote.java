@@ -44,6 +44,12 @@ public class Gesundheitsangebote {
                 .mapToInt(e -> e.path("punkte").asInt()).sum();
     }
 
+    /** Hat die Person seit dem Tag (einschließlich) einen Kurs gebucht? (Zielaktion von Kampagnen) */
+    public boolean kursGebuchtSeit(String benutzerId, LocalDate tag) {
+        return jdbc.sql("select count(*) from kursbuchung where benutzer_id = ? and daten ->> 'status' = 'GEBUCHT' and daten ->> 'gebuchtAm' >= ?")
+                .params(benutzerId, tag.toString()).query(Long.class).single() > 0;
+    }
+
     /** Beratungstermine einer Person (Telefon, Geschäftsstelle), neueste zuerst. */
     public java.util.List<ObjectNode> termine(String benutzerId) {
         return jdbc.sql("select daten from termin where benutzer_id = ? order by daten ->> 'datum' desc, daten ->> 'uhrzeit' desc").param(benutzerId)
