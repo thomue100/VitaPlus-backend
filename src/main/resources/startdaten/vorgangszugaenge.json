@@ -1,0 +1,117 @@
+{
+ "quelle": "VitaSale Vorgangsmanagement: Zugänge für Teamleitung und CRM-Administration",
+ "benutzer": [
+  {
+   "id": "tl1",
+   "rolle": "TEAMLEITER",
+   "email": "thomas.reuter@vitaplus.de",
+   "passwort": "Teamleitung#Thomas1",
+   "anrede": "HERR",
+   "vorname": "Thomas",
+   "nachname": "Reuter",
+   "geburtsdatum": "1979-09-03",
+   "team": "Kundenservice",
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   }
+  },
+  {
+   "id": "ca1",
+   "rolle": "CRM_ADMINISTRATOR",
+   "email": "carina.wolff@vitaplus.de",
+   "passwort": "CrmAdmin#Carina1",
+   "anrede": "FRAU",
+   "vorname": "Carina",
+   "nachname": "Wolff",
+   "geburtsdatum": "1990-02-21",
+   "team": "CRM-Administration",
+   "sprache": "de",
+   "hoherKontrast": false,
+   "benachrichtigungen": {
+    "email": true,
+    "push": false,
+    "sms": false,
+    "kategorien": {
+     "NACHRICHT": true,
+     "STATUS": true,
+     "DOKUMENT": true,
+     "FRIST": true,
+     "BONUS": true,
+     "SICHERHEIT": true
+    },
+    "ruhezeitAktiv": false,
+    "ruhezeitVon": "22:00",
+    "ruhezeitBis": "07:00"
+   },
+   "bekannteGeraete": [],
+   "konto": "AKTIV",
+   "datenschutzPraeferenzen": {
+    "nutzungsanalyse": false,
+    "komfortCookies": true
+   },
+   "kommunikation": {
+    "email": true,
+    "post": false,
+    "sms": false,
+    "newsletter": false,
+    "erinnerungVorsorge": true
+   },
+   "schriftgroesse": "NORMAL",
+   "kinderAnzahl": 0,
+   "fehlversuche": 0,
+   "gesperrt": false,
+   "tarif": "BASIS",
+   "beschaeftigung": "ANGESTELLT",
+   "mitgliedSeit": "2019-01-01",
+   "adresse": {
+    "strasse": "Hauptverwaltung",
+    "hausnummer": "1",
+    "plz": "10117",
+    "ort": "Berlin",
+    "land": "Deutschland"
+   }
+  }
+ ]
+}

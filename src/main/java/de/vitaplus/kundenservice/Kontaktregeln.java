@@ -188,7 +188,7 @@ public final class Kontaktregeln {
     }
 
     private static final Pattern VERSICHERTENNUMMER = Pattern.compile("\\b([A-Z]\\d{9})\\b");
-    private static final Pattern VORGANGSNUMMER = Pattern.compile("\\b(VP-\\d{4}-\\d{6})\\b");
+    private static final Pattern VORGANGSNUMMER = Pattern.compile("\\b(V[GP]-\\d{4}-\\d{6})\\b");
 
     public static List<String> versichertennummernIn(String... texte) {
         return treffer(VERSICHERTENNUMMER, texte);

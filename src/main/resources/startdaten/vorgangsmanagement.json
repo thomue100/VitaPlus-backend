@@ -1,0 +1,786 @@
+{
+ "quelle": "VitaSale Modul 3: Vorgangsarten, Workflows, Eskalationsregeln und Beispielvorgänge (Fristen relativ zu heute)",
+ "arten": [
+  {
+   "code": "KRANKENGELD",
+   "name": "Krankengeldanfrage",
+   "abteilung": "KRANKENGELD",
+   "workflow": "LEISTUNG",
+   "fristArbeitstage": 5,
+   "leistungsbezug": true,
+   "aktiv": true,
+   "rechtsgrundlage": "§§ 44 ff. SGB V – Entscheidung im Fachsystem",
+   "reihenfolge": 1
+  },
+  {
+   "code": "ZAHNERSATZ",
+   "name": "Zahnersatzanfrage",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "fristArbeitstage": 10,
+   "leistungsbezug": true,
+   "aktiv": true,
+   "rechtsgrundlage": "§ 55 SGB V; Entscheidungsfrist § 13 Abs. 3a SGB V überwacht das Fachsystem",
+   "reihenfolge": 2
+  },
+  {
+   "code": "HAUSHALTSHILFE",
+   "name": "Haushaltshilfe",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "fristArbeitstage": 5,
+   "leistungsbezug": true,
+   "aktiv": true,
+   "rechtsgrundlage": "§ 38 SGB V; Entscheidungsfrist § 13 Abs. 3a SGB V überwacht das Fachsystem",
+   "reihenfolge": 3
+  },
+  {
+   "code": "REHA",
+   "name": "Rehabilitationsanfrage",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "fristArbeitstage": 5,
+   "leistungsbezug": true,
+   "aktiv": true,
+   "rechtsgrundlage": "§ 40 SGB V; Zuständigkeitsklärung binnen zwei Wochen nach § 14 SGB IX im Fachsystem",
+   "reihenfolge": 4
+  },
+  {
+   "code": "HILFSMITTEL",
+   "name": "Hilfsmittelanfrage",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "fristArbeitstage": 10,
+   "leistungsbezug": true,
+   "aktiv": true,
+   "rechtsgrundlage": "§ 33 SGB V; Entscheidungsfrist § 13 Abs. 3a SGB V überwacht das Fachsystem",
+   "reihenfolge": 5
+  },
+  {
+   "code": "ZUZAHLUNGSBEFREIUNG",
+   "name": "Zuzahlungsbefreiung",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "STANDARD",
+   "fristArbeitstage": 10,
+   "leistungsbezug": true,
+   "aktiv": true,
+   "rechtsgrundlage": "§ 62 SGB V",
+   "reihenfolge": 6
+  },
+  {
+   "code": "FAMILIENVERSICHERUNG",
+   "name": "Familienversicherung",
+   "abteilung": "MITGLIEDSCHAFT",
+   "workflow": "STANDARD",
+   "fristArbeitstage": 10,
+   "leistungsbezug": false,
+   "aktiv": true,
+   "rechtsgrundlage": "§ 10 SGB V",
+   "reihenfolge": 7
+  },
+  {
+   "code": "MITGLIEDSCHAFTSANTRAG",
+   "name": "Mitgliedschaftsantrag",
+   "abteilung": "MITGLIEDSCHAFT",
+   "workflow": "STANDARD",
+   "fristArbeitstage": 10,
+   "leistungsbezug": false,
+   "aktiv": true,
+   "rechtsgrundlage": "§§ 173, 175 SGB V",
+   "reihenfolge": 8
+  },
+  {
+   "code": "MITGLIEDSCHAFTSWECHSEL",
+   "name": "Mitgliedschaftswechsel",
+   "abteilung": "MITGLIEDSCHAFT",
+   "workflow": "STANDARD",
+   "fristArbeitstage": 5,
+   "leistungsbezug": false,
+   "aktiv": true,
+   "rechtsgrundlage": "§§ 174, 175 SGB V",
+   "reihenfolge": 9
+  },
+  {
+   "code": "BESCHWERDE",
+   "name": "Beschwerde",
+   "abteilung": "BESCHWERDEMANAGEMENT",
+   "workflow": "STANDARD",
+   "fristArbeitstage": 10,
+   "leistungsbezug": false,
+   "aktiv": true,
+   "rechtsgrundlage": "",
+   "reihenfolge": 10
+  },
+  {
+   "code": "LEISTUNGSANFRAGE",
+   "name": "Allgemeine Leistungsanfrage",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "fristArbeitstage": 10,
+   "leistungsbezug": true,
+   "aktiv": true,
+   "rechtsgrundlage": "Entscheidung im Fachsystem",
+   "reihenfolge": 11
+  },
+  {
+   "code": "DOKUMENTENNACHFORDERUNG",
+   "name": "Dokumentennachforderung",
+   "abteilung": "KUNDENBERATUNG",
+   "workflow": "KURZ",
+   "fristArbeitstage": 5,
+   "leistungsbezug": false,
+   "aktiv": true,
+   "rechtsgrundlage": "",
+   "reihenfolge": 12
+  },
+  {
+   "code": "SONSTIGES",
+   "name": "Sonstiges Serviceanliegen",
+   "abteilung": "KUNDENBERATUNG",
+   "workflow": "KURZ",
+   "fristArbeitstage": 5,
+   "leistungsbezug": false,
+   "aktiv": true,
+   "rechtsgrundlage": "",
+   "reihenfolge": 13
+  }
+ ],
+ "workflows": [
+  {
+   "code": "STANDARD",
+   "name": "Standard",
+   "reihenfolge": 1,
+   "schritte": [
+    {
+     "code": "EINGANG",
+     "name": "Eingang",
+     "typ": "START",
+     "optional": false
+    },
+    {
+     "code": "KLASSIFIZIERUNG",
+     "name": "Klassifizierung",
+     "typ": "BEARBEITUNG",
+     "optional": false
+    },
+    {
+     "code": "ZUSTAENDIGKEIT",
+     "name": "Zuständigkeitsprüfung",
+     "typ": "BEARBEITUNG",
+     "optional": true
+    },
+    {
+     "code": "BEARBEITUNG",
+     "name": "Bearbeitung",
+     "typ": "BEARBEITUNG",
+     "optional": false
+    },
+    {
+     "code": "DOKUMENTENNACHFORDERUNG",
+     "name": "Dokumentennachforderung",
+     "typ": "WARTET",
+     "optional": true
+    },
+    {
+     "code": "RUECKMELDUNG",
+     "name": "Rückmeldung",
+     "typ": "BEARBEITUNG",
+     "optional": false
+    },
+    {
+     "code": "ABGESCHLOSSEN",
+     "name": "Abschluss",
+     "typ": "ABSCHLUSS",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "code": "LEISTUNG",
+   "name": "Leistungsanliegen mit Fachsystem",
+   "reihenfolge": 2,
+   "schritte": [
+    {
+     "code": "EINGANG",
+     "name": "Eingang",
+     "typ": "START",
+     "optional": false
+    },
+    {
+     "code": "KLASSIFIZIERUNG",
+     "name": "Klassifizierung",
+     "typ": "BEARBEITUNG",
+     "optional": false
+    },
+    {
+     "code": "ZUSTAENDIGKEIT",
+     "name": "Zuständigkeitsprüfung",
+     "typ": "BEARBEITUNG",
+     "optional": true
+    },
+    {
+     "code": "BEARBEITUNG",
+     "name": "Bearbeitung",
+     "typ": "BEARBEITUNG",
+     "optional": false
+    },
+    {
+     "code": "DOKUMENTENNACHFORDERUNG",
+     "name": "Dokumentennachforderung",
+     "typ": "WARTET",
+     "optional": true
+    },
+    {
+     "code": "FACHSYSTEM",
+     "name": "Entscheidung im Fachsystem",
+     "typ": "WARTET",
+     "optional": false
+    },
+    {
+     "code": "RUECKMELDUNG",
+     "name": "Rückmeldung",
+     "typ": "BEARBEITUNG",
+     "optional": false
+    },
+    {
+     "code": "ABGESCHLOSSEN",
+     "name": "Abschluss",
+     "typ": "ABSCHLUSS",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "code": "KURZ",
+   "name": "Kurz (einfache Serviceanliegen)",
+   "reihenfolge": 3,
+   "schritte": [
+    {
+     "code": "EINGANG",
+     "name": "Eingang",
+     "typ": "START",
+     "optional": false
+    },
+    {
+     "code": "BEARBEITUNG",
+     "name": "Bearbeitung",
+     "typ": "BEARBEITUNG",
+     "optional": false
+    },
+    {
+     "code": "ABGESCHLOSSEN",
+     "name": "Abschluss",
+     "typ": "ABSCHLUSS",
+     "optional": false
+    }
+   ]
+  }
+ ],
+ "regeln": [
+  {
+   "id": "R1",
+   "name": "Frist läuft ab",
+   "aktiv": true,
+   "bedingung": "FRIST_LAEUFT_AB",
+   "wert": 1,
+   "stufe": 0,
+   "prioritaetErhoehen": false,
+   "arten": []
+  },
+  {
+   "id": "R2",
+   "name": "Frist überschritten",
+   "aktiv": true,
+   "bedingung": "FRIST_UEBERSCHRITTEN",
+   "wert": 2,
+   "stufe": 1,
+   "prioritaetErhoehen": false,
+   "arten": []
+  },
+  {
+   "id": "R3",
+   "name": "Frist deutlich überschritten",
+   "aktiv": true,
+   "bedingung": "FRIST_UEBERSCHRITTEN",
+   "wert": 5,
+   "stufe": 2,
+   "prioritaetErhoehen": true,
+   "arten": []
+  },
+  {
+   "id": "R4",
+   "name": "Dringend und niemandem zugewiesen",
+   "aktiv": true,
+   "bedingung": "NICHT_ZUGEWIESEN",
+   "wert": 4,
+   "stufe": 1,
+   "prioritaetErhoehen": false,
+   "prioritaetAb": "HOCH",
+   "arten": []
+  },
+  {
+   "id": "R5",
+   "name": "Liegt ohne Bearbeitung",
+   "aktiv": true,
+   "bedingung": "OHNE_BEARBEITUNG",
+   "wert": 10,
+   "stufe": 1,
+   "prioritaetErhoehen": false,
+   "arten": []
+  }
+ ],
+ "vorgaenge": [
+  {
+   "pausiertTage": 0,
+   "eskalationsrunde": 0,
+   "aufgaben": [],
+   "kommentare": [
+    {
+     "zeitpunkt": "@heute-2T 11:05",
+     "von": "Lisa Hoffmann",
+     "text": "Antrag liegt in der Sachbearbeitung; Frau Schmidt informiert, dass wir uns nach der Entscheidung melden."
+    }
+   ],
+   "dokumente": [],
+   "eskalationen": [],
+   "id": "VG-2026-001001",
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "art": "LEISTUNGSANFRAGE",
+   "titel": "Rückfrage zur Kostenerstattung Osteopathie",
+   "beschreibung": "Frau Schmidt fragt, wann über die eingereichte Rechnung entschieden wird.",
+   "prioritaet": "NORMAL",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "status": "FACHSYSTEM",
+   "leistungsbezug": true,
+   "bearbeiterId": "kb1",
+   "erstellt": "@heute-6T 10:12",
+   "erstelltVon": "Lisa Hoffmann",
+   "geaendert": "@heute-2T 11:05",
+   "frist": "@heute+6T",
+   "fristPausiertSeit": "@heute-2T",
+   "fachvorgangId": "v3",
+   "fachvorgangNummer": "VP-2026-001187",
+   "quelle": {
+    "kontaktId": "KT-001004",
+    "kanal": "TELEFON"
+   },
+   "kontakte": [
+    "KT-001004"
+   ],
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-6T 10:12",
+     "schritt": "EINGANG",
+     "text": "Vorgang angelegt: Allgemeine Leistungsanfrage, Priorität Normal",
+     "von": "Lisa Hoffmann"
+    },
+    {
+     "zeitpunkt": "@heute-6T 10:14",
+     "schritt": "KLASSIFIZIERUNG",
+     "text": "Schritt: Eingang → Klassifizierung",
+     "von": "Lisa Hoffmann"
+    },
+    {
+     "zeitpunkt": "@heute-5T 09:40",
+     "schritt": "BEARBEITUNG",
+     "text": "Schritt: Klassifizierung → Bearbeitung",
+     "von": "Lisa Hoffmann"
+    },
+    {
+     "zeitpunkt": "@heute-2T 11:05",
+     "schritt": "FACHSYSTEM",
+     "text": "Schritt: Bearbeitung → Entscheidung im Fachsystem",
+     "von": "Lisa Hoffmann"
+    }
+   ],
+   "nummer": "VG-2026-001001"
+  },
+  {
+   "pausiertTage": 0,
+   "eskalationsrunde": 0,
+   "aufgaben": [
+    {
+     "id": "a1",
+     "text": "Kostenvoranschlag beim Sanitätshaus anfordern",
+     "zustaendigId": "kb2",
+     "faellig": "@heute-10T",
+     "angelegt": "@heute-15T 14:20",
+     "von": "Deniz Yildiz",
+     "erledigt": false
+    }
+   ],
+   "kommentare": [],
+   "dokumente": [],
+   "eskalationen": [],
+   "id": "VG-2026-001002",
+   "kundenId": "K-B987654321",
+   "kundenName": "Max Mustermann",
+   "art": "HILFSMITTEL",
+   "titel": "Rollator – Kostenübernahme",
+   "beschreibung": "Herr Mustermann benötigt nach einer Knie-OP einen Rollator; Verordnung liegt vor.",
+   "prioritaet": "HOCH",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "status": "BEARBEITUNG",
+   "leistungsbezug": true,
+   "bearbeiterId": "kb2",
+   "erstellt": "@heute-20T 08:50",
+   "erstelltVon": "Deniz Yildiz",
+   "geaendert": "@heute-15T 14:20",
+   "frist": "@heute-12T",
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-20T 08:50",
+     "schritt": "EINGANG",
+     "text": "Vorgang angelegt: Hilfsmittelanfrage, Priorität Hoch",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-19T 10:00",
+     "schritt": "KLASSIFIZIERUNG",
+     "text": "Schritt: Eingang → Klassifizierung",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-15T 14:20",
+     "schritt": "BEARBEITUNG",
+     "text": "Schritt: Klassifizierung → Bearbeitung",
+     "von": "Deniz Yildiz"
+    }
+   ],
+   "nummer": "VG-2026-001002"
+  },
+  {
+   "pausiertTage": 0,
+   "eskalationsrunde": 0,
+   "aufgaben": [],
+   "kommentare": [],
+   "dokumente": [],
+   "eskalationen": [],
+   "id": "VG-2026-001003",
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "art": "SONSTIGES",
+   "titel": "Mitgliedsbescheinigung für neuen Arbeitgeber",
+   "beschreibung": "Bescheinigung über die Mitgliedschaft für den Arbeitgeberwechsel.",
+   "prioritaet": "NORMAL",
+   "abteilung": "MITGLIEDSCHAFT",
+   "workflow": "KURZ",
+   "status": "BEARBEITUNG",
+   "leistungsbezug": false,
+   "bearbeiterId": "sc1",
+   "erstellt": "@heute-6T 09:05",
+   "erstelltVon": "Mona Fischer",
+   "geaendert": "@heute-1T 15:30",
+   "frist": "@heute-1T",
+   "quelle": {
+    "kontaktId": "KT-001001",
+    "kanal": "EMAIL"
+   },
+   "kontakte": [
+    "KT-001001"
+   ],
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-6T 09:05",
+     "schritt": "EINGANG",
+     "text": "Vorgang angelegt: Sonstiges Serviceanliegen, Priorität Normal",
+     "von": "Mona Fischer"
+    },
+    {
+     "zeitpunkt": "@heute-1T 15:30",
+     "schritt": "BEARBEITUNG",
+     "text": "Schritt: Eingang → Bearbeitung",
+     "von": "Mona Fischer"
+    }
+   ],
+   "nummer": "VG-2026-001003"
+  },
+  {
+   "pausiertTage": 0,
+   "eskalationsrunde": 0,
+   "aufgaben": [
+    {
+     "id": "a1",
+     "text": "Bonusheft-Kopie anfordern",
+     "zustaendigId": "kb1",
+     "angelegt": "@heute-3T 09:05",
+     "von": "Lisa Hoffmann",
+     "erledigt": true,
+     "erledigtAm": "@heute-3T 09:08",
+     "erledigtVon": "Lisa Hoffmann"
+    }
+   ],
+   "kommentare": [],
+   "dokumente": [],
+   "eskalationen": [],
+   "id": "VG-2026-001004",
+   "kundenId": "K-C246813579",
+   "kundenName": "Erika Weber",
+   "art": "ZAHNERSATZ",
+   "titel": "Heil- und Kostenplan – fehlendes Bonusheft",
+   "beschreibung": "Für den Festzuschuss mit Bonus fehlt der Nachweis der Vorsorgeuntersuchungen.",
+   "prioritaet": "NORMAL",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "status": "DOKUMENTENNACHFORDERUNG",
+   "leistungsbezug": true,
+   "bearbeiterId": "kb1",
+   "erstellt": "@heute-7T 13:30",
+   "erstelltVon": "Lisa Hoffmann",
+   "geaendert": "@heute-3T 09:10",
+   "frist": "@heute+5T",
+   "fristPausiertSeit": "@heute-3T",
+   "fachvorgangId": "v5",
+   "fachvorgangNummer": "VP-2026-001201",
+   "wiedervorlage": {
+    "datum": "@heute+4T",
+    "text": "Eingang Bonusheft prüfen",
+    "von": "Lisa Hoffmann"
+   },
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-7T 13:30",
+     "schritt": "EINGANG",
+     "text": "Vorgang angelegt: Zahnersatzanfrage, Priorität Normal",
+     "von": "Lisa Hoffmann"
+    },
+    {
+     "zeitpunkt": "@heute-6T 08:45",
+     "schritt": "KLASSIFIZIERUNG",
+     "text": "Schritt: Eingang → Klassifizierung",
+     "von": "Lisa Hoffmann"
+    },
+    {
+     "zeitpunkt": "@heute-5T 10:20",
+     "schritt": "BEARBEITUNG",
+     "text": "Schritt: Klassifizierung → Bearbeitung (Zuständigkeitsprüfung übersprungen)",
+     "von": "Lisa Hoffmann"
+    },
+    {
+     "zeitpunkt": "@heute-3T 09:10",
+     "schritt": "DOKUMENTENNACHFORDERUNG",
+     "text": "Schritt: Bearbeitung → Dokumentennachforderung",
+     "von": "Lisa Hoffmann"
+    }
+   ],
+   "nummer": "VG-2026-001004"
+  },
+  {
+   "pausiertTage": 0,
+   "eskalationsrunde": 0,
+   "aufgaben": [],
+   "kommentare": [],
+   "dokumente": [],
+   "eskalationen": [],
+   "id": "VG-2026-001005",
+   "kundenId": "K-H192837465",
+   "kundenName": "Paul Weber",
+   "art": "MITGLIEDSCHAFTSWECHSEL",
+   "titel": "Frage zum Wechsel in die Familienversicherung",
+   "beschreibung": "Herr Weber fragt nach dem Wechsel aus der eigenen Mitgliedschaft.",
+   "prioritaet": "NORMAL",
+   "abteilung": "MITGLIEDSCHAFT",
+   "workflow": "STANDARD",
+   "status": "EINGANG",
+   "leistungsbezug": false,
+   "erstellt": "@heute 08:40",
+   "erstelltVon": "Mona Fischer",
+   "geaendert": "@heute 08:40",
+   "frist": "@heute+8T",
+   "quelle": {
+    "kontaktId": "KT-001008",
+    "kanal": "TELEFON"
+   },
+   "kontakte": [
+    "KT-001008"
+   ],
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute 08:40",
+     "schritt": "EINGANG",
+     "text": "Vorgang angelegt: Mitgliedschaftswechsel, Priorität Normal",
+     "von": "Mona Fischer"
+    }
+   ],
+   "nummer": "VG-2026-001005"
+  },
+  {
+   "pausiertTage": 0,
+   "eskalationsrunde": 0,
+   "aufgaben": [],
+   "kommentare": [],
+   "dokumente": [],
+   "eskalationen": [],
+   "id": "VG-2026-001006",
+   "kundenId": "K-B987654321",
+   "kundenName": "Max Mustermann",
+   "art": "BESCHWERDE",
+   "titel": "Unzufrieden mit der Bearbeitungsdauer",
+   "beschreibung": "Herr Mustermann beschwert sich über die Dauer bis zum Bescheid.",
+   "prioritaet": "NORMAL",
+   "abteilung": "BESCHWERDEMANAGEMENT",
+   "workflow": "STANDARD",
+   "status": "ABGESCHLOSSEN",
+   "leistungsbezug": false,
+   "bearbeiterId": "kb2",
+   "erstellt": "@heute-30T 11:00",
+   "erstelltVon": "Deniz Yildiz",
+   "geaendert": "@heute-22T 16:00",
+   "frist": "@heute-16T",
+   "abschluss": {
+    "am": "@heute-22T 16:00",
+    "von": "Deniz Yildiz",
+    "vermerk": "Telefonisch erläutert, Entschuldigung ausgesprochen; Kunde zufrieden."
+   },
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-30T 11:00",
+     "schritt": "EINGANG",
+     "text": "Vorgang angelegt: Beschwerde, Priorität Normal",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-29T 09:00",
+     "schritt": "KLASSIFIZIERUNG",
+     "text": "Schritt: Eingang → Klassifizierung",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-28T 09:00",
+     "schritt": "BEARBEITUNG",
+     "text": "Schritt: Klassifizierung → Bearbeitung",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-23T 10:00",
+     "schritt": "RUECKMELDUNG",
+     "text": "Schritt: Bearbeitung → Rückmeldung",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-22T 16:00",
+     "schritt": "ABGESCHLOSSEN",
+     "text": "Abgeschlossen (aus „Rückmeldung“): Telefonisch erläutert, Entschuldigung ausgesprochen; Kunde zufrieden.",
+     "von": "Deniz Yildiz"
+    }
+   ],
+   "nummer": "VG-2026-001006"
+  },
+  {
+   "pausiertTage": 0,
+   "eskalationsrunde": 0,
+   "aufgaben": [],
+   "kommentare": [],
+   "dokumente": [],
+   "eskalationen": [],
+   "id": "VG-2026-001007",
+   "kundenId": "K-A123456789",
+   "kundenName": "Anna Schmidt",
+   "art": "FAMILIENVERSICHERUNG",
+   "titel": "Bestandsprüfung Familienversicherung – Rückfrage",
+   "beschreibung": "Rückfrage zum Fragebogen der Bestandsprüfung; Frau Schmidt bittet um Erläuterung.",
+   "prioritaet": "NORMAL",
+   "abteilung": "MITGLIEDSCHAFT",
+   "workflow": "STANDARD",
+   "status": "RUECKMELDUNG",
+   "leistungsbezug": false,
+   "bearbeiterId": "kb2",
+   "erstellt": "@heute-4T 14:10",
+   "erstelltVon": "Deniz Yildiz",
+   "geaendert": "@heute-1T 10:30",
+   "frist": "@heute+4T",
+   "fachvorgangId": "v8",
+   "fachvorgangNummer": "VP-2026-001150",
+   "wiedervorlage": {
+    "datum": "@heute+1T",
+    "text": "Rückruf zusagen gemäß Absprache",
+    "von": "Deniz Yildiz"
+   },
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-4T 14:10",
+     "schritt": "EINGANG",
+     "text": "Vorgang angelegt: Familienversicherung, Priorität Normal",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-3T 09:30",
+     "schritt": "KLASSIFIZIERUNG",
+     "text": "Schritt: Eingang → Klassifizierung",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-2T 11:15",
+     "schritt": "BEARBEITUNG",
+     "text": "Schritt: Klassifizierung → Bearbeitung",
+     "von": "Deniz Yildiz"
+    },
+    {
+     "zeitpunkt": "@heute-1T 10:30",
+     "schritt": "RUECKMELDUNG",
+     "text": "Schritt: Bearbeitung → Rückmeldung",
+     "von": "Deniz Yildiz"
+    }
+   ],
+   "nummer": "VG-2026-001007"
+  },
+  {
+   "pausiertTage": 0,
+   "eskalationsrunde": 0,
+   "aufgaben": [
+    {
+     "id": "a1",
+     "text": "Zuständigkeit mit der Rentenversicherung klären",
+     "zustaendigId": "kb1",
+     "faellig": "@heute+1T",
+     "angelegt": "@heute-1T 09:00",
+     "von": "Lisa Hoffmann",
+     "erledigt": false
+    }
+   ],
+   "kommentare": [],
+   "dokumente": [],
+   "eskalationen": [],
+   "id": "VG-2026-001008",
+   "kundenId": "K-D135792468",
+   "kundenName": "Jonas Klein",
+   "art": "REHA",
+   "titel": "Anschlussheilbehandlung nach Hüft-OP",
+   "beschreibung": "Anfrage zur Anschlussrehabilitation; Zuständigkeit (Renten- oder Krankenversicherung) klären.",
+   "prioritaet": "HOCH",
+   "abteilung": "LEISTUNGEN",
+   "workflow": "LEISTUNG",
+   "status": "ZUSTAENDIGKEIT",
+   "leistungsbezug": true,
+   "bearbeiterId": "kb1",
+   "erstellt": "@heute-2T 09:00",
+   "erstelltVon": "Lisa Hoffmann",
+   "geaendert": "@heute-1T 09:00",
+   "frist": "@heute",
+   "verlauf": [
+    {
+     "zeitpunkt": "@heute-2T 09:00",
+     "schritt": "EINGANG",
+     "text": "Vorgang angelegt: Rehabilitationsanfrage, Priorität Hoch",
+     "von": "Lisa Hoffmann"
+    },
+    {
+     "zeitpunkt": "@heute-2T 09:20",
+     "schritt": "KLASSIFIZIERUNG",
+     "text": "Schritt: Eingang → Klassifizierung",
+     "von": "Lisa Hoffmann"
+    },
+    {
+     "zeitpunkt": "@heute-1T 09:00",
+     "schritt": "ZUSTAENDIGKEIT",
+     "text": "Schritt: Klassifizierung → Zuständigkeitsprüfung",
+     "von": "Lisa Hoffmann"
+    }
+   ],
+   "nummer": "VG-2026-001008"
+  }
+ ]
+}

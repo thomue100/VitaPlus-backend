@@ -60,7 +60,7 @@ public final class Kundenregeln {
 
     /** Sieht die Person Angaben mit Leistungs- bzw. Gesundheitsbezug? */
     public static boolean leistungsbezug(Benutzer b) {
-        return b != null && Benutzer.KUNDENBERATER.equals(b.rolle);
+        return b != null && (Benutzer.KUNDENBERATER.equals(b.rolle) || Benutzer.TEAMLEITER.equals(b.rolle));
     }
 
     public static boolean leistungsbezogen(String vorgangstyp) {

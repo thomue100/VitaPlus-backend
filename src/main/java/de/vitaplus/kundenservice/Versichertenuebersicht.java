@@ -560,21 +560,23 @@ public class Versichertenuebersicht {
         List<ObjectNode> l = new ArrayList<>();
         if (k.konto() == null) return json.createArrayNode();
         for (ObjectNode d : dokumente.vonBenutzer(k.konto().id)) {
-            l.add(json.createObjectNode().put("name", d.path("bezeichnung").asString(d.path("dateiname").asString("Dokument")))
+            l.add(json.createObjectNode().put("ref", "dok:" + d.path("id").asString("")).put("name", d.path("bezeichnung").asString(d.path("dateiname").asString("Dokument")))
                     .put("datum", d.path("angefordertAm").asString(d.path("erstelltAm").asString(""))).put("herkunft", "Bescheinigung"));
         }
         for (ObjectNode v : vorgangsliste) {
             boolean geschuetzt = Kundenregeln.leistungsbezogen(v.path("typ").asString()) && !leistung;
             if (geschuetzt) continue;
+            int i = 0;
             for (JsonNode a : v.path("anhaenge")) {
-                l.add(json.createObjectNode().put("name", a.path("name").asString("")).put("datum", a.path("hochgeladenAm").asString(v.path("erstelltAm").asString("")))
+                l.add(json.createObjectNode().put("ref", "vor:" + v.path("id").asString("") + ":" + i++).put("name", a.path("name").asString("")).put("datum", a.path("hochgeladenAm").asString(v.path("erstelltAm").asString("")))
                         .put("herkunft", "Vorgang " + v.path("vorgangsnummer").asString("")));
             }
         }
         for (ObjectNode n : nachrichten.ohnePapierkorb(k.konto().id)) {
             if (Kundenregeln.nachrichtLeistungsbezogen(n) && !leistung) continue;
+            int i = 0;
             for (JsonNode a : n.path("anhaenge")) {
-                l.add(json.createObjectNode().put("name", a.path("name").asString("")).put("datum", n.path("datum").asString(""))
+                l.add(json.createObjectNode().put("ref", "msg:" + n.path("id").asString("") + ":" + i++).put("name", a.path("name").asString("")).put("datum", n.path("datum").asString(""))
                         .put("herkunft", "Postfach: " + n.path("betreff").asString("")));
             }
         }
@@ -753,7 +755,15 @@ public class Versichertenuebersicht {
         return new ArrayList<>(m.values());
     }
 
-    /** Vorgänge der Person (ohne Entwürfe) in der Sicht der Rolle. */
+    /** Dokumente der Person in der Sicht der Rolle, je mit Referenz (für die Zuordnung zu CRM-Vorgängen). */
+    List<ObjectNode> dokumenteVon(String kundenId, boolean leistung) {
+        Kunde k = kunde(kundenId);
+        List<ObjectNode> l = new ArrayList<>();
+        dokumentliste(k, k.konto() == null ? List.of() : vorgaenge.vonBenutzer(k.konto().id), leistung).forEach(d -> l.add((ObjectNode) d));
+        return l;
+    }
+
+    /** Portal-Anträge der Person (ohne Entwürfe) in der Sicht der Rolle – für CRM-Vorgänge die „Fachvorgänge“. */
     List<ObjectNode> vorgaengeVon(String kundenId, boolean leistung) {
         Kunde k = kunde(kundenId);
         if (k.konto() == null) return List.of();
@@ -773,7 +783,7 @@ public class Versichertenuebersicht {
     }
 
     private static String anzeigeRolle(Benutzer b) {
-        return Benutzer.SERVICECENTER.equals(b.rolle) ? "Servicecenter VitaPlus" : "Kundenberatung VitaPlus";
+        return Benutzer.SERVICECENTER.equals(b.rolle) ? "Servicecenter VitaPlus" : Benutzer.TEAMLEITER.equals(b.rolle) ? "Kundenservice VitaPlus" : "Kundenberatung VitaPlus";
     }
 
     private static String anlass(JsonNode d) {

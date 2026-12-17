@@ -49,17 +49,19 @@ public class Kontaktcenter {
     private final Postfach postfach;
     private final Versand versand;
     private final Beratungstermine termine;
+    private final Vorgangsmanagement vorgaenge;
     private final JsonMapper json;
     private final Zeit zeit;
 
     public Kontaktcenter(Versichertenuebersicht uebersicht, KundenRepository repo, Partnerverwaltung revision, Postfach postfach, Versand versand,
-                         Beratungstermine termine, JsonMapper json, Zeit zeit) {
+                         Beratungstermine termine, Vorgangsmanagement vorgaenge, JsonMapper json, Zeit zeit) {
         this.uebersicht = uebersicht;
         this.repo = repo;
         this.revision = revision;
         this.postfach = postfach;
         this.versand = versand;
         this.termine = termine;
+        this.vorgaenge = vorgaenge;
         this.json = json;
         this.zeit = zeit;
     }
@@ -101,6 +103,18 @@ public class Kontaktcenter {
 
     private void protokoll(String objekt, String id, String aktion, Benutzer b, String text) {
         revision.revisionEintragen(objekt, id, aktion, b, text, null);
+    }
+
+    /** CRM-Vorgang (VG-…) der Person oder Fehler. */
+    private ObjectNode crmVorgang(String kundenId, String vorgangId, String feld) {
+        return repo.servicevorgang(vorgangId).filter(v -> kundenId.equals(t(v, "kundenId")))
+                .orElseThrow(() -> new ApiFehler(400, "Dieser Vorgang gehört nicht zu der Person.", feld));
+    }
+
+    /** Für das Online-Postfach: verweist der CRM-Vorgang auf einen Portal-Antrag, hängt die Nachricht an diesen. */
+    private String fachvorgangZu(String vorgangId) {
+        if (vorgangId == null || vorgangId.isEmpty()) return null;
+        return repo.servicevorgang(vorgangId).map(v -> t(v, "fachvorgangId")).filter(s -> !s.isEmpty()).orElse(null);
     }
 
     private static String kanalText(String k) {
@@ -213,7 +227,7 @@ public class Kontaktcenter {
         } else {
             Person p = uebersicht.person(kundenId);
             o.putObject("person").put("kundenId", p.kundenId()).put("name", p.name()).put("art", p.art()).put("onlineKonto", p.konto() != null);
-            o.set("vorgaenge", json.valueToTree(uebersicht.vorgaengeVon(kundenId, leistung).stream().filter(v -> v.path("offen").asBoolean(false)).toList()));
+            o.set("vorgaenge", json.valueToTree(vorgaenge.offeneFuerKontakt(kundenId, b)));
         }
         ArrayNode doppel = o.putArray("doppel");
         if (!Kontaktregeln.ERLEDIGT.equals(t(c, "status"))) {
@@ -291,10 +305,10 @@ public class Kontaktcenter {
         String merkmal = String.valueOf(k.get(0).get("merkmal"));
         zuordnungSetzen(c, String.valueOf(k.get(0).get("kundenId")), "AUTOMATISCH", merkmal, null);
         for (String nr : Kontaktregeln.vorgangsnummernIn(t(c, "betreff"), t(c, "inhalt"))) {
-            Optional<ObjectNode> v = uebersicht.vorgaengeVon(t(c, "kundenId"), true).stream().filter(x -> nr.equals(t(x, "nummer"))).findFirst();
+            Optional<ObjectNode> v = vorgaenge.offenerVorgangZuNummer(t(c, "kundenId"), nr);
             if (v.isPresent()) {
-                c.put("vorgangId", t(v.get(), "id")).put("vorgangNummer", nr);
-                verlauf(c, "Vorgang " + nr + " automatisch verknüpft", null);
+                c.put("vorgangId", t(v.get(), "id")).put("vorgangNummer", t(v.get(), "nummer"));
+                verlauf(c, "Vorgang " + t(v.get(), "nummer") + (nr.equals(t(v.get(), "nummer")) ? "" : " (Antrag " + nr + ")") + " automatisch verknüpft", null);
                 break;
             }
         }
@@ -417,10 +431,12 @@ public class Kontaktcenter {
         }
         if (t(c, "kundenId").isEmpty()) throw new ApiFehler(400, "Bitte ordnen Sie den Kontakt zuerst einer Person zu.", "vorgangId");
         if (vorgangId.equals(t(c, "vorgangId"))) return;
-        ObjectNode v = uebersicht.vorgaengeVon(t(c, "kundenId"), true).stream().filter(x -> vorgangId.equals(t(x, "id"))).findFirst()
-                .orElseThrow(() -> new ApiFehler(400, "Dieser Vorgang gehört nicht zu der Person.", "vorgangId"));
-        if (!v.path("offen").asBoolean(false)) throw new ApiFehler(400, "Zuordnen lassen sich nur offene Vorgänge.", "vorgangId");
-        c.put("vorgangId", vorgangId).put("vorgangNummer", t(v, "nummer"));
+        ObjectNode v = crmVorgang(t(c, "kundenId"), vorgangId, "vorgangId");
+        if (v.path("abschluss").isObject()) throw new ApiFehler(400, "Zuordnen lassen sich nur offene Vorgänge.", "vorgangId");
+        if (v.path("leistungsbezug").asBoolean(false) && !Kundenregeln.leistungsbezug(b)) {
+            throw new ApiFehler(403, "Vorgänge mit Leistungsbezug bearbeitet die Kundenberatung.", "vorgangId", "KEIN_LEISTUNGSBEZUG");
+        }
+        c.put("vorgangId", t(v, "id")).put("vorgangNummer", t(v, "nummer"));
         verlauf(c, "Mit Vorgang " + t(v, "nummer") + " verknüpft", b);
         doppelPruefen(c);
     }
@@ -626,7 +642,7 @@ public class Kontaktcenter {
             }
         }
         if (vorgangId != null && !vorgangId.isBlank()) {
-            nummer = uebersicht.vorgaengeVon(p.kundenId(), true).stream().filter(x -> vorgangId.equals(t(x, "id"))).map(x -> t(x, "nummer")).findFirst().orElse(nummer);
+            nummer = repo.servicevorgang(vorgangId).filter(x -> p.kundenId().equals(t(x, "kundenId"))).map(x -> t(x, "nummer")).orElse(nummer);
         }
         Map<String, String> w = platzhalter(p.anrede(), nummer, eingang, abteilung, b);
         return json.createObjectNode().put("code", v.code()).put("titel", v.titel()).put("betreff", ausfuellen(v.betreff(), w)).put("text", ausfuellen(v.text(), w));
@@ -639,7 +655,8 @@ public class Kontaktcenter {
             case "POSTFACH" -> {
                 if (konto == null) throw new ApiFehler(409, "Ohne Online-Konto gibt es kein Postfach. Bitte wählen Sie E-Mail oder Brief.", "kanal", "KEIN_KONTO");
                 Postfach.Optionen o = Postfach.Optionen.von("KONTAKT", "Kundenservice VitaPlus");
-                postfach.nachricht(konto, betreff, text, vorgangId == null || vorgangId.isEmpty() ? o : o.zumVorgang(vorgangId));
+                String fach = fachvorgangZu(vorgangId);
+                postfach.nachricht(konto, betreff, text, fach == null ? o : o.zumVorgang(fach));
                 return "Postfach";
             }
             case "EMAIL" -> {
@@ -704,8 +721,7 @@ public class Kontaktcenter {
         }
         String vorgangId = t(d, "vorgangId"), vorgangNummer = "";
         if (!vorgangId.isEmpty()) {
-            vorgangNummer = uebersicht.vorgaengeVon(p.kundenId(), true).stream().filter(x -> vorgangId.equals(t(x, "id"))).map(x -> t(x, "nummer")).findFirst()
-                    .orElseThrow(() -> new ApiFehler(400, "Dieser Vorgang gehört nicht zu der Person.", "vorgangId"));
+            vorgangNummer = t(crmVorgang(p.kundenId(), vorgangId, "vorgangId"), "nummer");
         }
         ObjectNode bezug = null;
         String kontaktId = t(d, "kontaktId");
@@ -982,7 +998,7 @@ public class Kontaktcenter {
         if (!zustaendigId.isEmpty()) {
             Map<String, Object> m = uebersicht.mitarbeitende().stream().filter(x -> zustaendigId.equals(x.get("id"))).findFirst()
                     .orElseThrow(() -> new ApiFehler(400, "Bitte wählen Sie eine Person aus dem Kundenservice.", "zustaendigId"));
-            if (Kontaktregeln.leistungsbezogenesAnliegen(anliegen) && !Benutzer.KUNDENBERATER.equals(m.get("rolle"))) {
+            if (Kontaktregeln.leistungsbezogenesAnliegen(anliegen) && !List.of(Benutzer.KUNDENBERATER, Benutzer.TEAMLEITER).contains(m.get("rolle"))) {
                 throw new ApiFehler(400, "Rückrufe zu Leistungen übernimmt die Kundenberatung.", "zustaendigId");
             }
             zustaendig = String.valueOf(m.get("name"));

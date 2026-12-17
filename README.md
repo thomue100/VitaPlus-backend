@@ -155,6 +155,8 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | lisa.hoffmann@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TDJONQS2MBR` |
 | deniz.yildiz@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2RDFNZUXUMBR` |
 | mona.fischer@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2TLPNZQS2MBR` |
+| thomas.reuter@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2VDIN5WWC4ZR` |
+| carina.wolff@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2Q3BOJUW4YJR` |
 
 ## Grenzwerte und Familienversicherung
 
@@ -463,6 +465,39 @@ Pflichtenheft Abschnitt 4, ebenfalls im Modul `kundenservice` (`Kontaktcenter.ja
 | `GET termine/tage`, `GET termine/slots`, `POST kunden/{id}/termine` | Beratungstermin für die Person |
 | `GET statistik?tage` | Kennzahlen 1/7/30 Tage |
 | `POST demo/anruf`, `POST demo/eingang` | Demo: Anruf bzw. Eingang simulieren |
+
+### Kundenservice: Vorgangs- und Fallmanagement
+
+Pflichtenheft Abschnitt 5, im Modul `kundenservice` (`Vorgangsmanagement.java`, Regeln in `Vorgangsregeln.java`). Eigene
+CRM-Vorgänge (Tabelle `servicevorgang`, V28, Nummer `VG-<Jahr>-<laufende Nummer>`), getrennt von den Portal-Anträgen (`vorgang`):
+Ein CRM-Vorgang kann auf einen Antrag verweisen und zeigt dessen Status an; über die Leistung entscheidet weiter die Sachbearbeitung.
+Kontakte aus dem Kontaktcenter werden CRM-Vorgängen zugeordnet. Vorgangsarten, Workflows und Eskalationsregeln liegen in den Tabellen
+`vorgangsart`, `vorgangsworkflow` und `eskalationsregel` und werden von der CRM-Administration gepflegt.
+
+- **Rollen:** `KUNDENBERATER` (alle Vorgänge), `SERVICECENTER` (nur ohne Leistungsbezug), `TEAMLEITER` (zusätzlich Fristen
+  ändern, Eskalationen übernehmen), `CRM_ADMINISTRATOR` (nur Konfiguration, keine Vorgänge).
+- **Workflows:** 3–12 Schritte, erster Schritt Eingang, letzter Abschluss; optionale Schritte dürfen übersprungen werden, zurück nur
+  mit Begründung; Schritte vom Typ „Wartet“ halten die Frist an. Schritte mit offenen Vorgängen lassen sich nicht entfernen.
+- **Fristen:** interne Servicefristen in Arbeitstagen (bundeseinheitliche Feiertage), je Vorgangsart, nach Priorität verkürzt oder
+  verlängert. Gesetzliche Entscheidungsfristen (§ 13 Abs. 3a SGB V, § 14 SGB IX) überwacht das Fachsystem.
+- **Eskalation:** Regeln mit Bedingung (Frist läuft ab, Frist überschritten, nicht zugewiesen, ohne Bearbeitung), Stufe 0–2, optional
+  Vorgangsarten, Mindestpriorität und Erhöhung der Priorität; ohne Zeitgeber bei jeder Abfrage ausgewertet, je Regel und Vorgang
+  einmal (nach Wiedereröffnung erneut).
+- **Nachvollziehbarkeit:** jeder Schritt im Verlauf des Vorgangs und im Revisionsprotokoll (Objekte `VORGANG`,
+  `VORGANGSKONFIGURATION`).
+
+| Methode und Pfad (`/api/kundenservice/vorgaenge`) | Zweck |
+|---|---|
+| `GET kataloge` | Arten, Workflows, Prioritäten, Abteilungen, Mitarbeitende, Rechte, Grenzwerte |
+| `GET ?ansicht&art&prioritaet&abteilung&bearbeiterId&q`, `POST`, `GET {id}` | Arbeitskorb, anlegen, Detail |
+| `POST {id}/schritt`, `…/zustaendigkeit`, `…/prioritaet`, `…/frist` (Teamleitung) | Workflow und Zuständigkeit |
+| `POST {id}/aufgaben`, `…/aufgaben/{aufgabeId}/erledigt`, `…/kommentare`, `PUT …/wiedervorlage` | Aufgaben, Kommentare, Wiedervorlage |
+| `POST {id}/dokumente`, `…/dokumente/entfernen`, `PUT …/fachvorgang` | Dokumente, Antrag im Fachsystem |
+| `POST {id}/abschluss`, `…/wiedereroeffnung`, `…/eskalation/quittung` (Teamleitung) | Abschluss, Wiedereröffnung, Eskalation |
+| `GET konfiguration`, `PUT konfiguration/arten/{code}`, `PUT konfiguration/workflows/{code}`, `POST`/`PUT`/`DELETE konfiguration/regeln…` | CRM-Administration |
+
+Die Startdaten (`startdaten/vorgangszugaenge.json`, `startdaten/vorgangsmanagement.json`) enthalten die Teamleitung, die
+CRM-Administration, 13 Vorgangsarten, drei Workflows, fünf Eskalationsregeln und acht Beispielvorgänge.
 
 ## E-Mail-Versand
 

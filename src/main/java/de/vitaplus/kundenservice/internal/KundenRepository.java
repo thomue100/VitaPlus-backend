@@ -140,4 +140,55 @@ public class KundenRepository {
                 .params(r.path("id").asString(), r.path("kundenId").asString(), r.path("status").asString(),
                         r.path("datum").asString() + "T" + r.path("von").asString(), json.writeValueAsString(r)).update();
     }
+
+    // ------------------------------------------------------------------ CRM-Vorgänge (Modul 3)
+
+    /** Nächste Vorgangsnummer VG-<Jahr>-<laufende Nummer> im Testbestand. */
+    public String naechsteVorgangsnummer(int jahr) {
+        long n = jdbc.sql("select count(*) from servicevorgang where nummer like ?").param("VG-" + jahr + "-%").query(Long.class).single();
+        return "VG-" + jahr + "-%06d".formatted(1001 + n);
+    }
+
+    public Optional<ObjectNode> servicevorgang(String id) {
+        return jdbc.sql("select daten from servicevorgang where id = ? or nummer = ?").params(id, id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    public List<ObjectNode> servicevorgaenge() {
+        return liste("select daten from servicevorgang order by nummer desc");
+    }
+
+    public List<ObjectNode> servicevorgaengeVon(String kundenId) {
+        return liste("select daten from servicevorgang where kunden_id = ? order by nummer desc", kundenId);
+    }
+
+    public void servicevorgangSpeichern(ObjectNode v) {
+        jdbc.sql("""
+                        insert into servicevorgang (id, nummer, kunden_id, status, frist, daten) values (?, ?, ?, ?, ?, cast(? as jsonb))
+                        on conflict (id) do update set kunden_id = excluded.kunden_id, status = excluded.status, frist = excluded.frist, daten = excluded.daten""")
+                .params(v.path("id").asString(), v.path("nummer").asString(), v.path("kundenId").asString(), v.path("status").asString(),
+                        v.path("frist").asString(""), json.writeValueAsString(v)).update();
+    }
+
+    /** Konfiguration: Tabelle vorgangsart, vorgangsworkflow oder eskalationsregel. */
+    public List<ObjectNode> konfiguration(String tabelle) {
+        return liste("select daten from " + konfigTabelle(tabelle) + " order by (daten ->> 'reihenfolge')::int nulls last, " + ("eskalationsregel".equals(tabelle) ? "id" : "code"));
+    }
+
+    public void konfigurationSpeichern(String tabelle, String schluessel, ObjectNode daten) {
+        String t = konfigTabelle(tabelle), spalte = "eskalationsregel".equals(t) ? "id" : "code";
+        jdbc.sql("insert into " + t + " (" + spalte + ", daten) values (?, cast(? as jsonb)) on conflict (" + spalte + ") do update set daten = excluded.daten")
+                .params(schluessel, json.writeValueAsString(daten)).update();
+    }
+
+    public void konfigurationLoeschen(String tabelle, String schluessel) {
+        String t = konfigTabelle(tabelle);
+        jdbc.sql("delete from " + t + " where " + ("eskalationsregel".equals(t) ? "id" : "code") + " = ?").param(schluessel).update();
+    }
+
+    private static String konfigTabelle(String t) {
+        return switch (t) {
+            case "vorgangsart", "vorgangsworkflow", "eskalationsregel" -> t;
+            default -> throw new IllegalArgumentException(t);
+        };
+    }
 }
