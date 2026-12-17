@@ -480,7 +480,7 @@ public class Marketing {
     // ------------------------------------------------------------------ Auswertung
 
     /** Ist die Zielaktion inzwischen erreicht? (einmal festgestellt, bleibt sie gespeichert) */
-    private boolean zielaktion(ObjectNode v) {
+    boolean zielaktion(ObjectNode v) {
         if (v.has("zielaktionAm")) return true;
         String z = t(v, "zielaktion");
         if ("KEINE".equals(z) || z.isEmpty()) return false;

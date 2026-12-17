@@ -658,6 +658,36 @@ Die Startdaten (`startdaten/marketingzugaenge.json`, `startdaten/marketing.json`
 Vorlagen, Kampagnen in jedem Status (eine an 9 Interessenten versandt – unter der Auswertungsgrenze –, eine freigegebene an 11), eine
 aktive Willkommensstrecke und einen Streckenentwurf.
 
+### Reporting und Analytics
+
+Pflichtenheft Abschnitt 11 (Modul 9), eigenes Modul `reporting` (`Reporting.java`, Regeln in `Berichtsregeln.java`). Die Fachmodule
+liefern anonyme Tagesfakten über den Erweiterungspunkt `gemeinsam.Berichtsquelle` (Kundenservice, Vorgänge, Marketing, Vertrieb); das
+Reporting greift auf keine fremde Tabelle zu. Migration V33: Rolle `VERTRIEBSCONTROLLING`, Tabellen `berichtsdashboard`, `berichtsabo`,
+`berichtsstand`.
+
+- **Berichte:** Versichertenentwicklung, Kontaktvolumen, Kontaktkanalverteilung, Vorgangsvolumen, Bearbeitungszeiten, Beschwerdequoten,
+  Servicequalität, Kampagnenerfolg, Partnerperformance, Vermittlungszahlen, Vergütungsvolumen, Mitarbeiterproduktivität (nur je Team,
+  Teams ab 3 Personen, höchstens 90 Tage) und Automatisierungsquoten.
+- **Zugang:** Vertriebscontrolling alle Berichte; Teamleitung Service und Vorgänge, Marketing Kampagnen, Vertriebsleitung Partner,
+  Vermittlung und Vergütung, Beschwerdemanagement Beschwerden (sonst 403 `BERICHT_GESPERRT`).
+- **Kleinzahlen:** In Aufschlüsselungen, Zeitreihen und gefilterten Werten erscheinen Werte mit 1–4 Fällen als „< 5“ (`grund: KLEINZAHL`);
+  Gesamtwerte bleiben genau. Quoten erst ab Mindestmengen. Drill-down endet beim Aggregat.
+- **Abos:** wöchentlich (Montag, Vorwoche) oder monatlich (1., Vormonat), höchstens 10 je Person. Ohne Zeitplaner führt der nächste Aufruf
+  des Reportings fällige Läufe aus (Datenbanksperre je Bestand); Stände bleiben 13 Monate, die E-Mail enthält keine Zahlen.
+- **Servicecenter:** Gesamtwerte ohne Personenbezug werden 24 Monate aufbewahrt, Werte je Person weiter 90 Tage.
+
+| Endpunkt | Zweck | Rollen |
+|---|---|---|
+| `GET /api/berichte` | Katalog (nach Rolle), Zeiträume, Rhythmen | VC, TL, MK, VL, BM |
+| `GET /api/berichte/{code}?zeitraum=…&von=…&bis=…&filter=merkmal:wert&nach=…` | Auswertung | je Bericht |
+| `GET /api/berichte/{code}/export` | CSV (Revision `BERICHT/EXPORT`) | je Bericht |
+| `GET`/`PUT`/`DELETE /api/berichte/dashboard` | Dashboard lesen, speichern, auf Standard zurücksetzen | VC, TL, MK, VL, BM |
+| `GET`/`POST /api/berichte/abos`, `DELETE …/{id}`, `POST …/{id}/lauf` | Berichtsabos | eigene |
+| `GET /api/berichte/ablage`, `…/{id}`, `…/{id}/export` | Abgelegte Stände | eigene |
+
+Die Startdaten (`startdaten/reportingzugaenge.json`, `startdaten/reporting.json`) enthalten das Vertriebscontrolling (Nora Brückner) mit
+einem Dashboard aus 8 Kennzahlen und einem heute fälligen Monatsabo sowie ein Wochenabo der Teamleitung.
+
 ## E-Mail-Versand
 
 E-Mails (Passwort zurücksetzen, Willkommen, Eingangsbestätigung, Entscheidung, Mitgliedsbestätigung, Hinweis auf neue

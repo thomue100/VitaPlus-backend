@@ -1,0 +1,67 @@
+{
+  "quelle": "VitaSale Reporting: Startdaten",
+  "dashboards": [
+    {
+      "benutzerId": "vc1",
+      "daten": {
+        "zeitraum": "LETZTE_12M",
+        "kacheln": [
+          {
+            "bericht": "VERSICHERTENENTWICKLUNG",
+            "kennzahl": "bestand"
+          },
+          {
+            "bericht": "KONTAKTVOLUMEN",
+            "kennzahl": "kontakte"
+          },
+          {
+            "bericht": "KANALVERTEILUNG",
+            "kennzahl": "digital"
+          },
+          {
+            "bericht": "SERVICEQUALITAET",
+            "kennzahl": "servicelevel"
+          },
+          {
+            "bericht": "VORGANGSVOLUMEN",
+            "kennzahl": "eingang"
+          },
+          {
+            "bericht": "BESCHWERDEQUOTEN",
+            "kennzahl": "beschwerden"
+          },
+          {
+            "bericht": "PARTNERPERFORMANCE",
+            "kennzahl": "vermittlungen"
+          },
+          {
+            "bericht": "AUTOMATISIERUNG",
+            "kennzahl": "quote"
+          }
+        ]
+      }
+    }
+  ],
+  "abos": [
+    {
+      "id": "BA-DEMO-1",
+      "benutzerId": "vc1",
+      "bericht": "KONTAKTVOLUMEN",
+      "rhythmus": "MONATLICH",
+      "filter": {},
+      "angelegt": "@heute-40T 09:00",
+      "naechsterLauf": "@heute",
+      "aktiv": true
+    },
+    {
+      "id": "BA-DEMO-2",
+      "benutzerId": "tl1",
+      "bericht": "SERVICEQUALITAET",
+      "rhythmus": "WOECHENTLICH",
+      "filter": {},
+      "angelegt": "@heute-20T 08:30",
+      "naechsterLauf": "@heute+7T",
+      "aktiv": true
+    }
+  ]
+}

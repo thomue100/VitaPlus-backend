@@ -38,6 +38,8 @@ public class Benutzer {
     public static final String BESCHWERDEMANAGEMENT = "BESCHWERDEMANAGEMENT";
     /** Marketing (VitaSale): Kampagnen, Vorlagen, Kommunikationsstrecken; Versand erst nach Freigabe durch Compliance. */
     public static final String MARKETING = "MARKETING";
+    /** Reporting (VitaSale): Vertriebscontrolling – alle Standardberichte, Dashboards, Berichtsabos (ohne Personenbezug). */
+    public static final String VERTRIEBSCONTROLLING = "VERTRIEBSCONTROLLING";
     /** Rollen mit Zugriff auf die Versichertenübersicht (360°); die Sachbearbeitung zusätzlich mit Gesundheitsdaten. */
     public static final java.util.List<String> KUNDENSERVICEROLLEN = java.util.List.of(KUNDENBERATER, SERVICECENTER, TEAMLEITER);
     /** Partnerportal (VitaSale): externe Konten eines Partnerunternehmens bzw. eines einzelnen Vermittlers. */
@@ -49,13 +51,13 @@ public class Benutzer {
     public static final java.util.List<String> PARTNERROLLEN = java.util.List.of(PARTNERBETREUER, COMPLIANCE, VERTRIEBSLEITUNG, AUDITOR);
     /** Alle Rollen des internen Bereichs VitaSale. */
     public static final java.util.List<String> VITASALE_ROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG, PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG,
-            KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR, WISSENSREDAKTION, BESCHWERDEMANAGEMENT, MARKETING);
+            KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR, WISSENSREDAKTION, BESCHWERDEMANAGEMENT, MARKETING, VERTRIEBSCONTROLLING);
     /** Rollen, die in Vertriebsgebieten arbeiten (mindestens ein Gebiet Pflicht). */
     public static final java.util.List<String> GEBIETSROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, PARTNERBETREUER);
     /** Alle Rollen für Mitarbeitende (zweiter Faktor Pflicht). */
     public static final java.util.List<String> MITARBEITERROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN", VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG,
             PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG, KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR,
-            WISSENSREDAKTION, BESCHWERDEMANAGEMENT, MARKETING);
+            WISSENSREDAKTION, BESCHWERDEMANAGEMENT, MARKETING, VERTRIEBSCONTROLLING);
 
     public String id;
     public String rolle;

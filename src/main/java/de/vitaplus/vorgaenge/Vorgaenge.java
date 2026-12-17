@@ -134,6 +134,11 @@ public class Vorgaenge {
         repo.anlegen(v);
     }
 
+    /** Wird die Antragsart regelbasiert ohne Sachbearbeitung entschieden (Dunkelverarbeitung)? */
+    public static boolean dunkel(String typ) {
+        return DUNKEL_TYPEN.contains(typ);
+    }
+
     public void verarbeitungStarten(ObjectNode v) {
         if ("ENTWURF".equals(v.path("status").asString()) || v.has("verarbeitung")) return;
         ObjectNode p = v.putObject("verarbeitung");

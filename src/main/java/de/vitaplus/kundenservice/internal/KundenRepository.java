@@ -243,9 +243,12 @@ public class KundenRepository {
                 .params(tag, schluessel, json.writeValueAsString(daten)).update();
     }
 
-    /** Löscht alle Tageswerte vor dem Stichtag (Aufbewahrungsfrist); liefert die Anzahl. */
-    public int kennzahlenVorLoeschen(java.time.LocalDate stichtag) {
-        return jdbc.sql("delete from servicekennzahl where tag < ?").param(stichtag).update();
+    /**
+     * Löscht Tageswerte je Person vor dem Stichtag (Aufbewahrungsfrist) und Gesamtwerte (ohne Personenbezug, fürs Reporting) vor dem
+     * zweiten Stichtag; liefert die Anzahl.
+     */
+    public int kennzahlenVorLoeschen(java.time.LocalDate stichtag, java.time.LocalDate stichtagGesamt) {
+        return jdbc.sql("delete from servicekennzahl where (tag < ? and schluessel <> 'GESAMT') or tag < ?").params(stichtag, stichtagGesamt).update();
     }
 
     public record Tageswert(java.time.LocalDate tag, String schluessel, ObjectNode daten) {

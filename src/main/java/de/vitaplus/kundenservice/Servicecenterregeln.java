@@ -164,7 +164,15 @@ public final class Servicecenterregeln {
         return max == 0 ? null : Math.round(100.0 * punkte / max);
     }
 
-    /** Ältester Tag, der noch ausgewertet und gespeichert wird (Zeitraum von {@value #AUSWERTUNG_MAX_TAGE} Tagen einschließlich heute). */
+    /** Gesamtwerte je Tag (ohne Personenbezug) bleiben fürs Reporting so viele Monate erhalten. */
+    public static final int GESAMT_AUFBEWAHRUNG_MONATE = 24;
+
+    /** Ältester Tag mit Gesamtwerten (Reporting). */
+    public static LocalDate gesamtAufbewahrungAb(LocalDate heute) {
+        return heute.withDayOfMonth(1).minusMonths(GESAMT_AUFBEWAHRUNG_MONATE);
+    }
+
+    /** Ältester Tag, der je Person noch ausgewertet und gespeichert wird (Zeitraum von {@value #AUSWERTUNG_MAX_TAGE} Tagen einschließlich heute). */
     public static LocalDate aufbewahrungAb(LocalDate heute) {
         return heute.minusDays(AUSWERTUNG_MAX_TAGE - 1L);
     }

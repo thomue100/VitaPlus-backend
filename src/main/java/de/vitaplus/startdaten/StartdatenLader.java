@@ -37,7 +37,7 @@ public class StartdatenLader implements ApplicationRunner {
             "geburtsdatum", "konto", "gesperrt", "fehlversuche", "zweiFaktorAktiv", "zweiFaktorCode", "aktivierungscode", "letzterLogin",
             "passwortGeaendertAm", "bekannteGeraete");
 
-    private static final List<String> TABELLEN = List.of("startdaten_bereich", "kampagnenversand", "kampagne", "kommunikationsvorlage", "kommunikationsstrecke", "werbewiderspruch", "zufriedenheitsbefragung", "gespraechsbewertung", "servicekennzahl", "mitarbeiterprofil", "serviceteam", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
+    private static final List<String> TABELLEN = List.of("startdaten_bereich", "berichtsstand", "berichtsabo", "berichtsdashboard", "kampagnenversand", "kampagne", "kommunikationsvorlage", "kommunikationsstrecke", "werbewiderspruch", "zufriedenheitsbefragung", "gespraechsbewertung", "servicekennzahl", "mitarbeiterprofil", "serviceteam", "wissensartikel", "servicevorgang", "vorgangsart", "vorgangsworkflow", "eskalationsregel", "kundenkontakt", "rueckruf", "kundenhinweis", "kundenabgleich", "kundenservice_einstellung", "portal_benachrichtigung", "portal_nachricht", "portal_kenntnisnahme", "portal_dokument", "portal_token", "verguetung_einstellung", "abrechnung", "verguetungsbuchung", "vermittlung", "verguetungsmodell", "partner_protokoll", "partner_betreuung", "vermittler", "partner", "partnertyp", "lead_ereignis", "lead", "kassenwahlmeldung", "zusatzbeitragsaenderung", "einmalformular", "einmal_zugang", "passkey", "webauthn_challenge", "faq", "glossar", "meldung", "feedback", "seitenaufruf", "fehlereintrag", "kursbuchung", "gesundheitsziel", "challengeteilnahme", "arztfavorit", "arbeitgebermeldung", "krankengeldzahlung", "einwilligung", "aenderungshistorie", "bonusmassnahme", "termin", "leistungsdatum", "vorgang", "pflegeakte", "beitragsbuchung", "zuzahlung", "dokument", "datei", "ausgehende_nachricht", "protokolleintrag", "benachrichtigung", "nachricht",
             "familienmitglied", "gesundheitskarte", "vollmacht", "epa_akte", "passwort_reset_token", "stammdatensatz", "sitzung", "benutzer",
             "systemzustand");
 
@@ -67,7 +67,7 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("kb2", "VitaPlusDemo-Deniz01"), java.util.Map.entry("sc1", "VitaPlusDemo-Mona-01"),
             java.util.Map.entry("tl1", "VitaPlusDemo-Thomas1"), java.util.Map.entry("ca1", "VitaPlusDemo-Carina1"),
             java.util.Map.entry("wr1", "VitaPlusDemo-Jana-01"), java.util.Map.entry("bm1", "VitaPlusDemo-Krause1"),
-            java.util.Map.entry("mk1", "VitaPlusDemo-Vanessa"));
+            java.util.Map.entry("mk1", "VitaPlusDemo-Vanessa"), java.util.Map.entry("vc1", "VitaPlusDemo-Nora-01"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -118,7 +118,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden", "marketingzugaenge", "marketing");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden", "marketingzugaenge", "marketing", "reportingzugaenge", "reporting");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -405,8 +405,8 @@ public class StartdatenLader implements ApplicationRunner {
     }
 
     /**
-     * VitaSale Modul 4: Teams, Mitarbeiterprofile, Gesprächsbewertungen und ein Verlauf der Tageswerte für die letzten 89 Tage
-     * (ohne heute; nur Arbeitstage), damit Dashboard und persönliche Kennzahlen Werte zeigen. Der Verlauf ist reproduzierbar
+     * VitaSale Modul 4: Teams, Mitarbeiterprofile, Gesprächsbewertungen und ein Verlauf der Tageswerte – je Person für die letzten 89 Tage,
+     * gesamt (ohne Personenbezug, fürs Reporting) für 24 Monate (ohne heute; nur Arbeitstage). Der Verlauf ist reproduzierbar
      * (Zufall mit dem Tag als Startwert).
      */
     /**
@@ -500,6 +500,29 @@ public class StartdatenLader implements ApplicationRunner {
      * VitaSale Modul 5: Vorlagen, Kampagnen in allen Status, die Sendungen einer versandten Kampagne an Interessenten (mit Klicks) und
      * Strecken; eine aktive Strecke erhält den freigegebenen Inhalt ihrer Vorlagen.
      */
+    /** VitaSale Modul 9: Dashboard des Vertriebscontrollings und Berichtsabos (das Monatsabo ist heute fällig → erster Stand in der Ablage). */
+    private void reportingLaden() {
+        JsonNode f;
+        try (InputStream in = new ClassPathResource("startdaten/reporting.json").getInputStream()) {
+            f = aufloesen(json.readTree(in), zeit.heute());
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        for (JsonNode d : f.path("dashboards")) {
+            jdbc.sql("insert into berichtsdashboard (benutzer_id, daten) values (?, cast(? as jsonb)) on conflict do nothing")
+                    .params(d.path("benutzerId").asString(), json.writeValueAsString(d.path("daten"))).update();
+        }
+        for (JsonNode a : f.path("abos")) {
+            ObjectNode o = ((ObjectNode) a).deepCopy();
+            if ("WOECHENTLICH".equals(o.path("rhythmus").asString())) {
+                o.put("naechsterLauf", de.vitaplus.reporting.Berichtsregeln.naechsterLauf("WOECHENTLICH", zeit.heute()).toString());
+            }
+            o.put("angelegt", o.path("angelegt").asString().replace(' ', 'T'));
+            jdbc.sql("insert into berichtsabo (id, benutzer_id, daten) values (?, ?, cast(? as jsonb)) on conflict do nothing")
+                    .params(o.path("id").asString(), o.path("benutzerId").asString(), json.writeValueAsString(o)).update();
+        }
+    }
+
     private void marketingLaden() {
         JsonNode f;
         try (InputStream in = new ClassPathResource("startdaten/marketing.json").getInputStream()) {
@@ -572,7 +595,9 @@ public class StartdatenLader implements ApplicationRunner {
         }
         JsonNode personen = f.path("verlauf").path("personen");
         LocalDate heute = zeit.heute();
-        for (LocalDate d = heute.minusDays(89); d.isBefore(heute); d = d.plusDays(1)) {
+        // Gesamtwerte (ohne Personenbezug) für das Reporting 24 Monate zurück, Werte je Person nur für die letzten 89 Tage
+        LocalDate personenAb = heute.minusDays(89);
+        for (LocalDate d = de.vitaplus.kundenservice.Servicecenterregeln.gesamtAufbewahrungAb(heute); d.isBefore(heute); d = d.plusDays(1)) {
             if (!de.vitaplus.gemeinsam.Kalender.istArbeitstag(d, de.vitaplus.gemeinsam.Kalender.STANDARD)) continue;
             java.util.Random r = new java.util.Random(d.toEpochDay());
             ObjectNode g = json.createObjectNode();
@@ -583,7 +608,7 @@ public class StartdatenLader implements ApplicationRunner {
                 long erst = Math.round(angenommen * zwischen(r, v.path("erstloesung")) / 100.0);
                 ObjectNode p = json.createObjectNode().put("kontakte", kontakte).put("bearbeitet", Math.max(0, kontakte - r.nextInt(3))).put("angenommen", angenommen)
                         .put("gespraeche", angenommen).put("gespraechszeitSek", angenommen * sek).put("kategorisiert", angenommen).put("erstloesung", erst);
-                tageswertSchreiben(d, e.getKey(), p);
+                if (!d.isBefore(personenAb)) tageswertSchreiben(d, e.getKey(), p);
                 for (String feld : List.of("kontakte", "bearbeitet", "gespraeche", "gespraechszeitSek", "kategorisiert", "erstloesung")) {
                     g.put(feld, g.path(feld).asLong(0) + p.path(feld).asLong());
                 }
@@ -765,6 +790,8 @@ public class StartdatenLader implements ApplicationRunner {
             case "beschwerden" -> beschwerdenLaden();
             case "marketingzugaenge" -> zugaengeLaden("startdaten/marketingzugaenge.json");
             case "marketing" -> marketingLaden();
+            case "reportingzugaenge" -> zugaengeLaden("startdaten/reportingzugaenge.json");
+            case "reporting" -> reportingLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();
             case "benachrichtigungen" -> benachrichtigungenLaden(s);

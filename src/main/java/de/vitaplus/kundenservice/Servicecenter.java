@@ -446,7 +446,7 @@ public class Servicecenter {
      */
     private Map<LocalDate, Map<String, ObjectNode>> tageswerte(LocalDate von, LocalDate bis) {
         LocalDate heute = zeit.heute();
-        repo.kennzahlenVorLoeschen(Servicecenterregeln.aufbewahrungAb(heute));
+        repo.kennzahlenVorLoeschen(Servicecenterregeln.aufbewahrungAb(heute), Servicecenterregeln.gesamtAufbewahrungAb(heute));
         Map<LocalDate, Map<String, ObjectNode>> m = new TreeMap<>();
         for (Tageswert w : repo.kennzahlen(von, bis.isAfter(heute.minusDays(1)) ? heute.minusDays(1) : bis)) {
             m.computeIfAbsent(w.tag(), k -> new TreeMap<>()).put(w.schluessel(), w.daten());
@@ -462,6 +462,38 @@ public class Servicecenter {
             if (!heuteTag) w.forEach((k, v) -> repo.kennzahlSpeichern(fest, k, v));
             m.put(d, w);
         }
+        return m;
+    }
+
+    /**
+     * Reporting: Gesamtwerte je Tag (ohne Personenbezug) im Zeitraum. Ältere Tage aus dem Speicher (24 Monate), die letzten
+     * {@value Servicecenterregeln#AUSWERTUNG_MAX_TAGE} Tage wie im Dashboard (fehlende berechnet, heute laufend).
+     */
+    Map<LocalDate, ObjectNode> gesamtwerte(LocalDate von, LocalDate bis) {
+        LocalDate heute = zeit.heute(), fenster = Servicecenterregeln.aufbewahrungAb(heute);
+        LocalDate ab = von.isBefore(Servicecenterregeln.gesamtAufbewahrungAb(heute)) ? Servicecenterregeln.gesamtAufbewahrungAb(heute) : von;
+        Map<LocalDate, ObjectNode> m = new TreeMap<>();
+        if (ab.isAfter(bis)) return m;
+        if (ab.isBefore(fenster)) {
+            LocalDate ende = bis.isBefore(fenster) ? bis : fenster.minusDays(1);
+            for (Tageswert w : repo.kennzahlen(ab, ende)) if (GESAMT.equals(w.schluessel())) m.put(w.tag(), w.daten());
+        }
+        LocalDate start = ab.isBefore(fenster) ? fenster : ab;
+        if (!start.isAfter(bis)) tageswerte(start, bis).forEach((d, w) -> { if (w.containsKey(GESAMT)) m.put(d, w.get(GESAMT)); });
+        return m;
+    }
+
+    /** Reporting: Tageswerte je Person, nur innerhalb der Aufbewahrungsfrist; Schlüssel ist die Benutzerkennung (nie nach außen). */
+    Map<LocalDate, Map<String, ObjectNode>> personenwerte(LocalDate von, LocalDate bis) {
+        LocalDate fenster = Servicecenterregeln.aufbewahrungAb(zeit.heute());
+        LocalDate start = von.isBefore(fenster) ? fenster : von;
+        Map<LocalDate, Map<String, ObjectNode>> m = new TreeMap<>();
+        if (start.isAfter(bis)) return m;
+        tageswerte(start, bis).forEach((d, w) -> {
+            Map<String, ObjectNode> p = new TreeMap<>(w);
+            p.remove(GESAMT);
+            m.put(d, p);
+        });
         return m;
     }
 
