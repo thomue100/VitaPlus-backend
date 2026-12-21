@@ -1,0 +1,1246 @@
+{
+ "quelle": "Freigegebene Startbeispiele für die Einordnung eingehender Nachrichten (erfunden, ohne Leistungs- oder Gesundheitsbezug)",
+ "klassen": {
+  "MITGLIEDSCHAFT": "Mitgliedschaft & Versicherungsschutz",
+  "BEITRAG": "Beiträge & Zahlungen",
+  "FAMILIE": "Familienversicherung",
+  "BESCHEINIGUNG": "Bescheinigungen & Gesundheitskarte",
+  "KONTAKTDATEN": "Adresse & Kontaktdaten",
+  "BESCHWERDE": "Beschwerde",
+  "SONSTIGES": "Sonstiges"
+ },
+ "beispiele": [
+  {
+   "klasse": "BEITRAG",
+   "text": "Mein Beitrag ist gestiegen. Bitte erklären Sie mir die Berechnung."
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Ich habe eine Mahnung bekommen, obwohl ich überwiesen habe"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Bitte buchen Sie die Beiträge künftig per Lastschrift von meinem Konto ab"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Warum wurde der Zusatzbeitrag erhöht?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Ratenzahlung für den Beitragsrückstand möglich?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Die Lastschrift ist zurückgegangen, wie kann ich den Betrag nachzahlen?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Frage zur Beitragshöhe als freiwillig Versicherter mit Mieteinnahmen"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Bitte senden Sie mir eine Übersicht der gezahlten Beiträge für die Steuererklärung"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Ich habe zu viel Beitrag gezahlt und bitte um Erstattung auf mein Konto"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Einkommensnachweis für die Beitragseinstufung anbei"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Stundung der Beiträge wegen finanzieller Schwierigkeiten"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Wie hoch ist der Beitrag für Selbstständige mit geringem Einkommen?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitragsbescheid erhalten – ich verstehe die Einstufung nicht"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Säumniszuschlag auf meinem Beitragskonto – warum?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Mein Arbeitgeber zieht einen anderen Beitragssatz ab als angegeben"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Bitte ändern Sie das SEPA-Mandat für die Beitragszahlung"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Rückstand ausgleichen: Wie lautet Ihre Bankverbindung für die Überweisung?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Mahnstufe erreicht, ich bitte um Klärung meines Beitragskontos"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Zahlung des Beitrags für Rentner – wird der direkt abgezogen?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Kann ich die Beiträge vierteljährlich statt monatlich zahlen?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitragserhöhung ab Januar: Wie viel zahle ich künftig?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Doppelte Abbuchung des Monatsbeitrags auf meinem Kontoauszug"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Bitte schicken Sie mir eine neue Rechnung für den Beitrag"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Wie wird der Beitrag aus meiner Nebentätigkeit berechnet?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Wie hoch ist mein Beitrag ab nächstem Jahr?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Ich kann den Beitrag diesen Monat nicht zahlen"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Mahnung wegen offener Beiträge erhalten"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitragsrückstand – ich möchte in Raten zahlen"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitrag wurde doppelt abgebucht"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Warum zahle ich Beiträge auf meine Betriebsrente?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Bitte Beitragsbescheinigung für das Finanzamt"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Zusatzbeitrag gestiegen – habe ich ein Sonderkündigungsrecht beim Beitrag?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitrag als freiwillig Versicherter zu hoch"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Rücklastschrift: Gebühren und Beitrag nachzahlen"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Ich habe den Beitrag überwiesen, wurde er verbucht?"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitragseinstufung nach meinem Steuerbescheid anpassen"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Lastschrift für den Beitrag einrichten"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Mindestbeitrag für Selbstständige"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitrag für den Monat Mai fehlt angeblich"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Erstattung zu viel gezahlter Beiträge"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitrag während des Studiums"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Ich habe eine Zahlungserinnerung bekommen"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Beitragskonto: offene Forderung klären"
+  },
+  {
+   "klasse": "BEITRAG",
+   "text": "Höhe des Beitrags bei Minijob und Hauptjob"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Können Sie mir eine aktuelle Mitgliedsbescheinigung für meinen neuen Arbeitgeber schicken?"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Ich brauche eine Versicherungsbescheinigung für die Hochschule"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Meine Gesundheitskarte ist verloren gegangen, bitte schicken Sie eine Ersatzkarte"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Neues Foto für die Gesundheitskarte hochgeladen – wann kommt die Karte?"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bescheinigung über die Mitgliedschaft für das Jobcenter benötigt"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Die Karte ist kaputt und lässt sich nicht mehr einlesen"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Studienbescheinigung für das Wintersemester eingereicht – ist sie angekommen?"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bitte stellen Sie mir eine Bescheinigung für den Arbeitgeber aus"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Versichertenkarte mit falschem Namen nach Heirat – bitte neue Karte"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Auslandskrankenschein bzw. Bescheinigung für den Urlaub im Ausland"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Mitgliedsbescheinigung bis Freitag benötigt, bitte dringend senden"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bescheinigung über die Versicherungszeiten für die Rentenversicherung"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Ich habe keine Gesundheitskarte erhalten, obwohl ich das Foto geschickt habe"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bitte senden Sie die Bescheinigung per E-Mail statt per Post"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Nachweis der Versicherung für den Visumsantrag"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Brauche eine Bestätigung meiner Versicherung für den Vermieter"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Ersatzbescheinigung, bis die neue Karte da ist"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bescheinigung über den Versicherungsschutz für das Praktikum"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Meine Karte läuft ab – bekomme ich automatisch eine neue?"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Hochschule verlangt eine Versicherungsbescheinigung für die Einschreibung"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Kopie der Mitgliedsbescheinigung für die Elterngeldstelle"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Gesundheitskarte gestohlen, bitte sperren und neu ausstellen"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Wo finde ich die Mitgliedsbescheinigung in der App?"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bitte eine Bescheinigung für meinen Arbeitgeber über die Kassenzugehörigkeit"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bitte senden Sie mir eine Mitgliedsbescheinigung"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Neue Gesundheitskarte beantragen"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Gesundheitskarte nach Namensänderung neu ausstellen"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Versicherungsnachweis für den Arbeitgeber"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bescheinigung über die Familienversicherung meines Kindes für den Kindergarten"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Wann bekomme ich meine neue Gesundheitskarte?"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Karte verloren – bitte Ersatz schicken"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bescheinigung über die Mitgliedszeiten"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Nachweis über meinen Versicherungsschutz für die Auslandsreise"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Die Gesundheitskarte ist abgelaufen"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bescheinigung für die Bewerbung beim neuen Arbeitgeber"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Foto für die Karte hochladen klappt nicht"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bitte Mitgliedsbescheinigung an meine Hochschule senden"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Ich brauche eine Bescheinigung über meine Krankenversicherung für das Amt"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Versicherungsbestätigung für das Visum meiner Frau"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Ersatzbescheinigung, weil die Karte defekt ist"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Bescheinigung für die Elterngeldstelle bitte"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Kartenfoto ändern und neue Karte bestellen"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Mitgliedsbescheinigung für das Bürgeramt"
+  },
+  {
+   "klasse": "BESCHEINIGUNG",
+   "text": "Ich habe zwei Karten erhalten, welche gilt?"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Beschwerde über die lange Wartezeit am Telefon"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich bin sehr unzufrieden mit Ihrem Service"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Seit Wochen keine Antwort auf meine E-Mails – das ist eine Frechheit"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Die Mitarbeiterin am Telefon war unfreundlich"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Verärgert: Zum dritten Mal falsche Auskunft erhalten"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ihre App funktioniert seit Tagen nicht, ich bin enttäuscht"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Beschwerde über die Geschäftsstelle: niemand war erreichbar"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Unmöglich, dass ich wieder alles neu einreichen muss"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich möchte mich über die Bearbeitungsdauer beschweren"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Rückruf zugesagt, aber nie erfolgt – sehr ärgerlich"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich überlege zu kündigen, weil der Service so schlecht ist"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Schlechte Erfahrung in der Filiale, ich wurde abgewimmelt"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Beschwerde: Brief kam doppelt und widersprüchlich"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Niemand fühlt sich zuständig, ich werde nur weiterverbunden"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Der Chatbot hilft überhaupt nicht weiter, ich bin genervt"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Wiederholte Fehler in meinen Unterlagen – ich bin empört"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich bin mit der Bearbeitung meines Anliegens nicht einverstanden und beschwere mich"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Warum dauert alles so lange? Ich erwarte eine Stellungnahme"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ihr Mitarbeiter hat mich falsch beraten, das ärgert mich sehr"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Unzumutbare Wartezeiten in der Hotline"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich möchte eine offizielle Beschwerde einlegen"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ständige Werbung trotz Widerspruch – das ist eine Unverschämtheit"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Enttäuscht vom Kundenservice, keine Lösung seit Monaten"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich fühle mich von Ihnen nicht ernst genommen"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich bin enttäuscht von der langen Bearbeitungszeit"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ihre Hotline ist nie erreichbar, das ist ärgerlich"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich beschwere mich über den unfreundlichen Ton am Telefon"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Schon wieder keine Rückmeldung – ich bin verärgert"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ihr Service ist eine Zumutung"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich bin unzufrieden mit der Auskunft Ihrer Mitarbeiterin"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Wartezeit von über einer Stunde in der Warteschleife"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Seit drei Wochen warte ich vergeblich auf eine Antwort"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Das ist schon die zweite Beschwerde, nichts passiert"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich fühle mich schlecht beraten und bin wütend"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Die App stürzt ständig ab, ich bin frustriert"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Unfreundlicher Empfang in der Geschäftsstelle"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Unzufrieden: Unterlagen gingen bei Ihnen verloren"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Mein Anliegen wurde ignoriert, ich bin sauer"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Wiederholt falsche Briefe – so geht das nicht"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Beschwerde über die Mitarbeiterin am Schalter"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Zugesagter Rückruf kam nicht, ich bin verärgert"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Es ist ärgerlich, dass niemand zuständig ist"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Ich erwarte eine Entschuldigung für das Verhalten"
+  },
+  {
+   "klasse": "BESCHWERDE",
+   "text": "Sehr schlechter Service, ich bin empört"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Mein Mann ist ab nächstem Monat nicht mehr beschäftigt. Kann er bei mir familienversichert werden?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Unser Kind ist geboren – wie wird es mitversichert?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversicherung für meine Tochter während des Studiums"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Mein Sohn hat einen Minijob. Bleibt er familienversichert?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Ich möchte meine Ehefrau in die Familienversicherung aufnehmen"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Einkommensgrenze der Familienversicherung für meinen Partner"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienfragebogen ausgefüllt zurück – bitte prüfen"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Endet die Familienversicherung meines Kindes mit 25?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Stiefkind familienversichern: Welche Unterlagen brauchen Sie?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Meine Frau beginnt eine Teilzeitstelle. Was ändert sich an ihrer Familienversicherung?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Kinder nach der Scheidung bei mir mitversichern"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Enkelkind in die Familienversicherung aufnehmen – geht das?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Unser Sohn macht ein freiwilliges soziales Jahr, ist er weiter mitversichert?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversicherung für meinen eingetragenen Lebenspartner"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Nachweis über das Einkommen meines Ehemanns für die Familienversicherung"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Unsere Tochter zieht aus, bleibt sie bei uns versichert?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Wie beantrage ich die Familienversicherung für Zwillinge?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Kind ist familienversichert, braucht es eine eigene Gesundheitskarte?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Mein Mann ist selbstständig, kann er trotzdem bei mir familienversichert sein?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversicherung beenden, weil mein Kind jetzt eine Ausbildung macht"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Geburt unseres Kindes: Bitte um Aufnahme in die Familienversicherung"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Fragebogen zur Familienversicherung – welche Angaben fehlen noch?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Ehepartner mitversichern nach Ende des Arbeitslosengeldes"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Ist mein Kind im Auslandsjahr weiter familienversichert?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Kann mein Kind bei mir familienversichert werden?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversicherung für das neugeborene Kind beantragen"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Meine Frau verdient jetzt mehr – endet die Familienversicherung?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversichert trotz Ausbildungsvergütung?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Unser Kind wird 18, was ändert sich in der Familienversicherung?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Ehemann ohne Einkommen mitversichern"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversicherung für Kinder bis 25 im Studium"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Fragebogen Familienversicherung erhalten, was muss ich angeben?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Mein Kind ist bei meinem Ex-Partner versichert, kann ich es übernehmen?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversicherung meiner Tochter endet – wie geht es weiter?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Adoptivkind in die Familienversicherung aufnehmen"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Ehefrau in Elternzeit – familienversichert?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversicherung bei Bundesfreiwilligendienst des Sohnes"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Kinder mitversichern, wenn beide Eltern verdienen"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Einkommen meines Kindes aus Ferienjob – bleibt es familienversichert?"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Ehepartner über der Einkommensgrenze der Familienversicherung"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Familienversicherung für meinen Mann nach Rentenbeginn"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Zwei Kinder in die Familienversicherung aufnehmen"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Fragebogen zur Familienversicherung zurückgeschickt"
+  },
+  {
+   "klasse": "FAMILIE",
+   "text": "Endet die Familienversicherung bei Heirat meines Kindes?"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Ich bin umgezogen und habe die neue Adresse in der App eingetragen. Muss ich noch etwas tun?"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Neue Anschrift ab dem 1. des Monats"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Bitte ändern Sie meine Telefonnummer"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Meine E-Mail-Adresse hat sich geändert"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Neue Bankverbindung für Erstattungen"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Namensänderung nach der Hochzeit – bitte Daten anpassen"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Umzug innerhalb der Stadt, neue Hausnummer"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Bitte schicken Sie Post künftig an meine neue Adresse"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Handynummer für Rückrufe aktualisieren"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Ich bin ins Ausland verzogen, hier meine neue Anschrift"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Meine Kontonummer hat sich geändert, bitte IBAN aktualisieren"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Adresse falsch geschrieben auf Ihrem Schreiben, bitte korrigieren"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Zustelladresse für Briefe ändern, ich wohne vorübergehend bei meinen Eltern"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Neue Anschrift und neue Telefonnummer nach Umzug"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Bitte löschen Sie meine alte Festnetznummer"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Postfach statt Wohnadresse hinterlegen"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Wir sind umgezogen – Adressänderung für die ganze Familie"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Ich bin umgezogen, die Post kommt noch an die alte Adresse"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Bitte die neue Postleitzahl übernehmen"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Änderung meiner Kontaktdaten: E-Mail und Mobilnummer"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Adresse im Online-Konto lässt sich nicht ändern"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Neue Bankverbindung, bitte Lastschriftmandat beibehalten"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Kontaktdaten aktualisieren nach Umzug nach Hamburg"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Nachname geändert, Ausweis liegt bei"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Neue Adresse: bitte ändern"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Ich habe eine neue Handynummer"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Bitte aktualisieren Sie meine E-Mail-Adresse"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Umzug in eine andere Stadt zum Monatsende"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Bankverbindung geändert, neue IBAN"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Meine Anschrift ist falsch hinterlegt"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Ich bin umgezogen, bitte Adresse korrigieren"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Neuer Name nach der Heirat, bitte ändern"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Telefonnummer für Rückfragen ändern"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Adressänderung und neue Kontaktdaten"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Neue Postanschrift ab sofort"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Kontoverbindung für Erstattungen aktualisieren"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Bitte E-Mail statt Brief, hier meine neue Adresse"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Umzug zu meiner Mutter – neue Anschrift der Familie"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Ich wohne jetzt in Köln, hier die neue Adresse"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Falsche Hausnummer in meinen Daten"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Bitte meine alte Adresse löschen"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Mobilnummer für SMS-Codes ändern"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Neue Anschrift nach Trennung"
+  },
+  {
+   "klasse": "KONTAKTDATEN",
+   "text": "Meine IBAN hat sich nach dem Bankwechsel geändert"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich möchte zum nächsten Monat Mitglied bei Ihnen werden. Was muss ich tun?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Kündigung meiner Mitgliedschaft wegen Kassenwechsel zum Monatsende"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich habe einen neuen Arbeitgeber und möchte bei Ihnen versichert bleiben. Muss ich etwas melden?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ab dem 1. bin ich selbstständig. Wie geht es mit meiner Versicherung weiter?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich beginne eine Ausbildung. Muss ich mich selbst anmelden oder macht das der Arbeitgeber?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Wechsel zu Ihrer Krankenkasse: Bitte senden Sie mir die Unterlagen für die Mitgliedschaft"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich gehe in Rente. Wie bin ich dann versichert und was ändert sich an meiner Mitgliedschaft?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Bin ich nach dem Ende meines Studiums noch bei Ihnen versichert?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich werde arbeitslos. Bleibt meine Versicherung bestehen?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Bestätigung der Kündigung: Ich wechsle zu einer anderen Krankenkasse"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Kann ich mich freiwillig versichern, wenn mein Einkommen über der Grenze liegt?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Mein Arbeitsverhältnis endet am 30. Wie bin ich danach versichert?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich ziehe ins Ausland. Was passiert mit meiner Mitgliedschaft?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich komme aus dem Ausland zurück und möchte mich wieder versichern"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Minijob neben dem Studium – bin ich dann pflichtversichert?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Werde ich automatisch Mitglied, wenn mein Arbeitgeber mich anmeldet?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Elternzeit: Bleibt meine Mitgliedschaft beitragsfrei bestehen?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich möchte wissen, seit wann ich bei Ihnen Mitglied bin"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Wechselbestätigung für meinen neuen Arbeitgeber benötigt – Kassenwechsel"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Habe gekündigt, möchte aber doch bei Ihnen bleiben. Kann ich die Kündigung zurücknehmen?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Versicherungspflicht nach Beginn der Beschäftigung: Bitte um Information"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Mitgliedschaft für Studierende – wie melde ich mich an?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich bin Beamtin geworden und möchte meine Mitgliedschaft beenden"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Wann endet meine Mitgliedschaft nach der Kündigung?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich möchte meine Mitgliedschaft kündigen"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Wechsel der Krankenkasse zum nächsten Monat, bitte bestätigen"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Bin ich nach dem Ende der Ausbildung weiter pflichtversichert?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Wie werde ich Mitglied als Selbstständiger?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Versicherungspflicht als Werkstudent – bin ich Mitglied?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Kündigungsbestätigung für die neue Kasse benötigt"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Mitgliedschaft nach Ende des Arbeitslosengeldes"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich beginne meinen ersten Job, muss ich die Krankenkasse wählen?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Wahl der Krankenkasse beim neuen Arbeitgeber"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Kündigung wegen Wechsel zu einer anderen Kasse, Bindungsfrist erfüllt?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich möchte wieder Mitglied werden"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Pflichtversicherung als Rentnerin – wie geht das?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Freiwillige Mitgliedschaft nach Ende der Beschäftigung"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Mitglied werden: Online-Antrag funktioniert nicht"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ich bin Grenzgänger und arbeite im Ausland, bin ich bei Ihnen Mitglied?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Studierende Mitgliedschaft nach dem 14. Fachsemester"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Wird meine Mitgliedschaft bei Elterngeld fortgesetzt?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ab wann bin ich bei Ihnen versichert, wenn ich wechsle?"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Neuer Arbeitgeber ab nächsten Monat – ich bleibe Mitglied bei Ihnen"
+  },
+  {
+   "klasse": "MITGLIEDSCHAFT",
+   "text": "Ende der Mitgliedschaft wegen privater Krankenversicherung"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wann hat die Geschäftsstelle in der Innenstadt geöffnet?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Ich möchte einen Beratungstermin vereinbaren"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wie melde ich mich im Online-Konto an?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Passwort vergessen, ich komme nicht mehr in die App"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Vielen Dank für die schnelle Hilfe, ein großes Lob an Ihr Team"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Bitte melden Sie mich vom Newsletter ab"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Gibt es Gesundheitskurse in meiner Nähe?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wie funktioniert das Bonusprogramm?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Welche Unterlagen fehlen noch?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Ich möchte Auskunft über meine gespeicherten Daten"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wo finde ich das Formular in der App?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Haben Sie eine Telefonnummer für Rückfragen am Wochenende?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Ich habe eine allgemeine Frage zu Ihren Angeboten"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Kann ich Dokumente auch per Post einreichen?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wie lange dauert es, bis meine Nachricht beantwortet wird?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Ich interessiere mich für Ihre Präventionsangebote"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Termin in der Geschäftsstelle absagen"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Bitte rufen Sie mich zurück, es geht um eine allgemeine Frage"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Gibt es die App auch für Tablets?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wie kann ich Ihnen Feedback zur Website geben?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Zwei-Faktor-Anmeldung einrichten, wie geht das?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Ich habe eine Frage zur Vollmacht für meine Mutter"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wo kann ich Ihre Datenschutzhinweise nachlesen?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Testnachricht, bitte ignorieren"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wo ist die nächste Geschäftsstelle?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Ich möchte einen Termin zur Beratung in der Filiale"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Login in die App klappt nicht"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wie ändere ich mein Passwort?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Danke für die freundliche Beratung"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Newsletter abbestellen bitte"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Welche Kurse bieten Sie an?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Frage zum Bonusheft und Prämien"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Welche Unterlagen benötigen Sie von mir?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wie lange haben Sie heute geöffnet?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Gibt es einen Chat mit einem Mitarbeiter?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wie lade ich Dokumente hoch?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Frage zur Vollmacht für meinen Vater"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Kann ich Ihnen eine allgemeine Frage stellen?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Ich möchte meine Daten einsehen"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Wie richte ich die App ein?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Gibt es Gesundheitsangebote für Familien?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Welche Telefonnummer hat die Hotline?"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Bitte rufen Sie mich zurück"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Lob für die schnelle Bearbeitung"
+  }
+ ]
+}

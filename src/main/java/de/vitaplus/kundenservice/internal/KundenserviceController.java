@@ -88,6 +88,13 @@ public class KundenserviceController {
         return kontakte.anliegenAendern(id, body, k.angemeldet());
     }
 
+    /** KI-Vorschlag zum Kontakt übernehmen, ändern oder ablehnen */
+    @NurRolle({KB, SC, TL})
+    @PostMapping("/api/kundenservice/kontakte/{id}/ki")
+    public ObjectNode kiEntscheiden(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return kontakte.kiEntscheiden(id, body, k.angemeldet());
+    }
+
     @NurRolle({KB, SC, TL})
     @PostMapping("/api/kundenservice/kontakte/{id}/notizen")
     public ObjectNode notiz(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {

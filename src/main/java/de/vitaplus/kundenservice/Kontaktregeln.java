@@ -187,6 +187,16 @@ public final class Kontaktregeln {
         return "SONSTIGES";
     }
 
+    /** Das Schlagwort, an dem die Regel das Anliegen erkannt hat (für die Begründung), sonst leer. */
+    public static String schlagwort(String anliegen, String betreff, String text) {
+        String s = " " + ((betreff == null ? "" : betreff) + " " + (text == null ? "" : text)).toLowerCase(Locale.GERMAN) + " ";
+        for (Map.Entry<String, List<String>> e : SCHLAGWOERTER) {
+            if (!e.getKey().equals(anliegen)) continue;
+            for (String w : e.getValue()) if (s.contains(w)) return w.strip();
+        }
+        return "";
+    }
+
     private static final Pattern VERSICHERTENNUMMER = Pattern.compile("\\b([A-Z]\\d{9})\\b");
     private static final Pattern VORGANGSNUMMER = Pattern.compile("\\b(V[GP]-\\d{4}-\\d{6})\\b");
 

@@ -14,6 +14,10 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import de.vitaplus.assistenz.Aehnlichkeit;
+import de.vitaplus.assistenz.KiModelle;
+import de.vitaplus.assistenz.KiProtokoll;
+import de.vitaplus.assistenz.KiVerzeichnis;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
@@ -50,11 +54,18 @@ public class Kontaktcenter {
     private final Versand versand;
     private final Beratungstermine termine;
     private final Vorgangsmanagement vorgaenge;
+    private final Posteingangsanalyse analyse;
+    private final KiProtokoll kiProtokoll;
+    private final KiModelle kiModelle;
     private final JsonMapper json;
     private final Zeit zeit;
 
     public Kontaktcenter(Versichertenuebersicht uebersicht, KundenRepository repo, Partnerverwaltung revision, Postfach postfach, Versand versand,
-                         Beratungstermine termine, Vorgangsmanagement vorgaenge, JsonMapper json, Zeit zeit) {
+                         Beratungstermine termine, Vorgangsmanagement vorgaenge, Posteingangsanalyse analyse, KiProtokoll kiProtokoll, KiModelle kiModelle,
+                         JsonMapper json, Zeit zeit) {
+        this.analyse = analyse;
+        this.kiProtokoll = kiProtokoll;
+        this.kiModelle = kiModelle;
         this.uebersicht = uebersicht;
         this.repo = repo;
         this.revision = revision;
@@ -130,7 +141,9 @@ public class Kontaktcenter {
             o.put("betreff", Kontaktregeln.GESCHUETZT);
             o.remove("inhalt");
             for (JsonNode n : o.withArray("notizen")) ((ObjectNode) n).put("text", "Notiz mit Leistungsbezug");
+            if (o.path("doppelKi") instanceof ObjectNode dk) for (JsonNode x : dk.path("treffer")) ((ObjectNode) x).putArray("gemeinsam");
         }
+        Posteingangsanalyse.fuerAnsicht(o, geschuetzt);
         o.put("kanalText", kanalText(t(c, "kanal")));
         o.put("statusText", Kontaktregeln.STATUS.getOrDefault(t(c, "status"), t(c, "status")));
         o.put("anliegenText", Kontaktregeln.ANLIEGEN.getOrDefault(t(c, "anliegen"), ""));
@@ -251,7 +264,70 @@ public class Kontaktcenter {
                 && (!Kontaktregeln.IM_GESPRAECH.equals(t(c, "status")) || meinGespraech));
         r.put("eingangsbestaetigung", "EIN".equals(t(c, "richtung")) && !Kontaktregeln.MUENDLICH.contains(t(c, "kanal")) && !c.has("eingangsbestaetigung"));
         r.put("anliegenAendern", leistung || !Kontaktregeln.leistungsbezogen(c));
+        r.put("kiEntscheiden", kiOffen(c) && r.path("bearbeiten").asBoolean() && r.path("anliegenAendern").asBoolean());
         return o;
+    }
+
+    // ------------------------------------------------------------------ KI-Vorschlag im Posteingang
+
+    private static boolean kiOffen(ObjectNode c) {
+        return c.path("ki").isObject() && KiProtokoll.OFFEN.equals(t(c.path("ki"), "status"));
+    }
+
+    /**
+     * Über den KI-Vorschlag zum Kontakt entscheiden: übernehmen (Anliegen bleibt), ändern (anderes Anliegen; die Korrektur wird
+     * pseudonymisiert als Trainingsbeispiel vorgemerkt, außer bei Leistungsbezug) oder ablehnen (Anliegen „Sonstiges“).
+     */
+    @Transactional
+    public ObjectNode kiEntscheiden(String id, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        JsonNode d = eingabe == null ? json.createObjectNode() : eingabe;
+        if (!c.path("ki").isObject()) throw new ApiFehler(404, "Zu diesem Kontakt gibt es keinen KI-Vorschlag.", null, "NICHT_GEFUNDEN");
+        if (!kiOffen(c)) throw new ApiFehler(409, "Über diesen KI-Vorschlag ist schon entschieden.", null, "SCHON_ENTSCHIEDEN");
+        if (Kontaktregeln.leistungsbezogen(c) && !Kundenregeln.leistungsbezug(b)) {
+            throw new ApiFehler(403, "Anliegen mit Leistungsbezug ändert nur die Kundenberatung.", null, "KEIN_LEISTUNGSBEZUG");
+        }
+        String entscheidung = t(d, "entscheidung");
+        String grund = text(d, "grund", 500, "Die Begründung");
+        String anliegen = switch (entscheidung) {
+            case KiProtokoll.UEBERNOMMEN -> t(c, "anliegen");
+            case KiProtokoll.ABGELEHNT -> "SONSTIGES";
+            case KiProtokoll.GEAENDERT -> {
+                String a = t(d, "anliegen");
+                if (!Kontaktregeln.ANLIEGEN.containsKey(a)) throw new ApiFehler(400, "Bitte wählen Sie das zutreffende Anliegen.", "anliegen");
+                if (a.equals(t(c.path("ki"), "anliegen"))) throw new ApiFehler(400, "Das ist der Vorschlag – bitte übernehmen Sie ihn oder wählen Sie ein anderes Anliegen.", "anliegen");
+                yield a;
+            }
+            default -> throw new ApiFehler(400, "Bitte übernehmen, ändern oder lehnen Sie den Vorschlag ab.", "entscheidung");
+        };
+        kiEntscheidungAnwenden(c, entscheidung, anliegen, grund, b);
+        if (!anliegen.equals(t(c, "anliegen"))) {
+            c.put("anliegen", anliegen);
+            c.remove("doppelGeprueft");
+            doppelPruefen(c);
+        }
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "KI_VORSCHLAG", b, "KI-Vorschlag " + KiProtokoll.STATUS.get(entscheidung) + ": " + Kontaktregeln.ANLIEGEN.get(anliegen));
+        return detail(id, b);
+    }
+
+    private void kiEntscheidungAnwenden(ObjectNode c, String entscheidung, String anliegen, String grund, Benutzer b) {
+        ObjectNode ki = (ObjectNode) c.path("ki");
+        JsonNode wert = KiProtokoll.GEAENDERT.equals(entscheidung) ? json.createObjectNode().put("anliegen", anliegen) : null;
+        kiProtokoll.entscheiden(t(ki, "vorschlagId"), entscheidung, wert, grund, b);
+        ki.put("status", entscheidung);
+        ki.putObject("entscheidung").put("am", zeit.jetztIso()).put("von", b.vollerName()).put("anliegen", anliegen);
+        if (grund != null && !grund.isEmpty()) ((ObjectNode) ki.path("entscheidung")).put("grund", grund);
+        c.put("anliegenErkannt", KiProtokoll.UEBERNOMMEN.equals(entscheidung));
+        verlauf(c, "KI-Vorschlag „" + t(ki, "anliegenText") + "“ " + KiProtokoll.STATUS.get(entscheidung)
+                + (KiProtokoll.GEAENDERT.equals(entscheidung) ? " in „" + Kontaktregeln.ANLIEGEN.get(anliegen) + "“" : ""), b);
+        // Lernen nur aus Korrekturen ohne Leistungsbezug
+        String betreff = t(c, "betreff"), inhalt = t(c, "inhalt");
+        if (KiProtokoll.GEAENDERT.equals(entscheidung) && !ki.path("schutzregel").asBoolean(false) && !Kontaktregeln.leistungsbezogenesAnliegen(anliegen)
+                && !Kontaktregeln.leistungsbezogenesAnliegen(Kontaktregeln.anliegenErkennen(betreff, inhalt))) {
+            kiModelle.korrekturVormerken(KiVerzeichnis.POSTEINGANG_ANLIEGEN, betreff + "\n" + inhalt, anliegen, t(ki, "anliegen"), t(c, "id"), t(ki, "vorschlagId"),
+                    List.of(t(c.path("absender"), "name"), t(c, "kundenName")), b);
+        }
     }
 
     private List<Map<String, Object>> vorschlaege(ObjectNode c) {
@@ -281,7 +357,9 @@ public class Kontaktcenter {
         c.set("absender", absender == null ? json.createObjectNode() : absender);
         c.put("betreff", betreff);
         if (inhalt != null && !inhalt.isEmpty()) c.put("inhalt", inhalt);
-        if (anliegen == null || anliegen.isEmpty()) {
+        if ((anliegen == null || anliegen.isEmpty()) && Posteingangsanalyse.zustaendig(kanal, richtung)) {
+            analyse.analysieren(c);
+        } else if (anliegen == null || anliegen.isEmpty()) {
             c.put("anliegen", Kontaktregeln.anliegenErkennen(betreff, inhalt));
             c.put("anliegenErkannt", true);
         } else {
@@ -359,7 +437,59 @@ public class Kontaktcenter {
         }
         c.set("moeglicheDoppel", json.valueToTree(ids));
         if (!ids.isEmpty()) verlauf(c, "Mögliches doppeltes Anliegen erkannt: " + String.join(", ", ids), null);
+        doppelInhaltlich(c, tag, ids);
     }
+
+    /**
+     * KI: offene Kontakte derselben Person der letzten {@value #DOPPEL_KI_TAGE} Tage mit inhaltlich ähnlichem Text. Der Hinweis wird einmal
+     * je Kontakt ins KI-Protokoll geschrieben; Verknüpfen gilt als übernommen, „Kein Doppel“ als abgelehnt.
+     */
+    private void doppelInhaltlich(ObjectNode c, LocalDate tag, List<String> ids) {
+        if (c.has("doppelKi") || c.path("versand").asBoolean(false)) return;
+        String text = t(c, "betreff") + "\n" + t(c, "inhalt");
+        List<ObjectNode> treffer = new ArrayList<>();
+        for (ObjectNode d : repo.kontakteVon(t(c, "kundenId"))) {
+            if (t(d, "id").equals(t(c, "id")) || d.path("versand").asBoolean(false) || Kontaktregeln.ERLEDIGT.equals(t(d, "status")) || verknuepft(c, t(d, "id"))) continue;
+            if (Math.abs(Duration.between(tag.atStartOfDay(), LocalDate.parse(t(d, "eingang").substring(0, 10)).atStartOfDay()).toDays()) > DOPPEL_KI_TAGE) continue;
+            Aehnlichkeit.Ergebnis e = Aehnlichkeit.vergleichen(text, t(d, "betreff") + "\n" + t(d, "inhalt"));
+            if (e.wert() < Aehnlichkeit.DOPPEL_AB) continue;
+            ObjectNode x = json.createObjectNode().put("id", t(d, "id")).put("wert", e.wert());
+            x.set("gemeinsam", json.valueToTree(e.gemeinsam()));
+            treffer.add(x);
+        }
+        if (treffer.isEmpty()) return;
+        treffer.sort(Comparator.comparingDouble((ObjectNode x) -> x.path("wert").asDouble()).reversed());
+        ObjectNode dk = c.putObject("doppelKi");
+        dk.set("treffer", json.valueToTree(treffer));
+        List<String> begruendung = new ArrayList<>();
+        for (ObjectNode x : treffer) {
+            if (!ids.contains(t(x, "id"))) ids.add(t(x, "id"));
+            begruendung.add(t(x, "id") + ": " + Math.round(x.path("wert").asDouble() * 100) + " % ähnlich");
+        }
+        c.set("moeglicheDoppel", json.valueToTree(ids));
+        ObjectNode vorschlag = json.createObjectNode();
+        vorschlag.set("doppel", json.valueToTree(treffer.stream().map(x -> t(x, "id")).toList()));
+        vorschlag.put("text", "Mögliches Doppel zu " + String.join(", ", treffer.stream().map(x -> t(x, "id")).toList()));
+        ObjectNode v = kiProtokoll.erfassen(KiVerzeichnis.DOPPELANFRAGE, Posteingangsanalyse.OBJEKT, t(c, "id"), vorschlag, begruendung,
+                "Textähnlichkeit ab " + Math.round(Aehnlichkeit.DOPPEL_AB * 100) + " %");
+        dk.put("vorschlagId", t(v, "id")).put("status", KiProtokoll.OFFEN);
+        verlauf(c, "KI: inhaltlich ähnliche Kontakte – " + String.join(", ", begruendung), null);
+    }
+
+    /** Entscheidung über den KI-Hinweis auf Doppel festhalten (falls noch offen). */
+    private void doppelKiEntscheiden(ObjectNode c, String entscheidung, String mitId, Benutzer b) {
+        if (!(c.path("doppelKi") instanceof ObjectNode dk) || !KiProtokoll.OFFEN.equals(t(dk, "status"))) return;
+        if (mitId != null) {
+            boolean dabei = false;
+            for (JsonNode x : dk.path("treffer")) dabei |= mitId.equals(t(x, "id"));
+            if (!dabei) return;
+        }
+        kiProtokoll.entscheiden(t(dk, "vorschlagId"), entscheidung, mitId == null ? null : json.getNodeFactory().stringNode(mitId), null, b);
+        dk.put("status", entscheidung);
+    }
+
+    /** Zeitraum für die inhaltliche Doppel-Erkennung */
+    public static final int DOPPEL_KI_TAGE = 30;
 
     private static boolean verknuepft(ObjectNode c, String id) {
         for (JsonNode x : c.path("verknuepftMit")) if (id.equals(x.asString())) return true;
@@ -468,6 +598,7 @@ public class Kontaktcenter {
             throw new ApiFehler(403, "Anliegen mit Leistungsbezug ändert nur die Kundenberatung.", null, "KEIN_LEISTUNGSBEZUG");
         }
         if (anliegen.equals(t(c, "anliegen"))) return detail(id, b);
+        if (kiOffen(c)) kiEntscheidungAnwenden(c, KiProtokoll.GEAENDERT, anliegen, null, b);
         c.put("anliegen", anliegen).put("anliegenErkannt", false);
         verlauf(c, "Anliegen geändert: " + Kontaktregeln.ANLIEGEN.get(anliegen), b);
         c.remove("doppelGeprueft");
@@ -528,6 +659,7 @@ public class Kontaktcenter {
         if (gespraech) gespraechEnde(c);
         if (!hinweis.isEmpty()) notizAnhaengen(c, hinweis, b);
         c.put("status", Kontaktregeln.WEITERGELEITET).put("abteilung", abteilung);
+        if (c.path("ki") instanceof ObjectNode ki) ki.put("weiterleitungGefolgt", abteilung.equals(t(ki, "weiterleitung")));
         verlauf(c, "Weitergeleitet an " + Kontaktregeln.ABTEILUNGEN.get(abteilung), b);
         repo.kontaktSpeichern(c);
         protokoll(KONTAKT, id, "WEITERGELEITET", b, "Weitergeleitet an " + Kontaktregeln.ABTEILUNGEN.get(abteilung));
@@ -578,6 +710,7 @@ public class Kontaktcenter {
             c.put("vorgangId", t(m, "vorgangId")).put("vorgangNummer", t(m, "vorgangNummer"));
             verlauf(c, "Vorgang " + t(m, "vorgangNummer") + " aus " + mitId + " übernommen", b);
         }
+        doppelKiEntscheiden(c, KiProtokoll.UEBERNOMMEN, mitId, b);
         boolean doppel = d.path("alsDoppel").asBoolean(false);
         if (doppel) {
             if (Kontaktregeln.IM_GESPRAECH.equals(t(c, "status"))) gespraechEnde(c);
@@ -600,6 +733,7 @@ public class Kontaktcenter {
     @Transactional
     public ObjectNode keinDoppel(String id, Benutzer b) {
         ObjectNode c = bearbeitbar(id, b);
+        doppelKiEntscheiden(c, KiProtokoll.ABGELEHNT, null, b);
         c.set("moeglicheDoppel", json.createArrayNode());
         c.put("doppelGeprueft", true);
         verlauf(c, "Kein doppeltes Anliegen", b);
