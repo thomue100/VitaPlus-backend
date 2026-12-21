@@ -170,7 +170,7 @@ public final class Kontaktregeln {
 
     /** Kontakt oder Rückruf mit Leistungsbezug? */
     public static boolean leistungsbezogen(JsonNode kontakt) {
-        return leistungsbezogenesAnliegen(kontakt.path("anliegen").asString(""));
+        return leistungsbezogenesAnliegen(kontakt.path("anliegen").asString("")) || kontakt.path("dokumentLeistungsbezug").asBoolean(false);
     }
 
     /** Darf die Person Anrufe dieser Warteschlange annehmen? */

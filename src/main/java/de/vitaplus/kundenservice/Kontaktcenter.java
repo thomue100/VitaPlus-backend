@@ -15,10 +15,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import de.vitaplus.assistenz.Aehnlichkeit;
+import de.vitaplus.assistenz.Dokumentanalyse;
 import de.vitaplus.assistenz.KiModelle;
 import de.vitaplus.assistenz.KiProtokoll;
 import de.vitaplus.assistenz.KiVerzeichnis;
 import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.erstattung.Belegleser;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
 import de.vitaplus.gemeinsam.Zeit;
@@ -57,12 +59,14 @@ public class Kontaktcenter {
     private final Posteingangsanalyse analyse;
     private final KiProtokoll kiProtokoll;
     private final KiModelle kiModelle;
+    private final Dokumentanalyse dokumente;
     private final JsonMapper json;
     private final Zeit zeit;
 
     public Kontaktcenter(Versichertenuebersicht uebersicht, KundenRepository repo, Partnerverwaltung revision, Postfach postfach, Versand versand,
                          Beratungstermine termine, Vorgangsmanagement vorgaenge, Posteingangsanalyse analyse, KiProtokoll kiProtokoll, KiModelle kiModelle,
-                         JsonMapper json, Zeit zeit) {
+                         Dokumentanalyse dokumente, JsonMapper json, Zeit zeit) {
+        this.dokumente = dokumente;
         this.analyse = analyse;
         this.kiProtokoll = kiProtokoll;
         this.kiModelle = kiModelle;
@@ -265,6 +269,10 @@ public class Kontaktcenter {
         r.put("eingangsbestaetigung", "EIN".equals(t(c, "richtung")) && !Kontaktregeln.MUENDLICH.contains(t(c, "kanal")) && !c.has("eingangsbestaetigung"));
         r.put("anliegenAendern", leistung || !Kontaktregeln.leistungsbezogen(c));
         r.put("kiEntscheiden", kiOffen(c) && r.path("bearbeiten").asBoolean() && r.path("anliegenAendern").asBoolean());
+        r.put("dokumente", r.path("bearbeiten").asBoolean());
+        ArrayNode doks = o.putArray("dokumente");
+        for (ObjectNode d : repo.dokumenteZu(id)) doks.add(dokumentAnsicht(d, c, b));
+        o.set("dokumenttypen", json.valueToTree(dokumente.typen()));
         return o;
     }
 
@@ -538,6 +546,277 @@ public class Kontaktcenter {
         repo.kontaktSpeichern(c);
         protokoll(KONTAKT, t(c, "id"), "ERFASST", b, "Kontakt erfasst: " + kanalText(kanal) + (t(c, "kundenId").isEmpty() ? "" : ", " + t(c, "kundenId")));
         return detail(t(c, "id"), b);
+    }
+
+    // ------------------------------------------------------------------ Dokumente am Kontakt (Anhänge, Scans) mit KI-Auswertung
+
+    static final int MAX_DOKUMENTE = 10;
+    static final long MAX_DOKUMENT_BYTES = 5L * 1024 * 1024;
+    private static final List<String> DOKUMENTFORMATE = List.of("application/pdf", "image/jpeg", "image/png");
+    static final Map<String, String> DOKUMENTQUELLEN = Map.of("UPLOAD", "hochgeladen", "EMAIL", "E-Mail-Anhang", "SCAN", "Scan (Digitaler Posteingang)");
+
+    /** Dokument hochladen (PDF, JPG, PNG bis 5 MB); die KI liest die Textebene und schlägt Typ und Angaben vor. */
+    @Transactional
+    public ObjectNode dokumentHochladen(String id, String name, String mimeType, byte[] inhalt, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        String n = name == null || name.isBlank() ? "dokument" : name.strip();
+        if (n.length() > 120) n = n.substring(0, 120);
+        if (inhalt == null || inhalt.length == 0) throw new ApiFehler(400, "Bitte wählen Sie eine Datei.", "datei", "DATEI_FEHLT");
+        if (inhalt.length > MAX_DOKUMENT_BYTES) throw new ApiFehler(413, "„" + n + "“ ist größer als 5 MB.", "datei", "DATEI_ZU_GROSS");
+        String typ = formatErkennen(inhalt);
+        if (typ == null || !DOKUMENTFORMATE.contains(typ)) {
+            throw new ApiFehler(415, "„" + n + "“ hat ein nicht unterstütztes Format. Erlaubt sind PDF, JPG und PNG.", "datei", "DATEITYP");
+        }
+        if (repo.dokumenteZu(id).size() >= MAX_DOKUMENTE) {
+            throw new ApiFehler(409, "An einem Kontakt können höchstens " + MAX_DOKUMENTE + " Dokumente hängen.", "datei", "ZU_VIELE_DOKUMENTE");
+        }
+        ObjectNode d = dokumentAnlegen(c, n, typ, inhalt, "UPLOAD", null, b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "DOKUMENT", b, "Dokument " + t(d, "id") + " an Kontakt " + id + " hochgeladen");
+        return detail(id, b);
+    }
+
+    /** Format am Inhalt erkennen, nicht an der Angabe des Browsers */
+    static String formatErkennen(byte[] b) {
+        if (b.length >= 5 && b[0] == '%' && b[1] == 'P' && b[2] == 'D' && b[3] == 'F' && b[4] == '-') return "application/pdf";
+        if (b.length >= 8 && (b[0] & 0xff) == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G') return "image/png";
+        if (b.length >= 3 && (b[0] & 0xff) == 0xFF && (b[1] & 0xff) == 0xD8 && (b[2] & 0xff) == 0xFF) return "image/jpeg";
+        return null;
+    }
+
+    /**
+     * Legt ein Dokument an und wertet es aus. {@code scanText} ist der vom Scan-Dienstleister erkannte Text; ohne ihn wird die Textebene
+     * des PDFs gelesen. Bilder ohne Text gehen an die manuelle Prüfung.
+     */
+    private ObjectNode dokumentAnlegen(ObjectNode c, String name, String mimeType, byte[] inhalt, String quelle, String scanText, Benutzer b) {
+        String text = scanText;
+        if (text == null && "application/pdf".equals(mimeType)) {
+            try {
+                text = Belegleser.pdfText(inhalt);
+            } catch (RuntimeException e) {
+                text = "";
+            }
+        }
+        text = text == null ? "" : text.replace('\u0000', ' ').strip();
+        if (text.length() > Dokumentanalyse.MAX_TEXT) text = text.substring(0, Dokumentanalyse.MAX_TEXT);
+        String did = "DOK-" + java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
+        ObjectNode d = json.createObjectNode();
+        d.put("id", did).put("kontaktId", t(c, "id")).put("name", name).put("mimeType", mimeType).put("groesse", inhalt.length)
+                .put("erstellt", zeit.jetztIso()).put("quelle", quelle).put("von", b == null ? "System" : b.vollerName());
+        boolean lesbar = Dokumentanalyse.lesbar(text);
+        d.put("lesbar", lesbar);
+        if (lesbar) {
+            d.put("text", text);
+            Dokumentanalyse.Typ typ = dokumente.typ(text);
+            d.put("leistungsbezug", typ.leistungsbezug());
+            if (typ.leistungsbezug()) c.put("dokumentLeistungsbezug", true);
+            ObjectNode ki = d.putObject("ki");
+            ki.put("typ", typ.code()).put("typName", typ.name()).put("wahrscheinlichkeit", typ.wahrscheinlichkeit()).put("sicher", typ.sicher())
+                    .put("schutzregel", typ.leistungsbezug()).put("modell", typ.modell());
+            ArrayNode alt = ki.putArray("alternativen");
+            typ.alternativen().forEach((k, p) -> alt.addObject().put("typ", k).put("typName", dokumente.typName(k)).put("wahrscheinlichkeit", p));
+            ki.set("merkmale", json.valueToTree(typ.merkmale()));
+            ki.set("begruendung", json.valueToTree(typ.begruendung()));
+            dokumentZiele(ki, typ.code());
+            ObjectNode vorschlag = json.createObjectNode().put("typ", typ.code()).put("wahrscheinlichkeit", typ.wahrscheinlichkeit())
+                    .put("text", "Dokumenttyp „" + typ.name() + "“, Weiterleitung an „" + t(ki, "weiterleitungText") + "“");
+            ObjectNode v = kiProtokoll.erfassen(KiVerzeichnis.DOKUMENTTYP, "DOKUMENT", did, vorschlag, typ.begruendung(), typ.modell());
+            ki.put("vorschlagId", t(v, "id")).put("status", KiProtokoll.OFFEN);
+            ArrayNode angaben = d.putArray("angaben");
+            for (Dokumentanalyse.Angabe a : Dokumentanalyse.angaben(text, typ.code(), typ.leistungsbezug())) {
+                ObjectNode x = angaben.addObject().put("feld", a.feld()).put("name", a.name()).put("wert", a.wert()).put("fundstelle", a.fundstelle())
+                        .put("begruendung", a.begruendung());
+                ObjectNode va = kiProtokoll.erfassen(KiVerzeichnis.DOKUMENTANGABEN, "DOKUMENT", did,
+                        json.createObjectNode().put("feld", a.feld()).put("text", a.name() + ": " + (typ.leistungsbezug() ? "(Zuordnungsangabe)" : a.wert())),
+                        List.of(a.begruendung()), "Muster (Version 1)");
+                x.put("vorschlagId", t(va, "id")).put("status", KiProtokoll.OFFEN);
+            }
+            verlauf(c, (typ.leistungsbezug() ? "Dokument mit Leistungsbezug" : "Dokument „" + name + "“") + " (" + DOKUMENTQUELLEN.get(quelle) + ") – KI-Vorschlag: "
+                    + typ.name() + ", " + angaben.size() + " Angaben", b);
+        } else {
+            d.put("leistungsbezug", false);
+            d.put("hinweis", "image/jpeg".equals(mimeType) || "image/png".equals(mimeType)
+                    ? "Bild ohne Textebene – bitte Dokumenttyp und Angaben selbst prüfen."
+                    : "Kein lesbarer Text (z. B. Scan ohne Texterkennung) – bitte selbst prüfen.");
+            verlauf(c, "Dokument „" + name + "“ (" + DOKUMENTQUELLEN.get(quelle) + ") – kein lesbarer Text, manuelle Prüfung", b);
+        }
+        repo.dokumentAnlegen(d, zeit.jetzt(), inhalt);
+        return d;
+    }
+
+    /** Anliegen, Weiterleitung und Vorgangsart zum Dokumenttyp */
+    private void dokumentZiele(ObjectNode ki, String typ) {
+        String anliegen = dokumente.anliegenZu(typ);
+        String abteilung = Kontaktregeln.ZUSTAENDIGKEIT.getOrDefault(anliegen, "KUNDENBERATUNG");
+        ki.put("anliegen", anliegen).put("anliegenText", Kontaktregeln.ANLIEGEN.getOrDefault(anliegen, anliegen))
+                .put("weiterleitung", abteilung).put("weiterleitungText", Kontaktregeln.ABTEILUNGEN.get(abteilung))
+                .put("vorgangsart", dokumente.vorgangsartZu(typ));
+    }
+
+    private ObjectNode dokumentOderFehler(ObjectNode c, String did) {
+        return repo.dokument(did).filter(d -> t(c, "id").equals(t(d, "kontaktId")))
+                .orElseThrow(() -> new ApiFehler(404, "Dieses Dokument gibt es an diesem Kontakt nicht.", null, "NICHT_GEFUNDEN"));
+    }
+
+    private static boolean dokumentGeschuetzt(JsonNode d, Benutzer b) {
+        return d.path("leistungsbezug").asBoolean(false) && !Kundenregeln.leistungsbezug(b);
+    }
+
+    /** Ein Dokument in der Sicht der Rolle; ohne Leistungsbezug der Rolle bei Gesundheitsdokumenten nur Typ, Weiterleitung und Zuordnungsangaben */
+    private ObjectNode dokumentAnsicht(ObjectNode d, ObjectNode c, Benutzer b) {
+        ObjectNode o = d.deepCopy();
+        o.remove("text");
+        boolean geschuetzt = dokumentGeschuetzt(d, b);
+        o.put("geschuetzt", geschuetzt).put("darfOeffnen", !geschuetzt).put("quelleText", DOKUMENTQUELLEN.getOrDefault(t(d, "quelle"), t(d, "quelle")));
+        if (geschuetzt) o.put("name", "Dokument mit Leistungsbezug");
+        if (o.path("ki") instanceof ObjectNode ki) {
+            ki.put("statusText", KiProtokoll.STATUS.getOrDefault(t(ki, "status"), ""));
+            if (geschuetzt) ki.putArray("merkmale");
+            else if (ki.path("schutzregel").asBoolean(false) && ki.path("merkmale").size() > 0) {
+                ArrayNode be = ki.putArray("begruendung");
+                be.add("Schutzregel: Wort „" + ki.path("merkmale").get(0).asString() + "“");
+                be.add("Weiterleitung an die Sachbearbeitung, keine weitere Auswertung des Inhalts");
+            }
+            for (JsonNode a : o.path("angaben")) ((ObjectNode) a).put("statusText", KiProtokoll.STATUS.getOrDefault(t(a, "status"), ""));
+            // Vorbelegung für einen neuen Vorgang: Art aus dem (bestätigten) Typ, Text aus den übernommenen Angaben
+            String typ = KiProtokoll.GEAENDERT.equals(t(ki, "status")) ? t(ki.path("entscheidung"), "typ") : t(ki, "typ");
+            if (!KiProtokoll.ABGELEHNT.equals(t(ki, "status"))) {
+                List<String> zeilen = new ArrayList<>();
+                zeilen.add("Eingang: " + dokumente.typName(typ) + (geschuetzt || d.path("leistungsbezug").asBoolean(false) ? "" : " („" + t(d, "name") + "“)")
+                        + ", Kontakt " + t(c, "id"));
+                for (JsonNode a : d.path("angaben")) {
+                    if (List.of(KiProtokoll.UEBERNOMMEN, KiProtokoll.GEAENDERT).contains(t(a, "status"))) {
+                        zeilen.add(t(a, "name") + ": " + t(a.path("entscheidung"), "wert"));
+                    }
+                }
+                o.putObject("vorgang").put("art", dokumente.vorgangsartZu(typ)).put("titel", "Eingang: " + dokumente.typName(typ)).put("text", String.join("\n", zeilen));
+            }
+        }
+        return o;
+    }
+
+    /** Inhalt eines Dokuments; Dokumente mit Leistungsbezug nur für Rollen mit Leistungsbezug */
+    public record Dokumentinhalt(String name, String mimeType, byte[] inhalt) {
+    }
+
+    public Dokumentinhalt dokumentInhalt(String id, String did, Benutzer b) {
+        ObjectNode c = kontaktOderFehler(id);
+        ObjectNode d = dokumentOderFehler(c, did);
+        if (dokumentGeschuetzt(d, b)) throw new ApiFehler(403, "Dokumente mit Leistungsbezug öffnet nur die Kundenberatung.", null, "KEIN_LEISTUNGSBEZUG");
+        return new Dokumentinhalt(t(d, "name"), t(d, "mimeType"), repo.dokumentInhalt(did).orElseThrow());
+    }
+
+    /** Über den vorgeschlagenen Dokumenttyp entscheiden: übernehmen, ändern (anderer Typ) oder ablehnen */
+    @Transactional
+    public ObjectNode dokumentTypEntscheiden(String id, String did, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        ObjectNode d = dokumentOderFehler(c, did);
+        JsonNode e = eingabe == null ? json.createObjectNode() : eingabe;
+        if (!(d.path("ki") instanceof ObjectNode ki)) throw new ApiFehler(404, "Zu diesem Dokument gibt es keinen KI-Vorschlag.", null, "NICHT_GEFUNDEN");
+        if (!KiProtokoll.OFFEN.equals(t(ki, "status"))) throw new ApiFehler(409, "Über diesen KI-Vorschlag ist schon entschieden.", null, "SCHON_ENTSCHIEDEN");
+        if (dokumentGeschuetzt(d, b)) throw new ApiFehler(403, "Dokumente mit Leistungsbezug ordnet nur die Kundenberatung ein.", null, "KEIN_LEISTUNGSBEZUG");
+        String entscheidung = t(e, "entscheidung");
+        String grund = text(e, "grund", 500, "Die Begründung");
+        String typ = switch (entscheidung) {
+            case KiProtokoll.UEBERNOMMEN -> t(ki, "typ");
+            case KiProtokoll.ABGELEHNT -> "SONSTIGES";
+            case KiProtokoll.GEAENDERT -> {
+                String x = t(e, "typ");
+                if (!dokumente.typen().containsKey(x)) throw new ApiFehler(400, "Bitte wählen Sie den zutreffenden Dokumenttyp.", "typ");
+                if (x.equals(t(ki, "typ"))) throw new ApiFehler(400, "Das ist der Vorschlag – bitte übernehmen Sie ihn oder wählen Sie einen anderen Typ.", "typ");
+                yield x;
+            }
+            default -> throw new ApiFehler(400, "Bitte übernehmen, ändern oder lehnen Sie den Vorschlag ab.", "entscheidung");
+        };
+        kiProtokoll.entscheiden(t(ki, "vorschlagId"), entscheidung, KiProtokoll.GEAENDERT.equals(entscheidung) ? json.createObjectNode().put("typ", typ) : null, grund, b);
+        ki.put("status", entscheidung);
+        ObjectNode ent = ki.putObject("entscheidung").put("am", zeit.jetztIso()).put("von", b.vollerName()).put("typ", typ).put("typName", dokumente.typName(typ));
+        if (!grund.isEmpty()) ent.put("grund", grund);
+        boolean schutz = ki.path("schutzregel").asBoolean(false);
+        if (dokumente.typMitLeistungsbezug(typ) && !schutz) {
+            d.put("leistungsbezug", true);
+            c.put("dokumentLeistungsbezug", true);
+        }
+        // Lernen nur aus Korrekturen ohne Leistungsbezug (weder Schutzregel noch gewählter Typ)
+        if (KiProtokoll.GEAENDERT.equals(entscheidung) && !schutz && !dokumente.typMitLeistungsbezug(typ)) {
+            List<String> namen = new ArrayList<>(List.of(t(c.path("absender"), "name"), t(c, "kundenName")));
+            for (JsonNode a : d.path("angaben")) if ("NAME".equals(t(a, "feld"))) namen.add(t(a, "wert"));
+            kiModelle.korrekturVormerken(KiVerzeichnis.DOKUMENTTYP, t(d, "text"), typ, t(ki, "typ"), did, t(ki, "vorschlagId"), namen, b);
+        }
+        repo.dokumentSpeichern(d);
+        verlauf(c, "KI-Vorschlag Dokumenttyp „" + t(ki, "typName") + "“ " + KiProtokoll.STATUS.get(entscheidung)
+                + (KiProtokoll.GEAENDERT.equals(entscheidung) ? " in „" + dokumente.typName(typ) + "“" : ""), b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "KI_DOKUMENT", b, "Dokumenttyp " + did + " " + KiProtokoll.STATUS.get(entscheidung) + ": " + typ);
+        return detail(id, b);
+    }
+
+    /**
+     * Über eine ausgelesene Angabe entscheiden: übernehmen, korrigiert übernehmen oder ablehnen. Übernommen wird sie am Kontakt
+     * festgehalten (und fließt in die Vorbelegung eines Vorgangs); eine Versichertennummer ordnet den Kontakt der Person zu, eine
+     * Vorgangsnummer verknüpft ihn mit dem offenen Vorgang der Person.
+     */
+    @Transactional
+    public ObjectNode angabeEntscheiden(String id, String did, String feld, JsonNode eingabe, Benutzer b) {
+        ObjectNode c = bearbeitbar(id, b);
+        ObjectNode d = dokumentOderFehler(c, did);
+        JsonNode e = eingabe == null ? json.createObjectNode() : eingabe;
+        ObjectNode a = null;
+        for (JsonNode x : d.path("angaben")) if (feld.equals(t(x, "feld"))) a = (ObjectNode) x;
+        if (a == null) throw new ApiFehler(404, "Diese Angabe gibt es in dem Dokument nicht.", null, "NICHT_GEFUNDEN");
+        if (!KiProtokoll.OFFEN.equals(t(a, "status"))) throw new ApiFehler(409, "Über diese Angabe ist schon entschieden.", null, "SCHON_ENTSCHIEDEN");
+        String entscheidung = t(e, "entscheidung");
+        String wert = switch (entscheidung) {
+            case KiProtokoll.UEBERNOMMEN, KiProtokoll.ABGELEHNT -> t(a, "wert");
+            case KiProtokoll.GEAENDERT -> {
+                String w = text(e, "wert", 200, "Der Wert");
+                if (w.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie den richtigen Wert an.", "wert");
+                if (w.equals(t(a, "wert"))) throw new ApiFehler(400, "Der Wert ist unverändert – bitte übernehmen Sie ihn.", "wert");
+                yield w;
+            }
+            default -> throw new ApiFehler(400, "Bitte übernehmen, korrigieren oder lehnen Sie die Angabe ab.", "entscheidung");
+        };
+        String folge = "";
+        if (!KiProtokoll.ABGELEHNT.equals(entscheidung)) {
+            if ("IBAN".equals(feld) && !Dokumentanalyse.ibanGueltig(wert)) throw new ApiFehler(400, "Die IBAN ist ungültig (Prüfziffer).", "wert");
+            if ("VERSICHERTENNUMMER".equals(feld)) folge = nachVersichertennummer(c, wert.toUpperCase(java.util.Locale.ROOT), b);
+            if ("VORGANGSNUMMER".equals(feld)) folge = nachVorgangsnummer(c, wert.toUpperCase(java.util.Locale.ROOT), b);
+        }
+        kiProtokoll.entscheiden(t(a, "vorschlagId"), entscheidung, KiProtokoll.GEAENDERT.equals(entscheidung) ? json.createObjectNode().put("wert", "korrigiert") : null, null, b);
+        a.put("status", entscheidung);
+        a.putObject("entscheidung").put("am", zeit.jetztIso()).put("von", b.vollerName()).put("wert", wert);
+        if (!folge.isEmpty()) ((ObjectNode) a.path("entscheidung")).put("folge", folge);
+        if (!KiProtokoll.ABGELEHNT.equals(entscheidung)) {
+            c.withArray("angaben").addObject().put("feld", feld).put("name", t(a, "name")).put("wert", wert).put("dokumentId", did)
+                    .put("am", zeit.jetztIso()).put("von", b.vollerName());
+        }
+        repo.dokumentSpeichern(d);
+        verlauf(c, "Angabe „" + t(a, "name") + "“ aus Dokument " + KiProtokoll.STATUS.get(entscheidung) + (folge.isEmpty() ? "" : " – " + folge), b);
+        repo.kontaktSpeichern(c);
+        protokoll(KONTAKT, id, "KI_ANGABE", b, "Angabe " + feld + " aus " + did + " " + KiProtokoll.STATUS.get(entscheidung));
+        return detail(id, b);
+    }
+
+    private String nachVersichertennummer(ObjectNode c, String vnr, Benutzer b) {
+        if (!Kundenregeln.istVersichertennummer(vnr)) throw new ApiFehler(400, "Bitte prüfen Sie die Versichertennummer (Buchstabe und neun Ziffern).", "wert");
+        List<Map<String, Object>> k = uebersicht.kandidaten(null, null, List.of(vnr));
+        if (k.isEmpty()) throw new ApiFehler(409, "Zu dieser Versichertennummer gibt es keine Person im Bestand. Bitte prüfen oder ablehnen.", "wert", "KEINE_PERSON");
+        String kundenId = String.valueOf(k.get(0).get("kundenId"));
+        if (kundenId.equals(t(c, "kundenId"))) return "passt zur zugeordneten Person";
+        if (!t(c, "kundenId").isEmpty()) {
+            throw new ApiFehler(409, "Der Kontakt ist einer anderen Person zugeordnet. Bitte prüfen Sie die Zuordnung zuerst.", "wert", "ANDERE_PERSON");
+        }
+        zuordnungSetzen(c, kundenId, "MANUELL", null, b);
+        return "Kontakt " + t(c, "kundenName") + " zugeordnet";
+    }
+
+    private String nachVorgangsnummer(ObjectNode c, String nr, Benutzer b) {
+        if (t(c, "kundenId").isEmpty()) return "Kontakt noch keiner Person zugeordnet – Vorgang nicht verknüpft";
+        Optional<ObjectNode> v = vorgaenge.offenerVorgangZuNummer(t(c, "kundenId"), nr);
+        if (v.isEmpty()) return "kein offener Vorgang der Person zu dieser Nummer";
+        if (t(v.get(), "id").equals(t(c, "vorgangId"))) return "Vorgang schon verknüpft";
+        vorgangSetzen(c, t(v.get(), "id"), b);
+        return "mit Vorgang " + t(c, "vorgangNummer") + " verknüpft";
     }
 
     // ------------------------------------------------------------------ Bearbeiten
@@ -1331,14 +1610,49 @@ public class Kontaktcenter {
 
     // ------------------------------------------------------------------ Demo: Eingänge
 
-    private record Beispiel(String kanal, String name, String email, String telefon, String anschrift, String betreff, String inhalt) {
+    /** Beispiel-Eingang; mit Anlage (Scan oder E-Mail-Anhang). Gezielte Beispiele kommen nur, wenn sie ausdrücklich gewählt werden. */
+    private record Beispiel(String kanal, String name, String email, String telefon, String anschrift, String betreff, String inhalt, String code, Anlage anlage,
+                            boolean gezielt) {
+        Beispiel(String kanal, String name, String email, String telefon, String anschrift, String betreff, String inhalt) {
+            this(kanal, name, email, telefon, anschrift, betreff, inhalt, null, null, false);
+        }
+    }
+
+    private record Anlage(String datei, String titel, List<String> zeilen) {
     }
 
     private static final List<Beispiel> BEISPIELE = List.of(
             new Beispiel("EMAIL", "Anna Schmidt", "anna.schmidt@example.de", null, null, "Noch einmal: Mitgliedsbescheinigung",
                     "Guten Tag, ich hatte letzte Woche schon geschrieben – mein neuer Arbeitgeber braucht die Mitgliedsbescheinigung bis Freitag. Können Sie sie mir schicken?"),
             new Beispiel("DIGITALER_POSTEINGANG", "Erika Weber", null, null, "Erika Weber, Lindwurmstraße 88, 80337 München", "Brief: Antrag auf Zuzahlungsbefreiung",
-                    "Versichertennummer C246813579. Hiermit beantrage ich die Befreiung von den Zuzahlungen für das laufende Jahr. Quittungen liegen bei."),
+                    "Versichertennummer C246813579. Hiermit beantrage ich die Befreiung von den Zuzahlungen für das laufende Jahr. Quittungen liegen bei.",
+                    "SCAN_ZUZAHLUNG", new Anlage("scan-zuzahlung.pdf", "Quittungen über Zuzahlungen", List.of(
+                            "Antrag auf Befreiung von Zuzahlungen – Anlage Quittungen", "Versicherte Person: Erika Weber", "Versichertennummer C246813579",
+                            "Quittungen der Apotheke über Zuzahlungen im laufenden Jahr, Belastungsgrenze erreicht.", "Datum: 03.12.2026")), false),
+            new Beispiel("DIGITALER_POSTEINGANG", "Anna Schmidt", null, null, "Anna Schmidt, Hafenstraße 5, 20095 Hamburg", "Brief: Lastschriftmandat",
+                    "Sehr geehrte Damen und Herren, anbei das ausgefüllte Lastschriftmandat für meine Beiträge. Mit freundlichen Grüßen",
+                    "SCAN_SEPA", new Anlage("scan-lastschriftmandat.pdf", "SEPA-Lastschriftmandat", List.of(
+                            "SEPA-Lastschriftmandat für die Beiträge zur Kranken- und Pflegeversicherung", "Versichertennummer A123456789",
+                            "Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen.",
+                            "Kontoinhaber: Anna Schmidt", "IBAN: DE89 3704 0044 0532 0130 00", "Kreditinstitut: Beispielbank Hamburg",
+                            "Gläubiger-Identifikationsnummer DE98ZZZ09999999999", "Hamburg, den 01.12.2026")), false),
+            new Beispiel("DIGITALER_POSTEINGANG", "Paul Weber", null, null, "Paul Weber, Lindwurmstraße 88, 80337 München", "Brief: Umzug nach Leipzig",
+                    "Guten Tag, ich bin umgezogen. Die Meldebescheinigung lege ich bei. Bitte ändern Sie meine Anschrift.",
+                    "SCAN_MELDUNG", new Anlage("scan-meldebescheinigung.pdf", "Meldebescheinigung", List.of(
+                            "Stadt Leipzig, Bürgeramt – Meldebescheinigung (einfach)", "Paul Weber, geboren am 15.01.1990, ist seit dem 01.12.2026",
+                            "wohnhaft in Lindenstraße 12, 04109 Leipzig. Hauptwohnung.", "Ausgestellt am 02.12.2026")), false),
+            new Beispiel("DIGITALER_POSTEINGANG", "Paul Weber", null, null, "Paul Weber, Lindenstraße 12, 04109 Leipzig", "Brief: Bescheinigung vom Arzt",
+                    "Anbei die Bescheinigung für die Krankenkasse.",
+                    "SCAN_AU", new Anlage("scan-bescheinigung.pdf", "Arbeitsunfähigkeitsbescheinigung", List.of(
+                            "Arbeitsunfähigkeitsbescheinigung – Ausfertigung zur Vorlage bei der Krankenkasse", "Versicherte Person: Paul Weber",
+                            "Versichertennummer C246813580", "arbeitsunfähig seit 30.11.2026, voraussichtlich arbeitsunfähig bis 12.12.2026",
+                            "Diagnose: Angabe nur auf der Ausfertigung für die Krankenkasse", "Datum: 01.12.2026")), false),
+            new Beispiel("EMAIL", "Max Mustermann", "max.mustermann@example.de", null, null, "Studienbescheinigung für das Wintersemester",
+                    "Hallo, anbei meine Immatrikulationsbescheinigung für das neue Semester. Viele Grüße",
+                    "EMAIL_STUDIUM", new Anlage("immatrikulationsbescheinigung.pdf", "Immatrikulationsbescheinigung", List.of(
+                            "Technische Hochschule Nord – Studierendensekretariat",
+                            "Hiermit wird bescheinigt, dass Max Mustermann, geboren am 12.03.2001, im Wintersemester 2026/27 als ordentlich Studierender eingeschrieben ist.",
+                            "Studiengang Informatik, Fachsemester 5. Beurlaubung: nein.", "Gültig bis 31.03.2027", "Ausgestellt am 01.10.2026")), true),
             new Beispiel("WEBSITE", "Sabine Krause", "s.krause@example.org", "0171 5550199", null, "Familienversicherung für meinen Mann",
                     "Mein Mann ist ab nächstem Monat nicht mehr beschäftigt. Kann er bei mir familienversichert werden? Bitte um Rückruf."),
             new Beispiel("LIVECHAT", "Max Mustermann", "max.mustermann@example.de", null, null, "Übergabe aus dem Live-Chat: Studienbescheinigung",
@@ -1354,10 +1668,19 @@ public class Kontaktcenter {
     @Transactional
     public ObjectNode eingangSimulieren(JsonNode eingabe, Benutzer b) {
         String kanal = eingabe == null ? "" : t(eingabe, "kanal");
-        List<Beispiel> passend = BEISPIELE.stream().filter(x -> kanal.isEmpty() || x.kanal().equals(kanal)).toList();
-        if (passend.isEmpty()) throw new ApiFehler(400, "Für diesen Kanal gibt es keinen Beispiel-Eingang. Telefonate bitte über „Anruf simulieren“.", "kanal");
-        long schon = repo.kontakte().stream().filter(c -> c.path("demo").asBoolean(false)).count();
-        Beispiel x = passend.get((int) (schon % passend.size()));
+        String code = eingabe == null ? "" : t(eingabe, "beispiel");
+        Beispiel x;
+        if (!code.isEmpty()) {
+            x = BEISPIELE.stream().filter(e -> code.equals(e.code())).findFirst()
+                    .orElseThrow(() -> new ApiFehler(400, "Diesen Beispiel-Eingang gibt es nicht.", "beispiel"));
+        } else {
+            List<Beispiel> passend = BEISPIELE.stream().filter(e -> !e.gezielt() && (kanal.isEmpty() || e.kanal().equals(kanal))).toList();
+            if (passend.isEmpty()) throw new ApiFehler(400, "Für diesen Kanal gibt es keinen Beispiel-Eingang. Telefonate bitte über „Anruf simulieren“.", "kanal");
+            // Je Kanal der Reihe nach: der erste Demo-Eingang eines Kanals ist immer dessen erstes Beispiel
+            long schon = repo.kontakte().stream().filter(c -> c.path("demo").asBoolean(false) && !c.path("demoGezielt").asBoolean(false)
+                    && (kanal.isEmpty() || kanal.equals(t(c, "kanal")))).count();
+            x = passend.get((int) (schon % passend.size()));
+        }
         ObjectNode a = json.createObjectNode();
         if (x.name() != null) a.put("name", x.name());
         if (x.email() != null) a.put("email", x.email());
@@ -1365,7 +1688,15 @@ public class Kontaktcenter {
         if (x.anschrift() != null) a.put("anschrift", x.anschrift());
         ObjectNode c = neu(x.kanal(), "EIN", x.betreff(), x.inhalt(), a, null, null);
         c.put("demo", true);
+        if (!code.isEmpty()) c.put("demoGezielt", true);
         verlauf(c, "Eingang über " + kanalText(x.kanal()) + " (Demo)", null);
+        if (x.anlage() != null) {
+            byte[] pdf = de.vitaplus.gemeinsam.PdfSchreiber.erzeugen(x.anlage().titel(), x.anlage().zeilen());
+            boolean scan = "DIGITALER_POSTEINGANG".equals(x.kanal());
+            // Scan: Text kommt vom Scan-Dienstleister; E-Mail-Anhang: Textebene des PDFs wird gelesen
+            dokumentAnlegen(c, x.anlage().datei(), "application/pdf", pdf, scan ? "SCAN" : "EMAIL",
+                    scan ? x.anlage().titel() + "\n" + String.join("\n", x.anlage().zeilen()) : null, null);
+        }
         automatischZuordnen(c);
         repo.kontaktSpeichern(c);
         protokoll(KONTAKT, t(c, "id"), "ERFASST", b, "Eingang simuliert: " + kanalText(x.kanal()));

@@ -2,6 +2,12 @@ package de.vitaplus.kundenservice.internal;
 
 import java.util.List;
 import java.util.Map;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -9,6 +15,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -93,6 +100,36 @@ public class KundenserviceController {
     @PostMapping("/api/kundenservice/kontakte/{id}/ki")
     public ObjectNode kiEntscheiden(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
         return kontakte.kiEntscheiden(id, body, k.angemeldet());
+    }
+
+    @NurRolle({KB, SC, TL})
+    @PostMapping(path = "/api/kundenservice/kontakte/{id}/dokumente", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ObjectNode dokumentHochladen(@PathVariable String id, @RequestParam(name = "datei", required = false) MultipartFile datei, Anfragekontext k) throws IOException {
+        if (datei == null) throw new ApiFehler(400, "Bitte wählen Sie eine Datei.", "datei", "DATEI_FEHLT");
+        if (datei.getSize() > 5L * 1024 * 1024) throw new ApiFehler(413, "Die Datei ist größer als 5 MB.", "datei", "DATEI_ZU_GROSS");
+        return kontakte.dokumentHochladen(id, datei.getOriginalFilename(), datei.getContentType(), datei.getBytes(), k.angemeldet());
+    }
+
+    @NurRolle({KB, SC, TL})
+    @GetMapping("/api/kundenservice/kontakte/{id}/dokumente/{dokumentId}/inhalt")
+    public ResponseEntity<byte[]> dokumentInhalt(@PathVariable String id, @PathVariable String dokumentId, Anfragekontext k) {
+        Kontaktcenter.Dokumentinhalt d = kontakte.dokumentInhalt(id, dokumentId, k.angemeldet());
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(d.mimeType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(d.name(), StandardCharsets.UTF_8).build().toString())
+                .header("X-Content-Type-Options", "nosniff").body(d.inhalt());
+    }
+
+    @NurRolle({KB, SC, TL})
+    @PostMapping("/api/kundenservice/kontakte/{id}/dokumente/{dokumentId}/ki")
+    public ObjectNode dokumentTyp(@PathVariable String id, @PathVariable String dokumentId, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return kontakte.dokumentTypEntscheiden(id, dokumentId, body, k.angemeldet());
+    }
+
+    @NurRolle({KB, SC, TL})
+    @PostMapping("/api/kundenservice/kontakte/{id}/dokumente/{dokumentId}/angaben/{feld}")
+    public ObjectNode dokumentAngabe(@PathVariable String id, @PathVariable String dokumentId, @PathVariable String feld, @RequestBody(required = false) JsonNode body,
+                                     Anfragekontext k) {
+        return kontakte.angabeEntscheiden(id, dokumentId, feld, body, k.angemeldet());
     }
 
     @NurRolle({KB, SC, TL})

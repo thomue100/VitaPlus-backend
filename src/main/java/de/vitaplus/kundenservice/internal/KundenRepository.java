@@ -122,6 +122,30 @@ public class KundenRepository {
                         k.path("eingang").asString(), json.writeValueAsString(k)).update();
     }
 
+    // ------------------------------------------------------------------ Dokumente an Kontakten
+
+    public List<ObjectNode> dokumenteZu(String kontaktId) {
+        return jdbc.sql("select daten from kontakt_dokument where kontakt_id = ? order by erstellt, id").param(kontaktId)
+                .query((rs, n) -> lesen(rs.getString(1))).list();
+    }
+
+    public Optional<ObjectNode> dokument(String id) {
+        return jdbc.sql("select daten from kontakt_dokument where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    public Optional<byte[]> dokumentInhalt(String id) {
+        return jdbc.sql("select inhalt from kontakt_dokument where id = ?").param(id).query((rs, n) -> rs.getBytes(1)).optional();
+    }
+
+    public void dokumentAnlegen(ObjectNode d, java.time.Instant erstellt, byte[] inhalt) {
+        jdbc.sql("insert into kontakt_dokument (id, kontakt_id, erstellt, inhalt, daten) values (?, ?, ?, ?, cast(? as jsonb))")
+                .params(d.path("id").asString(), d.path("kontaktId").asString(), java.sql.Timestamp.from(erstellt), inhalt, json.writeValueAsString(d)).update();
+    }
+
+    public void dokumentSpeichern(ObjectNode d) {
+        jdbc.sql("update kontakt_dokument set daten = cast(? as jsonb) where id = ?").params(json.writeValueAsString(d), d.path("id").asString()).update();
+    }
+
     // ------------------------------------------------------------------ Rückrufe
 
     public Optional<ObjectNode> rueckruf(String id) {

@@ -37,7 +37,8 @@ public class KiModelle {
     public static final Map<String, String> BEISPIELSTATUS = Map.of(VORGEMERKT, "zur Prüfung", FREIGEGEBEN, "freigegeben", VERWORFEN, "verworfen");
 
     /** Startbeispiele je lernender Komponente */
-    private static final Map<String, String> GRUNDLAGE = Map.of(KiVerzeichnis.POSTEINGANG_ANLIEGEN, "kataloge/ki-posteingang.json");
+    private static final Map<String, String> GRUNDLAGE = Map.of(KiVerzeichnis.POSTEINGANG_ANLIEGEN, "kataloge/ki-posteingang.json",
+            KiVerzeichnis.DOKUMENTTYP, "kataloge/ki-dokumente.json");
 
     public static final int MAX_TEXT = 2000;
 
@@ -54,6 +55,7 @@ public class KiModelle {
     private final Map<String, Stand> zwischenspeicher = new ConcurrentHashMap<>();
     private final Map<String, List<Beispiel>> grundlagen = new ConcurrentHashMap<>();
     private final Map<String, Map<String, String>> klassen = new ConcurrentHashMap<>();
+    private final Map<String, JsonNode> kataloge = new ConcurrentHashMap<>();
 
     public KiModelle(AssistenzRepository repo, Partnerverwaltung revision, JsonMapper json, Zeit zeit) {
         this.repo = repo;
@@ -72,6 +74,7 @@ public class KiModelle {
         return grundlagen.computeIfAbsent(komponente, k -> {
             try (InputStream in = new ClassPathResource(GRUNDLAGE.get(k)).getInputStream()) {
                 JsonNode d = json.readTree(in);
+                kataloge.put(k, d);
                 List<Beispiel> l = new ArrayList<>();
                 for (JsonNode b : d.path("beispiele")) l.add(new Beispiel(b.path("text").asString(), b.path("klasse").asString()));
                 Map<String, String> t = new java.util.LinkedHashMap<>();
@@ -82,6 +85,12 @@ public class KiModelle {
                 throw new UncheckedIOException(e);
             }
         });
+    }
+
+    /** Der ganze Katalog der Komponente (Klassen, Beispiele und weitere Festlegungen wie Schutzregeln) */
+    public JsonNode katalog(String komponente) {
+        startbeispiele(komponente);
+        return kataloge.get(komponente);
     }
 
     /** Klassen der Komponente mit Bezeichnung, in fester Reihenfolge */

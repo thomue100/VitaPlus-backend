@@ -18,6 +18,8 @@ public final class KiVerzeichnis {
     public static final String WEITERLEITUNG = "WEITERLEITUNG";
     public static final String DOPPELANFRAGE = "DOPPELANFRAGE";
     public static final String CHATBOT = "CHATBOT";
+    public static final String DOKUMENTTYP = "DOKUMENTTYP";
+    public static final String DOKUMENTANGABEN = "DOKUMENTANGABEN";
 
     /**
      * @param lernend    true, wenn die Komponente aus Beispielen lernt (Textmodell mit Versionen)
@@ -64,6 +66,26 @@ public final class KiVerzeichnis {
                     "Texte offener Kontakte derselben Person aus den letzten 30 Tagen.", "Kontakte anderer Personen.",
                     "Hinweis am Kontakt; verknüpft oder als Doppel abgeschlossen wird nur auf Knopfdruck.",
                     KEIN_HOCHRISIKO, "Hilfsfunktion ohne Entscheidung über Personen.", "Teamleitung Kundenservice", false, true, "Kontaktcenter"),
+            new Komponente(DOKUMENTTYP, "Erkennung von Dokumenttypen",
+                    "Erkennt, welches Dokument im Digitalen Posteingang oder als Anhang eingegangen ist (z. B. Studienbescheinigung, Kündigungsbestätigung, "
+                            + "SEPA-Mandat, Meldebescheinigung), und schlägt Anliegen, Weiterleitung und Vorgangsart vor.",
+                    "Lernendes Textmodell (Naive Bayes) auf der Textebene des Dokuments. Davor greifen Schutzregeln für Dokumente mit Leistungs- oder "
+                            + "Gesundheitsbezug (z. B. Arbeitsunfähigkeitsbescheinigung, Heil- und Kostenplan, Verordnung, Befund): Sie werden nur als solche "
+                            + "erkannt und an die Sachbearbeitung geleitet. Keine eigene Texterkennung: Bilder ohne Textebene prüfen Mitarbeitende.",
+                    "Textebene hochgeladener PDF-Dateien und der vom Scan-Dienstleister erkannte Text. Training: freigegebene Beispieldokumente und "
+                            + "pseudonymisierte, freigegebene Korrekturen.",
+                    "Dokumente mit Leistungs- oder Gesundheitsbezug werden weder ausgewertet noch zum Training verwendet; keine externen Dienste.",
+                    "Der Typ ist ein gekennzeichneter Vorschlag und wird übernommen, geändert oder abgelehnt; das Servicecenter öffnet Dokumente mit Leistungsbezug nicht.",
+                    KEIN_HOCHRISIKO, KEINE_LEISTUNG, "CRM-Administration (Modellpflege), Teamleitung Kundenservice (Anwendung)", true, true, "Kontaktcenter"),
+            new Komponente(DOKUMENTANGABEN, "Extraktion von Dokumentangaben",
+                    "Liest Angaben mit Fundstelle aus, z. B. Versichertennummer, Name, Anschrift, IBAN, Semester oder Ende der bisherigen Mitgliedschaft, "
+                            + "damit sie nicht abgetippt werden müssen und ein Vorgang vorbelegt werden kann.",
+                    "Muster (reguläre Ausdrücke) mit Prüfungen, z. B. Prüfziffer der IBAN; kein lernendes Verfahren.",
+                    "Textebene des Dokuments.",
+                    "Bei Dokumenten mit Leistungsbezug nur Angaben zur Zuordnung (Versichertennummer, Name, Geburtsdatum, Ausstellungsdatum, Vorgangsnummer) "
+                            + "ohne umgebenden Text; keine Diagnosen, Zeiträume, Beträge oder Befunde.",
+                    "Jede Angabe wird einzeln übernommen, korrigiert oder abgelehnt; zugeordnet oder verknüpft wird erst mit der Übernahme.",
+                    KEIN_HOCHRISIKO, KEINE_LEISTUNG, "Teamleitung Kundenservice", false, true, "Kontaktcenter"),
             new Komponente(CHATBOT, "Digitaler Assistent der Online-Geschäftsstelle",
                     "Beantwortet allgemeine Serviceanfragen der Versicherten rund um die Uhr und übergibt an das Kontaktcenter, wenn er nicht weiterhilft.",
                     "Regelbasiert (Erkennung von Anliegen und geführte Dialoge); kein lernendes Verfahren, keine Texterzeugung.",

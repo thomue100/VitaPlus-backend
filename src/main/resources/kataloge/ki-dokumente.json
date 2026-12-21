@@ -1,0 +1,1071 @@
+{
+ "quelle": "Dokumenttypen für den Digitalen Posteingang und Anhänge: freigegebene Startbeispiele (erfunden, ohne Leistungs- oder Gesundheitsbezug) und Schutzregeln für Dokumente mit Leistungsbezug",
+ "klassen": {
+  "IMMATRIKULATION": "Immatrikulations-/Studienbescheinigung",
+  "KUENDIGUNGSBESTAETIGUNG": "Kündigungsbestätigung der bisherigen Kasse",
+  "ARBEITGEBERBESCHEINIGUNG": "Arbeitgeberbescheinigung",
+  "EINKOMMENSNACHWEIS": "Einkommensnachweis",
+  "SEPA_MANDAT": "SEPA-Lastschriftmandat",
+  "GEBURTSURKUNDE": "Geburtsurkunde",
+  "FAMILIENFRAGEBOGEN": "Fragebogen Familienversicherung",
+  "MELDEBESCHEINIGUNG": "Meldebescheinigung / neue Anschrift",
+  "VOLLMACHT": "Vollmacht / Betreuung",
+  "LICHTBILD": "Lichtbild für die Gesundheitskarte",
+  "SONSTIGES": "Sonstiges Dokument"
+ },
+ "anliegen": {
+  "IMMATRIKULATION": "MITGLIEDSCHAFT",
+  "KUENDIGUNGSBESTAETIGUNG": "MITGLIEDSCHAFT",
+  "ARBEITGEBERBESCHEINIGUNG": "MITGLIEDSCHAFT",
+  "EINKOMMENSNACHWEIS": "BEITRAG",
+  "SEPA_MANDAT": "BEITRAG",
+  "GEBURTSURKUNDE": "FAMILIE",
+  "FAMILIENFRAGEBOGEN": "FAMILIE",
+  "MELDEBESCHEINIGUNG": "KONTAKTDATEN",
+  "VOLLMACHT": "SONSTIGES",
+  "LICHTBILD": "BESCHEINIGUNG",
+  "SONSTIGES": "SONSTIGES"
+ },
+ "vorgangsart": {
+  "IMMATRIKULATION": "MITGLIEDSCHAFTSANTRAG",
+  "KUENDIGUNGSBESTAETIGUNG": "MITGLIEDSCHAFTSWECHSEL",
+  "ARBEITGEBERBESCHEINIGUNG": "MITGLIEDSCHAFTSANTRAG",
+  "EINKOMMENSNACHWEIS": "SONSTIGES",
+  "SEPA_MANDAT": "SONSTIGES",
+  "GEBURTSURKUNDE": "FAMILIENVERSICHERUNG",
+  "FAMILIENFRAGEBOGEN": "FAMILIENVERSICHERUNG",
+  "MELDEBESCHEINIGUNG": "SONSTIGES",
+  "VOLLMACHT": "SONSTIGES",
+  "LICHTBILD": "SONSTIGES",
+  "SONSTIGES": "SONSTIGES"
+ },
+ "gesundheit": [
+  {
+   "code": "AU_BESCHEINIGUNG",
+   "name": "Arbeitsunfähigkeitsbescheinigung",
+   "anliegen": "KRANKENGELD",
+   "vorgangsart": "KRANKENGELD",
+   "muster": "(?iu)arbeitsunf(ä|ae)higkeits(bescheinigung|meldung)|au-bescheinigung|arbeitsunf(ä|ae)hig\\s+seit|voraussichtlich\\s+arbeitsunf(ä|ae)hig"
+  },
+  {
+   "code": "HEIL_UND_KOSTENPLAN",
+   "name": "Heil- und Kostenplan",
+   "anliegen": "LEISTUNG",
+   "vorgangsart": "ZAHNERSATZ",
+   "muster": "(?iu)heil-?\\s*und\\s*kostenplan|zahnersatz|regelversorgung"
+  },
+  {
+   "code": "ZUZAHLUNG",
+   "name": "Zuzahlungsbelege / Befreiungsantrag",
+   "anliegen": "LEISTUNG",
+   "vorgangsart": "ZUZAHLUNGSBEFREIUNG",
+   "muster": "(?iu)zuzahlung|belastungsgrenze"
+  },
+  {
+   "code": "PFLEGE",
+   "name": "Pflegeunterlage",
+   "anliegen": "PFLEGE",
+   "vorgangsart": "LEISTUNGSANFRAGE",
+   "muster": "(?iu)pflegegrad|pflegegutachten|pflegeantrag|pflegekasse|verhinderungspflege"
+  },
+  {
+   "code": "VERORDNUNG",
+   "name": "Ärztliche Verordnung",
+   "anliegen": "LEISTUNG",
+   "vorgangsart": "HILFSMITTEL",
+   "muster": "(?iu)verordnung|rezept|hilfsmittel|heilmittel|physiotherapie"
+  },
+  {
+   "code": "ARZTRECHNUNG",
+   "name": "Rechnung über Behandlung",
+   "anliegen": "LEISTUNG",
+   "vorgangsart": "LEISTUNGSANFRAGE",
+   "muster": "(?iu)(go(ä|ae)|goz|privatrechnung|behandlungskosten|liquidation)|rechnung.{0,80}(behandlung|praxis|arzt|klinik)"
+  },
+  {
+   "code": "ARZTBRIEF",
+   "name": "Ärztliche Unterlage (Befund, Arztbrief)",
+   "anliegen": "LEISTUNG",
+   "vorgangsart": "LEISTUNGSANFRAGE",
+   "muster": "(?iu)arztbrief|entlassbericht|entlassungsbericht|befund|diagnose|icd-?10|krankenhaus|klinik|ärztlich|aerztlich|praxis\\s+dr|\\breha\\b|rehabilitation"
+  }
+ ],
+ "beispiele": [
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Hochschule für Wirtschaft Süd Studierendensekretariat. Immatrikulationsbescheinigung. Hiermit wird bescheinigt, dass Noah Schwarz, geboren am 28.09.1979, im Sommersemester 2027 als ordentlich Studierende/r eingeschrieben ist. Studiengang Soziale Arbeit, Fachsemester 1. Gültig bis 28.03.2026."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Studienbescheinigung für die Krankenkasse. Name: Julia Becker. Matrikelnummer 3840644. Die Person ist an der Technische Hochschule Nord immatrikuliert. Semester: Wintersemester 2026/27. Beurlaubung: nein. Diese Bescheinigung gilt für die Meldung zur studentischen Krankenversicherung."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Bescheinigung über die Einschreibung. Hochschule für Wirtschaft Süd. Tim Hartmann ist für das Sommersemester 2027 eingeschrieben (Hochschulsemester 2). Ausgestellt am 18.06.2026. Studierendenservice."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Fachhochschule Mitte Studierendensekretariat. Immatrikulationsbescheinigung. Hiermit wird bescheinigt, dass Mia Hartmann, geboren am 05.01.1989, im Sommersemester 2027 als ordentlich Studierende/r eingeschrieben ist. Studiengang Soziale Arbeit, Fachsemester 9. Gültig bis 24.09.2026."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Studienbescheinigung für die Krankenkasse. Name: Hannah Hofmann. Matrikelnummer 6588546. Die Person ist an der Universität am See immatrikuliert. Semester: Wintersemester 2026/27. Beurlaubung: nein. Diese Bescheinigung gilt für die Meldung zur studentischen Krankenversicherung."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Bescheinigung über die Einschreibung. Fachhochschule Mitte. Hannah Lange ist für das Sommersemester 2027 eingeschrieben (Hochschulsemester 4). Ausgestellt am 13.07.2026. Studierendenservice."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Universität am See Studierendensekretariat. Immatrikulationsbescheinigung. Hiermit wird bescheinigt, dass Laura Zimmermann, geboren am 10.09.1982, im Wintersemester 2026/27 als ordentlich Studierende/r eingeschrieben ist. Studiengang Maschinenbau, Fachsemester 3. Gültig bis 03.08.2027."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Studienbescheinigung für die Krankenkasse. Name: Lea Klein. Matrikelnummer 4519047. Die Person ist an der Technische Hochschule Nord immatrikuliert. Semester: Sommersemester 2027. Beurlaubung: nein. Diese Bescheinigung gilt für die Meldung zur studentischen Krankenversicherung."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Bescheinigung über die Einschreibung. Technische Hochschule Nord. Mia Lange ist für das Sommersemester 2027 eingeschrieben (Hochschulsemester 9). Ausgestellt am 27.03.2026. Studierendenservice."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Universität am See Studierendensekretariat. Immatrikulationsbescheinigung. Hiermit wird bescheinigt, dass Finn Krüger, geboren am 07.03.1983, im Wintersemester 2026/27 als ordentlich Studierende/r eingeschrieben ist. Studiengang Betriebswirtschaft, Fachsemester 8. Gültig bis 22.06.2026."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Studienbescheinigung für die Krankenkasse. Name: Ben Klein. Matrikelnummer 2923805. Die Person ist an der Fachhochschule Mitte immatrikuliert. Semester: Wintersemester 2026/27. Beurlaubung: nein. Diese Bescheinigung gilt für die Meldung zur studentischen Krankenversicherung."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Bescheinigung über die Einschreibung. Hochschule für Wirtschaft Süd. Jonas Lange ist für das Sommersemester 2027 eingeschrieben (Hochschulsemester 7). Ausgestellt am 05.10.2026. Studierendenservice."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Technische Hochschule Nord Studierendensekretariat. Immatrikulationsbescheinigung. Hiermit wird bescheinigt, dass Lea Hartmann, geboren am 11.01.1973, im Wintersemester 2026/27 als ordentlich Studierende/r eingeschrieben ist. Studiengang Soziale Arbeit, Fachsemester 3. Gültig bis 17.08.2027."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Studienbescheinigung für die Krankenkasse. Name: Marie Werner. Matrikelnummer 2567167. Die Person ist an der Technische Hochschule Nord immatrikuliert. Semester: Wintersemester 2026/27. Beurlaubung: nein. Diese Bescheinigung gilt für die Meldung zur studentischen Krankenversicherung."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Bescheinigung über die Einschreibung. Universität am See. Lukas Schwarz ist für das Sommersemester 2027 eingeschrieben (Hochschulsemester 11). Ausgestellt am 15.11.2026. Studierendenservice."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Hochschule für Wirtschaft Süd Studierendensekretariat. Immatrikulationsbescheinigung. Hiermit wird bescheinigt, dass Tim Neumann, geboren am 10.09.1999, im Sommersemester 2027 als ordentlich Studierende/r eingeschrieben ist. Studiengang Informatik, Fachsemester 3. Gültig bis 10.01.2026."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Studienbescheinigung für die Krankenkasse. Name: Finn Hartmann. Matrikelnummer 2355146. Die Person ist an der Hochschule für Wirtschaft Süd immatrikuliert. Semester: Wintersemester 2026/27. Beurlaubung: nein. Diese Bescheinigung gilt für die Meldung zur studentischen Krankenversicherung."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Bescheinigung über die Einschreibung. Technische Hochschule Nord. Sophie Zimmermann ist für das Sommersemester 2027 eingeschrieben (Hochschulsemester 12). Ausgestellt am 07.09.2026. Studierendenservice."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Fachhochschule Mitte Studierendensekretariat. Immatrikulationsbescheinigung. Hiermit wird bescheinigt, dass Hannah Klein, geboren am 20.02.1996, im Wintersemester 2026/27 als ordentlich Studierende/r eingeschrieben ist. Studiengang Betriebswirtschaft, Fachsemester 7. Gültig bis 14.07.2027."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Studienbescheinigung für die Krankenkasse. Name: Lea Werner. Matrikelnummer 743336. Die Person ist an der Hochschule für Wirtschaft Süd immatrikuliert. Semester: Sommersemester 2027. Beurlaubung: nein. Diese Bescheinigung gilt für die Meldung zur studentischen Krankenversicherung."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Bescheinigung über die Einschreibung. Technische Hochschule Nord. Sophie Hartmann ist für das Sommersemester 2027 eingeschrieben (Hochschulsemester 2). Ausgestellt am 26.06.2026. Studierendenservice."
+  },
+  {
+   "klasse": "IMMATRIKULATION",
+   "text": "Fachhochschule Mitte Studierendensekretariat. Immatrikulationsbescheinigung. Hiermit wird bescheinigt, dass Lukas Hofmann, geboren am 26.04.1955, im Wintersemester 2026/27 als ordentlich Studierende/r eingeschrieben ist. Studiengang Informatik, Fachsemester 8. Gültig bis 22.07.2026."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Nordland Krankenkasse. Kündigungsbestätigung. Sehr geehrte/r Laura Neumann, wir bestätigen den Eingang Ihrer Kündigung. Ihre Mitgliedschaft endet am 06.03.2026. Bitte legen Sie diese Bestätigung Ihrer neuen Krankenkasse vor. Versichertennummer F581677675."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Bestätigung der Kündigung Ihrer Mitgliedschaft. Nordland Krankenkasse bestätigt die Kündigung zum 19.02.2027. Die Bindungsfrist ist erfüllt. Name: Mia Werner, geboren am 04.04.1954. Ausgestellt für die Wahl einer neuen Krankenkasse."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Kündigungsbestätigung nach § 175 SGB V. Mitglied: Marie Neumann. Ende der Mitgliedschaft bei der IKK Beispielland: 01.01.2026. Die neue Krankenkasse meldet die Mitgliedschaft elektronisch."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Musterkasse BKK. Kündigungsbestätigung. Sehr geehrte/r Lea Becker, wir bestätigen den Eingang Ihrer Kündigung. Ihre Mitgliedschaft endet am 28.04.2026. Bitte legen Sie diese Bestätigung Ihrer neuen Krankenkasse vor. Versichertennummer B323419988."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Bestätigung der Kündigung Ihrer Mitgliedschaft. Nordland Krankenkasse bestätigt die Kündigung zum 15.12.2027. Die Bindungsfrist ist erfüllt. Name: Sophie Hofmann, geboren am 08.10.1991. Ausgestellt für die Wahl einer neuen Krankenkasse."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Kündigungsbestätigung nach § 175 SGB V. Mitglied: Lea Hofmann. Ende der Mitgliedschaft bei der IKK Beispielland: 21.01.2026. Die neue Krankenkasse meldet die Mitgliedschaft elektronisch."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Nordland Krankenkasse. Kündigungsbestätigung. Sehr geehrte/r Emma Klein, wir bestätigen den Eingang Ihrer Kündigung. Ihre Mitgliedschaft endet am 18.07.2027. Bitte legen Sie diese Bestätigung Ihrer neuen Krankenkasse vor. Versichertennummer E860273480."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Bestätigung der Kündigung Ihrer Mitgliedschaft. IKK Beispielland bestätigt die Kündigung zum 04.08.2027. Die Bindungsfrist ist erfüllt. Name: Ben Hartmann, geboren am 28.08.1987. Ausgestellt für die Wahl einer neuen Krankenkasse."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Kündigungsbestätigung nach § 175 SGB V. Mitglied: Tim Klein. Ende der Mitgliedschaft bei der Ersatzkasse Süd: 14.11.2027. Die neue Krankenkasse meldet die Mitgliedschaft elektronisch."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Ersatzkasse Süd. Kündigungsbestätigung. Sehr geehrte/r Laura Schwarz, wir bestätigen den Eingang Ihrer Kündigung. Ihre Mitgliedschaft endet am 02.09.2026. Bitte legen Sie diese Bestätigung Ihrer neuen Krankenkasse vor. Versichertennummer F034989595."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Bestätigung der Kündigung Ihrer Mitgliedschaft. Ersatzkasse Süd bestätigt die Kündigung zum 01.11.2027. Die Bindungsfrist ist erfüllt. Name: Jonas Neumann, geboren am 03.07.1952. Ausgestellt für die Wahl einer neuen Krankenkasse."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Kündigungsbestätigung nach § 175 SGB V. Mitglied: Hannah Wagner. Ende der Mitgliedschaft bei der Nordland Krankenkasse: 22.10.2027. Die neue Krankenkasse meldet die Mitgliedschaft elektronisch."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Nordland Krankenkasse. Kündigungsbestätigung. Sehr geehrte/r Laura Schwarz, wir bestätigen den Eingang Ihrer Kündigung. Ihre Mitgliedschaft endet am 15.02.2027. Bitte legen Sie diese Bestätigung Ihrer neuen Krankenkasse vor. Versichertennummer E094751834."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Bestätigung der Kündigung Ihrer Mitgliedschaft. Nordland Krankenkasse bestätigt die Kündigung zum 01.03.2026. Die Bindungsfrist ist erfüllt. Name: Noah Schwarz, geboren am 28.07.1981. Ausgestellt für die Wahl einer neuen Krankenkasse."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Kündigungsbestätigung nach § 175 SGB V. Mitglied: Tim Werner. Ende der Mitgliedschaft bei der Ersatzkasse Süd: 16.09.2026. Die neue Krankenkasse meldet die Mitgliedschaft elektronisch."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Musterkasse BKK. Kündigungsbestätigung. Sehr geehrte/r Lea Werner, wir bestätigen den Eingang Ihrer Kündigung. Ihre Mitgliedschaft endet am 19.01.2026. Bitte legen Sie diese Bestätigung Ihrer neuen Krankenkasse vor. Versichertennummer G784839630."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Bestätigung der Kündigung Ihrer Mitgliedschaft. IKK Beispielland bestätigt die Kündigung zum 23.05.2026. Die Bindungsfrist ist erfüllt. Name: Emma Krüger, geboren am 20.06.1983. Ausgestellt für die Wahl einer neuen Krankenkasse."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Kündigungsbestätigung nach § 175 SGB V. Mitglied: Emma Klein. Ende der Mitgliedschaft bei der Musterkasse BKK: 25.12.2026. Die neue Krankenkasse meldet die Mitgliedschaft elektronisch."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Nordland Krankenkasse. Kündigungsbestätigung. Sehr geehrte/r Hannah Hartmann, wir bestätigen den Eingang Ihrer Kündigung. Ihre Mitgliedschaft endet am 25.02.2026. Bitte legen Sie diese Bestätigung Ihrer neuen Krankenkasse vor. Versichertennummer A676784247."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Bestätigung der Kündigung Ihrer Mitgliedschaft. Nordland Krankenkasse bestätigt die Kündigung zum 15.12.2026. Die Bindungsfrist ist erfüllt. Name: Finn Werner, geboren am 28.08.1987. Ausgestellt für die Wahl einer neuen Krankenkasse."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Kündigungsbestätigung nach § 175 SGB V. Mitglied: Sophie Lange. Ende der Mitgliedschaft bei der IKK Beispielland: 16.10.2027. Die neue Krankenkasse meldet die Mitgliedschaft elektronisch."
+  },
+  {
+   "klasse": "KUENDIGUNGSBESTAETIGUNG",
+   "text": "Musterkasse BKK. Kündigungsbestätigung. Sehr geehrte/r Noah Werner, wir bestätigen den Eingang Ihrer Kündigung. Ihre Mitgliedschaft endet am 25.12.2027. Bitte legen Sie diese Bestätigung Ihrer neuen Krankenkasse vor. Versichertennummer B663508445."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Logistik Nord AG, Personalabteilung. Arbeitgeberbescheinigung. Frau/Herr Julia Zimmermann ist seit dem 06.12.2027 bei uns sozialversicherungspflichtig beschäftigt. Wochenarbeitszeit 23 Stunden. Betriebsnummer 75382032."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bestätigung des Beschäftigungsverhältnisses. Hiermit bestätigen wir, dass Jonas Becker ab 11.09.2027 als Sachbearbeiter/in eingestellt wird. Die Anmeldung zur Sozialversicherung erfolgt durch den Arbeitgeber. Personalabteilung."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Arbeitsvertrag – Auszug zur Vorlage bei der Krankenkasse. Arbeitnehmer: Sophie Zimmermann. Beginn des Arbeitsverhältnisses: 16.02.2026. Art: Teilzeit. Arbeitgeber: Handwerk Müller KG."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Stadtwerke Beispielstadt, Personalabteilung. Arbeitgeberbescheinigung. Frau/Herr Noah Hofmann ist seit dem 04.11.2027 bei uns sozialversicherungspflichtig beschäftigt. Wochenarbeitszeit 36 Stunden. Betriebsnummer 87559175."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bestätigung des Beschäftigungsverhältnisses. Hiermit bestätigen wir, dass Julia Wagner ab 27.03.2026 als Lagerist/in eingestellt wird. Die Anmeldung zur Sozialversicherung erfolgt durch den Arbeitgeber. Personalabteilung."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Arbeitsvertrag – Auszug zur Vorlage bei der Krankenkasse. Arbeitnehmer: Sophie Hofmann. Beginn des Arbeitsverhältnisses: 03.06.2026. Art: Ausbildung. Arbeitgeber: Pflegeheim am Park gGmbH."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Stadtwerke Beispielstadt, Personalabteilung. Arbeitgeberbescheinigung. Frau/Herr Jonas Zimmermann ist seit dem 13.03.2026 bei uns sozialversicherungspflichtig beschäftigt. Wochenarbeitszeit 32 Stunden. Betriebsnummer 6517314."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bestätigung des Beschäftigungsverhältnisses. Hiermit bestätigen wir, dass Sophie Lange ab 19.07.2026 als Sachbearbeiter/in eingestellt wird. Die Anmeldung zur Sozialversicherung erfolgt durch den Arbeitgeber. Personalabteilung."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Arbeitsvertrag – Auszug zur Vorlage bei der Krankenkasse. Arbeitnehmer: Mia Hofmann. Beginn des Arbeitsverhältnisses: 01.01.2027. Art: Vollzeit. Arbeitgeber: Pflegeheim am Park gGmbH."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bäckerei Sonnenschein GmbH, Personalabteilung. Arbeitgeberbescheinigung. Frau/Herr Tim Hofmann ist seit dem 10.02.2027 bei uns sozialversicherungspflichtig beschäftigt. Wochenarbeitszeit 35 Stunden. Betriebsnummer 965523."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bestätigung des Beschäftigungsverhältnisses. Hiermit bestätigen wir, dass Lea Lange ab 06.03.2027 als Entwickler/in eingestellt wird. Die Anmeldung zur Sozialversicherung erfolgt durch den Arbeitgeber. Personalabteilung."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Arbeitsvertrag – Auszug zur Vorlage bei der Krankenkasse. Arbeitnehmer: Lea Hartmann. Beginn des Arbeitsverhältnisses: 18.10.2027. Art: Ausbildung. Arbeitgeber: Pflegeheim am Park gGmbH."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Softwarehaus Mitte GmbH, Personalabteilung. Arbeitgeberbescheinigung. Frau/Herr Leon Wolf ist seit dem 28.12.2026 bei uns sozialversicherungspflichtig beschäftigt. Wochenarbeitszeit 23 Stunden. Betriebsnummer 31992724."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bestätigung des Beschäftigungsverhältnisses. Hiermit bestätigen wir, dass Sophie Krüger ab 11.09.2027 als Erzieher/in eingestellt wird. Die Anmeldung zur Sozialversicherung erfolgt durch den Arbeitgeber. Personalabteilung."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Arbeitsvertrag – Auszug zur Vorlage bei der Krankenkasse. Arbeitnehmer: Tim Krüger. Beginn des Arbeitsverhältnisses: 14.02.2027. Art: Teilzeit. Arbeitgeber: Handwerk Müller KG."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bäckerei Sonnenschein GmbH, Personalabteilung. Arbeitgeberbescheinigung. Frau/Herr Noah Hartmann ist seit dem 26.08.2027 bei uns sozialversicherungspflichtig beschäftigt. Wochenarbeitszeit 35 Stunden. Betriebsnummer 26181519."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bestätigung des Beschäftigungsverhältnisses. Hiermit bestätigen wir, dass Tim Schwarz ab 12.01.2026 als Erzieher/in eingestellt wird. Die Anmeldung zur Sozialversicherung erfolgt durch den Arbeitgeber. Personalabteilung."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Arbeitsvertrag – Auszug zur Vorlage bei der Krankenkasse. Arbeitnehmer: Hannah Krüger. Beginn des Arbeitsverhältnisses: 27.04.2026. Art: Teilzeit. Arbeitgeber: Handwerk Müller KG."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Logistik Nord AG, Personalabteilung. Arbeitgeberbescheinigung. Frau/Herr Jonas Hofmann ist seit dem 21.02.2026 bei uns sozialversicherungspflichtig beschäftigt. Wochenarbeitszeit 31 Stunden. Betriebsnummer 16529345."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Bestätigung des Beschäftigungsverhältnisses. Hiermit bestätigen wir, dass Finn Werner ab 26.09.2026 als Erzieher/in eingestellt wird. Die Anmeldung zur Sozialversicherung erfolgt durch den Arbeitgeber. Personalabteilung."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Arbeitsvertrag – Auszug zur Vorlage bei der Krankenkasse. Arbeitnehmer: Marie Zimmermann. Beginn des Arbeitsverhältnisses: 20.09.2026. Art: Vollzeit. Arbeitgeber: Handwerk Müller KG."
+  },
+  {
+   "klasse": "ARBEITGEBERBESCHEINIGUNG",
+   "text": "Logistik Nord AG, Personalabteilung. Arbeitgeberbescheinigung. Frau/Herr Noah Werner ist seit dem 09.11.2027 bei uns sozialversicherungspflichtig beschäftigt. Wochenarbeitszeit 27 Stunden. Betriebsnummer 66134846."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Finanzamt Köln. Bescheid für 2025 über Einkommensteuer. Steuerpflichtige Person: Tim Krüger. Steuernummer 556550979. Summe der Einkünfte aus Gewerbebetrieb 37441 Euro. Festgesetzt werden …"
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Rentenbescheid der Deutschen Rentenversicherung. Ben Wolf, Versicherungsnummer 2893161773. Ihre Rente beginnt am 10.12.2026. Monatlicher Zahlbetrag 1412 Euro. Beiträge zur Kranken- und Pflegeversicherung werden einbehalten."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Entgeltabrechnung Dezember 2026. Mitarbeiter/in Tim Krüger. Bruttoentgelt 3695 Euro. Steuerklasse 3. Arbeitgeber Logistik Nord AG. Nachweis über das Einkommen für die Beitragseinstufung."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Finanzamt Hamburg. Bescheid für 2025 über Einkommensteuer. Steuerpflichtige Person: Leon Neumann. Steuernummer 149784207. Summe der Einkünfte aus Gewerbebetrieb 15864 Euro. Festgesetzt werden …"
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Rentenbescheid der Deutschen Rentenversicherung. Laura Werner, Versicherungsnummer 2978520393. Ihre Rente beginnt am 05.03.2026. Monatlicher Zahlbetrag 1870 Euro. Beiträge zur Kranken- und Pflegeversicherung werden einbehalten."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Entgeltabrechnung November 2026. Mitarbeiter/in Hannah Schwarz. Bruttoentgelt 1606 Euro. Steuerklasse 3. Arbeitgeber Stadtwerke Beispielstadt. Nachweis über das Einkommen für die Beitragseinstufung."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Finanzamt Leipzig. Bescheid für 2025 über Einkommensteuer. Steuerpflichtige Person: Marie Wolf. Steuernummer 151973009. Summe der Einkünfte aus Gewerbebetrieb 22851 Euro. Festgesetzt werden …"
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Rentenbescheid der Deutschen Rentenversicherung. Lea Klein, Versicherungsnummer 1692596673. Ihre Rente beginnt am 10.05.2027. Monatlicher Zahlbetrag 2116 Euro. Beiträge zur Kranken- und Pflegeversicherung werden einbehalten."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Entgeltabrechnung November 2026. Mitarbeiter/in Noah Werner. Bruttoentgelt 1842 Euro. Steuerklasse 1. Arbeitgeber Stadtwerke Beispielstadt. Nachweis über das Einkommen für die Beitragseinstufung."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Finanzamt Hamburg. Bescheid für 2026 über Einkommensteuer. Steuerpflichtige Person: Jonas Wagner. Steuernummer 670575857. Summe der Einkünfte aus Gewerbebetrieb 18464 Euro. Festgesetzt werden …"
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Rentenbescheid der Deutschen Rentenversicherung. Lukas Zimmermann, Versicherungsnummer 8108079433. Ihre Rente beginnt am 07.07.2026. Monatlicher Zahlbetrag 2180 Euro. Beiträge zur Kranken- und Pflegeversicherung werden einbehalten."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Entgeltabrechnung Dezember 2026. Mitarbeiter/in Tim Wolf. Bruttoentgelt 3370 Euro. Steuerklasse 3. Arbeitgeber Logistik Nord AG. Nachweis über das Einkommen für die Beitragseinstufung."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Finanzamt München. Bescheid für 2025 über Einkommensteuer. Steuerpflichtige Person: Elias Krüger. Steuernummer 662665009. Summe der Einkünfte aus Gewerbebetrieb 18586 Euro. Festgesetzt werden …"
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Rentenbescheid der Deutschen Rentenversicherung. Tim Hartmann, Versicherungsnummer 8069692850. Ihre Rente beginnt am 08.05.2027. Monatlicher Zahlbetrag 1746 Euro. Beiträge zur Kranken- und Pflegeversicherung werden einbehalten."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Entgeltabrechnung Oktober 2026. Mitarbeiter/in Elias Klein. Bruttoentgelt 3159 Euro. Steuerklasse 2. Arbeitgeber Logistik Nord AG. Nachweis über das Einkommen für die Beitragseinstufung."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Finanzamt München. Bescheid für 2025 über Einkommensteuer. Steuerpflichtige Person: Elias Wolf. Steuernummer 167997896. Summe der Einkünfte aus Gewerbebetrieb 6282 Euro. Festgesetzt werden …"
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Rentenbescheid der Deutschen Rentenversicherung. Lea Hofmann, Versicherungsnummer 3201833069. Ihre Rente beginnt am 12.05.2026. Monatlicher Zahlbetrag 1833 Euro. Beiträge zur Kranken- und Pflegeversicherung werden einbehalten."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Entgeltabrechnung November 2026. Mitarbeiter/in Marie Werner. Bruttoentgelt 3811 Euro. Steuerklasse 2. Arbeitgeber Stadtwerke Beispielstadt. Nachweis über das Einkommen für die Beitragseinstufung."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Finanzamt Leipzig. Bescheid für 2026 über Einkommensteuer. Steuerpflichtige Person: Finn Hartmann. Steuernummer 33354520. Summe der Einkünfte aus Gewerbebetrieb 11398 Euro. Festgesetzt werden …"
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Rentenbescheid der Deutschen Rentenversicherung. Mia Hofmann, Versicherungsnummer 4634391069. Ihre Rente beginnt am 18.10.2027. Monatlicher Zahlbetrag 1362 Euro. Beiträge zur Kranken- und Pflegeversicherung werden einbehalten."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Entgeltabrechnung November 2026. Mitarbeiter/in Sophie Becker. Bruttoentgelt 2087 Euro. Steuerklasse 1. Arbeitgeber Logistik Nord AG. Nachweis über das Einkommen für die Beitragseinstufung."
+  },
+  {
+   "klasse": "EINKOMMENSNACHWEIS",
+   "text": "Finanzamt Stuttgart. Bescheid für 2025 über Einkommensteuer. Steuerpflichtige Person: Lukas Krüger. Steuernummer 516595363. Summe der Einkünfte aus Gewerbebetrieb 14857 Euro. Festgesetzt werden …"
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "SEPA-Lastschriftmandat. Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Kontoinhaber: Jonas Hartmann. IBAN: DE34 3507 2066 4754 3870 66. Kreditinstitut: Volksbank Mitte. Gläubiger-Identifikationsnummer DE98ZZZ09999999999. Ort, Datum 12.01.2026, Unterschrift."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Erteilung einer Einzugsermächtigung und eines SEPA-Lastschriftmandats für die Beiträge. Name des Zahlungspflichtigen: Lea Wagner. Anschrift: Schulweg 37, 20095 Hamburg. IBAN DE72 6402 3957 8192 5022 14. Mandatsreferenz wird gesondert mitgeteilt."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Änderung der Bankverbindung für den Beitragseinzug. Neues Konto: IBAN DE62 2496 5668 9122 5331 36, Kontoinhaber Finn Zimmermann. Das bisherige Lastschriftmandat wird hiermit widerrufen und durch dieses SEPA-Mandat ersetzt. Datum 12.07.2027."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "SEPA-Lastschriftmandat. Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Kontoinhaber: Leon Lange. IBAN: DE13 8681 8610 3938 7157 91. Kreditinstitut: Volksbank Mitte. Gläubiger-Identifikationsnummer DE98ZZZ09999999999. Ort, Datum 11.01.2026, Unterschrift."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Erteilung einer Einzugsermächtigung und eines SEPA-Lastschriftmandats für die Beiträge. Name des Zahlungspflichtigen: Elias Lange. Anschrift: Mühlenweg 84, 20095 Hamburg. IBAN DE91 5965 9565 2068 9487 12. Mandatsreferenz wird gesondert mitgeteilt."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Änderung der Bankverbindung für den Beitragseinzug. Neues Konto: IBAN DE82 8108 5673 8520 7367 21, Kontoinhaber Elias Hartmann. Das bisherige Lastschriftmandat wird hiermit widerrufen und durch dieses SEPA-Mandat ersetzt. Datum 19.05.2027."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "SEPA-Lastschriftmandat. Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Kontoinhaber: Finn Hofmann. IBAN: DE25 6640 4569 1861 7966 30. Kreditinstitut: Sparkasse Beispielstadt. Gläubiger-Identifikationsnummer DE98ZZZ09999999999. Ort, Datum 23.09.2026, Unterschrift."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Erteilung einer Einzugsermächtigung und eines SEPA-Lastschriftmandats für die Beiträge. Name des Zahlungspflichtigen: Hannah Klein. Anschrift: Am Markt 28, 90402 Nürnberg. IBAN DE18 0976 1581 6724 7278 38. Mandatsreferenz wird gesondert mitgeteilt."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Änderung der Bankverbindung für den Beitragseinzug. Neues Konto: IBAN DE64 8637 4891 7978 1487 05, Kontoinhaber Jonas Klein. Das bisherige Lastschriftmandat wird hiermit widerrufen und durch dieses SEPA-Mandat ersetzt. Datum 02.12.2027."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "SEPA-Lastschriftmandat. Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Kontoinhaber: Emma Klein. IBAN: DE40 7912 8871 6292 0846 41. Kreditinstitut: Postbank. Gläubiger-Identifikationsnummer DE98ZZZ09999999999. Ort, Datum 15.03.2026, Unterschrift."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Erteilung einer Einzugsermächtigung und eines SEPA-Lastschriftmandats für die Beiträge. Name des Zahlungspflichtigen: Julia Hartmann. Anschrift: Bergstraße 82, 90402 Nürnberg. IBAN DE24 2902 7363 3602 0260 83. Mandatsreferenz wird gesondert mitgeteilt."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Änderung der Bankverbindung für den Beitragseinzug. Neues Konto: IBAN DE79 6109 5145 7644 7021 83, Kontoinhaber Marie Wagner. Das bisherige Lastschriftmandat wird hiermit widerrufen und durch dieses SEPA-Mandat ersetzt. Datum 03.03.2027."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "SEPA-Lastschriftmandat. Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Kontoinhaber: Tim Wolf. IBAN: DE21 8892 4963 1787 6048 51. Kreditinstitut: Postbank. Gläubiger-Identifikationsnummer DE98ZZZ09999999999. Ort, Datum 09.06.2026, Unterschrift."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Erteilung einer Einzugsermächtigung und eines SEPA-Lastschriftmandats für die Beiträge. Name des Zahlungspflichtigen: Emma Becker. Anschrift: Rosenallee 7, 70173 Stuttgart. IBAN DE37 0097 3669 1577 0428 78. Mandatsreferenz wird gesondert mitgeteilt."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Änderung der Bankverbindung für den Beitragseinzug. Neues Konto: IBAN DE29 9373 1722 7268 3618 49, Kontoinhaber Laura Schwarz. Das bisherige Lastschriftmandat wird hiermit widerrufen und durch dieses SEPA-Mandat ersetzt. Datum 09.05.2027."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "SEPA-Lastschriftmandat. Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Kontoinhaber: Tim Becker. IBAN: DE95 1120 9576 5904 7001 72. Kreditinstitut: Volksbank Mitte. Gläubiger-Identifikationsnummer DE98ZZZ09999999999. Ort, Datum 18.11.2026, Unterschrift."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Erteilung einer Einzugsermächtigung und eines SEPA-Lastschriftmandats für die Beiträge. Name des Zahlungspflichtigen: Sophie Wagner. Anschrift: Schulweg 65, 70173 Stuttgart. IBAN DE45 2501 0549 4352 6837 38. Mandatsreferenz wird gesondert mitgeteilt."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Änderung der Bankverbindung für den Beitragseinzug. Neues Konto: IBAN DE20 7895 7442 5338 9936 90, Kontoinhaber Laura Neumann. Das bisherige Lastschriftmandat wird hiermit widerrufen und durch dieses SEPA-Mandat ersetzt. Datum 13.03.2027."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "SEPA-Lastschriftmandat. Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Kontoinhaber: Hannah Hartmann. IBAN: DE59 2274 9066 5302 5300 42. Kreditinstitut: Volksbank Mitte. Gläubiger-Identifikationsnummer DE98ZZZ09999999999. Ort, Datum 21.12.2026, Unterschrift."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Erteilung einer Einzugsermächtigung und eines SEPA-Lastschriftmandats für die Beiträge. Name des Zahlungspflichtigen: Lukas Wagner. Anschrift: Rosenallee 77, 20095 Hamburg. IBAN DE49 4069 2094 4839 9561 22. Mandatsreferenz wird gesondert mitgeteilt."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "Änderung der Bankverbindung für den Beitragseinzug. Neues Konto: IBAN DE32 8408 7328 1708 2966 44, Kontoinhaber Sophie Werner. Das bisherige Lastschriftmandat wird hiermit widerrufen und durch dieses SEPA-Mandat ersetzt. Datum 03.12.2026."
+  },
+  {
+   "klasse": "SEPA_MANDAT",
+   "text": "SEPA-Lastschriftmandat. Ich ermächtige die Krankenkasse, Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Kontoinhaber: Elias Wolf. IBAN: DE36 2900 8635 4275 5722 03. Kreditinstitut: Volksbank Mitte. Gläubiger-Identifikationsnummer DE98ZZZ09999999999. Ort, Datum 22.11.2027, Unterschrift."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Standesamt Leipzig. Geburtsurkunde. Leon Neumann ist am 22.11.1955 in Hamburg geboren. Mutter: Leon Wolf. Vater: Hannah Lange. Registernummer G 456/2027."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Geburtsbescheinigung zur Vorlage bei der Krankenkasse (Familienversicherung). Kind: Marie Hofmann, geboren am 03.07.2027. Eltern: Noah Klein und Hannah Krüger. Standesamt Hamburg, ausgestellt am 20.06.2026."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Auszug aus dem Geburtenregister. Familienname Hofmann, Vorname Leon, Geburtstag 05.05.2027, Geburtsort München. Diese Bescheinigung ist gebührenfrei für Zwecke der Krankenversicherung."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Standesamt München. Geburtsurkunde. Mia Hofmann ist am 25.03.1997 in München geboren. Mutter: Hannah Becker. Vater: Leon Wagner. Registernummer G 732/2027."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Geburtsbescheinigung zur Vorlage bei der Krankenkasse (Familienversicherung). Kind: Sophie Hofmann, geboren am 19.07.2027. Eltern: Julia Wolf und Lea Krüger. Standesamt Nürnberg, ausgestellt am 23.02.2027."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Auszug aus dem Geburtenregister. Familienname Hartmann, Vorname Lukas, Geburtstag 22.10.2026, Geburtsort Nürnberg. Diese Bescheinigung ist gebührenfrei für Zwecke der Krankenversicherung."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Standesamt Hamburg. Geburtsurkunde. Finn Werner ist am 15.11.1955 in Leipzig geboren. Mutter: Mia Schwarz. Vater: Julia Krüger. Registernummer G 881/2027."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Geburtsbescheinigung zur Vorlage bei der Krankenkasse (Familienversicherung). Kind: Noah Schwarz, geboren am 10.10.2027. Eltern: Sophie Zimmermann und Noah Hartmann. Standesamt Leipzig, ausgestellt am 19.06.2027."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Auszug aus dem Geburtenregister. Familienname Schwarz, Vorname Jonas, Geburtstag 28.04.2027, Geburtsort Leipzig. Diese Bescheinigung ist gebührenfrei für Zwecke der Krankenversicherung."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Standesamt München. Geburtsurkunde. Tim Wagner ist am 01.06.2004 in Leipzig geboren. Mutter: Lukas Schwarz. Vater: Emma Wagner. Registernummer G 861/2026."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Geburtsbescheinigung zur Vorlage bei der Krankenkasse (Familienversicherung). Kind: Leon Becker, geboren am 21.12.2027. Eltern: Mia Neumann und Ben Wagner. Standesamt Leipzig, ausgestellt am 16.02.2026."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Auszug aus dem Geburtenregister. Familienname Zimmermann, Vorname Tim, Geburtstag 27.02.2026, Geburtsort München. Diese Bescheinigung ist gebührenfrei für Zwecke der Krankenversicherung."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Standesamt Leipzig. Geburtsurkunde. Julia Schwarz ist am 10.01.1972 in Nürnberg geboren. Mutter: Tim Lange. Vater: Jonas Zimmermann. Registernummer G 522/2026."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Geburtsbescheinigung zur Vorlage bei der Krankenkasse (Familienversicherung). Kind: Hannah Hofmann, geboren am 20.01.2027. Eltern: Sophie Wolf und Lukas Krüger. Standesamt Leipzig, ausgestellt am 26.09.2027."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Auszug aus dem Geburtenregister. Familienname Wolf, Vorname Ben, Geburtstag 06.12.2026, Geburtsort Nürnberg. Diese Bescheinigung ist gebührenfrei für Zwecke der Krankenversicherung."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Standesamt München. Geburtsurkunde. Emma Neumann ist am 02.07.1991 in Köln geboren. Mutter: Jonas Wagner. Vater: Lea Zimmermann. Registernummer G 299/2026."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Geburtsbescheinigung zur Vorlage bei der Krankenkasse (Familienversicherung). Kind: Emma Lange, geboren am 12.03.2026. Eltern: Lukas Klein und Lea Klein. Standesamt Stuttgart, ausgestellt am 28.05.2026."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Auszug aus dem Geburtenregister. Familienname Krüger, Vorname Lukas, Geburtstag 14.02.2026, Geburtsort Hamburg. Diese Bescheinigung ist gebührenfrei für Zwecke der Krankenversicherung."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Standesamt Hamburg. Geburtsurkunde. Lukas Wagner ist am 23.04.1952 in Stuttgart geboren. Mutter: Ben Krüger. Vater: Hannah Wagner. Registernummer G 582/2026."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Geburtsbescheinigung zur Vorlage bei der Krankenkasse (Familienversicherung). Kind: Elias Wolf, geboren am 09.12.2026. Eltern: Lea Schwarz und Lea Krüger. Standesamt Nürnberg, ausgestellt am 06.02.2026."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Auszug aus dem Geburtenregister. Familienname Hofmann, Vorname Ben, Geburtstag 08.02.2026, Geburtsort München. Diese Bescheinigung ist gebührenfrei für Zwecke der Krankenversicherung."
+  },
+  {
+   "klasse": "GEBURTSURKUNDE",
+   "text": "Standesamt Köln. Geburtsurkunde. Lukas Krüger ist am 08.03.1955 in Hamburg geboren. Mutter: Ben Neumann. Vater: Elias Klein. Registernummer G 712/2027."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Fragebogen zur Familienversicherung. Mitglied: Noah Lange, Versichertennummer C418368339. Angehörige Person: Marie Neumann, geboren am 21.09.1950, Verwandtschaftsverhältnis Lebenspartner. Eigenes Einkommen: Ausbildungsvergütung. Ich versichere die Richtigkeit der Angaben."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Bestandsprüfung Familienversicherung – Rückantwort. Die familienversicherte Person Noah Wolf hat ein Gesamteinkommen von monatlich 553 Euro. Schule/Studium: ja. Andere Krankenversicherung: nein. Unterschrift des Mitglieds Julia Hartmann."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Meldung zur Familienversicherung für Ehegatten und Kinder. Stammversicherte/r Lukas Wagner. Familienangehörige: Julia Neumann (Sohn), geb. 06.09.1997. Beginn der Familienversicherung ab 03.10.2027."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Fragebogen zur Familienversicherung. Mitglied: Mia Klein, Versichertennummer A548817306. Angehörige Person: Marie Hartmann, geboren am 07.06.1973, Verwandtschaftsverhältnis Ehegatte. Eigenes Einkommen: Ausbildungsvergütung. Ich versichere die Richtigkeit der Angaben."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Bestandsprüfung Familienversicherung – Rückantwort. Die familienversicherte Person Jonas Schwarz hat ein Gesamteinkommen von monatlich 455 Euro. Schule/Studium: nein. Andere Krankenversicherung: nein. Unterschrift des Mitglieds Emma Hartmann."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Meldung zur Familienversicherung für Ehegatten und Kinder. Stammversicherte/r Elias Krüger. Familienangehörige: Elias Hartmann (Ehefrau), geb. 19.01.1990. Beginn der Familienversicherung ab 18.03.2027."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Fragebogen zur Familienversicherung. Mitglied: Julia Werner, Versichertennummer H811424732. Angehörige Person: Leon Wagner, geboren am 22.09.1976, Verwandtschaftsverhältnis Kind. Eigenes Einkommen: Ausbildungsvergütung. Ich versichere die Richtigkeit der Angaben."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Bestandsprüfung Familienversicherung – Rückantwort. Die familienversicherte Person Sophie Zimmermann hat ein Gesamteinkommen von monatlich 343 Euro. Schule/Studium: ja. Andere Krankenversicherung: nein. Unterschrift des Mitglieds Marie Zimmermann."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Meldung zur Familienversicherung für Ehegatten und Kinder. Stammversicherte/r Emma Becker. Familienangehörige: Marie Hartmann (Sohn), geb. 15.03.2001. Beginn der Familienversicherung ab 27.04.2027."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Fragebogen zur Familienversicherung. Mitglied: Sophie Zimmermann, Versichertennummer D296876072. Angehörige Person: Noah Werner, geboren am 26.12.1970, Verwandtschaftsverhältnis Kind. Eigenes Einkommen: keines. Ich versichere die Richtigkeit der Angaben."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Bestandsprüfung Familienversicherung – Rückantwort. Die familienversicherte Person Lea Werner hat ein Gesamteinkommen von monatlich 244 Euro. Schule/Studium: nein. Andere Krankenversicherung: nein. Unterschrift des Mitglieds Julia Zimmermann."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Meldung zur Familienversicherung für Ehegatten und Kinder. Stammversicherte/r Noah Wolf. Familienangehörige: Leon Krüger (Sohn), geb. 13.03.1960. Beginn der Familienversicherung ab 22.01.2027."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Fragebogen zur Familienversicherung. Mitglied: Jonas Wolf, Versichertennummer C513149619. Angehörige Person: Finn Werner, geboren am 22.05.1957, Verwandtschaftsverhältnis Kind. Eigenes Einkommen: Ausbildungsvergütung. Ich versichere die Richtigkeit der Angaben."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Bestandsprüfung Familienversicherung – Rückantwort. Die familienversicherte Person Lukas Schwarz hat ein Gesamteinkommen von monatlich 13 Euro. Schule/Studium: nein. Andere Krankenversicherung: nein. Unterschrift des Mitglieds Hannah Lange."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Meldung zur Familienversicherung für Ehegatten und Kinder. Stammversicherte/r Marie Krüger. Familienangehörige: Julia Zimmermann (Tochter), geb. 21.03.1967. Beginn der Familienversicherung ab 22.04.2026."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Fragebogen zur Familienversicherung. Mitglied: Lea Zimmermann, Versichertennummer K508472800. Angehörige Person: Marie Becker, geboren am 10.02.1981, Verwandtschaftsverhältnis Lebenspartner. Eigenes Einkommen: keines. Ich versichere die Richtigkeit der Angaben."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Bestandsprüfung Familienversicherung – Rückantwort. Die familienversicherte Person Finn Zimmermann hat ein Gesamteinkommen von monatlich 414 Euro. Schule/Studium: ja. Andere Krankenversicherung: nein. Unterschrift des Mitglieds Hannah Schwarz."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Meldung zur Familienversicherung für Ehegatten und Kinder. Stammversicherte/r Jonas Wolf. Familienangehörige: Laura Krüger (Ehefrau), geb. 09.07.1987. Beginn der Familienversicherung ab 07.05.2027."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Fragebogen zur Familienversicherung. Mitglied: Mia Werner, Versichertennummer K556211709. Angehörige Person: Elias Hofmann, geboren am 20.09.1992, Verwandtschaftsverhältnis Lebenspartner. Eigenes Einkommen: keines. Ich versichere die Richtigkeit der Angaben."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Bestandsprüfung Familienversicherung – Rückantwort. Die familienversicherte Person Jonas Werner hat ein Gesamteinkommen von monatlich 422 Euro. Schule/Studium: nein. Andere Krankenversicherung: nein. Unterschrift des Mitglieds Marie Zimmermann."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Meldung zur Familienversicherung für Ehegatten und Kinder. Stammversicherte/r Tim Werner. Familienangehörige: Sophie Lange (Tochter), geb. 25.12.1986. Beginn der Familienversicherung ab 22.05.2027."
+  },
+  {
+   "klasse": "FAMILIENFRAGEBOGEN",
+   "text": "Fragebogen zur Familienversicherung. Mitglied: Hannah Lange, Versichertennummer F463357210. Angehörige Person: Noah Becker, geboren am 27.05.1966, Verwandtschaftsverhältnis Lebenspartner. Eigenes Einkommen: keines. Ich versichere die Richtigkeit der Angaben."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Stadt München, Bürgeramt. Meldebescheinigung (einfach). Mia Krüger, geboren am 12.10.1994, ist seit dem 21.08.2026 wohnhaft in Schulweg 21, 50667 Köln. Hauptwohnung. Ausgestellt am 24.11.2027."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Bestätigung der Anmeldung einer Wohnung. Neue Anschrift: Bergstraße 12, 20095 Hamburg. Einzugsdatum 22.09.2027. Meldepflichtige Person: Finn Neumann. Bisherige Wohnung: Bergstraße 90, 80331 München."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Wohnungsgeberbestätigung nach dem Bundesmeldegesetz. Der Wohnungsgeber bestätigt den Einzug von Mia Zimmermann am 02.06.2027 in die Wohnung Am Markt 3, 80331 München. Name des Wohnungsgebers: Leon Hartmann."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Stadt Stuttgart, Bürgeramt. Meldebescheinigung (einfach). Emma Werner, geboren am 13.11.1984, ist seit dem 09.07.2027 wohnhaft in Bergstraße 4, 20095 Hamburg. Hauptwohnung. Ausgestellt am 13.04.2027."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Bestätigung der Anmeldung einer Wohnung. Neue Anschrift: Rosenallee 36, 04109 Leipzig. Einzugsdatum 21.07.2026. Meldepflichtige Person: Leon Wolf. Bisherige Wohnung: Mühlenweg 20, 20095 Hamburg."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Wohnungsgeberbestätigung nach dem Bundesmeldegesetz. Der Wohnungsgeber bestätigt den Einzug von Julia Neumann am 06.04.2026 in die Wohnung Gartenweg 11, 04109 Leipzig. Name des Wohnungsgebers: Lea Krüger."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Stadt München, Bürgeramt. Meldebescheinigung (einfach). Julia Wagner, geboren am 20.09.1965, ist seit dem 08.11.2027 wohnhaft in Gartenweg 47, 80331 München. Hauptwohnung. Ausgestellt am 19.04.2027."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Bestätigung der Anmeldung einer Wohnung. Neue Anschrift: Rosenallee 15, 70173 Stuttgart. Einzugsdatum 13.09.2027. Meldepflichtige Person: Sophie Schwarz. Bisherige Wohnung: Bahnhofstraße 46, 50667 Köln."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Wohnungsgeberbestätigung nach dem Bundesmeldegesetz. Der Wohnungsgeber bestätigt den Einzug von Lea Wagner am 27.02.2027 in die Wohnung Mühlenweg 19, 20095 Hamburg. Name des Wohnungsgebers: Hannah Schwarz."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Stadt Nürnberg, Bürgeramt. Meldebescheinigung (einfach). Laura Werner, geboren am 01.09.1985, ist seit dem 18.09.2027 wohnhaft in Rosenallee 55, 20095 Hamburg. Hauptwohnung. Ausgestellt am 14.05.2026."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Bestätigung der Anmeldung einer Wohnung. Neue Anschrift: Mühlenweg 74, 50667 Köln. Einzugsdatum 08.03.2026. Meldepflichtige Person: Marie Krüger. Bisherige Wohnung: Lindenstraße 83, 80331 München."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Wohnungsgeberbestätigung nach dem Bundesmeldegesetz. Der Wohnungsgeber bestätigt den Einzug von Laura Klein am 19.12.2027 in die Wohnung Bergstraße 7, 04109 Leipzig. Name des Wohnungsgebers: Emma Schwarz."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Stadt München, Bürgeramt. Meldebescheinigung (einfach). Elias Wagner, geboren am 26.06.1987, ist seit dem 28.10.2027 wohnhaft in Schulweg 1, 70173 Stuttgart. Hauptwohnung. Ausgestellt am 01.07.2026."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Bestätigung der Anmeldung einer Wohnung. Neue Anschrift: Bahnhofstraße 79, 70173 Stuttgart. Einzugsdatum 21.05.2026. Meldepflichtige Person: Hannah Krüger. Bisherige Wohnung: Rosenallee 62, 70173 Stuttgart."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Wohnungsgeberbestätigung nach dem Bundesmeldegesetz. Der Wohnungsgeber bestätigt den Einzug von Ben Schwarz am 04.12.2027 in die Wohnung Lindenstraße 36, 04109 Leipzig. Name des Wohnungsgebers: Leon Becker."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Stadt München, Bürgeramt. Meldebescheinigung (einfach). Mia Hofmann, geboren am 07.11.2004, ist seit dem 13.06.2027 wohnhaft in Rosenallee 49, 04109 Leipzig. Hauptwohnung. Ausgestellt am 16.09.2027."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Bestätigung der Anmeldung einer Wohnung. Neue Anschrift: Am Markt 75, 50667 Köln. Einzugsdatum 17.11.2026. Meldepflichtige Person: Sophie Klein. Bisherige Wohnung: Lindenstraße 76, 20095 Hamburg."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Wohnungsgeberbestätigung nach dem Bundesmeldegesetz. Der Wohnungsgeber bestätigt den Einzug von Laura Hartmann am 23.11.2026 in die Wohnung Schulweg 50, 50667 Köln. Name des Wohnungsgebers: Finn Neumann."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Stadt Leipzig, Bürgeramt. Meldebescheinigung (einfach). Emma Hofmann, geboren am 06.11.1990, ist seit dem 02.01.2027 wohnhaft in Bahnhofstraße 58, 70173 Stuttgart. Hauptwohnung. Ausgestellt am 20.08.2026."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Bestätigung der Anmeldung einer Wohnung. Neue Anschrift: Bergstraße 80, 70173 Stuttgart. Einzugsdatum 15.06.2026. Meldepflichtige Person: Marie Wolf. Bisherige Wohnung: Rosenallee 78, 04109 Leipzig."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Wohnungsgeberbestätigung nach dem Bundesmeldegesetz. Der Wohnungsgeber bestätigt den Einzug von Noah Becker am 12.03.2026 in die Wohnung Gartenweg 80, 80331 München. Name des Wohnungsgebers: Finn Wolf."
+  },
+  {
+   "klasse": "MELDEBESCHEINIGUNG",
+   "text": "Stadt Stuttgart, Bürgeramt. Meldebescheinigung (einfach). Jonas Werner, geboren am 27.02.1990, ist seit dem 01.12.2026 wohnhaft in Gartenweg 58, 50667 Köln. Hauptwohnung. Ausgestellt am 26.06.2026."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Vollmacht. Hiermit bevollmächtige ich, Mia Hofmann, geboren am 07.07.1957, Frau/Herrn Leon Hofmann, mich gegenüber der Krankenkasse in allen Angelegenheiten der Mitgliedschaft und der Beiträge zu vertreten. Die Vollmacht gilt bis auf Widerruf. Ort, Datum 12.04.2026."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Bevollmächtigung zur Auskunft. Ben Krüger darf Auskünfte zu meinem Versicherungsverhältnis erhalten und Schreiben für mich entgegennehmen. Vollmachtgeber: Elias Klein, Versichertennummer G665038943. Gültig bis 13.06.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Betreuerausweis – Kopie. Das Amtsgericht Leipzig hat Emma Becker zum rechtlichen Betreuer für Sophie Wagner bestellt. Aufgabenkreise: Vermögenssorge, Vertretung gegenüber Behörden und Versicherungen."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Vollmacht. Hiermit bevollmächtige ich, Lea Lange, geboren am 22.06.1962, Frau/Herrn Finn Klein, mich gegenüber der Krankenkasse in allen Angelegenheiten der Mitgliedschaft und der Beiträge zu vertreten. Die Vollmacht gilt bis auf Widerruf. Ort, Datum 21.09.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Bevollmächtigung zur Auskunft. Emma Lange darf Auskünfte zu meinem Versicherungsverhältnis erhalten und Schreiben für mich entgegennehmen. Vollmachtgeber: Laura Hofmann, Versichertennummer E287529945. Gültig bis 04.04.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Betreuerausweis – Kopie. Das Amtsgericht Leipzig hat Marie Wolf zum rechtlichen Betreuer für Ben Neumann bestellt. Aufgabenkreise: Vermögenssorge, Vertretung gegenüber Behörden und Versicherungen."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Vollmacht. Hiermit bevollmächtige ich, Elias Zimmermann, geboren am 12.02.1978, Frau/Herrn Hannah Neumann, mich gegenüber der Krankenkasse in allen Angelegenheiten der Mitgliedschaft und der Beiträge zu vertreten. Die Vollmacht gilt bis auf Widerruf. Ort, Datum 23.11.2026."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Bevollmächtigung zur Auskunft. Laura Becker darf Auskünfte zu meinem Versicherungsverhältnis erhalten und Schreiben für mich entgegennehmen. Vollmachtgeber: Julia Wagner, Versichertennummer K848539113. Gültig bis 08.06.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Betreuerausweis – Kopie. Das Amtsgericht Stuttgart hat Hannah Neumann zum rechtlichen Betreuer für Sophie Wolf bestellt. Aufgabenkreise: Vermögenssorge, Vertretung gegenüber Behörden und Versicherungen."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Vollmacht. Hiermit bevollmächtige ich, Ben Schwarz, geboren am 27.11.1984, Frau/Herrn Ben Wagner, mich gegenüber der Krankenkasse in allen Angelegenheiten der Mitgliedschaft und der Beiträge zu vertreten. Die Vollmacht gilt bis auf Widerruf. Ort, Datum 10.03.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Bevollmächtigung zur Auskunft. Finn Klein darf Auskünfte zu meinem Versicherungsverhältnis erhalten und Schreiben für mich entgegennehmen. Vollmachtgeber: Emma Lange, Versichertennummer E198355197. Gültig bis 23.11.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Betreuerausweis – Kopie. Das Amtsgericht München hat Noah Zimmermann zum rechtlichen Betreuer für Lukas Zimmermann bestellt. Aufgabenkreise: Vermögenssorge, Vertretung gegenüber Behörden und Versicherungen."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Vollmacht. Hiermit bevollmächtige ich, Leon Zimmermann, geboren am 08.06.1972, Frau/Herrn Laura Werner, mich gegenüber der Krankenkasse in allen Angelegenheiten der Mitgliedschaft und der Beiträge zu vertreten. Die Vollmacht gilt bis auf Widerruf. Ort, Datum 18.12.2026."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Bevollmächtigung zur Auskunft. Ben Becker darf Auskünfte zu meinem Versicherungsverhältnis erhalten und Schreiben für mich entgegennehmen. Vollmachtgeber: Laura Zimmermann, Versichertennummer C169757843. Gültig bis 21.02.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Betreuerausweis – Kopie. Das Amtsgericht Nürnberg hat Marie Klein zum rechtlichen Betreuer für Jonas Neumann bestellt. Aufgabenkreise: Vermögenssorge, Vertretung gegenüber Behörden und Versicherungen."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Vollmacht. Hiermit bevollmächtige ich, Leon Neumann, geboren am 25.10.1979, Frau/Herrn Lea Wagner, mich gegenüber der Krankenkasse in allen Angelegenheiten der Mitgliedschaft und der Beiträge zu vertreten. Die Vollmacht gilt bis auf Widerruf. Ort, Datum 28.07.2026."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Bevollmächtigung zur Auskunft. Elias Wolf darf Auskünfte zu meinem Versicherungsverhältnis erhalten und Schreiben für mich entgegennehmen. Vollmachtgeber: Laura Klein, Versichertennummer A116965677. Gültig bis 11.09.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Betreuerausweis – Kopie. Das Amtsgericht München hat Elias Becker zum rechtlichen Betreuer für Emma Schwarz bestellt. Aufgabenkreise: Vermögenssorge, Vertretung gegenüber Behörden und Versicherungen."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Vollmacht. Hiermit bevollmächtige ich, Elias Schwarz, geboren am 08.09.1998, Frau/Herrn Mia Wolf, mich gegenüber der Krankenkasse in allen Angelegenheiten der Mitgliedschaft und der Beiträge zu vertreten. Die Vollmacht gilt bis auf Widerruf. Ort, Datum 21.06.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Bevollmächtigung zur Auskunft. Leon Becker darf Auskünfte zu meinem Versicherungsverhältnis erhalten und Schreiben für mich entgegennehmen. Vollmachtgeber: Mia Wolf, Versichertennummer G343688011. Gültig bis 24.11.2027."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Betreuerausweis – Kopie. Das Amtsgericht Nürnberg hat Marie Lange zum rechtlichen Betreuer für Leon Becker bestellt. Aufgabenkreise: Vermögenssorge, Vertretung gegenüber Behörden und Versicherungen."
+  },
+  {
+   "klasse": "VOLLMACHT",
+   "text": "Vollmacht. Hiermit bevollmächtige ich, Marie Werner, geboren am 13.04.1996, Frau/Herrn Leon Hartmann, mich gegenüber der Krankenkasse in allen Angelegenheiten der Mitgliedschaft und der Beiträge zu vertreten. Die Vollmacht gilt bis auf Widerruf. Ort, Datum 05.05.2026."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Lichtbild für die elektronische Gesundheitskarte. Name: Sophie Neumann. Versichertennummer C827980995. Bitte verwenden Sie dieses Foto für meine neue Karte. Das Foto ist aktuell und biometrietauglich."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Foto für die Gesundheitskarte – Rücksendung des Fotobogens. Versicherte Person Marie Hartmann, geboren am 17.04.1968. Das Lichtbild ist auf den Bogen geklebt. Bitte stellen Sie eine neue Karte aus."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Rückantwort Kartenfoto. Anbei mein Passbild für die Gesundheitskarte. Mia Werner, Schulweg 59, 04109 Leipzig. Mit freundlichen Grüßen."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Lichtbild für die elektronische Gesundheitskarte. Name: Hannah Werner. Versichertennummer G971379637. Bitte verwenden Sie dieses Foto für meine neue Karte. Das Foto ist aktuell und biometrietauglich."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Foto für die Gesundheitskarte – Rücksendung des Fotobogens. Versicherte Person Tim Neumann, geboren am 20.07.1990. Das Lichtbild ist auf den Bogen geklebt. Bitte stellen Sie eine neue Karte aus."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Rückantwort Kartenfoto. Anbei mein Passbild für die Gesundheitskarte. Lukas Schwarz, Mühlenweg 70, 04109 Leipzig. Mit freundlichen Grüßen."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Lichtbild für die elektronische Gesundheitskarte. Name: Elias Krüger. Versichertennummer E358934760. Bitte verwenden Sie dieses Foto für meine neue Karte. Das Foto ist aktuell und biometrietauglich."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Foto für die Gesundheitskarte – Rücksendung des Fotobogens. Versicherte Person Marie Krüger, geboren am 19.03.1983. Das Lichtbild ist auf den Bogen geklebt. Bitte stellen Sie eine neue Karte aus."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Rückantwort Kartenfoto. Anbei mein Passbild für die Gesundheitskarte. Ben Hartmann, Gartenweg 50, 04109 Leipzig. Mit freundlichen Grüßen."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Lichtbild für die elektronische Gesundheitskarte. Name: Lea Neumann. Versichertennummer H519876122. Bitte verwenden Sie dieses Foto für meine neue Karte. Das Foto ist aktuell und biometrietauglich."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Foto für die Gesundheitskarte – Rücksendung des Fotobogens. Versicherte Person Finn Becker, geboren am 07.06.1996. Das Lichtbild ist auf den Bogen geklebt. Bitte stellen Sie eine neue Karte aus."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Rückantwort Kartenfoto. Anbei mein Passbild für die Gesundheitskarte. Laura Lange, Lindenstraße 6, 80331 München. Mit freundlichen Grüßen."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Lichtbild für die elektronische Gesundheitskarte. Name: Ben Klein. Versichertennummer A202834516. Bitte verwenden Sie dieses Foto für meine neue Karte. Das Foto ist aktuell und biometrietauglich."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Foto für die Gesundheitskarte – Rücksendung des Fotobogens. Versicherte Person Lea Hofmann, geboren am 22.05.1987. Das Lichtbild ist auf den Bogen geklebt. Bitte stellen Sie eine neue Karte aus."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Rückantwort Kartenfoto. Anbei mein Passbild für die Gesundheitskarte. Leon Zimmermann, Gartenweg 65, 70173 Stuttgart. Mit freundlichen Grüßen."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Lichtbild für die elektronische Gesundheitskarte. Name: Lukas Krüger. Versichertennummer H149786233. Bitte verwenden Sie dieses Foto für meine neue Karte. Das Foto ist aktuell und biometrietauglich."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Foto für die Gesundheitskarte – Rücksendung des Fotobogens. Versicherte Person Sophie Neumann, geboren am 18.02.1982. Das Lichtbild ist auf den Bogen geklebt. Bitte stellen Sie eine neue Karte aus."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Rückantwort Kartenfoto. Anbei mein Passbild für die Gesundheitskarte. Hannah Krüger, Gartenweg 71, 90402 Nürnberg. Mit freundlichen Grüßen."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Lichtbild für die elektronische Gesundheitskarte. Name: Finn Neumann. Versichertennummer G789779543. Bitte verwenden Sie dieses Foto für meine neue Karte. Das Foto ist aktuell und biometrietauglich."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Foto für die Gesundheitskarte – Rücksendung des Fotobogens. Versicherte Person Laura Klein, geboren am 24.03.1953. Das Lichtbild ist auf den Bogen geklebt. Bitte stellen Sie eine neue Karte aus."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Rückantwort Kartenfoto. Anbei mein Passbild für die Gesundheitskarte. Emma Becker, Rosenallee 83, 70173 Stuttgart. Mit freundlichen Grüßen."
+  },
+  {
+   "klasse": "LICHTBILD",
+   "text": "Lichtbild für die elektronische Gesundheitskarte. Name: Laura Zimmermann. Versichertennummer E814076781. Bitte verwenden Sie dieses Foto für meine neue Karte. Das Foto ist aktuell und biometrietauglich."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Sehr geehrte Damen und Herren, anbei sende ich Ihnen wie besprochen die Unterlagen zurück. Bei Rückfragen erreichen Sie mich unter der bekannten Nummer. Mit freundlichen Grüßen Marie Neumann"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Werbeprospekt Fitnessstudio Vital. Jetzt Mitglied werden und 18 Prozent sparen. Angebot gültig bis 21.02.2026."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Schreiben ohne erkennbaren Bezug. Jonas Klein teilt mit, dass die Post an die alte Adresse nicht mehr zugestellt werden kann. Zeitungsabo gekündigt zum 20.10.2027."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Einladung zum Tag der offenen Tür der Geschäftsstelle am 26.03.2026. Programm, Anfahrt und Parkmöglichkeiten. Wir freuen uns auf Ihren Besuch."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Sehr geehrte Damen und Herren, anbei sende ich Ihnen wie besprochen die Unterlagen zurück. Bei Rückfragen erreichen Sie mich unter der bekannten Nummer. Mit freundlichen Grüßen Mia Krüger"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Werbeprospekt Fitnessstudio Aktiv. Jetzt Mitglied werden und 19 Prozent sparen. Angebot gültig bis 07.08.2027."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Schreiben ohne erkennbaren Bezug. Tim Becker teilt mit, dass die Post an die alte Adresse nicht mehr zugestellt werden kann. Zeitungsabo gekündigt zum 16.03.2027."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Einladung zum Tag der offenen Tür der Geschäftsstelle am 17.03.2026. Programm, Anfahrt und Parkmöglichkeiten. Wir freuen uns auf Ihren Besuch."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Sehr geehrte Damen und Herren, anbei sende ich Ihnen wie besprochen die Unterlagen zurück. Bei Rückfragen erreichen Sie mich unter der bekannten Nummer. Mit freundlichen Grüßen Marie Zimmermann"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Werbeprospekt Fitnessstudio Fit. Jetzt Mitglied werden und 11 Prozent sparen. Angebot gültig bis 03.03.2027."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Schreiben ohne erkennbaren Bezug. Marie Hofmann teilt mit, dass die Post an die alte Adresse nicht mehr zugestellt werden kann. Zeitungsabo gekündigt zum 06.07.2026."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Einladung zum Tag der offenen Tür der Geschäftsstelle am 27.02.2026. Programm, Anfahrt und Parkmöglichkeiten. Wir freuen uns auf Ihren Besuch."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Sehr geehrte Damen und Herren, anbei sende ich Ihnen wie besprochen die Unterlagen zurück. Bei Rückfragen erreichen Sie mich unter der bekannten Nummer. Mit freundlichen Grüßen Laura Werner"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Werbeprospekt Fitnessstudio Fit. Jetzt Mitglied werden und 9 Prozent sparen. Angebot gültig bis 23.07.2026."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Schreiben ohne erkennbaren Bezug. Jonas Lange teilt mit, dass die Post an die alte Adresse nicht mehr zugestellt werden kann. Zeitungsabo gekündigt zum 01.02.2026."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Einladung zum Tag der offenen Tür der Geschäftsstelle am 09.04.2026. Programm, Anfahrt und Parkmöglichkeiten. Wir freuen uns auf Ihren Besuch."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Sehr geehrte Damen und Herren, anbei sende ich Ihnen wie besprochen die Unterlagen zurück. Bei Rückfragen erreichen Sie mich unter der bekannten Nummer. Mit freundlichen Grüßen Mia Schwarz"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Werbeprospekt Fitnessstudio Fit. Jetzt Mitglied werden und 17 Prozent sparen. Angebot gültig bis 22.06.2026."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Schreiben ohne erkennbaren Bezug. Finn Krüger teilt mit, dass die Post an die alte Adresse nicht mehr zugestellt werden kann. Zeitungsabo gekündigt zum 19.09.2027."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Einladung zum Tag der offenen Tür der Geschäftsstelle am 10.03.2027. Programm, Anfahrt und Parkmöglichkeiten. Wir freuen uns auf Ihren Besuch."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Sehr geehrte Damen und Herren, anbei sende ich Ihnen wie besprochen die Unterlagen zurück. Bei Rückfragen erreichen Sie mich unter der bekannten Nummer. Mit freundlichen Grüßen Hannah Krüger"
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Werbeprospekt Fitnessstudio Fit. Jetzt Mitglied werden und 20 Prozent sparen. Angebot gültig bis 14.06.2027."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Schreiben ohne erkennbaren Bezug. Noah Krüger teilt mit, dass die Post an die alte Adresse nicht mehr zugestellt werden kann. Zeitungsabo gekündigt zum 13.03.2026."
+  },
+  {
+   "klasse": "SONSTIGES",
+   "text": "Einladung zum Tag der offenen Tür der Geschäftsstelle am 03.11.2027. Programm, Anfahrt und Parkmöglichkeiten. Wir freuen uns auf Ihren Besuch."
+  }
+ ]
+}
