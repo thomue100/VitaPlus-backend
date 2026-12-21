@@ -54,6 +54,8 @@ public class Benutzer {
             KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR, WISSENSREDAKTION, BESCHWERDEMANAGEMENT, MARKETING, VERTRIEBSCONTROLLING);
     /** Rollen, die in Vertriebsgebieten arbeiten (mindestens ein Gebiet Pflicht). */
     public static final java.util.List<String> GEBIETSROLLEN = java.util.List.of(VERTRIEB, AUSSENDIENST, PARTNERBETREUER);
+    /** Mitarbeitende der Online-Geschäftsstelle (Sachbearbeitung und Administration). */
+    public static final java.util.List<String> GESCHAEFTSSTELLE_ROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN");
     /** Alle Rollen für Mitarbeitende (zweiter Faktor Pflicht). */
     public static final java.util.List<String> MITARBEITERROLLEN = java.util.List.of("SACHBEARBEITER", "ADMIN", VERTRIEB, AUSSENDIENST, VERTRIEBSLEITUNG,
             PARTNERBETREUER, COMPLIANCE, AUDITOR, ABRECHNUNG, KUNDENBERATER, SERVICECENTER, TEAMLEITER, CRM_ADMINISTRATOR,
@@ -100,6 +102,11 @@ public class Benutzer {
     /** Mitarbeitende der Krankenkasse (nicht Versicherte, nicht extern). */
     public boolean istMitarbeiter() {
         return MITARBEITERROLLEN.contains(rolle);
+    }
+
+    /** Mitarbeitende des internen Bereichs VitaSale (Vertrieb, Partnermanagement, Kundenservice, Marketing, Controlling). */
+    public boolean istVitasale() {
+        return VITASALE_ROLLEN.contains(rolle);
     }
 
     public boolean istVertrieb() {

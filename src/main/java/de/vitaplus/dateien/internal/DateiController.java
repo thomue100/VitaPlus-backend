@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import de.vitaplus.benutzer.Benutzer;
+import de.vitaplus.benutzer.BenutzerRepository;
 import de.vitaplus.dateien.DateiZugriff;
 import de.vitaplus.dateien.Dateiablage;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -44,8 +45,10 @@ public class DateiController {
 
     private final Dateiablage ablage;
     private final List<DateiZugriff> weitereZugriffe;
+    private final BenutzerRepository benutzer;
 
-    public DateiController(Dateiablage ablage, List<DateiZugriff> weitereZugriffe) {
+    public DateiController(Dateiablage ablage, List<DateiZugriff> weitereZugriffe, BenutzerRepository benutzer) {
+        this.benutzer = benutzer;
         this.ablage = ablage;
         this.weitereZugriffe = weitereZugriffe;
     }
@@ -94,14 +97,21 @@ public class DateiController {
     }
 
     /**
-     * Eigene Dateien, Dateien ohne Eigentümer und Mitarbeitende; dazu, wen andere Module über {@link DateiZugriff} zulassen
-     * (Bevollmächtigte mit Online-Zugriff, Modul konto).
+     * Eigene Dateien, Dateien ohne Eigentümer und Mitarbeitende der Geschäftsstelle; dazu, wen andere Module über {@link DateiZugriff} zulassen
+     * (Bevollmächtigte mit Online-Zugriff, Modul konto). Die internen Rollen von VitaSale öffnen keine Dateien von Versicherten
+     * (Belege, Bescheinigungen, Gesundheitsdaten), sondern nur Unterlagen von Partnern und Kolleginnen und Kollegen.
      */
     private Dateiablage.Datei zugriffPruefen(String id, Benutzer b) {
         Dateiablage.Datei d = ablage.finden(id).orElseThrow(() -> new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL"));
         // Externe Konten (Partnerportal) nur eigene Dateien; Dokumente ihres Partners liefert das Portal selbst
         if (b.istExtern()) {
             if (!b.id.equals(d.benutzerId())) throw new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL");
+            return d;
+        }
+        if (b.istVitasale()) {
+            boolean berechtigt = d.benutzerId() == null || d.benutzerId().equals(b.id)
+                    || benutzer.nachId(d.benutzerId()).map(e -> !e.istVersicherter()).orElse(false);
+            if (!berechtigt) throw new ApiFehler(404, KEIN_ORIGINAL, null, "KEIN_DIGITALES_ORIGINAL");
             return d;
         }
         boolean berechtigt = d.benutzerId() == null || d.benutzerId().equals(b.id) || b.istMitarbeiter()

@@ -88,7 +88,8 @@ public class PasskeyController {
     @PostMapping("/auth/passkey")
     @Transactional
     public AnmeldungService.Anmeldeergebnis anmelden(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
-        String benutzerId = passkeys.anmelden(koerper(body).path("credential"));
-        return anmeldung.mitPasskey(benutzerId, k.geraet());
+        JsonNode d = koerper(body);
+        String benutzerId = passkeys.anmelden(d.path("credential"));
+        return anmeldung.mitPasskey(benutzerId, d.path("einstieg").asString(null), k.geraet());
     }
 }

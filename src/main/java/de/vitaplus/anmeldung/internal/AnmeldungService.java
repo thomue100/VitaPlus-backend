@@ -130,6 +130,7 @@ public class AnmeldungService {
             // Dieselbe Meldung wie bei unbekannter Kennung – keine Restversuche, sonst verriete die Antwort, dass das Konto existiert
             throw new ApiFehler(401, UNBEKANNT, null, "LOGIN_FEHLER");
         }
+        einstiegPruefen(b, e.text("einstieg"));
         // Fehlversuche erst nach vollständiger Anmeldung zurücksetzen – sonst ließe sich der Code durch erneutes
         // Anmelden mit dem (bekannten) Passwort beliebig oft durchprobieren
         if (ZweiterFaktor.aktiv(b)) {
@@ -197,12 +198,36 @@ public class AnmeldungService {
     }
 
     /** Anmeldung mit Passkey (Besitz und Nutzerverifikation am Gerät – gilt als starke Anmeldung ohne zweiten Faktor) */
-    public Anmeldeergebnis mitPasskey(String benutzerId, String geraet) {
+    public Anmeldeergebnis mitPasskey(String benutzerId, String einstieg, String geraet) {
         Benutzer b = benutzer.nachId(benutzerId).orElseThrow(() -> new ApiFehler(401, "Dieser Passkey ist bei uns nicht (mehr) hinterlegt.", null, "PASSKEY_UNBEKANNT"));
         if (b.gesperrt || !"AKTIV".equals(b.konto)) {
             throw new ApiFehler(423, "Ihr Zugang ist gesperrt. Entsperren Sie ihn mit dem Brief-Code, über „Passwort vergessen“ oder mit dem Online-Ausweis.", null, "GESPERRT");
         }
+        einstiegPruefen(b, einstieg);
         return abschliessen(b, "Passkey", geraet);
+    }
+
+    /**
+     * Jede Anwendung hat ihre eigene Anmeldung: die Online-Geschäftsstelle (Versicherte, Sachbearbeitung, Administration),
+     * VitaSale (interne Rollen des Vertriebs und Kundenservice) und das Partnerportal (externe Konten). Nennt die Anfrage
+     * ihren Einstieg, werden Konten der anderen Anwendungen abgewiesen – erst nach korrektem Passwort, damit die Antwort
+     * nichts über fremde Konten verrät.
+     */
+    static void einstiegPruefen(Benutzer b, String einstieg) {
+        if (einstieg == null || einstieg.isBlank()) return;
+        boolean passt = switch (einstieg) {
+            case "GESCHAEFTSSTELLE" -> b.istVersicherter() || Benutzer.GESCHAEFTSSTELLE_ROLLEN.contains(b.rolle);
+            case "VITASALE" -> b.istVitasale();
+            case "PARTNERPORTAL" -> b.istExtern();
+            default -> throw new ApiFehler(400, "Unbekannter Einstieg", "einstieg");
+        };
+        if (!passt) {
+            throw new ApiFehler(403, switch (einstieg) {
+                case "VITASALE" -> "Mit diesem Zugang ist keine Anmeldung in VitaSale möglich.";
+                case "PARTNERPORTAL" -> "Mit diesem Zugang ist keine Anmeldung im Partnerportal möglich.";
+                default -> "Mit diesem Zugang ist keine Anmeldung in der Online-Geschäftsstelle möglich.";
+            }, null, "FALSCHER_EINSTIEG");
+        }
     }
 
     // ------------------------------------------------------------------ Entsperrcode per Brief
