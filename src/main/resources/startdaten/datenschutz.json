@@ -1,0 +1,31 @@
+{
+  "quelle": "Erfundene Anfragen von Betroffenen für die Demo (VitaSale Modul 10)",
+  "anfragen": [
+    {
+      "kundenId": "K-A123456789", "art": "AUSKUNFT", "kanal": "EMAIL", "eingang": "@heute-24T", "erfasstVon": "Eva Winkler",
+      "text": "Guten Tag, bitte teilen Sie mir mit, welche Daten Sie über mich gespeichert haben und an wen sie weitergegeben wurden (Art. 15 DSGVO). Anna Schmidt"
+    },
+    {
+      "kundenId": "K-B987654321", "art": "LOESCHUNG", "kanal": "BRIEF", "eingang": "@heute-9T", "erfasstVon": "Eva Winkler", "status": "IN_BEARBEITUNG",
+      "text": "Ich bitte darum, alle nicht mehr benötigten Notizen und Kontaktdaten zu meiner Person zu löschen.",
+      "identitaet": { "geprueft": true, "art": "POST", "am": "@heute-8T 09:12", "von": "Eva Winkler" },
+      "verlauf": [
+        { "zeitpunkt": "@heute-9T 10:40", "von": "Eva Winkler", "text": "Anfrage erfasst (Brief)" },
+        { "zeitpunkt": "@heute-8T 08:55", "von": "Eva Winkler", "text": "Identität geprüft: Antwort nur an die hinterlegte Anschrift" }
+      ]
+    },
+    {
+      "kundenId": "K-C246813579", "art": "WIDERSPRUCH", "kanal": "POSTFACH", "eingang": "@heute-60T", "erfasstVon": "Eva Winkler", "status": "ERLEDIGT",
+      "abgeschlossen": "@heute-45T",
+      "text": "Ich möchte keine Informationen über Kurse und Zusatzangebote mehr erhalten.",
+      "identitaet": { "geprueft": true, "art": "ONLINE", "am": "@heute-59T 14:20", "von": "Eva Winkler" },
+      "ergebnis": { "ergebnis": "UMGESETZT", "begruendung": "", "am": "@heute-45T 11:05", "von": "Eva Winkler",
+        "massnahmen": ["Marketing: Widerspruch gegen Informationen eingetragen – keine weitere Werbung."], "bleibt": [] },
+      "verlauf": [
+        { "zeitpunkt": "@heute-60T 16:30", "von": "Eva Winkler", "text": "Anfrage erfasst (Postfach (App))" },
+        { "zeitpunkt": "@heute-59T 09:45", "von": "Eva Winkler", "text": "Identität geprüft: Angemeldet in der Online-Geschäftsstelle" },
+        { "zeitpunkt": "@heute-45T 09:12", "von": "Eva Winkler", "text": "Abgeschlossen (umgesetzt)" }
+      ]
+    }
+  ]
+}

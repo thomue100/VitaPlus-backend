@@ -64,10 +64,13 @@ public class Kontaktcenter {
     private final Wissensmanagement wissen;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final org.springframework.context.ApplicationEventPublisher ereignisse;
 
     public Kontaktcenter(Versichertenuebersicht uebersicht, KundenRepository repo, Partnerverwaltung revision, Postfach postfach, Versand versand,
                          Beratungstermine termine, Vorgangsmanagement vorgaenge, Posteingangsanalyse analyse, KiProtokoll kiProtokoll, KiModelle kiModelle,
-                         Dokumentanalyse dokumente, Wissensmanagement wissen, JsonMapper json, Zeit zeit) {
+                         Dokumentanalyse dokumente, Wissensmanagement wissen, JsonMapper json, Zeit zeit,
+                         org.springframework.context.ApplicationEventPublisher ereignisse) {
+        this.ereignisse = ereignisse;
         this.dokumente = dokumente;
         this.wissen = wissen;
         this.analyse = analyse;
@@ -945,6 +948,9 @@ public class Kontaktcenter {
         verlauf(c, "Weitergeleitet an " + Kontaktregeln.ABTEILUNGEN.get(abteilung), b);
         repo.kontaktSpeichern(c);
         protokoll(KONTAKT, id, "WEITERGELEITET", b, "Weitergeleitet an " + Kontaktregeln.ABTEILUNGEN.get(abteilung));
+        boolean lb = Kontaktregeln.leistungsbezogen(c);
+        ereignisse.publishEvent(new KontaktWeitergeleitet(id, t(c, "kundenId"), t(c, "kundenName"), abteilung, t(c, "kanal"), t(c, "eingang"),
+                lb ? "" : t(c, "betreff"), lb ? "" : t(c, "inhalt"), lb, b.vollerName()));
         return detail(id, b);
     }
 

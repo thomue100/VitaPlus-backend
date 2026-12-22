@@ -691,9 +691,10 @@ einem Dashboard aus 8 Kennzahlen und einem heute fälligen Monatsabo sowie ein W
 
 ### Datenschutz
 
-Pflichtenheft Abschnitt 12 (Modul 10), eigenes Modul `datenschutz`. Migration V37: Rolle `DATENSCHUTZ`, Tabelle `loeschlauf`.
+Pflichtenheft Abschnitt 12 (Modul 10), eigenes Modul `datenschutz`. Migration V37: Rolle `DATENSCHUTZ`, Tabelle `loeschlauf`;
+V38: Tabelle `betroffenenanfrage`.
 
-- **Rolle Datenschutz** (Eva Winkler): Löschkonzept, Löschlauf, Berechtigungskonzept; kein Zugriff auf Kundendaten, Vorgänge oder
+- **Rolle Datenschutz** (Eva Winkler): Anfragen von Betroffenen, Löschkonzept, Löschlauf, Berechtigungskonzept; kein Zugriff auf Kundendaten, Vorgänge oder
   Marketing. Die Revision liest Lösch- und Berechtigungskonzept mit, die CRM-Administration das Berechtigungskonzept.
 - **Löschkonzept:** Jedes Fachmodul beschreibt die Löschregeln seiner Tabellen über den Erweiterungspunkt `gemeinsam.Loeschregel`
   (Datenart, Bereich, Frist, Rechtsgrundlage, Löschen oder Personenbezug entfernen) und setzt sie selbst durch. Der Löschlauf läuft
@@ -704,12 +705,25 @@ Pflichtenheft Abschnitt 12 (Modul 10), eigenes Modul `datenschutz`. Migration V3
 - **Berechtigungskonzept:** Die Matrix Rolle × Datenbereich (Pflichtenheft 12.4) entsteht zur Laufzeit aus den `@NurRolle`-Angaben aller
   Endpunkte und den Pfadpräfixen der Bereiche im Katalog („ändern“, sobald ein nicht lesender Endpunkt erlaubt ist). Schutzregeln
   innerhalb eines Bereichs und die Maßnahmen aus 12.3 (mit Stand) stehen im Katalog, jeweils mit Fundstelle.
+- **Anfragen von Betroffenen** (Art. 15–21 DSGVO): Vorgang mit Monatsfrist ab Eingang (Fristende nach VO 1182/71, Wochenende und
+  Feiertag → nächster Arbeitstag), Ampel ab 7 Tagen, einmalige Verlängerung um zwei Monate nur innerhalb der ersten Frist und mit
+  Begründung. An die Abteilung Datenschutz weitergeleitete Kontakte werden über das Ereignis `kundenservice.KontaktWeitergeleitet`
+  automatisch zur Anfrage (Art aus festen Schlagwörtern, Wortlaut nur ohne Leistungsbezug). Identitätsprüfung (Art. 12 Abs. 6) vor
+  Umsetzung und Schreiben. Jedes Fachmodul beschreibt seine Daten zur Person über `gemeinsam.Kundenauskunft` (Zweck,
+  Rechtsgrundlage, Empfänger, Speicherdauer, Herkunft, löschbar mit Begründung) und setzt Löschung, Einschränkung und Widerspruch
+  selbst um; was aus Rechtsgründen bleibt, steht im Ergebnis („teilweise“). Antwortschreiben als PDF mit Beschwerderecht.
+  Die Revision sieht Liste und Fristen, aber keine Auskunft. Abgeschlossene Anfragen löscht der Löschlauf nach drei Jahren.
 
 | Endpunkt | Zweck | Rollen |
 |---|---|---|
 | `GET /api/datenschutz/loeschkonzept` | Regeln mit Vorschau, offene Fristen, Löschprotokoll | Datenschutz, Revision |
 | `POST /api/datenschutz/loeschlauf` | Löschlauf sofort (Revision `DATENSCHUTZ/LOESCHLAUF`) | Datenschutz |
 | `GET /api/datenschutz/berechtigungskonzept` | Matrix, Bereiche mit Endpunkten, Maßnahmen | Datenschutz, Revision, CRM-Administration |
+| `GET /api/datenschutz/anfragen` | Anfragen mit Frist und Ampel, Kennzahlen | Datenschutz, Revision |
+| `POST /api/datenschutz/anfragen` | Anfrage von Hand erfassen (Kunden- oder Versichertennummer) | Datenschutz |
+| `GET /api/datenschutz/anfragen/{id}` | Anfrage; für den Datenschutz mit Auskunft aus allen Modulen (Revision `ANGESEHEN`) | Datenschutz, Revision |
+| `POST /api/datenschutz/anfragen/{id}/art` · `/identitaet` · `/verlaengern` · `/abschliessen` | Bearbeitungsschritte, je mit Revision | Datenschutz |
+| `GET /api/datenschutz/anfragen/{id}/schreiben` | Antwortschreiben als PDF (nach Identitätsprüfung) | Datenschutz |
 
 ## E-Mail-Versand
 
@@ -836,6 +850,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
   | Ereignis | gemeldet von | gehört von |
   |---|---|---|
   | `zugang.AnfrageZugelassen` | Zugangsprüfung jeder Anfrage | `bearbeitung` (Hintergrundverarbeitung nachholen), `vertrieb` (Wiedervorlagen und Antragsergebnisse nachholen), `datenschutz` (täglicher Löschlauf) |
+  | `kundenservice.KontaktWeitergeleitet` | Kontaktcenter (Weiterleitung an eine Abteilung) | `datenschutz` (Abteilung Datenschutz → Anfrage von Betroffenen) |
   | `antraege.MitgliedsantragEingegangen` | Mitgliedsantrag über „Mitglied werden“ | `vertrieb` (Einladung einlösen, Lead verknüpfen oder Web-Lead anlegen) |
   | `anmeldung.Angemeldet` | erfolgreiche Anmeldung | `familie`, `krankengeld`, `versicherung`, `einmal` (Fälliges nachholen, in dieser Reihenfolge) |
   | `vorgaenge.VorgangStatusGeaendert` | Statuswechsel eines Vorgangs | `kommunikation` (Benachrichtigung) |
@@ -854,7 +869,8 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
   | `dateien.DateiZugriff` | `konto` | Bevollmächtigte mit Online-Zugriff dürfen Dateien abrufen |
   | `anmeldung.GesundheitsIdPruefung` | `konto` | Anmeldung mit GesundheitsID nur, wenn sie eingerichtet ist |
   | `gemeinsam.Datenauskunft` | `familie`, `kommunikation`, `gesundheit`, `versicherung` | Bereiche der Datenauskunft (Art. 15 DSGVO), zusammengesetzt von `konto` |
-  | `gemeinsam.Loeschregel` | `kundenservice`, `marketing`, `assistenz`, `reporting` | Löschregeln je Datenart, Löschlauf durch `datenschutz` |
+  | `gemeinsam.Loeschregel` | `kundenservice`, `marketing`, `assistenz`, `reporting`, `datenschutz` | Löschregeln je Datenart, Löschlauf durch `datenschutz` |
+  | `gemeinsam.Kundenauskunft` | `kundenservice`, `marketing` | Daten zur Person für Anfragen von Betroffenen; Löschung, Einschränkung, Widerspruch |
 
 - **Jede Tabelle hat genau ein Besitzer-Modul.** Nur dieses spricht sie per SQL an; andere Module nutzen seine öffentlichen Klassen
   (z. B. `dateien.Dateiablage`, `versicherung.Gesundheitskarten`, `benutzer.Stammdaten`, `konto.Einwilligungen`, `konto.Aenderungshistorie`, `kommunikation.Postausgang`).

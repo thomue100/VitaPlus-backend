@@ -49,6 +49,13 @@ public class KundenRepository {
                         json.writeValueAsString(h)).update();
     }
 
+    /** Löschen auf Verlangen (Art. 17 DSGVO): Hinweise ohne offene Wiedervorlage und ohne Einschränkungsvermerk des Datenschutzes. */
+    public int hinweiseOhneWiedervorlageLoeschen(String kundenId) {
+        return jdbc.sql("""
+                        delete from kundenhinweis where kunden_id = ? and coalesce(daten ->> 'datenschutz', '') = ''
+                        and (coalesce(daten ->> 'wiedervorlage', '') = '' or coalesce(cast(daten ->> 'erledigt' as boolean), false))""").param(kundenId).update();
+    }
+
     /** Nur der Erledigt-Vermerk ändert sich; Text, Verfasser und Zeitpunkt bleiben unverändert. */
     public void hinweisSpeichern(ObjectNode h) {
         jdbc.sql("update kundenhinweis set daten = cast(? as jsonb) where id = ?").params(json.writeValueAsString(h), h.path("id").asString()).update();

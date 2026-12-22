@@ -118,10 +118,11 @@
     {
       "code": "AUFSICHT",
       "name": "Revision und Datenschutz",
-      "daten": "Revisionsprotokoll, Löschprotokoll, Berechtigungs- und Löschkonzept",
+      "daten": "Revisionsprotokoll, Löschprotokoll, Berechtigungs- und Löschkonzept, Anfragen von Betroffenen",
       "pfade": ["/api/vertrieb/protokoll", "/api/datenschutz"],
       "inhaltsregeln": [
-        { "text": "Das Revisionsprotokoll lässt sich nicht ändern oder löschen (Trigger in der Datenbank).", "fundstelle": "PartnerRepository" }
+        { "text": "Das Revisionsprotokoll lässt sich nicht ändern oder löschen (Trigger in der Datenbank).", "fundstelle": "PartnerRepository" },
+        { "text": "Die Auskunft zu einer Person setzt der Datenschutz aus den Fachmodulen zusammen – ohne Inhalte mit Leistungsbezug; die Revision sieht nur Fristen und Status.", "fundstelle": "Betroffenenanfragen, Kundenauskunft" }
       ]
     }
   ],
@@ -152,6 +153,8 @@
       "text": "Jede Änderung steht mit Person, Zeitpunkt und Aktion im unveränderlichen Revisionsprotokoll." },
     { "code": "LOESCHEN", "name": "Lösch- und Aufbewahrungskonzept", "stand": "UMGESETZT",
       "text": "Löschregeln je Datenart mit täglichem Löschlauf und Löschprotokoll (nur Anzahlen); offene Fristen sind ausgewiesen." },
+    { "code": "BETROFFENENRECHTE", "name": "Rechte der Betroffenen (Art. 15–21 DSGVO)", "stand": "UMGESETZT",
+      "text": "Anfragen als Vorgang mit Monatsfrist und Ampel, Identitätsprüfung, einmalige Verlängerung mit Begründung; Auskunft aus allen Fachmodulen, Löschung und Einschränkung setzen die Module selbst um; Antwortschreiben als PDF." },
     { "code": "TESTDATEN", "name": "Datenschutzgerechte Testdaten", "stand": "UMGESETZT",
       "text": "Alle Personen, Kontakte und Dokumente der Demo sind erfunden; Testbestände sind getrennt und verfallen automatisch." },
     { "code": "SICHERHEITSPRUEFUNG", "name": "Regelmäßige Sicherheitsprüfungen", "stand": "KONZEPT",
