@@ -68,6 +68,34 @@ public final class Wissensregeln {
     public static final int MAX_FUNDSTELLE = 300;
     public static final int MAX_HINWEIS = 1000;
     public static final int MAX_ANTWORTBAUSTEIN = 1500;
+    public static final int MAX_PRUEFVERMERK = 200;
+
+    /** Sprachen, in denen ein Antwortbaustein zusätzlich vorliegen kann (geprüfte Übersetzungen, kein maschinelles Übersetzen). */
+    public static final Map<String, String> BAUSTEINSPRACHEN = bausteinsprachen();
+
+    private static Map<String, String> bausteinsprachen() {
+        Map<String, String> m = new LinkedHashMap<>(de.vitaplus.assistenz.Spracherkennung.SPRACHEN);
+        m.remove("de");
+        return java.util.Collections.unmodifiableMap(m);
+    }
+
+    public static final String DEMO_UEBERSETZUNG = "Demo-Übersetzung, vor Produktivsetzung vom Übersetzungsdienst prüfen";
+
+    /** Kennung der deutschen Fassung, gegen die eine Übersetzung geprüft wurde – ändert sich der deutsche Baustein, ist sie veraltet. */
+    public static String bausteinKennung(String baustein) {
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest(baustein.strip().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(h, 0, 8);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** Ist die Sprachfassung geprüft und passt sie zur aktuellen deutschen Fassung? */
+    public static boolean fassungAktuell(JsonNode sprachfassung, String baustein) {
+        return sprachfassung.path("geprueft").asBoolean(false) && !baustein.isEmpty()
+                && bausteinKennung(baustein).equals(sprachfassung.path("basis").asString(""));
+    }
     public static final int MAX_FRAGE = 300;
     public static final int MAX_BEGRUENDUNG = 1000;
     public static final int MIN_PRUEFINTERVALL = 1;
@@ -130,6 +158,46 @@ public final class Wissensregeln {
         }
     }
 
+    /**
+     * Fassungen des Antwortbausteins in weiteren Sprachen: je Sprache höchstens eine, nur zu einem deutschen Baustein, ohne
+     * Platzhalter. Beim Einreichen und Freigeben muss jede Fassung als vom Übersetzungsdienst geprüft bestätigt sein und zur
+     * aktuellen deutschen Fassung passen.
+     */
+    /** „englische“, „türkische“ … für Sätze wie „die englische Fassung“. */
+    public static String sprachAdjektiv(String sprache) {
+        return BAUSTEINSPRACHEN.getOrDefault(sprache, sprache).toLowerCase(Locale.GERMAN) + "e";
+    }
+
+    static void sprachfassungenPruefen(JsonNode f, String baustein, boolean vollstaendig) {
+        JsonNode l = f.path("antwortbausteinSprachen");
+        if (l.isMissingNode() || l.isNull()) return;
+        if (!l.isArray()) throw new ApiFehler(400, "Die Sprachfassungen sind ungültig.", "antwortbausteinSprachen");
+        if (!l.isEmpty() && baustein.isEmpty()) {
+            throw new ApiFehler(400, "Fassungen in weiteren Sprachen gibt es nur zu einem deutschen Antwortbaustein.", "antwortbausteinSprachen");
+        }
+        java.util.Set<String> schon = new java.util.HashSet<>();
+        int i = 0;
+        for (JsonNode x : l) {
+            String sp = text(x, "sprache"), feld = "antwortbausteinSprachen." + i;
+            if (!BAUSTEINSPRACHEN.containsKey(sp)) throw new ApiFehler(400, "Bitte wählen Sie die Sprache der Fassung.", feld + ".sprache");
+            if (!schon.add(sp)) throw new ApiFehler(400, "Für " + BAUSTEINSPRACHEN.get(sp) + " gibt es schon eine Fassung.", feld + ".sprache");
+            String t = text(x, "text");
+            if (t.isEmpty()) throw new ApiFehler(400, "Bitte geben Sie die " + sprachAdjektiv(sp) + " Fassung ein oder entfernen Sie sie.", feld + ".text");
+            laenge(t, MAX_ANTWORTBAUSTEIN, "Die Fassung", feld + ".text");
+            if (t.matches("(?s).*[\\[\\]{}].*")) throw new ApiFehler(400, "Eine Fassung enthält keine Platzhalter in Klammern.", feld + ".text");
+            laenge(text(x, "vermerk"), MAX_PRUEFVERMERK, "Der Prüfvermerk", feld + ".vermerk");
+            if (vollstaendig && !x.path("geprueft").asBoolean(false)) {
+                throw new ApiFehler(400, "Bitte bestätigen Sie, dass der Übersetzungsdienst die " + sprachAdjektiv(sp)
+                        + " Fassung geprüft hat – oder entfernen Sie sie.", feld + ".geprueft");
+            }
+            if (vollstaendig && !fassungAktuell(x, baustein)) {
+                throw new ApiFehler(400, "Die " + sprachAdjektiv(sp) + " Fassung passt nicht mehr zum geänderten deutschen Baustein – bitte "
+                        + "vom Übersetzungsdienst prüfen lassen und erneut bestätigen oder entfernen.", feld + ".geprueft");
+            }
+            i++;
+        }
+    }
+
     private static void laenge(String s, int max, String bezeichnung, String feld) {
         if (s.length() > max) throw new ApiFehler(400, bezeichnung + " darf höchstens " + max + " Zeichen lang sein.", feld);
     }
@@ -161,6 +229,7 @@ public final class Wissensregeln {
         if (baustein.matches("(?s).*[\\[\\]{}].*")) {
             throw new ApiFehler(400, "Ein Antwortbaustein enthält keine Platzhalter in Klammern – Anrede und Gruß ergänzt die Versandvorlage.", "antwortbaustein");
         }
+        sprachfassungenPruefen(f, baustein, vollstaendig);
         String fundstelle = text(f, "fundstelle");
         laenge(fundstelle, MAX_FUNDSTELLE, "Die Fundstelle", "fundstelle");
         if (vollstaendig && "RECHT".equals(art) && fundstelle.isEmpty()) {

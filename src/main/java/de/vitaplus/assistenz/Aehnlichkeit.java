@@ -31,7 +31,18 @@ public final class Aehnlichkeit {
     }
 
     public static Ergebnis vergleichen(String a, String b) {
-        List<Wort> wa = Textaufbereitung.woerter(a), wb = Textaufbereitung.woerter(b);
+        return vergleichen(Textaufbereitung.woerter(a), Textaufbereitung.woerter(b));
+    }
+
+    /** Ab diesem Wert passt eine Fassung in einer weiteren Sprache (Vergleich der Wortstämme, Fassungen sind länger als Anfragen). */
+    public static final double STAEMME_AB = 0.2;
+
+    /** Ähnlichkeit über Wortstämme – für Texte in anderen Sprachen als Deutsch (siehe {@link Textaufbereitung#staemme}). */
+    public static Ergebnis vergleichenStaemme(String a, String b) {
+        return vergleichen(Textaufbereitung.staemme(a), Textaufbereitung.staemme(b));
+    }
+
+    private static Ergebnis vergleichen(List<Wort> wa, List<Wort> wb) {
         Map<String, Double> va = vektor(wa), vb = vektor(wb);
         double skalar = 0, la = 0, lb = 0;
         Map<String, Double> beitrag = new HashMap<>();

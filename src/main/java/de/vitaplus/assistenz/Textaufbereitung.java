@@ -83,6 +83,41 @@ public final class Textaufbereitung {
         return l;
     }
 
+    // ------------------------------------------------------------------ Wortstämme für weitere Sprachen
+
+    private static final Pattern WORT_MIT_ZEICHEN = Pattern.compile("[\\p{L}][\\p{L}\\p{M}]*");
+    private static final Pattern ARABISCHER_ARTIKEL = Pattern.compile("^(وال|بال|فال|لل|ال)(?=.{3,})");
+    /** Stammlänge: Wörter werden auf ihre ersten Buchstaben gekürzt („belgesi“, „belgenizi“ → „belge“). */
+    public static final int STAMMLAENGE = 5;
+    private static final Set<String> FUELLWOERTER_WEITERE = Set.of("the", "and", "you", "your", "for", "with", "please", "can", "have", "this", "that", "our",
+            "will", "are", "would", "could", "thank", "thanks", "hello", "dear", "regards", "kind",
+            "bir", "icin", "ben", "benim", "lutfen", "merhaba", "tesekkur", "ederim", "misiniz", "musunuz", "ile", "cok", "bana",
+            "sie", "jest", "nie", "czy", "dla", "dzien", "dobry", "dziekuje", "prosze", "mam", "moje", "moj", "moja", "pozdrawiam",
+            "здравствуите", "спасибо", "пожалуиста", "меня", "мне", "мои", "моя", "что", "как", "это", "для",
+            "добрии", "день", "дякую", "будь", "ласка", "мене", "мені", "міи", "що", "це",
+            "مرحبا", "شكرا", "هل", "من", "في", "على", "الى", "عن", "مع");
+
+    /** Einheitliche Form für Sprachen ohne eigene Grundformbildung: klein, ohne Akzente und Vokalzeichen. */
+    static String ohneZeichen(String wort) {
+        return Normalizer.normalize(wort.toLowerCase(Locale.ROOT), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+    }
+
+    /**
+     * Wortstämme eines Textes in beliebiger Sprache: Kleinschreibung ohne Akzente, ohne arabischen Artikel, Füllwörter entfernt, auf
+     * {@value #STAMMLAENGE} Buchstaben gekürzt. Grob, aber erklärbar – für Sprachen mit vielen Endungen (Türkisch, Polnisch, Russisch …).
+     */
+    public static List<Wort> staemme(String text) {
+        List<Wort> l = new ArrayList<>();
+        if (text == null) return l;
+        var m = WORT_MIT_ZEICHEN.matcher(text);
+        while (m.find()) {
+            String x = ARABISCHER_ARTIKEL.matcher(ohneZeichen(m.group())).replaceFirst("");
+            if (x.length() < 3 || FUELLWOERTER_WEITERE.contains(x)) continue;
+            l.add(new Wort(x.length() > STAMMLAENGE ? x.substring(0, STAMMLAENGE) : x, m.group()));
+        }
+        return l;
+    }
+
     public static List<String> grundformen(String text) {
         return woerter(text).stream().map(Wort::grundform).toList();
     }

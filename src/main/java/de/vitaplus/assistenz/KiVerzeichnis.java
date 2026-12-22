@@ -23,6 +23,8 @@ public final class KiVerzeichnis {
     public static final String VERLAUFSZUSAMMENFASSUNG = "VERLAUFSZUSAMMENFASSUNG";
     public static final String ANTWORTVORSCHLAG = "ANTWORTVORSCHLAG";
     public static final String WISSENSASSISTENT = "WISSENSASSISTENT";
+    public static final String UEBERSETZUNG = "UEBERSETZUNG";
+    public static final String PROGNOSE = "PROGNOSE";
 
     /**
      * @param lernend    true, wenn die Komponente aus Beispielen lernt (Textmodell mit Versionen)
@@ -111,6 +113,20 @@ public final class KiVerzeichnis {
                     "Der Vorschlag steht nur im Formular; Mitarbeitende prüfen und ändern ihn und versenden ihn selbst. Das Protokoll hält fest, "
                             + "ob er unverändert, geändert oder gar nicht verwendet wurde.",
                     KEIN_HOCHRISIKO, KEINE_LEISTUNG, "Wissensredaktion (Bausteine), Teamleitung Kundenservice (Anwendung)", false, true, "Kundensicht 360°"),
+            new Komponente(UEBERSETZUNG, "Mehrsprachige Antwortbausteine",
+                    "Bietet zu Eingängen in Englisch, Türkisch, Arabisch, Russisch, Ukrainisch oder Polnisch die vom Übersetzungsdienst geprüfte "
+                            + "Fassung des passenden Antwortbausteins an – mit Anrede, Dank und Gruß in dieser Sprache und darunter der maßgeblichen deutschen Fassung.",
+                    "Spracherkennung (Regeln), Auswahl unter den geprüften Fassungen über gemeinsame Wortstämme (Kosinus der Stammvektoren, ab "
+                            + Math.round(Aehnlichkeit.STAEMME_AB * 100) + " %). Es wird nichts maschinell übersetzt: Fassungen und Rahmentexte "
+                            + "sind von Menschen übersetzt und geprüft; die Fassungen pflegt die Wissensredaktion mit Vier-Augen-Freigabe.",
+                    "Betreff, Text und Anliegen des Eingangs; die geprüften Fassungen der gültigen Antwortbausteine.",
+                    "Freie Texte (Eingänge, eigene Ergänzungen) werden nicht übersetzt; ohne passende geprüfte Fassung wird auf Deutsch geantwortet "
+                            + "und auf den Dolmetscherdienst hingewiesen. Eine Fassung, deren deutscher Baustein sich geändert hat, wird nicht angeboten. "
+                            + "Die Demo-Fassungen und Rahmentexte sind Demo-Übersetzungen und vor der Produktivsetzung vom Übersetzungsdienst zu prüfen.",
+                    "Wie beim Antwortvorschlag: nur im Formular, Mitarbeitende wählen die Antwortsprache, prüfen und senden selbst; das Protokoll "
+                            + "hält die Sprache und die Verwendung fest.",
+                    KEIN_HOCHRISIKO, "Hilfsfunktion mit freigegebenen Texten, ohne Entscheidung über Personen.",
+                    "Wissensredaktion (Fassungen), Übersetzungsdienst (Prüfung), Teamleitung Kundenservice (Anwendung)", false, false, "Kundensicht 360°"),
             new Komponente(WISSENSASSISTENT, "Wissensassistent",
                     "Findet zu einer Frage in eigenen Worten die passenden Wissensartikel und zeigt den Abschnitt, in dem die Antwort steht.",
                     "Textähnlichkeit zwischen Frage und den Abschnitten der gültigen Artikel; Begründung über die gemeinsamen Wörter. Keine frei "
@@ -120,6 +136,18 @@ public final class KiVerzeichnis {
                             + "gezeigte Artikel.",
                     "Mitarbeitende lesen den Artikel selbst und melden, ob er geholfen hat; fehlt Wissen, melden sie der Redaktion eine Lücke.",
                     KEIN_HOCHRISIKO, "Hilfsfunktion zum Auffinden freigegebener Inhalte, ohne Entscheidung über Personen.", "Wissensredaktion", false, true, "Wissen"),
+            new Komponente(PROGNOSE, "Prognose des Serviceaufkommens",
+                    "Sagt das Aufkommen im Kundenservice für die nächsten vier Wochen voraus (Kontakte je Arbeitstag und Kanal, mit Spanne) und "
+                            + "leitet daraus den Personalbedarf je Tag ab.",
+                    "Zerlegung des Verlaufs in Grundniveau, Entwicklung zum Vorjahr, Wochentags- und Monatsfaktor; Spanne und Güte aus einem Rückblick "
+                            + "(Vorhersage von drei früheren Stichtagen, verglichen mit dem Ist). Personalbedarf: Telefon nach Erlang C für die Spitzenstunde "
+                            + "und das Service-Level-Ziel, schriftliche Kanäle nach Bearbeitungszeit; Planungsannahmen pflegt die Teamleitung.",
+                    "Tageswerte des Servicecenters je Kanal (Gesamtwerte, bis zu 24 Monate), Service-Level-Ziel, Planungsannahmen, Zahl der Mitarbeitenden.",
+                    "Keine Werte je Person, keine Inhalte von Kontakten; die Prognose betrifft nur den Kundenservice als Ganzes.",
+                    "Die Teamleitung übernimmt die Prognose als Personalplanung, ändert den Bedarf einzelner Tage mit Begründung oder lehnt sie ab; "
+                            + "jede Entscheidung steht im KI-Protokoll. Dienstpläne einzelner Personen erstellt weiterhin die Teamleitung.",
+                    KEIN_HOCHRISIKO, "Planungshilfe für den Kundenservice als Ganzes; keine Bewertung oder Steuerung einzelner Beschäftigter (vgl. Anhang III Nr. 4 KI-VO).",
+                    "Teamleitung Kundenservice", false, true, "Servicecenter"),
             new Komponente(CHATBOT, "Digitaler Assistent der Online-Geschäftsstelle",
                     "Beantwortet allgemeine Serviceanfragen der Versicherten rund um die Uhr und übergibt an das Kontaktcenter, wenn er nicht weiterhilft.",
                     "Regelbasiert (Erkennung von Anliegen und geführte Dialoge); kein lernendes Verfahren, keine Texterzeugung.",

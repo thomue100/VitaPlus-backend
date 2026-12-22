@@ -600,11 +600,12 @@ public class StartdatenLader implements ApplicationRunner {
         for (LocalDate d = de.vitaplus.kundenservice.Servicecenterregeln.gesamtAufbewahrungAb(heute); d.isBefore(heute); d = d.plusDays(1)) {
             if (!de.vitaplus.gemeinsam.Kalender.istArbeitstag(d, de.vitaplus.gemeinsam.Kalender.STANDARD)) continue;
             java.util.Random r = new java.util.Random(d.toEpochDay());
+            double faktor = aufkommensfaktor(d, heute);
             ObjectNode g = json.createObjectNode();
             long angenommenGesamt = 0;
             for (var e : personen.properties()) {
                 JsonNode v = e.getValue();
-                long kontakte = zwischen(r, v.path("kontakte")), angenommen = Math.round(kontakte * 0.8), sek = zwischen(r, v.path("gespraechSek"));
+                long kontakte = Math.round(zwischen(r, v.path("kontakte")) * faktor), angenommen = Math.round(kontakte * 0.8), sek = zwischen(r, v.path("gespraechSek"));
                 long erst = Math.round(angenommen * zwischen(r, v.path("erstloesung")) / 100.0);
                 ObjectNode p = json.createObjectNode().put("kontakte", kontakte).put("bearbeitet", Math.max(0, kontakte - r.nextInt(3))).put("angenommen", angenommen)
                         .put("gespraeche", angenommen).put("gespraechszeitSek", angenommen * sek).put("kategorisiert", angenommen).put("erstloesung", erst);
@@ -615,8 +616,9 @@ public class StartdatenLader implements ApplicationRunner {
                 angenommenGesamt += angenommen;
             }
             long anrufe = angenommenGesamt + Math.round(angenommenGesamt * (4 + r.nextInt(5)) / 100.0);
-            ObjectNode k = g.putObject("kanaele").put("TELEFON", anrufe).put("EMAIL", 15 + r.nextInt(16)).put("WEBSITE", 5 + r.nextInt(8))
-                    .put("LIVECHAT", 4 + r.nextInt(7)).put("DIGITALER_POSTEINGANG", 8 + r.nextInt(13)).put("GESCHAEFTSSTELLE", 2 + r.nextInt(5));
+            ObjectNode k = g.putObject("kanaele").put("TELEFON", anrufe).put("EMAIL", Math.round((15 + r.nextInt(16)) * faktor))
+                    .put("WEBSITE", Math.round((5 + r.nextInt(8)) * faktor)).put("LIVECHAT", Math.round((4 + r.nextInt(7)) * faktor))
+                    .put("DIGITALER_POSTEINGANG", Math.round((8 + r.nextInt(13)) * faktor)).put("GESCHAEFTSSTELLE", Math.round((2 + r.nextInt(5)) * faktor));
             long eingegangen = 0;
             for (var e : k.properties()) eingegangen += e.getValue().asLong();
             long mitPerson = Math.round(eingegangen * 0.85);
@@ -625,6 +627,20 @@ public class StartdatenLader implements ApplicationRunner {
                     .put("wartezeitMaxSek", 60 + r.nextInt(141)).put("mitPerson", mitPerson).put("wiederkontakt", Math.round(mitPerson * (7 + r.nextInt(8)) / 100.0));
             tageswertSchreiben(d, "GESAMT", g);
         }
+    }
+
+    /** Wochentag: montags am meisten (Wochenende nachholen), freitags am wenigsten. */
+    private static final double[] WOCHENTAG = {1.25, 1.05, 0.95, 1.0, 0.8, 1, 1};
+    /** Monat: Jahresbeginn (neue Beiträge, Bescheinigungen) hoch, Sommer niedrig. */
+    private static final double[] MONAT = {1.25, 1.1, 1.0, 0.95, 0.92, 0.9, 0.85, 0.85, 0.95, 1.0, 1.05, 1.1};
+
+    /**
+     * Muster im erzeugten Verlauf, damit die Prognose des Serviceaufkommens (Modul 8) etwas zu erkennen hat: Wochentag, Monat und ein
+     * leichter Anstieg (rund 5 % im Jahr, heute = 1).
+     */
+    static double aufkommensfaktor(LocalDate tag, LocalDate heute) {
+        double jahre = java.time.temporal.ChronoUnit.DAYS.between(tag, heute) / 365.0;
+        return WOCHENTAG[tag.getDayOfWeek().getValue() - 1] * MONAT[tag.getMonthValue() - 1] * (1 - 0.05 * jahre);
     }
 
     private static long zwischen(java.util.Random r, JsonNode bereich) {

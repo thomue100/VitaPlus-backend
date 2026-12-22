@@ -86,7 +86,7 @@ public class Servicecenter {
         return Benutzer.TEAMLEITER.equals(b.rolle);
     }
 
-    private Servicecenterregeln.Ziele ziele() {
+    Servicecenterregeln.Ziele ziele() {
         return Servicecenterregeln.ziele(repo.einstellung(EINSTELLUNG).orElse(null));
     }
 
@@ -99,7 +99,7 @@ public class Servicecenter {
     }
 
     /** Aktive Mitarbeitende des Kundenservice (Rollen mit Profil), nach Namen. */
-    private List<Benutzer> mitarbeitende() {
+    List<Benutzer> mitarbeitende() {
         List<Benutzer> l = new ArrayList<>();
         for (String r : List.of(Benutzer.KUNDENBERATER, Benutzer.SERVICECENTER, Benutzer.TEAMLEITER)) {
             for (Benutzer x : benutzer.mitRolle(r)) if (!x.gesperrt) l.add(x);
@@ -185,7 +185,7 @@ public class Servicecenter {
         boolean mitarbeiter = Servicecenterregeln.PROFILROLLEN.contains(b.rolle);
         ObjectNode r = o.putObject("rechte");
         r.put("teamsPflegen", admin(b)).put("zielePflegen", admin(b)).put("profilePflegen", admin(b) || !geleiteteTeams(b).isEmpty())
-                .put("aufgabenverteilung", teamleitung(b)).put("bewerten", teamleitung(b)).put("anwesenheit", mitarbeiter)
+                .put("aufgabenverteilung", teamleitung(b)).put("prognose", teamleitung(b) || admin(b)).put("bewerten", teamleitung(b)).put("anwesenheit", mitarbeiter)
                 .put("eigeneWerte", mitarbeiter).put("bewertungenSehen", mitarbeiter);
         ObjectNode k = o.putObject("kataloge");
         k.set("standorte", json.valueToTree(Servicecenterregeln.STANDORTE));

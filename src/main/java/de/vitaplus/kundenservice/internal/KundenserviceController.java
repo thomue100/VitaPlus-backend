@@ -291,8 +291,8 @@ public class KundenserviceController {
     /** KI-Antwortvorschlag zu einem schriftlichen Eingang */
     @NurRolle({KB, SC, TL})
     @PostMapping("/api/kundenservice/kontakte/{id}/antwortvorschlag")
-    public ObjectNode antwortvorschlag(@PathVariable String id, Anfragekontext k) {
-        return kontakte.antwortvorschlag(id, k.angemeldet());
+    public ObjectNode antwortvorschlag(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return kontakte.antwortvorschlag(id, body, k.angemeldet());
     }
 
     @NurRolle({KB, SC, TL})

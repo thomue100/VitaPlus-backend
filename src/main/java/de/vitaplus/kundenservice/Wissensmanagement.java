@@ -204,12 +204,13 @@ public class Wissensmanagement {
         o.set("status", json.valueToTree(Wissensregeln.STATUS));
         o.set("anliegen", json.valueToTree(Kontaktregeln.ANLIEGEN));
         o.set("vorgangsarten", json.valueToTree(vorgangsarten()));
+        o.set("bausteinSprachen", json.valueToTree(Wissensregeln.BAUSTEINSPRACHEN));
         o.put("eigeneRegion", Kalender.bundesland(b));
         o.putObject("rechte").put("redaktion", Wissensregeln.redigiert(b));
         o.putObject("grenzen").put("titel", Wissensregeln.MAX_TITEL).put("zusammenfassung", Wissensregeln.MAX_ZUSAMMENFASSUNG)
                 .put("abschnitte", Wissensregeln.MAX_ABSCHNITTE).put("ueberschrift", Wissensregeln.MAX_UEBERSCHRIFT).put("abschnitt", Wissensregeln.MAX_ABSCHNITT)
                 .put("schlagwoerter", Wissensregeln.MAX_SCHLAGWOERTER).put("fundstelle", Wissensregeln.MAX_FUNDSTELLE).put("hinweis", Wissensregeln.MAX_HINWEIS)
-                .put("begruendung", Wissensregeln.MAX_BEGRUENDUNG).put("antwortbaustein", Wissensregeln.MAX_ANTWORTBAUSTEIN).put("frage", Wissensregeln.MAX_FRAGE).put("pruefintervallMin", Wissensregeln.MIN_PRUEFINTERVALL)
+                .put("begruendung", Wissensregeln.MAX_BEGRUENDUNG).put("antwortbaustein", Wissensregeln.MAX_ANTWORTBAUSTEIN).put("pruefvermerk", Wissensregeln.MAX_PRUEFVERMERK).put("frage", Wissensregeln.MAX_FRAGE).put("pruefintervallMin", Wissensregeln.MIN_PRUEFINTERVALL)
                 .put("pruefintervallMax", Wissensregeln.MAX_PRUEFINTERVALL).put("pruefintervall", Wissensregeln.STANDARD_PRUEFINTERVALL);
         return o;
     }
@@ -347,6 +348,13 @@ public class Wissensmanagement {
         ObjectNode o = f.deepCopy();
         o.remove("bearbeiterIds");
         o.put("statusText", Wissensregeln.STATUS.getOrDefault(t(f, "status"), t(f, "status")));
+        String baustein = t(f, "antwortbaustein");
+        for (JsonNode x : o.path("antwortbausteinSprachen")) {
+            ObjectNode y = (ObjectNode) x;
+            y.put("spracheText", Wissensregeln.BAUSTEINSPRACHEN.getOrDefault(t(y, "sprache"), t(y, "sprache"))).put("aktuell", Wissensregeln.fassungAktuell(y, baustein));
+            if (y.path("demo").asBoolean(false)) y.put("demoHinweis", Wissensregeln.DEMO_UEBERSETZUNG);
+            y.remove("basis");
+        }
         return o;
     }
 
@@ -430,8 +438,9 @@ public class Wissensmanagement {
     }
 
     /** Übernimmt die inhaltlichen Felder einer Fassung aus der Anfrage (alles andere bleibt). */
-    private void inhaltSetzen(ObjectNode f, JsonNode d, String art) {
+    private void inhaltSetzen(ObjectNode f, JsonNode d, String art, Benutzer b) {
         Wissensregeln.fassungPruefen(art, d, false);
+        sprachfassungenSetzen(f, d, b);
         Map<String, String> va = vorgangsarten();
         for (JsonNode v : d.path("bezuege").path("vorgangsarten")) {
             if (!va.containsKey(v.asString(""))) throw new ApiFehler(400, "Unbekannte Vorgangsart.", "bezuege");
@@ -449,6 +458,33 @@ public class Wissensmanagement {
         ObjectNode bz = f.putObject("bezuege");
         strings(d.path("bezuege").path("vorgangsarten"), bz.putArray("vorgangsarten"));
         strings(d.path("bezuege").path("anliegen"), bz.putArray("anliegen"));
+    }
+
+    /**
+     * Sprachfassungen des Antwortbausteins übernehmen. Eine bestätigte Prüfung bleibt mit ihrer Bezugsfassung erhalten, solange der
+     * Text gleich bleibt; neuer Text, eine neue Bestätigung oder „erneut bestätigen“ binden sie an den aktuellen deutschen Baustein.
+     * Der Demo-Vermerk bleibt nur, solange die Fassung unverändert ist.
+     */
+    private void sprachfassungenSetzen(ObjectNode f, JsonNode d, Benutzer b) {
+        Map<String, JsonNode> vorher = new java.util.HashMap<>();
+        for (JsonNode x : f.path("antwortbausteinSprachen")) vorher.put(t(x, "sprache"), x);
+        String kennung = t(d, "antwortbaustein").isEmpty() ? "" : Wissensregeln.bausteinKennung(t(d, "antwortbaustein"));
+        ArrayNode neu = json.createArrayNode();
+        for (JsonNode x : d.path("antwortbausteinSprachen")) {
+            String sp = t(x, "sprache"), text = t(x, "text");
+            ObjectNode y = neu.addObject().put("sprache", sp).put("text", text).put("vermerk", t(x, "vermerk"));
+            boolean geprueft = x.path("geprueft").asBoolean(false);
+            y.put("geprueft", geprueft);
+            if (!geprueft) continue;
+            JsonNode alt = vorher.get(sp);
+            if (alt != null && alt.path("geprueft").asBoolean(false) && text.equals(t(alt, "text")) && !x.path("erneutBestaetigen").asBoolean(false)) {
+                y.put("basis", t(alt, "basis")).put("bestaetigtAm", t(alt, "bestaetigtAm")).put("bestaetigtVon", t(alt, "bestaetigtVon"));
+                if (alt.path("demo").asBoolean(false)) y.put("demo", true);
+            } else {
+                y.put("basis", kennung).put("bestaetigtAm", heute().toString()).put("bestaetigtVon", b.vollerName());
+            }
+        }
+        f.set("antwortbausteinSprachen", neu);
     }
 
     private void bearbeiter(ObjectNode f, Benutzer b) {
@@ -470,7 +506,7 @@ public class Wissensmanagement {
         a.put("id", id).put("art", art).put("erstellt", zeit.jetztIso()).put("erstelltVon", b.vollerName());
         ObjectNode f = a.putArray("versionen").addObject();
         f.put("nr", 1).put("status", "ENTWURF").put("autor", b.vollerName()).put("erstellt", zeit.jetztIso());
-        inhaltSetzen(f, d, art);
+        inhaltSetzen(f, d, art, b);
         bearbeiter(f, b);
         verlauf(a, "Artikel angelegt (Fassung 1, Entwurf)", b);
         repo.wissensartikelSpeichern(a);
@@ -517,7 +553,7 @@ public class Wissensmanagement {
         if (d == null) throw new ApiFehler(400, "Die Anfrage ist unvollständig.");
         ObjectNode a = artikelOderFehler(id, b);
         ObjectNode f = offeneOderFehler(a, "ENTWURF");
-        inhaltSetzen(f, d, t(a, "art"));
+        inhaltSetzen(f, d, t(a, "art"), b);
         bearbeiter(f, b);
         f.put("geaendert", zeit.jetztIso());
         verlauf(a, "Entwurf (Fassung " + f.path("nr").asInt() + ") bearbeitet", b);
@@ -792,7 +828,7 @@ public class Wissensmanagement {
 
     /**
      * Freigegebene, heute gültige Antwortbausteine für Versicherte, die die Person lesen darf – mit dem Text, an dem die Auswahl
-     * die Ähnlichkeit misst (Titel, Schlagwörter, Zusammenfassung, Baustein).
+     * die Ähnlichkeit misst (Titel, Schlagwörter, Zusammenfassung, Baustein) und den geprüften Fassungen in weiteren Sprachen.
      */
     public List<ObjectNode> antwortbausteine(Benutzer b) {
         List<ObjectNode> l = new ArrayList<>();
@@ -802,6 +838,12 @@ public class Wissensmanagement {
             ObjectNode o = json.createObjectNode().put("id", t(af[0], "id")).put("version", af[1].path("nr").asInt()).put("titel", t(af[1], "titel"))
                     .put("baustein", baustein).put("vergleich", kopf(af[1]) + " " + t(af[1], "zusammenfassung") + " " + baustein);
             o.set("anliegen", af[1].path("bezuege").path("anliegen").isArray() ? af[1].path("bezuege").path("anliegen").deepCopy() : json.createArrayNode());
+            // nur geprüfte Sprachfassungen, die zur gültigen deutschen Fassung passen
+            ObjectNode sprachen = o.putObject("sprachen");
+            for (JsonNode x : af[1].path("antwortbausteinSprachen")) {
+                if (!Wissensregeln.fassungAktuell(x, baustein)) continue;
+                sprachen.putObject(t(x, "sprache")).put("text", t(x, "text")).put("demo", x.path("demo").asBoolean(false));
+            }
             l.add(o);
         }
         return l;

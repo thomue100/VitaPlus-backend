@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.kundenservice.Servicecenter;
+import de.vitaplus.kundenservice.Serviceprognose;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.NurRolle;
 import tools.jackson.databind.JsonNode;
@@ -28,11 +29,32 @@ public class ServicecenterController {
     private static final String KB = Benutzer.KUNDENBERATER, SC = Benutzer.SERVICECENTER, TL = Benutzer.TEAMLEITER, CA = Benutzer.CRM_ADMINISTRATOR;
 
     private final Servicecenter servicecenter;
+    private final Serviceprognose prognose;
     private final JsonMapper json;
 
-    public ServicecenterController(Servicecenter servicecenter, JsonMapper json) {
+    public ServicecenterController(Servicecenter servicecenter, Serviceprognose prognose, JsonMapper json) {
         this.servicecenter = servicecenter;
+        this.prognose = prognose;
         this.json = json;
+    }
+
+    /** Modul 8: Prognose des Serviceaufkommens und Personalbedarf (Teamleitung, CRM-Administration) */
+    @NurRolle({TL, CA})
+    @GetMapping("/api/servicecenter/prognose")
+    public ObjectNode prognose(Anfragekontext k) {
+        return prognose.prognose(k.angemeldet());
+    }
+
+    @NurRolle({TL})
+    @PostMapping("/api/servicecenter/prognose/entscheidung")
+    public ObjectNode prognoseEntscheiden(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return prognose.entscheiden(body, k.angemeldet());
+    }
+
+    @NurRolle({TL, CA})
+    @PutMapping("/api/servicecenter/prognose/annahmen")
+    public ObjectNode prognoseAnnahmen(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return prognose.annahmenSetzen(body, k.angemeldet());
     }
 
     private JsonNode koerper(JsonNode body) {

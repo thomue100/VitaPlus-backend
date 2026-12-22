@@ -1105,7 +1105,69 @@
             "am": "@heute-1M 12:00",
             "von": "Thomas Reuter"
           },
-          "antwortbaustein": "Ihre Mitgliedsbescheinigung können Sie jederzeit selbst in der VitaPlus-App unter „Bescheinigungen“ als PDF abrufen und direkt an Ihren Arbeitgeber weitergeben. Möchten Sie die Bescheinigung lieber per Post erhalten, geben Sie uns bitte kurz Bescheid; sie ist dann in der Regel innerhalb von drei bis fünf Werktagen bei Ihnen."
+          "antwortbaustein": "Ihre Mitgliedsbescheinigung können Sie jederzeit selbst in der VitaPlus-App unter „Bescheinigungen“ als PDF abrufen und direkt an Ihren Arbeitgeber weitergeben. Möchten Sie die Bescheinigung lieber per Post erhalten, geben Sie uns bitte kurz Bescheid; sie ist dann in der Regel innerhalb von drei bis fünf Werktagen bei Ihnen.",
+          "antwortbausteinSprachen": [
+            {
+              "sprache": "en",
+              "text": "You can download your membership certificate as a PDF at any time in the VitaPlus app under “Bescheinigungen” (certificates) and pass it on directly to your employer. If you would prefer to receive the certificate by post, please let us know; it will then usually reach you within three to five working days.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "7a9a66275ab5c200",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "tr",
+              "text": "Üyelik belgenizi istediğiniz zaman VitaPlus uygulamasında „Bescheinigungen“ (belgeler) bölümünden PDF olarak indirebilir ve doğrudan işvereninize iletebilirsiniz. Belgeyi posta ile almak isterseniz lütfen bize kısaca bildirin; belge genellikle üç ila beş iş günü içinde elinize ulaşır.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "7a9a66275ab5c200",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "ar",
+              "text": "يمكنكم في أي وقت تنزيل شهادة العضوية بصيغة PDF من تطبيق VitaPlus ضمن قسم „Bescheinigungen“ (الشهادات) وتقديمها مباشرة إلى صاحب العمل. إذا كنتم تفضلون استلام الشهادة بالبريد، يرجى إبلاغنا بذلك؛ وستصلكم عادةً خلال ثلاثة إلى خمسة أيام عمل.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "7a9a66275ab5c200",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "ru",
+              "text": "Справку о членстве Вы можете в любое время скачать в формате PDF в приложении VitaPlus в разделе „Bescheinigungen“ (справки) и сразу передать её работодателю. Если Вы хотите получить справку по почте, пожалуйста, сообщите нам; обычно она приходит в течение трёх–пяти рабочих дней.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "7a9a66275ab5c200",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "uk",
+              "text": "Довідку про членство Ви можете будь-коли завантажити у форматі PDF у застосунку VitaPlus у розділі „Bescheinigungen“ (довідки) та одразу передати її роботодавцю. Якщо Ви бажаєте отримати довідку поштою, будь ласка, повідомте нам; зазвичай вона надходить протягом трьох–п’яти робочих днів.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "7a9a66275ab5c200",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "pl",
+              "text": "Zaświadczenie o członkostwie mogą Państwo w każdej chwili pobrać jako plik PDF w aplikacji VitaPlus w zakładce „Bescheinigungen” (zaświadczenia) i przekazać bezpośrednio pracodawcy. Jeśli wolą Państwo otrzymać zaświadczenie pocztą, prosimy o krótką informację; zwykle dotrze ono w ciągu trzech do pięciu dni roboczych.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "7a9a66275ab5c200",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            }
+          ]
         }
       ],
       "verlauf": [
@@ -1178,7 +1240,69 @@
             "am": "@heute-1M 12:00",
             "von": "Thomas Reuter"
           },
-          "antwortbaustein": "Vielen Dank für die Mitteilung Ihrer neuen Anschrift. Wenn Sie die Adresse in der VitaPlus-App unter „Persönliche Daten“ eingetragen haben, ist sie bei uns bereits gespeichert – Sie müssen nichts weiter tun. Ihre Gesundheitskarte bleibt gültig; die neue Anschrift wird beim nächsten Arztbesuch automatisch auf der Karte aktualisiert. Bitte informieren Sie auch Ihren Arbeitgeber über den Umzug."
+          "antwortbaustein": "Vielen Dank für die Mitteilung Ihrer neuen Anschrift. Wenn Sie die Adresse in der VitaPlus-App unter „Persönliche Daten“ eingetragen haben, ist sie bei uns bereits gespeichert – Sie müssen nichts weiter tun. Ihre Gesundheitskarte bleibt gültig; die neue Anschrift wird beim nächsten Arztbesuch automatisch auf der Karte aktualisiert. Bitte informieren Sie auch Ihren Arbeitgeber über den Umzug.",
+          "antwortbausteinSprachen": [
+            {
+              "sprache": "en",
+              "text": "Thank you for letting us know your new address. If you have entered the address in the VitaPlus app under “Persönliche Daten” (personal details), it is already saved with us – you do not need to do anything else. Your health insurance card remains valid; the new address will be updated on the card automatically at your next visit to the doctor. Please also inform your employer about your move.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "5350ba364d4b3ff0",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "tr",
+              "text": "Yeni adresinizi bildirdiğiniz için teşekkür ederiz. Adresi VitaPlus uygulamasında „Persönliche Daten“ (kişisel bilgiler) bölümüne girdiyseniz, adresiniz sistemimizde zaten kayıtlıdır – başka bir şey yapmanız gerekmez. Sağlık kartınız geçerliliğini korur; yeni adres bir sonraki doktor ziyaretinizde kart üzerinde otomatik olarak güncellenir. Lütfen taşınmanızı işvereninize de bildirin.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "5350ba364d4b3ff0",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "ar",
+              "text": "شكرًا لكم على إبلاغنا بعنوانكم الجديد. إذا أدخلتم العنوان في تطبيق VitaPlus ضمن قسم „Persönliche Daten“ (البيانات الشخصية)، فهو محفوظ لدينا بالفعل – ولا يلزمكم القيام بأي شيء آخر. تبقى بطاقتكم الصحية سارية؛ ويتم تحديث العنوان الجديد على البطاقة تلقائيًا عند زيارتكم القادمة للطبيب. يرجى أيضًا إبلاغ صاحب العمل بانتقالكم.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "5350ba364d4b3ff0",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "ru",
+              "text": "Благодарим Вас за сообщение о новом адресе. Если Вы указали адрес в приложении VitaPlus в разделе „Persönliche Daten“ (личные данные), он уже сохранён у нас – больше ничего делать не нужно. Ваша медицинская карта остаётся действительной; новый адрес будет автоматически обновлён на карте при следующем посещении врача. Пожалуйста, сообщите о переезде также своему работодателю.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "5350ba364d4b3ff0",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "uk",
+              "text": "Дякуємо Вам за повідомлення про нову адресу. Якщо Ви вказали адресу в застосунку VitaPlus у розділі „Persönliche Daten“ (особисті дані), вона вже збережена в нас – більше нічого робити не потрібно. Ваша медична картка залишається дійсною; нова адреса буде автоматично оновлена на картці під час наступного візиту до лікаря. Будь ласка, повідомте про переїзд також свого роботодавця.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "5350ba364d4b3ff0",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "pl",
+              "text": "Dziękujemy za przekazanie nowego adresu. Jeśli wpisali Państwo adres w aplikacji VitaPlus w zakładce „Persönliche Daten” (dane osobowe), jest on już u nas zapisany – nie muszą Państwo nic więcej robić. Karta ubezpieczenia zdrowotnego pozostaje ważna; nowy adres zostanie automatycznie zaktualizowany na karcie przy następnej wizycie u lekarza. Prosimy również poinformować pracodawcę o przeprowadzce.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "5350ba364d4b3ff0",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            }
+          ]
         }
       ],
       "verlauf": [
@@ -1253,7 +1377,29 @@
             "am": "@heute-1M 12:00",
             "von": "Thomas Reuter"
           },
-          "antwortbaustein": "Ihr Ehe- oder eingetragener Lebenspartner kann bei Ihnen beitragsfrei familienversichert werden, wenn er nicht selbst versicherungspflichtig oder hauptberuflich selbstständig ist und sein regelmäßiges Gesamteinkommen die gesetzliche Grenze nicht übersteigt (§ 10 SGB V). Bitte füllen Sie dazu den Familienfragebogen aus – in der VitaPlus-App unter „Familie“ oder auf Papier – und legen Sie, falls vorhanden, die Bescheinigung über das Ende der bisherigen Versicherung bei. Die Familienversicherung schließt dann lückenlos an. Wir prüfen die Angaben und melden uns bei Ihnen."
+          "antwortbaustein": "Ihr Ehe- oder eingetragener Lebenspartner kann bei Ihnen beitragsfrei familienversichert werden, wenn er nicht selbst versicherungspflichtig oder hauptberuflich selbstständig ist und sein regelmäßiges Gesamteinkommen die gesetzliche Grenze nicht übersteigt (§ 10 SGB V). Bitte füllen Sie dazu den Familienfragebogen aus – in der VitaPlus-App unter „Familie“ oder auf Papier – und legen Sie, falls vorhanden, die Bescheinigung über das Ende der bisherigen Versicherung bei. Die Familienversicherung schließt dann lückenlos an. Wir prüfen die Angaben und melden uns bei Ihnen.",
+          "antwortbausteinSprachen": [
+            {
+              "sprache": "en",
+              "text": "Your spouse or registered civil partner can be covered free of charge under your family insurance if they are not themselves subject to compulsory insurance or mainly self-employed and their regular total income does not exceed the statutory limit (Section 10 of Book V of the German Social Code, SGB V). Please fill in the family questionnaire – in the VitaPlus app under “Familie” (family) or on paper – and, if available, enclose the certificate confirming the end of the previous insurance. The family insurance will then follow on without a gap. We will check the information and get back to you.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "444657f02f3620a9",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            },
+            {
+              "sprache": "tr",
+              "text": "Eşiniz veya kayıtlı hayat arkadaşınız, kendisi zorunlu sigortalı ya da esas olarak serbest meslek sahibi değilse ve düzenli toplam geliri yasal sınırı aşmıyorsa, sizin üzerinizden primsiz olarak aile sigortasına dahil edilebilir (SGB V § 10). Bunun için lütfen aile anketini doldurun – VitaPlus uygulamasında „Familie“ (aile) bölümünde veya kâğıt üzerinde – ve varsa önceki sigortanın sona erdiğine dair belgeyi ekleyin. Aile sigortası böylece kesintisiz olarak devam eder. Bilgileri kontrol edip size geri dönüş yapacağız.",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "444657f02f3620a9",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            }
+          ]
         }
       ],
       "verlauf": [
@@ -1326,7 +1472,19 @@
             "am": "@heute-1M 12:00",
             "von": "Thomas Reuter"
           },
-          "antwortbaustein": "Ihr Beitrag zur Krankenversicherung richtet sich nach Ihren beitragspflichtigen Einnahmen. Er setzt sich aus dem allgemeinen Beitragssatz von 14,6 Prozent und dem Zusatzbeitrag der VitaPlus zusammen; hinzu kommt der Beitrag zur Pflegeversicherung. Sind Sie beschäftigt, trägt Ihr Arbeitgeber die Hälfte. Der Beitrag ändert sich, wenn sich Ihre Einnahmen ändern, wenn zum Jahreswechsel neue Rechengrößen gelten oder wenn sich der Zusatzbeitrag ändert. Erhöht die VitaPlus ihren Zusatzbeitrag, haben Sie ein Sonderkündigungsrecht; darüber informieren wir Sie vorher schriftlich. Gern erläutern wir Ihnen Ihre persönliche Berechnung auch telefonisch unter 0800 123 456 0 (kostenfrei)."
+          "antwortbaustein": "Ihr Beitrag zur Krankenversicherung richtet sich nach Ihren beitragspflichtigen Einnahmen. Er setzt sich aus dem allgemeinen Beitragssatz von 14,6 Prozent und dem Zusatzbeitrag der VitaPlus zusammen; hinzu kommt der Beitrag zur Pflegeversicherung. Sind Sie beschäftigt, trägt Ihr Arbeitgeber die Hälfte. Der Beitrag ändert sich, wenn sich Ihre Einnahmen ändern, wenn zum Jahreswechsel neue Rechengrößen gelten oder wenn sich der Zusatzbeitrag ändert. Erhöht die VitaPlus ihren Zusatzbeitrag, haben Sie ein Sonderkündigungsrecht; darüber informieren wir Sie vorher schriftlich. Gern erläutern wir Ihnen Ihre persönliche Berechnung auch telefonisch unter 0800 123 456 0 (kostenfrei).",
+          "antwortbausteinSprachen": [
+            {
+              "sprache": "en",
+              "text": "Your health insurance contribution is based on your income subject to contributions. It consists of the general contribution rate of 14.6 per cent and the VitaPlus additional contribution; the contribution to long-term care insurance is added to this. If you are employed, your employer pays half. Your contribution changes when your income changes, when new calculation values apply at the turn of the year or when the additional contribution changes. If VitaPlus increases its additional contribution, you have a special right of termination; we will inform you about this in writing in advance. We will also be happy to explain your personal calculation by telephone on 0800 123 456 0 (free of charge).",
+              "vermerk": "Demo-Übersetzung",
+              "geprueft": true,
+              "basis": "ff55b4457ce0dc7a",
+              "bestaetigtAm": "@heute-1M",
+              "bestaetigtVon": "Jana Köhler",
+              "demo": true
+            }
+          ]
         }
       ],
       "verlauf": [

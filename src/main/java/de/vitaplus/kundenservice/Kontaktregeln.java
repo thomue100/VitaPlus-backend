@@ -139,6 +139,10 @@ public final class Kontaktregeln {
 
     public static final String SERVICETELEFON = "0800 123 456 0";
 
+    /** Hinweis bei Eingängen in anderen Sprachen ohne geprüfte Fassung: kein maschinelles Übersetzen freier Texte. */
+    public static final String DOLMETSCHER_HINWEIS = "Freie Texte werden nicht maschinell übersetzt. Für eine Antwort in der Sprache des Eingangs oder für Rückfragen "
+            + "fordern Sie bitte über die Teamleitung den Dolmetscherdienst an (Telefon- oder Videodolmetschen).";
+
     /** Kommunikationsvorlagen; Platzhalter in geschweiften Klammern ersetzt das Kontaktcenter beim Ausfüllen. */
     public record Vorlage(String code, String titel, String betreff, String text) {
     }

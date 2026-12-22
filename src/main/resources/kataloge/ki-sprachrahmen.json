@@ -1,0 +1,78 @@
+{
+  "quelle": "VitaSale Modul 8: Rahmentexte für Antworten in weiteren Sprachen (Anrede, Dank, Weiterleitung, Gruß, Hinweis auf die maßgebliche deutsche Fassung). Demo-Übersetzungen – vor Produktivsetzung vom Übersetzungsdienst prüfen.",
+  "demo": true,
+  "sprachen": {
+    "en": {
+      "richtung": "ltr",
+      "anrede": "Dear {name},",
+      "dank": "Thank you for your enquiry.",
+      "dankVorgang": "Thank you for your enquiry regarding your case {nummer}.",
+      "weiterleitung": "We have forwarded your request to our specialist department ({abteilung}). You will receive a reply from them.",
+      "betreffAuskunft": "Your enquiry",
+      "betreffWeiterleitung": "Your request has been forwarded",
+      "gruss": "Kind regards",
+      "absender": "Your VitaPlus team",
+      "massgeblich": "This letter is a translation. The German version below is legally binding."
+    },
+    "tr": {
+      "richtung": "ltr",
+      "anrede": "Sayın {name},",
+      "dank": "Talebiniz için teşekkür ederiz.",
+      "dankVorgang": "{nummer} numaralı işleminizle ilgili talebiniz için teşekkür ederiz.",
+      "weiterleitung": "Talebinizi ilgili uzman birimimize ({abteilung}) ilettik. Size oradan yanıt verilecektir.",
+      "betreffAuskunft": "Talebiniz",
+      "betreffWeiterleitung": "Talebiniz iletildi",
+      "gruss": "Saygılarımızla",
+      "absender": "VitaPlus ekibiniz",
+      "massgeblich": "Bu mektup bir çeviridir. Aşağıdaki Almanca metin hukuken bağlayıcıdır."
+    },
+    "ar": {
+      "richtung": "rtl",
+      "anrede": "مرحبًا {name}،",
+      "dank": "شكرًا لكم على استفساركم.",
+      "dankVorgang": "شكرًا لكم على استفساركم بخصوص ملفكم رقم {nummer}.",
+      "weiterleitung": "لقد قمنا بتحويل طلبكم إلى القسم المختص لدينا ({abteilung}). وستتلقون الرد من هناك.",
+      "betreffAuskunft": "استفساركم",
+      "betreffWeiterleitung": "تم تحويل طلبكم",
+      "gruss": "مع أطيب التحيات",
+      "absender": "فريق VitaPlus",
+      "massgeblich": "هذه الرسالة ترجمة. النص الألماني أدناه هو النص الملزم قانونيًا."
+    },
+    "ru": {
+      "richtung": "ltr",
+      "anrede": "Здравствуйте, {name}!",
+      "dank": "Благодарим Вас за обращение.",
+      "dankVorgang": "Благодарим Вас за обращение по Вашему делу {nummer}.",
+      "weiterleitung": "Мы передали Ваш запрос в профильный отдел ({abteilung}). Ответ Вы получите оттуда.",
+      "betreffAuskunft": "Ваше обращение",
+      "betreffWeiterleitung": "Ваш запрос передан",
+      "gruss": "С уважением",
+      "absender": "Ваша команда VitaPlus",
+      "massgeblich": "Это письмо является переводом. Юридически обязательным является текст на немецком языке ниже."
+    },
+    "uk": {
+      "richtung": "ltr",
+      "anrede": "Добрий день, {name}!",
+      "dank": "Дякуємо Вам за звернення.",
+      "dankVorgang": "Дякуємо Вам за звернення щодо Вашої справи {nummer}.",
+      "weiterleitung": "Ми передали Ваш запит до профільного відділу ({abteilung}). Відповідь Ви отримаєте звідти.",
+      "betreffAuskunft": "Ваше звернення",
+      "betreffWeiterleitung": "Ваш запит передано",
+      "gruss": "З повагою",
+      "absender": "Ваша команда VitaPlus",
+      "massgeblich": "Цей лист є перекладом. Юридично обов'язковим є текст німецькою мовою нижче."
+    },
+    "pl": {
+      "richtung": "ltr",
+      "anrede": "Dzień dobry,",
+      "dank": "Dziękujemy za Państwa zapytanie.",
+      "dankVorgang": "Dziękujemy za Państwa zapytanie dotyczące sprawy {nummer}.",
+      "weiterleitung": "Przekazaliśmy Państwa sprawę do naszego działu merytorycznego ({abteilung}). Odpowiedź otrzymają Państwo stamtąd.",
+      "betreffAuskunft": "Państwa zapytanie",
+      "betreffWeiterleitung": "Państwa sprawa została przekazana",
+      "gruss": "Z poważaniem",
+      "absender": "Zespół VitaPlus",
+      "massgeblich": "To pismo jest tłumaczeniem. Prawnie wiążąca jest poniższa wersja w języku niemieckim."
+    }
+  }
+}

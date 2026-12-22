@@ -19,6 +19,7 @@ import de.vitaplus.assistenz.Dokumentanalyse;
 import de.vitaplus.assistenz.KiModelle;
 import de.vitaplus.assistenz.KiProtokoll;
 import de.vitaplus.assistenz.KiVerzeichnis;
+import de.vitaplus.assistenz.Spracherkennung;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.erstattung.Belegleser;
 import de.vitaplus.gemeinsam.ApiFehler;
@@ -1079,73 +1080,216 @@ public class Kontaktcenter {
         }
     }
 
+    /** Rahmentexte für Antworten in weiteren Sprachen (Katalog, Demo-Übersetzungen). */
+    private volatile JsonNode sprachrahmen;
+
+    private JsonNode sprachrahmen() {
+        JsonNode r = sprachrahmen;
+        if (r == null) {
+            try (java.io.InputStream in = new org.springframework.core.io.ClassPathResource("kataloge/ki-sprachrahmen.json").getInputStream()) {
+                r = json.readTree(in);
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+            sprachrahmen = r;
+        }
+        return r;
+    }
+
+    /** Brief in der Zielsprache aus Rahmen und geprüfter Fassung; darunter die maßgebliche deutsche Fassung. */
+    private ObjectNode fremdsprachig(ObjectNode deutsch, String sprache, String inhalt, boolean weiterleitung, Person p, String nummer, String abteilung, Benutzer b) {
+        JsonNode r = sprachrahmen().path("sprachen").path(sprache);
+        String dank = nummer == null || nummer.isEmpty() ? t(r, "dank") : t(r, "dankVorgang").replace("{nummer}", nummer);
+        String kern = weiterleitung ? t(r, "weiterleitung").replace("{abteilung}", abteilung == null ? "" : abteilung) : dank + "\n\n" + inhalt;
+        String text = t(r, "anrede").replace("{name}", p.name()) + "\n\n" + kern + "\n\n" + t(r, "gruss") + "\n" + b.vollerName() + "\n" + t(r, "absender")
+                + "\n\n" + t(r, "massgeblich") + "\n\n———\nDeutsche Fassung:\n\n" + t(deutsch, "text");
+        String betreff = t(r, weiterleitung ? "betreffWeiterleitung" : "betreffAuskunft") + (nummer == null || nummer.isEmpty() ? "" : " (" + nummer + ")")
+                + " / " + t(deutsch, "betreff");
+        return deutsch.deepCopy().put("betreff", betreff).put("text", text);
+    }
+
     /**
      * Antwortvorschlag zu einem schriftlichen Eingang: Versandvorlage mit dem passenden freigegebenen Antwortbaustein. Bei
-     * Leistungs- oder Gesundheitsbezug nur die Weiterleitungsvorlage. Versandt wird erst, wenn die Person den Text prüft und sendet.
+     * Leistungs- oder Gesundheitsbezug nur die Weiterleitungsvorlage. Ist der Eingang in einer anderen Sprache geschrieben (oder wird
+     * eine Sprache gewählt), kommt die vom Übersetzungsdienst geprüfte Fassung des Bausteins mit Rahmen in dieser Sprache und darunter
+     * die deutsche Fassung; ohne geprüfte Fassung wird auf Deutsch geantwortet (Hinweis Dolmetscherdienst). Freie Texte werden nie
+     * übersetzt. Versandt wird erst, wenn die Person den Text prüft und sendet.
      */
     @Transactional
-    public ObjectNode antwortvorschlag(String id, Benutzer b) {
+    public ObjectNode antwortvorschlag(String id, JsonNode eingabe, Benutzer b) {
         ObjectNode c = kontaktOderFehler(id);
         if (!"EIN".equals(t(c, "richtung")) || Kontaktregeln.MUENDLICH.contains(t(c, "kanal")) || c.path("versand").asBoolean(false)) {
             throw new ApiFehler(409, "Antwortvorschläge gibt es nur für schriftliche Eingänge.", null, "NICHT_SCHRIFTLICH");
         }
         if (t(c, "kundenId").isEmpty()) throw new ApiFehler(409, "Bitte ordnen Sie den Kontakt zuerst einer Person zu.", null, "NICHT_ZUGEORDNET");
+        String gewuenscht = eingabe == null ? "" : t(eingabe, "sprache");
+        if (!gewuenscht.isEmpty() && !"de".equals(gewuenscht) && !Wissensregeln.BAUSTEINSPRACHEN.containsKey(gewuenscht)) {
+            throw new ApiFehler(400, "Diese Sprache wird nicht unterstützt.", "sprache");
+        }
         String kundenId = t(c, "kundenId");
+        Person person = uebersicht.person(kundenId);
+        String eingang = t(c, "betreff") + " " + t(c, "inhalt");
+        Spracherkennung.Ergebnis erkannt = Spracherkennung.erkennen(eingang);
+        boolean fremd = erkannt.sicher() && !"de".equals(erkannt.sprache());
+        String ziel = !gewuenscht.isEmpty() ? gewuenscht : fremd ? erkannt.sprache() : "de";
+        String zielName = Spracherkennung.SPRACHEN.get(ziel);
         List<String> begruendung = new ArrayList<>();
         ObjectNode vorschlag = json.createObjectNode();
         ObjectNode o = json.createObjectNode();
-        ObjectNode v;
-        String hinweis;
+        ObjectNode v = null;
+        String hinweis = "";
+        String sprache = "de";
+        boolean demo = false;
+        if (fremd) begruendung.add("Sprache des Eingangs: " + erkannt.name() + (erkannt.merkmale().isEmpty() ? "" : " (" + String.join("; ", erkannt.merkmale()) + ")"));
+        if (!gewuenscht.isEmpty()) begruendung.add("Antwortsprache gewählt: " + zielName);
         if (Kontaktregeln.leistungsbezogen(c)) {
             v = vorlage(kundenId, "WEITERGELEITET", null, id, b);
-            if (t(v, "text").contains("[Abteilung]")) {
-                String abt = Kontaktregeln.ABTEILUNGEN.get(Kontaktregeln.ZUSTAENDIGKEIT.getOrDefault(t(c, "anliegen"), "LEISTUNGEN"));
-                if (abt != null) v.put("text", t(v, "text").replace("[Abteilung]", abt));
-            }
+            String abt = Kontaktregeln.ABTEILUNGEN.get(Kontaktregeln.ZUSTAENDIGKEIT.getOrDefault(t(c, "anliegen"), "LEISTUNGEN"));
+            if (t(v, "text").contains("[Abteilung]") && abt != null) v.put("text", t(v, "text").replace("[Abteilung]", abt));
             begruendung.add("Leistungs- oder Gesundheitsbezug: keine inhaltliche Antwort – nur die Vorlage „Weiterleitung an die Fachabteilung“; die Antwort gibt die Fachabteilung.");
             hinweis = "Nur Weiterleitung: Über Leistungen entscheidet und antwortet die Fachabteilung.";
+            if (!"de".equals(ziel)) {
+                String abtText = Kontaktregeln.ABTEILUNGEN.get(t(c, "abteilung"));
+                v = fremdsprachig(v, ziel, null, true, person, t(c, "vorgangNummer"), abtText != null ? abtText : abt, b);
+                sprache = ziel;
+                demo = true;
+                begruendung.add("Weiterleitungstext aus den Rahmentexten auf " + zielName + ", darunter die maßgebliche deutsche Fassung");
+            }
             o.put("leistungsbezug", true);
         } else {
             String anliegen = t(c, "anliegen");
-            String eingang = t(c, "betreff") + " " + t(c, "inhalt");
+            List<ObjectNode> bausteine = wissen.antwortbausteine(b);
             ObjectNode best = null;
             double bestWert = 0;
             Aehnlichkeit.Ergebnis bestE = null;
             boolean bestAnliegen = false;
-            for (ObjectNode x : wissen.antwortbausteine(b)) {
-                Aehnlichkeit.Ergebnis e = Aehnlichkeit.vergleichen(eingang, t(x, "vergleich"));
-                boolean passt = false;
-                for (JsonNode a : x.path("anliegen")) if (anliegen.equals(a.asString(""))) passt = true;
-                double wert = e.wert() + (passt ? BONUS_ANLIEGEN : 0);
-                if (wert > bestWert) {
-                    bestWert = wert;
-                    best = x;
-                    bestE = e;
-                    bestAnliegen = passt;
+            if (!"de".equals(ziel)) {
+                // geprüfte Fassungen in der Zielsprache: Vergleich über Wortstämme mit der Fassung und – für deutsche Eingänge mit
+                // gewählter Antwortsprache – mit dem deutschen Baustein; Rang relativ zur jeweiligen Schwelle
+                boolean ueberDeutsch = false;
+                for (ObjectNode x : bausteine) {
+                    JsonNode f = x.path("sprachen").path(ziel);
+                    if (!f.isObject()) continue;
+                    boolean passt = passtZumAnliegen(x, anliegen);
+                    double bonus = passt ? BONUS_ANLIEGEN : 0;
+                    Aehnlichkeit.Ergebnis st = Aehnlichkeit.vergleichenStaemme(eingang, t(f, "text"));
+                    Aehnlichkeit.Ergebnis dt = Aehnlichkeit.vergleichen(eingang, t(x, "vergleich"));
+                    double rangSt = (st.wert() + bonus) / Aehnlichkeit.STAEMME_AB, rangDe = (dt.wert() + bonus) / BAUSTEIN_AB;
+                    double rang = Math.max(rangSt, rangDe);
+                    if (rang > bestWert) {
+                        bestWert = rang;
+                        best = x;
+                        ueberDeutsch = rangDe > rangSt;
+                        bestE = ueberDeutsch ? dt : st;
+                        bestAnliegen = passt;
+                    }
+                }
+                if (best != null && bestWert >= 1) {
+                    JsonNode f = best.path("sprachen").path(ziel);
+                    v = vorlage(kundenId, "AUSKUNFT", null, id, b);
+                    v.put("text", t(v, "text").replace("[Antwort ergänzen]", t(best, "baustein")));
+                    v = fremdsprachig(v, ziel, t(f, "text"), false, person, t(c, "vorgangNummer"), null, b);
+                    sprache = ziel;
+                    demo = true;
+                    o.putObject("baustein").put("artikelId", t(best, "id")).put("version", best.path("version").asInt()).put("titel", t(best, "titel"));
+                    vorschlag.put("artikelId", t(best, "id")).put("version", best.path("version").asInt());
+                    begruendung.add("Geprüfte " + Wissensregeln.sprachAdjektiv(ziel) + " Fassung des Antwortbausteins aus „" + t(best, "titel") + "“ ("
+                            + t(best, "id") + ", Fassung " + best.path("version").asInt() + ")");
+                    if (bestAnliegen) begruendung.add("Passt zum Anliegen „" + Kontaktregeln.ANLIEGEN.getOrDefault(anliegen, anliegen) + "“");
+                    if (!bestE.gemeinsam().isEmpty()) {
+                        begruendung.add((ueberDeutsch ? "Gemeinsame Wörter mit dem deutschen Baustein: " : "Gemeinsame Wortstämme: ") + String.join(", ", bestE.gemeinsam()));
+                    }
+                    begruendung.add("Rahmen (Anrede, Dank, Gruß) aus den Rahmentexten auf " + zielName + "; darunter die maßgebliche deutsche Fassung");
+                    o.put("wert", Math.round(Math.min(1, bestE.wert() + (bestAnliegen ? BONUS_ANLIEGEN : 0)) * 100) / 100.0);
+                    hinweis = "Bitte prüfen: Die Fassung ist allgemein formuliert. Ergänzungen bitte nur in Absprache mit dem Dolmetscherdienst – freie Texte werden nicht maschinell übersetzt.";
+                } else {
+                    best = null;
+                    bestWert = 0;
+                    begruendung.add("Keine geprüfte " + Wissensregeln.sprachAdjektiv(ziel) + " Fassung passt ausreichend (mindestens "
+                            + Math.round(Aehnlichkeit.STAEMME_AB * 100) + " %) – Vorschlag auf Deutsch.");
+                    o.put("ohneFassung", true);
                 }
             }
-            v = vorlage(kundenId, "AUSKUNFT", null, id, b);
-            if (best != null && bestWert >= BAUSTEIN_AB) {
-                v.put("text", t(v, "text").replace("[Antwort ergänzen]", t(best, "baustein")));
-                o.putObject("baustein").put("artikelId", t(best, "id")).put("version", best.path("version").asInt()).put("titel", t(best, "titel"));
-                vorschlag.put("artikelId", t(best, "id")).put("version", best.path("version").asInt());
-                begruendung.add("Antwortbaustein aus „" + t(best, "titel") + "“ (" + t(best, "id") + ", Fassung " + best.path("version").asInt() + ")");
-                if (bestAnliegen) begruendung.add("Passt zum Anliegen „" + Kontaktregeln.ANLIEGEN.getOrDefault(anliegen, anliegen) + "“");
-                if (!bestE.gemeinsam().isEmpty()) begruendung.add("Gemeinsame Wörter: " + String.join(", ", bestE.gemeinsam()));
-                o.put("wert", Math.round(Math.min(1, bestWert) * 100) / 100.0);
-                hinweis = "Bitte prüfen und an den Einzelfall anpassen – der Baustein ist allgemein formuliert.";
-            } else {
-                begruendung.add("Kein freigegebener Antwortbaustein passt ausreichend (mindestens " + Math.round(BAUSTEIN_AB * 100) + " %).");
-                hinweis = "Kein passender Antwortbaustein – bitte formulieren Sie die Antwort selbst.";
+            if ("de".equals(sprache)) {
+                if (!"de".equals(ziel)) {
+                    // Rückfall auf Deutsch: Auswahl nur über das Anliegen (der fremdsprachige Text lässt sich nicht mit deutschen Bausteinen vergleichen)
+                    for (ObjectNode x : bausteine) {
+                        if (passtZumAnliegen(x, anliegen)) {
+                            best = x;
+                            bestWert = BAUSTEIN_AB;
+                            bestAnliegen = true;
+                            bestE = new Aehnlichkeit.Ergebnis(0, List.of());
+                            break;
+                        }
+                    }
+                } else if (fremd) {
+                    // Deutsch gewählt, Eingang in anderer Sprache: Artikel über dessen geprüfte Fassung in der Sprache des Eingangs finden
+                    for (ObjectNode x : bausteine) {
+                        JsonNode f = x.path("sprachen").path(erkannt.sprache());
+                        boolean passt = passtZumAnliegen(x, anliegen);
+                        Aehnlichkeit.Ergebnis e = f.isObject() ? Aehnlichkeit.vergleichenStaemme(eingang, t(f, "text")) : new Aehnlichkeit.Ergebnis(0, List.of());
+                        double wert = (e.wert() + (passt ? BONUS_ANLIEGEN : 0)) / Aehnlichkeit.STAEMME_AB * BAUSTEIN_AB;
+                        if (wert > bestWert) {
+                            bestWert = wert;
+                            best = x;
+                            bestE = e;
+                            bestAnliegen = passt;
+                        }
+                    }
+                    if (best != null && bestWert >= BAUSTEIN_AB && !bestE.gemeinsam().isEmpty()) {
+                        begruendung.add("Gefunden über die geprüfte " + Wissensregeln.sprachAdjektiv(erkannt.sprache()) + " Fassung (gemeinsame Wortstämme: "
+                                + String.join(", ", bestE.gemeinsam()) + ")");
+                        bestE = new Aehnlichkeit.Ergebnis(bestE.wert(), List.of());
+                    }
+                } else {
+                    for (ObjectNode x : bausteine) {
+                        Aehnlichkeit.Ergebnis e = Aehnlichkeit.vergleichen(eingang, t(x, "vergleich"));
+                        boolean passt = passtZumAnliegen(x, anliegen);
+                        double wert = e.wert() + (passt ? BONUS_ANLIEGEN : 0);
+                        if (wert > bestWert) {
+                            bestWert = wert;
+                            best = x;
+                            bestE = e;
+                            bestAnliegen = passt;
+                        }
+                    }
+                }
+                v = vorlage(kundenId, "AUSKUNFT", null, id, b);
+                if (best != null && bestWert >= BAUSTEIN_AB) {
+                    v.put("text", t(v, "text").replace("[Antwort ergänzen]", t(best, "baustein")));
+                    o.putObject("baustein").put("artikelId", t(best, "id")).put("version", best.path("version").asInt()).put("titel", t(best, "titel"));
+                    vorschlag.put("artikelId", t(best, "id")).put("version", best.path("version").asInt());
+                    begruendung.add("Antwortbaustein aus „" + t(best, "titel") + "“ (" + t(best, "id") + ", Fassung " + best.path("version").asInt() + ")");
+                    if (bestAnliegen) begruendung.add("Passt zum Anliegen „" + Kontaktregeln.ANLIEGEN.getOrDefault(anliegen, anliegen) + "“");
+                    if (!bestE.gemeinsam().isEmpty()) begruendung.add("Gemeinsame Wörter: " + String.join(", ", bestE.gemeinsam()));
+                    o.put("wert", Math.round(Math.min(1, bestWert) * 100) / 100.0);
+                    hinweis = "Bitte prüfen und an den Einzelfall anpassen – der Baustein ist allgemein formuliert.";
+                } else {
+                    begruendung.add("Kein freigegebener Antwortbaustein passt ausreichend (mindestens " + Math.round(BAUSTEIN_AB * 100) + " %).");
+                    hinweis = "Kein passender Antwortbaustein – bitte formulieren Sie die Antwort selbst.";
+                }
             }
             o.put("leistungsbezug", false);
         }
-        vorschlag.put("vorlage", t(v, "code")).put("pruefsumme", pruefsumme(t(v, "betreff"), t(v, "text")));
+        if ((fremd || !"de".equals(ziel)) && "de".equals(sprache)) {
+            o.put("dolmetscher", Kontaktregeln.DOLMETSCHER_HINWEIS);
+        }
+        if (demo) o.put("demoUebersetzung", Wissensregeln.DEMO_UEBERSETZUNG);
+        vorschlag.put("vorlage", t(v, "code")).put("sprache", sprache).put("pruefsumme", pruefsumme(t(v, "betreff"), t(v, "text")));
         ObjectNode p = kiProtokoll.erfassen(KiVerzeichnis.ANTWORTVORSCHLAG, Posteingangsanalyse.OBJEKT, id, vorschlag, begruendung, ANTWORT_MODELL);
         o.put("kiId", t(p, "id")).put("code", t(v, "code")).put("titel", t(v, "titel")).put("betreff", t(v, "betreff")).put("text", t(v, "text"))
                 .put("modell", ANTWORT_MODELL).put("hinweis", hinweis);
+        o.putObject("sprache").put("code", sprache).put("name", Spracherkennung.SPRACHEN.get(sprache)).put("richtung", "ar".equals(sprache) ? "rtl" : "ltr");
+        o.putObject("erkannt").put("code", erkannt.sprache()).put("name", erkannt.name()).put("sicher", erkannt.sicher());
+        o.set("sprachen", json.valueToTree(Spracherkennung.SPRACHEN));
         o.set("begruendung", json.valueToTree(begruendung));
         return o;
+    }
+
+    private static boolean passtZumAnliegen(JsonNode baustein, String anliegen) {
+        if (anliegen == null || anliegen.isEmpty()) return false;
+        for (JsonNode a : baustein.path("anliegen")) if (anliegen.equals(a.asString(""))) return true;
+        return false;
     }
 
     /** Antwortvorschlag verwerfen (nicht verwendet). */
@@ -1773,7 +1917,23 @@ public class Kontaktcenter {
             new Beispiel("APP", "Paul Weber", "paul.weber@example.de", null, null, "Umzug – neue Anschrift",
                     "Ich bin umgezogen und habe die neue Adresse in der App eingetragen. Muss ich noch etwas tun?"),
             new Beispiel("BRIEF", "Karl Weber", null, null, "Karl Weber, Am Markt 3, 04109 Leipzig", "Brief: Frage zur Beitragshöhe",
-                    "Sehr geehrte Damen und Herren, mein Beitrag ist gestiegen. Bitte erklären Sie mir die Berechnung."));
+                    "Sehr geehrte Damen und Herren, mein Beitrag ist gestiegen. Bitte erklären Sie mir die Berechnung."),
+            // Eingänge in weiteren Sprachen (Modul 8: mehrsprachige Antwortbausteine) – nur gezielt
+            new Beispiel("EMAIL", "Erika Weber", "erika.weber@example.de", null, null, "Üyelik belgesi",
+                    "Merhaba, gelecek ay yeni bir işe başlıyorum. İşverenim üyelik belgesi istiyor. Üyelik belgemi bana gönderebilir misiniz? Teşekkür ederim, Erika Weber",
+                    "EMAIL_TUERKISCH", null, true),
+            new Beispiel("EMAIL", "Jonas Klein", "jonas.klein@example.de", null, null, "New address",
+                    "Hello, I have moved to a new flat and entered my new address in the app. Do I need to do anything else? Is my health insurance card still valid? Kind regards, Jonas Klein",
+                    "EMAIL_ENGLISCH", null, true),
+            new Beispiel("EMAIL", "Max Mustermann", "max.mustermann@example.de", null, null, "شهادة العضوية",
+                    "مرحبًا، سأبدأ عملًا جديدًا الشهر القادم ويطلب صاحب العمل شهادة العضوية في التأمين الصحي. هل يمكنكم إرسال شهادة العضوية إلي؟ شكرًا، ماكس موسترمان",
+                    "EMAIL_ARABISCH", null, true),
+            new Beispiel("EMAIL", "Paul Weber", "paul.weber@example.de", null, null, "Сімейне страхування для дружини",
+                    "Добрий день! Моя дружина з наступного місяця більше не працюватиме. Чи може вона бути застрахована разом зі мною в сімейному страхуванні? Дякую, Пауль Вебер",
+                    "EMAIL_UKRAINISCH", null, true),
+            new Beispiel("EMAIL", "Anna Schmidt", "anna.schmidt@example.de", null, null, "Zaświadczenie o członkostwie",
+                    "Dzień dobry, od przyszłego miesiąca zaczynam nową pracę i pracodawca potrzebuje zaświadczenia o członkostwie w kasie chorych. Proszę o przesłanie zaświadczenia. Pozdrawiam, Anna Schmidt",
+                    "EMAIL_POLNISCH", null, true));
 
     /** Demo: einen Beispiel-Eingang über einen Kanal erzeugen (statt echter E-Mail-, Post- oder Chat-Anbindung). */
     @Transactional
