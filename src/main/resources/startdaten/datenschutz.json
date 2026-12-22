@@ -2,30 +2,141 @@
   "quelle": "Erfundene Anfragen von Betroffenen für die Demo (VitaSale Modul 10)",
   "anfragen": [
     {
-      "kundenId": "K-A123456789", "art": "AUSKUNFT", "kanal": "EMAIL", "eingang": "@heute-24T", "erfasstVon": "Eva Winkler",
+      "kundenId": "K-A123456789",
+      "art": "AUSKUNFT",
+      "kanal": "EMAIL",
+      "eingang": "@heute-24T",
+      "erfasstVon": "Eva Winkler",
       "text": "Guten Tag, bitte teilen Sie mir mit, welche Daten Sie über mich gespeichert haben und an wen sie weitergegeben wurden (Art. 15 DSGVO). Anna Schmidt"
     },
     {
-      "kundenId": "K-B987654321", "art": "LOESCHUNG", "kanal": "BRIEF", "eingang": "@heute-9T", "erfasstVon": "Eva Winkler", "status": "IN_BEARBEITUNG",
+      "kundenId": "K-B987654321",
+      "art": "LOESCHUNG",
+      "kanal": "BRIEF",
+      "eingang": "@heute-9T",
+      "erfasstVon": "Eva Winkler",
+      "status": "IN_BEARBEITUNG",
       "text": "Ich bitte darum, alle nicht mehr benötigten Notizen und Kontaktdaten zu meiner Person zu löschen.",
-      "identitaet": { "geprueft": true, "art": "POST", "am": "@heute-8T 09:12", "von": "Eva Winkler" },
+      "identitaet": {
+        "geprueft": true,
+        "art": "POST",
+        "am": "@heute-8T 09:12",
+        "von": "Eva Winkler"
+      },
       "verlauf": [
-        { "zeitpunkt": "@heute-9T 10:40", "von": "Eva Winkler", "text": "Anfrage erfasst (Brief)" },
-        { "zeitpunkt": "@heute-8T 08:55", "von": "Eva Winkler", "text": "Identität geprüft: Antwort nur an die hinterlegte Anschrift" }
+        {
+          "zeitpunkt": "@heute-9T 10:40",
+          "von": "Eva Winkler",
+          "text": "Anfrage erfasst (Brief)"
+        },
+        {
+          "zeitpunkt": "@heute-8T 08:55",
+          "von": "Eva Winkler",
+          "text": "Identität geprüft: Antwort nur an die hinterlegte Anschrift"
+        }
       ]
     },
     {
-      "kundenId": "K-C246813579", "art": "WIDERSPRUCH", "kanal": "POSTFACH", "eingang": "@heute-60T", "erfasstVon": "Eva Winkler", "status": "ERLEDIGT",
+      "kundenId": "K-C246813579",
+      "art": "WIDERSPRUCH",
+      "kanal": "POSTFACH",
+      "eingang": "@heute-60T",
+      "erfasstVon": "Eva Winkler",
+      "status": "ERLEDIGT",
       "abgeschlossen": "@heute-45T",
       "text": "Ich möchte keine Informationen über Kurse und Zusatzangebote mehr erhalten.",
-      "identitaet": { "geprueft": true, "art": "ONLINE", "am": "@heute-59T 14:20", "von": "Eva Winkler" },
-      "ergebnis": { "ergebnis": "UMGESETZT", "begruendung": "", "am": "@heute-45T 11:05", "von": "Eva Winkler",
-        "massnahmen": ["Marketing: Widerspruch gegen Informationen eingetragen – keine weitere Werbung."], "bleibt": [] },
+      "identitaet": {
+        "geprueft": true,
+        "art": "ONLINE",
+        "am": "@heute-59T 14:20",
+        "von": "Eva Winkler"
+      },
+      "ergebnis": {
+        "ergebnis": "UMGESETZT",
+        "begruendung": "",
+        "am": "@heute-45T 11:05",
+        "von": "Eva Winkler",
+        "massnahmen": [
+          "Marketing: Widerspruch gegen Informationen eingetragen – keine weitere Werbung."
+        ],
+        "bleibt": []
+      },
       "verlauf": [
-        { "zeitpunkt": "@heute-60T 16:30", "von": "Eva Winkler", "text": "Anfrage erfasst (Postfach (App))" },
-        { "zeitpunkt": "@heute-59T 09:45", "von": "Eva Winkler", "text": "Identität geprüft: Angemeldet in der Online-Geschäftsstelle" },
-        { "zeitpunkt": "@heute-45T 09:12", "von": "Eva Winkler", "text": "Abgeschlossen (umgesetzt)" }
+        {
+          "zeitpunkt": "@heute-60T 16:30",
+          "von": "Eva Winkler",
+          "text": "Anfrage erfasst (Postfach (App))"
+        },
+        {
+          "zeitpunkt": "@heute-59T 09:45",
+          "von": "Eva Winkler",
+          "text": "Identität geprüft: Angemeldet in der Online-Geschäftsstelle"
+        },
+        {
+          "zeitpunkt": "@heute-45T 09:12",
+          "von": "Eva Winkler",
+          "text": "Abgeschlossen (umgesetzt)"
+        }
       ]
     }
-  ]
+  ],
+  "zugriffe": {
+    "schutzvermerke": [
+      {
+        "kundenId": "K-H192837465",
+        "grund": "MITARBEITENDE",
+        "am": "@heute-90T 10:00",
+        "von": "Eva Winkler"
+      }
+    ],
+    "meldungen": [
+      {
+        "regel": "HAEUFUNG",
+        "benutzerId": "sc1",
+        "benutzer": "Mona Fischer",
+        "rolle": "SERVICECENTER",
+        "tag": "@heute-1T",
+        "beginn": "09:10",
+        "status": "OFFEN",
+        "kunden": [
+          "I-ld001",
+          "I-ld002",
+          "I-ld003",
+          "I-ld004",
+          "I-ld005",
+          "I-ld006",
+          "I-ld007",
+          "I-ld008",
+          "I-ld009",
+          "I-ld010",
+          "I-ld011",
+          "I-ld012",
+          "I-ld013",
+          "I-ld014",
+          "I-ld015",
+          "I-ld016"
+        ]
+      },
+      {
+        "regel": "OHNE_ANLASS",
+        "benutzerId": "kb1",
+        "benutzer": "Lisa Hoffmann",
+        "rolle": "KUNDENBERATER",
+        "tag": "@heute-6T",
+        "beginn": "14:05",
+        "kundenId": "K-F444555666",
+        "status": "BERECHTIGT",
+        "kunden": [
+          "K-F444555666"
+        ],
+        "erklaerung": "Kein offener oder kürzlicher Kontakt, Rückruf, Vorgang und keine offene Wiedervorlage zu Felix Wagner (K-F444555666)",
+        "bewertung": {
+          "ergebnis": "BERECHTIGT",
+          "begruendung": "Herr Wagner hat angerufen; der Kontakt wurde nicht erfasst. Kontakt nachgetragen, Hinweis an die Teamleitung.",
+          "am": "@heute-5T 09:30",
+          "von": "Eva Winkler"
+        }
+      }
+    ]
+  }
 }

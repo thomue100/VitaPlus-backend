@@ -22,6 +22,8 @@ public final class Kundenregeln {
     /** Präfixe der CRM-internen Kunden-ID: Versicherte (auch ohne Online-Konto und Familienversicherte) und Interessenten. */
     public static final String VERSICHERTE = "K-";
     public static final String INTERESSENTEN = "I-";
+    /** Zugriffsüberwachung: Kontakte, Rückrufe und Vorgänge der letzten so vielen Tage gelten als Anlass für einen Aufruf */
+    public static final int ANLASS_TAGE = 30;
 
     public static final int MIN_NAMENSLAENGE = 3;
     public static final int MIN_TELEFONZIFFERN = 6;

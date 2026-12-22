@@ -49,6 +49,7 @@ public class StartdatenLader implements ApplicationRunner {
     private final de.vitaplus.anmeldung.Geheimnisse geheimnisse;
     private final de.vitaplus.gemeinsam.Zeit zeit;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.datenschutz.Betroffenenanfragen> anfragen;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.datenschutz.Zugriffsueberwachung> zugriffe;
     private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet;
 
     /**
@@ -74,8 +75,10 @@ public class StartdatenLader implements ApplicationRunner {
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
                            org.springframework.beans.factory.ObjectProvider<de.vitaplus.ausweis.Identitaetsanbieter> identitaet,
-                           org.springframework.beans.factory.ObjectProvider<de.vitaplus.datenschutz.Betroffenenanfragen> anfragen) {
+                           org.springframework.beans.factory.ObjectProvider<de.vitaplus.datenschutz.Betroffenenanfragen> anfragen,
+                           org.springframework.beans.factory.ObjectProvider<de.vitaplus.datenschutz.Zugriffsueberwachung> zugriffe) {
         this.anfragen = anfragen;
+        this.zugriffe = zugriffe;
         this.identitaet = identitaet;
         this.geheimnisse = geheimnisse;
         this.zeit = zeit;
@@ -122,7 +125,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden", "marketingzugaenge", "marketing", "reportingzugaenge", "reporting", "datenschutzzugaenge", "datenschutz");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden", "marketingzugaenge", "marketing", "reportingzugaenge", "reporting", "datenschutzzugaenge", "datenschutz", "datenschutzzugriffe");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -514,6 +517,15 @@ public class StartdatenLader implements ApplicationRunner {
         }
     }
 
+    /** Schutzvermerke und Beispielmeldungen auffälliger Zugriffe (datenschutz.json, „zugriffe“). */
+    private void datenschutzzugriffeLaden() {
+        try (InputStream in = new ClassPathResource("startdaten/datenschutz.json").getInputStream()) {
+            zugriffe.getObject().startdatenLaden(aufloesen(json.readTree(in), zeit.heute()).path("zugriffe"));
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
     private void reportingLaden() {
         JsonNode f;
         try (InputStream in = new ClassPathResource("startdaten/reporting.json").getInputStream()) {
@@ -822,6 +834,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "reportingzugaenge" -> zugaengeLaden("startdaten/reportingzugaenge.json");
             case "datenschutzzugaenge" -> zugaengeLaden("startdaten/datenschutzzugaenge.json");
             case "datenschutz" -> datenschutzLaden();
+            case "datenschutzzugriffe" -> datenschutzzugriffeLaden();
             case "reporting" -> reportingLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();

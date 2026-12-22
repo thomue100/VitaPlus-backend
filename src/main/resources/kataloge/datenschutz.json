@@ -118,11 +118,12 @@
     {
       "code": "AUFSICHT",
       "name": "Revision und Datenschutz",
-      "daten": "Revisionsprotokoll, Löschprotokoll, Berechtigungs- und Löschkonzept, Anfragen von Betroffenen",
+      "daten": "Revisionsprotokoll, Löschprotokoll, Berechtigungs- und Löschkonzept, Anfragen von Betroffenen, Zugriffsmeldungen und Schutzvermerke",
       "pfade": ["/api/vertrieb/protokoll", "/api/datenschutz"],
       "inhaltsregeln": [
         { "text": "Das Revisionsprotokoll lässt sich nicht ändern oder löschen (Trigger in der Datenbank).", "fundstelle": "PartnerRepository" },
-        { "text": "Die Auskunft zu einer Person setzt der Datenschutz aus den Fachmodulen zusammen – ohne Inhalte mit Leistungsbezug; die Revision sieht nur Fristen und Status.", "fundstelle": "Betroffenenanfragen, Kundenauskunft" }
+        { "text": "Die Auskunft zu einer Person setzt der Datenschutz aus den Fachmodulen zusammen – ohne Inhalte mit Leistungsbezug; die Revision sieht nur Fristen und Status.", "fundstelle": "Betroffenenanfragen, Kundenauskunft" },
+        { "text": "Aufrufe der Versichertenübersicht prüft der Datenschutz mit festen Regeln; Meldungen sieht nur der Datenschutz (und die Revision lesend), keine Rangliste von Personen.", "fundstelle": "Zugriffsueberwachung" }
       ]
     }
   ],
@@ -161,7 +162,7 @@
       "text": "Automatische Prüfungen bei jeder Auslieferung (Abhängigkeiten, Sicherheits-Header, Rollenprüfung je Endpunkt); jährlicher Penetrationstest durch den Auftraggeber vor und nach der Produktivsetzung." },
     { "code": "BACKUP", "name": "Backup- und Wiederherstellungskonzept", "stand": "KONZEPT",
       "text": "Tägliche Sicherung der Datenbank beim Betreiber mit Aufbewahrung nach Löschkonzept; Wiederherstellung wird halbjährlich geprobt. Gelöschte Daten verschwinden aus den Sicherungen mit deren Ablauf." },
-    { "code": "UEBERWACHUNG", "name": "Sicherheitsüberwachung", "stand": "IN_ARBEIT",
-      "text": "Erkennung auffälliger Zugriffe mit Meldung an den Datenschutz (Schritt B10c); Anmeldeversuche werden begrenzt, Konten nach Fehlversuchen gesperrt." }
+    { "code": "UEBERWACHUNG", "name": "Sicherheitsüberwachung", "stand": "UMGESETZT",
+      "text": "Feste Regeln für auffällige Zugriffe (viele Personen in kurzer Zeit, Aufruf ohne erkennbaren Anlass, besonders geschützte Datensätze) mit Meldung an den Datenschutz und Bewertung mit Begründung; Anmeldeversuche werden begrenzt, Konten nach Fehlversuchen gesperrt." }
   ]
 }

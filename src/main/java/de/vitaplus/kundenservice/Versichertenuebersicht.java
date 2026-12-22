@@ -75,14 +75,19 @@ public class Versichertenuebersicht {
     private final JsonMapper json;
     private final Zeit zeit;
     private final de.vitaplus.marketing.Marketing marketing;
+    private final org.springframework.context.ApplicationEventPublisher ereignisse;
+    private final org.springframework.beans.factory.ObjectProvider<de.vitaplus.gemeinsam.Schutzvermerke> schutz;
 
     public Versichertenuebersicht(BenutzerRepository benutzer, Stammdaten stammdaten, FamilieRepository familie, VorgangRepository vorgaenge,
                                   NachrichtRepository nachrichten, Postausgang postausgang, Postfach postfach, Einwilligungen einwilligungen,
                                   Aenderungshistorie aenderungen, Gesundheitsangebote angebote, Bestaende bestaende, Dokumente dokumente,
                                   Versicherungsstatus versicherungsstatus, Vertriebstrichter trichter, Partnerverwaltung revision,
                                   Formularkatalog formulare, KundenRepository repo, JsonMapper json, Zeit zeit,
-                                  de.vitaplus.marketing.Marketing marketing) {
+                                  de.vitaplus.marketing.Marketing marketing, org.springframework.context.ApplicationEventPublisher ereignisse,
+                                  org.springframework.beans.factory.ObjectProvider<de.vitaplus.gemeinsam.Schutzvermerke> schutz) {
         this.marketing = marketing;
+        this.ereignisse = ereignisse;
+        this.schutz = schutz;
         this.benutzer = benutzer;
         this.stammdaten = stammdaten;
         this.familie = familie;
@@ -286,7 +291,36 @@ public class Versichertenuebersicht {
             bestaende.pflegeakte(k.konto().id).ifPresentOrElse(p -> l.put("pflegegrad", p.path("pflegegrad").asInt(0)), () -> l.putNull("pflegegrad"));
         }
         revision.revisionEintragen(OBJEKT, k.kundenId(), "ANGESEHEN", b, "Versichertenübersicht aufgerufen", null);
+        de.vitaplus.gemeinsam.Schutzvermerke sv = schutz.getIfAvailable();
+        if (sv != null) sv.vermerk(k.kundenId()).ifPresent(v -> o.put("schutzvermerk", v));
+        ereignisse.publishEvent(new PersonAufgerufen(k.kundenId(), person(k.kundenId()).name(), k.art(), b.id, b.vollerName(), b.rolle, zeit.jetztIso(),
+                anlass(k, b)));
         return o;
+    }
+
+    /**
+     * Erkennbarer Anlass für den Aufruf (für die Zugriffsüberwachung): Interessent im Vertrieb, offener oder kürzlicher Kontakt,
+     * Rückruf oder Vorgang (30 Tage), offene Wiedervorlage; {@code null}, wenn keiner erkennbar ist.
+     */
+    private String anlass(Kunde k, Benutzer b) {
+        if ("INTERESSENT".equals(k.art())) return "Interessent im Vertrieb";
+        String grenze = zeit.heute().minusDays(Kundenregeln.ANLASS_TAGE).toString();
+        for (ObjectNode c : repo.kontakteVon(k.kundenId())) {
+            String eingang = c.path("eingang").asString("");
+            if (!"ERLEDIGT".equals(c.path("status").asString()) || eingang.compareTo(grenze) >= 0) return "Kontakt " + c.path("id").asString();
+        }
+        for (ObjectNode r : repo.rueckrufeVon(k.kundenId())) {
+            if ("OFFEN".equals(r.path("status").asString()) || r.path("datum").asString("").compareTo(grenze) >= 0) return "Rückruf " + r.path("id").asString();
+        }
+        for (ObjectNode v : repo.servicevorgaengeVon(k.kundenId())) {
+            if (!"ABGESCHLOSSEN".equals(v.path("status").asString()) || v.path("geaendert").asString("").compareTo(grenze) >= 0) {
+                return "Vorgang " + v.path("nummer").asString(v.path("id").asString());
+            }
+        }
+        for (ObjectNode h : repo.hinweise(k.kundenId())) {
+            if (!h.path("wiedervorlage").asString("").isEmpty() && !h.path("erledigt").asBoolean(false)) return "Wiedervorlage";
+        }
+        return null;
     }
 
     /**

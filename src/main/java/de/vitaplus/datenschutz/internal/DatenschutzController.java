@@ -6,6 +6,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,6 +17,7 @@ import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.datenschutz.Berechtigungskonzept;
 import de.vitaplus.datenschutz.Betroffenenanfragen;
 import de.vitaplus.datenschutz.Loeschkonzept;
+import de.vitaplus.datenschutz.Zugriffsueberwachung;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.NurRolle;
 import tools.jackson.databind.JsonNode;
@@ -34,11 +36,43 @@ public class DatenschutzController {
     private final Loeschkonzept loeschkonzept;
     private final Berechtigungskonzept berechtigungen;
     private final Betroffenenanfragen anfragen;
+    private final Zugriffsueberwachung zugriffe;
 
-    DatenschutzController(Loeschkonzept loeschkonzept, Berechtigungskonzept berechtigungen, Betroffenenanfragen anfragen) {
+    DatenschutzController(Loeschkonzept loeschkonzept, Berechtigungskonzept berechtigungen, Betroffenenanfragen anfragen, Zugriffsueberwachung zugriffe) {
         this.loeschkonzept = loeschkonzept;
         this.berechtigungen = berechtigungen;
         this.anfragen = anfragen;
+        this.zugriffe = zugriffe;
+    }
+
+    @NurRolle({DS, AU})
+    @GetMapping("/api/datenschutz/zugriffe")
+    public ObjectNode zugriffe(Anfragekontext k) {
+        return zugriffe.liste(k.angemeldet());
+    }
+
+    @NurRolle({DS, AU})
+    @GetMapping("/api/datenschutz/zugriffe/{id}")
+    public ObjectNode zugriffsmeldung(@PathVariable String id, Anfragekontext k) {
+        return zugriffe.detail(id, k.angemeldet());
+    }
+
+    @NurRolle(DS)
+    @PostMapping("/api/datenschutz/zugriffe/{id}/bewertung")
+    public ObjectNode bewerten(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return zugriffe.bewerten(id, body, k.angemeldet());
+    }
+
+    @NurRolle(DS)
+    @PostMapping("/api/datenschutz/schutzvermerke")
+    public ObjectNode schutzvermerk(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return zugriffe.vermerkSetzen(body, k.angemeldet());
+    }
+
+    @NurRolle(DS)
+    @DeleteMapping("/api/datenschutz/schutzvermerke/{kundenId}")
+    public ObjectNode schutzvermerkEntfernen(@PathVariable String kundenId, Anfragekontext k) {
+        return zugriffe.vermerkEntfernen(kundenId, k.angemeldet());
     }
 
     @NurRolle({DS, AU})

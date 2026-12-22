@@ -692,7 +692,7 @@ einem Dashboard aus 8 Kennzahlen und einem heute fälligen Monatsabo sowie ein W
 ### Datenschutz
 
 Pflichtenheft Abschnitt 12 (Modul 10), eigenes Modul `datenschutz`. Migration V37: Rolle `DATENSCHUTZ`, Tabelle `loeschlauf`;
-V38: Tabelle `betroffenenanfrage`.
+V38: Tabelle `betroffenenanfrage`; V39: `datenzugriff`, `zugriffsmeldung`, `schutzvermerk`.
 
 - **Rolle Datenschutz** (Eva Winkler): Anfragen von Betroffenen, Löschkonzept, Löschlauf, Berechtigungskonzept; kein Zugriff auf Kundendaten, Vorgänge oder
   Marketing. Die Revision liest Lösch- und Berechtigungskonzept mit, die CRM-Administration das Berechtigungskonzept.
@@ -713,6 +713,12 @@ V38: Tabelle `betroffenenanfrage`.
   Rechtsgrundlage, Empfänger, Speicherdauer, Herkunft, löschbar mit Begründung) und setzt Löschung, Einschränkung und Widerspruch
   selbst um; was aus Rechtsgründen bleibt, steht im Ergebnis („teilweise“). Antwortschreiben als PDF mit Beschwerderecht.
   Die Revision sieht Liste und Fristen, aber keine Auskunft. Abgeschlossene Anfragen löscht der Löschlauf nach drei Jahren.
+- **Auffällige Zugriffe:** Jeder Aufruf der Versichertenübersicht meldet das Ereignis `kundenservice.PersonAufgerufen` mit dem
+  erkennbaren Anlass (offener oder kürzlicher Kontakt, Rückruf, Vorgang, offene Wiedervorlage; Interessenten immer). Drei feste Regeln:
+  15 verschiedene Personen in 30 Minuten, Aufruf ohne Anlass, Aufruf mit Schutzvermerk (Mitarbeitende, Personen des öffentlichen
+  Lebens; Erweiterungspunkt `gemeinsam.Schutzvermerke`, Hinweis in der Übersicht). Je Regel, Person und Tag eine Meldung, weitere
+  Aufrufe werden angehängt. Der Datenschutz bewertet mit Begründung als berechtigt oder Verstoß (mit Angabe zur Meldepflicht nach
+  Art. 33 DSGVO). Aufrufdaten 7 Tage, Meldungen 12 Monate (berechtigt) bzw. 3 Jahre (Verstoß).
 
 | Endpunkt | Zweck | Rollen |
 |---|---|---|
@@ -724,6 +730,9 @@ V38: Tabelle `betroffenenanfrage`.
 | `GET /api/datenschutz/anfragen/{id}` | Anfrage; für den Datenschutz mit Auskunft aus allen Modulen (Revision `ANGESEHEN`) | Datenschutz, Revision |
 | `POST /api/datenschutz/anfragen/{id}/art` · `/identitaet` · `/verlaengern` · `/abschliessen` | Bearbeitungsschritte, je mit Revision | Datenschutz |
 | `GET /api/datenschutz/anfragen/{id}/schreiben` | Antwortschreiben als PDF (nach Identitätsprüfung) | Datenschutz |
+| `GET /api/datenschutz/zugriffe` · `/zugriffe/{id}` | Meldungen auffälliger Zugriffe, Regeln, Schutzvermerke | Datenschutz, Revision |
+| `POST /api/datenschutz/zugriffe/{id}/bewertung` | Berechtigt oder Verstoß mit Begründung (Revision `ZUGRIFFSMELDUNG/BEWERTET`) | Datenschutz |
+| `POST /api/datenschutz/schutzvermerke` · `DELETE …/{kundenId}` | Schutzvermerk setzen oder entfernen | Datenschutz |
 
 ## E-Mail-Versand
 
@@ -851,6 +860,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
   |---|---|---|
   | `zugang.AnfrageZugelassen` | Zugangsprüfung jeder Anfrage | `bearbeitung` (Hintergrundverarbeitung nachholen), `vertrieb` (Wiedervorlagen und Antragsergebnisse nachholen), `datenschutz` (täglicher Löschlauf) |
   | `kundenservice.KontaktWeitergeleitet` | Kontaktcenter (Weiterleitung an eine Abteilung) | `datenschutz` (Abteilung Datenschutz → Anfrage von Betroffenen) |
+  | `kundenservice.PersonAufgerufen` | Versichertenübersicht (Aufruf mit erkennbarem Anlass) | `datenschutz` (Regeln für auffällige Zugriffe) |
   | `antraege.MitgliedsantragEingegangen` | Mitgliedsantrag über „Mitglied werden“ | `vertrieb` (Einladung einlösen, Lead verknüpfen oder Web-Lead anlegen) |
   | `anmeldung.Angemeldet` | erfolgreiche Anmeldung | `familie`, `krankengeld`, `versicherung`, `einmal` (Fälliges nachholen, in dieser Reihenfolge) |
   | `vorgaenge.VorgangStatusGeaendert` | Statuswechsel eines Vorgangs | `kommunikation` (Benachrichtigung) |
@@ -871,6 +881,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
   | `gemeinsam.Datenauskunft` | `familie`, `kommunikation`, `gesundheit`, `versicherung` | Bereiche der Datenauskunft (Art. 15 DSGVO), zusammengesetzt von `konto` |
   | `gemeinsam.Loeschregel` | `kundenservice`, `marketing`, `assistenz`, `reporting`, `datenschutz` | Löschregeln je Datenart, Löschlauf durch `datenschutz` |
   | `gemeinsam.Kundenauskunft` | `kundenservice`, `marketing` | Daten zur Person für Anfragen von Betroffenen; Löschung, Einschränkung, Widerspruch |
+  | `gemeinsam.Schutzvermerke` | `datenschutz` | Hinweis auf besonders geschützte Datensätze in der Versichertenübersicht (`kundenservice`) |
 
 - **Jede Tabelle hat genau ein Besitzer-Modul.** Nur dieses spricht sie per SQL an; andere Module nutzen seine öffentlichen Klassen
   (z. B. `dateien.Dateiablage`, `versicherung.Gesundheitskarten`, `benutzer.Stammdaten`, `konto.Einwilligungen`, `konto.Aenderungshistorie`, `kommunikation.Postausgang`).
