@@ -67,6 +67,8 @@ public final class Wissensregeln {
     public static final int MAX_SCHLAGWORT = 40;
     public static final int MAX_FUNDSTELLE = 300;
     public static final int MAX_HINWEIS = 1000;
+    public static final int MAX_ANTWORTBAUSTEIN = 1500;
+    public static final int MAX_FRAGE = 300;
     public static final int MAX_BEGRUENDUNG = 1000;
     public static final int MIN_PRUEFINTERVALL = 1;
     public static final int MAX_PRUEFINTERVALL = 36;
@@ -154,6 +156,11 @@ public final class Wissensregeln {
         JsonNode sw = f.path("schlagwoerter");
         if (sw.size() > MAX_SCHLAGWOERTER) throw new ApiFehler(400, "Höchstens " + MAX_SCHLAGWOERTER + " Schlagwörter.", "schlagwoerter");
         for (JsonNode s : sw) laenge(s.asString(""), MAX_SCHLAGWORT, "Ein Schlagwort", "schlagwoerter");
+        String baustein = text(f, "antwortbaustein");
+        laenge(baustein, MAX_ANTWORTBAUSTEIN, "Der Antwortbaustein", "antwortbaustein");
+        if (baustein.matches("(?s).*[\\[\\]{}].*")) {
+            throw new ApiFehler(400, "Ein Antwortbaustein enthält keine Platzhalter in Klammern – Anrede und Gruß ergänzt die Versandvorlage.", "antwortbaustein");
+        }
         String fundstelle = text(f, "fundstelle");
         laenge(fundstelle, MAX_FUNDSTELLE, "Die Fundstelle", "fundstelle");
         if (vollstaendig && "RECHT".equals(art) && fundstelle.isEmpty()) {

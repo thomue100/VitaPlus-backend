@@ -20,6 +20,9 @@ public final class KiVerzeichnis {
     public static final String CHATBOT = "CHATBOT";
     public static final String DOKUMENTTYP = "DOKUMENTTYP";
     public static final String DOKUMENTANGABEN = "DOKUMENTANGABEN";
+    public static final String VERLAUFSZUSAMMENFASSUNG = "VERLAUFSZUSAMMENFASSUNG";
+    public static final String ANTWORTVORSCHLAG = "ANTWORTVORSCHLAG";
+    public static final String WISSENSASSISTENT = "WISSENSASSISTENT";
 
     /**
      * @param lernend    true, wenn die Komponente aus Beispielen lernt (Textmodell mit Versionen)
@@ -86,6 +89,37 @@ public final class KiVerzeichnis {
                             + "ohne umgebenden Text; keine Diagnosen, Zeiträume, Beträge oder Befunde.",
                     "Jede Angabe wird einzeln übernommen, korrigiert oder abgelehnt; zugeordnet oder verknüpft wird erst mit der Übernahme.",
                     KEIN_HOCHRISIKO, KEINE_LEISTUNG, "Teamleitung Kundenservice", false, true, "Kontaktcenter"),
+            new Komponente(VERLAUFSZUSAMMENFASSUNG, "Zusammenfassung der Kontakthistorie",
+                    "Fasst in der Kundensicht (360°) auf Knopfdruck zusammen, was mit einer Person zuletzt los war: Kontakte, offene Vorgänge und "
+                            + "Beschwerden, wiederkehrende Anliegen und die Kernsätze der letzten Nachrichten.",
+                    "Extraktiv und regelbasiert: Zählungen aus dem Verlauf und je Nachricht der Satz mit dem meisten Inhalt (Inhaltswörter, Fragen, "
+                            + "Bitten, Fristen); es wird kein neuer Text formuliert. Jede Aussage verweist auf ihre Quelle.",
+                    "Kontaktverlauf, Vorgänge und Beschwerden der Person in der Sicht der angemeldeten Rolle.",
+                    "Inhalte mit Leistungs- oder Gesundheitsbezug nur für die Kundenberatung; für andere Rollen erscheint nur „Anliegen mit "
+                            + "Leistungsbezug“ mit Datum. Kein Training, keine Profile, im Protokoll keine Inhalte.",
+                    "Als KI-Zusammenfassung gekennzeichnet; Mitarbeitende prüfen sie an den Quellen, bewerten sie als zutreffend oder nicht "
+                            + "und übernehmen sie bei Bedarf geändert in eine Notiz.",
+                    KEIN_HOCHRISIKO, KEINE_LEISTUNG, "Teamleitung Kundenservice", false, true, "Kundensicht 360°, Kontaktcenter"),
+            new Komponente(ANTWORTVORSCHLAG, "Antwortvorschläge",
+                    "Schlägt zu einem schriftlichen Eingang eine Antwort vor: Versandvorlage mit dem passenden freigegebenen Antwortbaustein "
+                            + "aus dem Wissensmanagement.",
+                    "Auswahl unter den freigegebenen Antwortbausteinen nach Anliegen und Textähnlichkeit (Kosinus der Wortvektoren); der Baustein "
+                            + "wird unverändert eingesetzt, nur Anrede und Bezug werden ausgefüllt. Keine Texterzeugung.",
+                    "Betreff, Text und Anliegen des Eingangs; die gültigen Antwortbausteine.",
+                    "Bei Leistungs- oder Gesundheitsbezug keine inhaltliche Antwort, nur die Vorlage „Weiterleitung an die Fachabteilung“. "
+                            + "Im Protokoll weder Anschreiben noch Name.",
+                    "Der Vorschlag steht nur im Formular; Mitarbeitende prüfen und ändern ihn und versenden ihn selbst. Das Protokoll hält fest, "
+                            + "ob er unverändert, geändert oder gar nicht verwendet wurde.",
+                    KEIN_HOCHRISIKO, KEINE_LEISTUNG, "Wissensredaktion (Bausteine), Teamleitung Kundenservice (Anwendung)", false, true, "Kundensicht 360°"),
+            new Komponente(WISSENSASSISTENT, "Wissensassistent",
+                    "Findet zu einer Frage in eigenen Worten die passenden Wissensartikel und zeigt den Abschnitt, in dem die Antwort steht.",
+                    "Textähnlichkeit zwischen Frage und den Abschnitten der gültigen Artikel; Begründung über die gemeinsamen Wörter. Keine frei "
+                            + "formulierten Antworten, nur Fundstellen aus freigegebenen Artikeln.",
+                    "Die Frage (nur für die Suche, nicht gespeichert); die gültigen Artikel, die die Rolle lesen darf.",
+                    "Der Fragetext wird nicht protokolliert (er kann Versichertendaten enthalten); im Protokoll stehen nur Zeitpunkt, Person und "
+                            + "gezeigte Artikel.",
+                    "Mitarbeitende lesen den Artikel selbst und melden, ob er geholfen hat; fehlt Wissen, melden sie der Redaktion eine Lücke.",
+                    KEIN_HOCHRISIKO, "Hilfsfunktion zum Auffinden freigegebener Inhalte, ohne Entscheidung über Personen.", "Wissensredaktion", false, true, "Wissen"),
             new Komponente(CHATBOT, "Digitaler Assistent der Online-Geschäftsstelle",
                     "Beantwortet allgemeine Serviceanfragen der Versicherten rund um die Uhr und übergibt an das Kontaktcenter, wenn er nicht weiterhilft.",
                     "Regelbasiert (Erkennung von Anliegen und geführte Dialoge); kein lernendes Verfahren, keine Texterzeugung.",

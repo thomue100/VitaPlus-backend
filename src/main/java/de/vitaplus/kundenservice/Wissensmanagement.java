@@ -12,6 +12,10 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import de.vitaplus.assistenz.Fundstellensuche;
+import de.vitaplus.assistenz.KiProtokoll;
+import de.vitaplus.assistenz.KiVerzeichnis;
+import de.vitaplus.assistenz.Textaufbereitung;
 import de.vitaplus.benutzer.Benutzer;
 import de.vitaplus.gemeinsam.ApiFehler;
 import de.vitaplus.gemeinsam.Datum;
@@ -48,8 +52,10 @@ public class Wissensmanagement {
     private final Partnerverwaltung revision;
     private final JsonMapper json;
     private final Zeit zeit;
+    private final KiProtokoll ki;
 
-    public Wissensmanagement(KundenRepository repo, Partnerverwaltung revision, JsonMapper json, Zeit zeit) {
+    public Wissensmanagement(KundenRepository repo, Partnerverwaltung revision, KiProtokoll ki, JsonMapper json, Zeit zeit) {
+        this.ki = ki;
         this.repo = repo;
         this.revision = revision;
         this.json = json;
@@ -203,7 +209,7 @@ public class Wissensmanagement {
         o.putObject("grenzen").put("titel", Wissensregeln.MAX_TITEL).put("zusammenfassung", Wissensregeln.MAX_ZUSAMMENFASSUNG)
                 .put("abschnitte", Wissensregeln.MAX_ABSCHNITTE).put("ueberschrift", Wissensregeln.MAX_UEBERSCHRIFT).put("abschnitt", Wissensregeln.MAX_ABSCHNITT)
                 .put("schlagwoerter", Wissensregeln.MAX_SCHLAGWOERTER).put("fundstelle", Wissensregeln.MAX_FUNDSTELLE).put("hinweis", Wissensregeln.MAX_HINWEIS)
-                .put("begruendung", Wissensregeln.MAX_BEGRUENDUNG).put("pruefintervallMin", Wissensregeln.MIN_PRUEFINTERVALL)
+                .put("begruendung", Wissensregeln.MAX_BEGRUENDUNG).put("antwortbaustein", Wissensregeln.MAX_ANTWORTBAUSTEIN).put("frage", Wissensregeln.MAX_FRAGE).put("pruefintervallMin", Wissensregeln.MIN_PRUEFINTERVALL)
                 .put("pruefintervallMax", Wissensregeln.MAX_PRUEFINTERVALL).put("pruefintervall", Wissensregeln.STANDARD_PRUEFINTERVALL);
         return o;
     }
@@ -257,6 +263,7 @@ public class Wissensmanagement {
         List<ObjectNode> treffer = new ArrayList<>();
         Map<String, Long> zaehler = new LinkedHashMap<>();
         for (String x : List.of("ENTWUERFE", "FREIGABE", "PRUEFUNG", "MELDUNGEN")) zaehler.put(x, 0L);
+        if (redaktion) zaehler.put("LUECKEN", repo.offeneWissensluecken());
         for (ObjectNode x : repo.wissensartikel()) {
             if (!sichtbar(x, b)) continue;
             String zustand = zustand(x);
@@ -429,7 +436,7 @@ public class Wissensmanagement {
         for (JsonNode v : d.path("bezuege").path("vorgangsarten")) {
             if (!va.containsKey(v.asString(""))) throw new ApiFehler(400, "Unbekannte Vorgangsart.", "bezuege");
         }
-        f.put("titel", t(d, "titel")).put("zusammenfassung", t(d, "zusammenfassung")).put("fundstelle", t(d, "fundstelle"))
+        f.put("titel", t(d, "titel")).put("zusammenfassung", t(d, "zusammenfassung")).put("fundstelle", t(d, "fundstelle")).put("antwortbaustein", t(d, "antwortbaustein"))
                 .put("gueltigAb", t(d, "gueltigAb")).put("gueltigBis", t(d, "gueltigBis")).put("aenderungsgrund", t(d, "aenderungsgrund"));
         f.put("pruefintervallMonate", d.path("pruefintervallMonate").isIntegralNumber() ? d.path("pruefintervallMonate").asInt() : Wissensregeln.STANDARD_PRUEFINTERVALL);
         ArrayNode abschnitte = f.putArray("abschnitte");
@@ -693,5 +700,162 @@ public class Wissensmanagement {
         repo.wissensartikelSpeichern(a);
         protokoll(id, "MELDUNG_ERLEDIGT", b, vermerk);
         return detail(id, null, b);
+    }
+
+    // ------------------------------------------------------------------ KI: Wissensassistent, Antwortbausteine, Lücken (Modul 8)
+
+    /** Heute gültige Fassungen der Artikel, die die Person lesen darf (Redaktion: nur ihre Leserrolle zählt nicht – sie sieht alle). */
+    private List<ObjectNode[]> gueltigFuer(Benutzer b) {
+        List<ObjectNode[]> l = new ArrayList<>();
+        for (ObjectNode x : repo.wissensartikel()) {
+            if (!sichtbar(x, b) || x.path("zurueckgezogen").isObject()) continue;
+            ObjectNode f = aktuelle(x);
+            if (f == null || (!Wissensregeln.redigiert(b) && !Wissensregeln.fuerRolle(f, b.rolle))) continue;
+            l.add(new ObjectNode[]{x, f});
+        }
+        return l;
+    }
+
+    private static String kopf(JsonNode f) {
+        StringBuilder s = new StringBuilder(t(f, "titel"));
+        for (JsonNode w : f.path("schlagwoerter")) s.append(' ').append(w.asString(""));
+        return s.toString();
+    }
+
+    /**
+     * Wissensassistent: zu einer Frage die passenden Abschnitte gültiger Artikel (Fundstellen, keine frei formulierten Antworten).
+     * Ins KI-Protokoll kommen nur Person und gezeigte Artikel, nicht die Frage.
+     */
+    @Transactional
+    public ObjectNode assistent(JsonNode d, Benutzer b) {
+        if (!Wissensregeln.liest(b)) throw new ApiFehler(403, "Das Wissen ist für Ihre Rolle nicht freigegeben.", null, "KEIN_ZUGRIFF");
+        String frage = pflicht(d, "frage", Wissensregeln.MAX_FRAGE, "Die Frage", "Bitte geben Sie Ihre Frage ein.");
+        Map<String, ObjectNode[]> artikel = new LinkedHashMap<>();
+        List<Fundstellensuche.Abschnitt> abschnitte = new ArrayList<>();
+        for (ObjectNode[] af : gueltigFuer(b)) {
+            String id = t(af[0], "id");
+            artikel.put(id, af);
+            String kopf = kopf(af[1]);
+            int i = 0;
+            for (JsonNode ab : af[1].path("abschnitte")) abschnitte.add(new Fundstellensuche.Abschnitt(id, i++, kopf, t(ab, "ueberschrift") + " " + t(ab, "text")));
+            // Die Zusammenfassung zuletzt: bei gleichem Wert gewinnt der Abschnitt
+            if (!t(af[1], "zusammenfassung").isEmpty()) abschnitte.add(new Fundstellensuche.Abschnitt(id, -1, kopf, t(af[1], "zusammenfassung")));
+        }
+        List<Fundstellensuche.Treffer> treffer = Fundstellensuche.suchen(frage, abschnitte, 3, Fundstellensuche.FUNDSTELLE_AB);
+        ObjectNode o = json.createObjectNode();
+        ArrayNode liste = o.putArray("treffer");
+        ObjectNode vorschlag = json.createObjectNode().put("vonId", b.id).put("von", b.vollerName());
+        ArrayNode gezeigt = vorschlag.putArray("artikel");
+        List<String> begruendung = new ArrayList<>();
+        for (Fundstellensuche.Treffer x : treffer) {
+            ObjectNode a = artikel.get(x.dokument())[0], f = artikel.get(x.dokument())[1];
+            ObjectNode e = liste.addObject().put("id", t(a, "id")).put("version", f.path("nr").asInt()).put("titel", t(f, "titel")).put("art", t(a, "art"))
+                    .put("artText", Wissensregeln.ARTEN.getOrDefault(t(a, "art"), t(a, "art"))).put("wert", x.wert()).put("fundstelle", t(f, "fundstelle"));
+            e.set("woerter", json.valueToTree(x.woerter()));
+            ObjectNode ab = e.putObject("abschnitt").put("nr", x.nr());
+            if (x.nr() < 0) ab.put("ueberschrift", "Zusammenfassung").put("text", t(f, "zusammenfassung"));
+            else ab.put("ueberschrift", t(f.path("abschnitte").get(x.nr()), "ueberschrift")).put("text", t(f.path("abschnitte").get(x.nr()), "text"));
+            gezeigt.addObject().put("id", t(a, "id")).put("version", f.path("nr").asInt()).put("wert", x.wert());
+            begruendung.add(t(a, "id") + " „" + t(f, "titel") + "“, " + ("Zusammenfassung".equals(t(ab, "ueberschrift")) ? "Zusammenfassung" : "Abschnitt „" + t(ab, "ueberschrift") + "“")
+                    + ": " + Math.round(x.wert() * 100) + " % der Frage, passende Wörter " + String.join(", ", x.woerter()));
+        }
+        if (treffer.isEmpty()) begruendung.add("Kein Abschnitt deckt mindestens " + Math.round(Fundstellensuche.FUNDSTELLE_AB * 100) + " % der Frage ab.");
+        ObjectNode v = ki.erfassen(KiVerzeichnis.WISSENSASSISTENT, "WISSEN", "ASSISTENT", vorschlag, begruendung, "Fundstellensuche Version 1");
+        o.put("kiId", t(v, "id")).put("modell", "Fundstellensuche Version 1");
+        o.set("begruendung", json.valueToTree(begruendung));
+        o.put("hinweis", treffer.isEmpty() ? "Dazu gibt es keinen passenden gültigen Artikel. Fehlt Wissen, melden Sie der Redaktion die Lücke."
+                : "Fundstellen aus freigegebenen Artikeln – lesen Sie den Artikel, bevor Sie Auskunft geben.");
+        return o;
+    }
+
+    /** Rückmeldung zum Wissensassistenten: ein gezeigter Artikel hat geholfen oder nichts passte. */
+    @Transactional
+    public ObjectNode assistentRueckmeldung(String kiId, JsonNode d, Benutzer b) {
+        ObjectNode v = ki.lesen(kiId).filter(x -> KiVerzeichnis.WISSENSASSISTENT.equals(t(x, "komponente")))
+                .orElseThrow(() -> new ApiFehler(404, "Diese Suche gibt es nicht (mehr).", null, "NICHT_GEFUNDEN"));
+        if (!b.id.equals(t(v.path("vorschlag"), "vonId"))) throw new ApiFehler(403, "Rückmeldungen gibt nur die Person, die gefragt hat.", null, "NICHT_EIGENE");
+        String entscheidung = d == null ? "" : t(d, "entscheidung");
+        if ("GEHOLFEN".equals(entscheidung)) {
+            String artikel = t(d, "artikel");
+            boolean gezeigt = false;
+            for (JsonNode a : v.path("vorschlag").path("artikel")) if (artikel.equals(t(a, "id"))) gezeigt = true;
+            if (!gezeigt) throw new ApiFehler(400, "Dieser Artikel wurde zu der Frage nicht gezeigt.", "artikel");
+            ki.entscheiden(kiId, KiProtokoll.UEBERNOMMEN, json.createObjectNode().put("artikel", artikel), null, b);
+            return json.createObjectNode().put("status", KiProtokoll.UEBERNOMMEN);
+        }
+        if ("NICHTS_PASSENDES".equals(entscheidung)) {
+            ki.entscheiden(kiId, KiProtokoll.ABGELEHNT, null, null, b);
+            return json.createObjectNode().put("status", KiProtokoll.ABGELEHNT);
+        }
+        throw new ApiFehler(400, "Bitte geben Sie an, ob ein Artikel geholfen hat.", "entscheidung");
+    }
+
+    /**
+     * Freigegebene, heute gültige Antwortbausteine für Versicherte, die die Person lesen darf – mit dem Text, an dem die Auswahl
+     * die Ähnlichkeit misst (Titel, Schlagwörter, Zusammenfassung, Baustein).
+     */
+    public List<ObjectNode> antwortbausteine(Benutzer b) {
+        List<ObjectNode> l = new ArrayList<>();
+        for (ObjectNode[] af : gueltigFuer(b)) {
+            String baustein = t(af[1], "antwortbaustein");
+            if (baustein.isEmpty()) continue;
+            ObjectNode o = json.createObjectNode().put("id", t(af[0], "id")).put("version", af[1].path("nr").asInt()).put("titel", t(af[1], "titel"))
+                    .put("baustein", baustein).put("vergleich", kopf(af[1]) + " " + t(af[1], "zusammenfassung") + " " + baustein);
+            o.set("anliegen", af[1].path("bezuege").path("anliegen").isArray() ? af[1].path("bezuege").path("anliegen").deepCopy() : json.createArrayNode());
+            l.add(o);
+        }
+        return l;
+    }
+
+    /** Eine Wissenslücke an die Redaktion melden – nur das Thema, ohne Personendaten. */
+    @Transactional
+    public ObjectNode lueckeMelden(JsonNode d, Benutzer b) {
+        if (!Wissensregeln.liest(b)) throw new ApiFehler(403, "Das Wissen ist für Ihre Rolle nicht freigegeben.", null, "KEIN_ZUGRIFF");
+        String text = pflicht(d, "text", Wissensregeln.MAX_HINWEIS, "Die Meldung", "Bitte beschreiben Sie, welches Wissen fehlt.");
+        if (Textaufbereitung.enthaeltKennungen(text)) {
+            throw new ApiFehler(400, "Bitte ohne Versichertennummer, IBAN, E-Mail-Adresse oder Telefonnummer – beschreiben Sie nur das Thema.", "text", "PERSONENDATEN");
+        }
+        ObjectNode l = json.createObjectNode().put("id", repo.naechsteLueckennummer()).put("am", zeit.jetztIso()).put("von", b.vollerName()).put("vonId", b.id)
+                .put("text", text).put("offen", true);
+        repo.wissenslueckeSpeichern(l, zeit.jetzt());
+        revision.revisionEintragen("WISSENSLUECKE", t(l, "id"), "GEMELDET", b, "Wissenslücke gemeldet", null);
+        String kiId = d == null ? "" : t(d, "kiId");
+        if (!kiId.isEmpty()) {
+            ki.lesen(kiId).filter(v -> KiVerzeichnis.WISSENSASSISTENT.equals(t(v, "komponente")) && KiProtokoll.OFFEN.equals(t(v, "status"))
+                    && b.id.equals(t(v.path("vorschlag"), "vonId"))).ifPresent(v -> ki.entscheiden(kiId, KiProtokoll.ABGELEHNT, null, "Lücke gemeldet (" + t(l, "id") + ")", b));
+        }
+        ObjectNode o = l.deepCopy();
+        o.remove("vonId");
+        return o;
+    }
+
+    /** Gemeldete Lücken für die Redaktion: offene, dann die zuletzt erledigten. */
+    public ObjectNode luecken(Benutzer b) {
+        nurRedaktion(b);
+        ArrayNode a = json.createArrayNode();
+        for (ObjectNode l : repo.wissensluecken(20)) {
+            ObjectNode x = l.deepCopy();
+            x.remove("vonId");
+            a.add(x);
+        }
+        ObjectNode o = json.createObjectNode();
+        o.set("luecken", a);
+        return o;
+    }
+
+    @Transactional
+    public ObjectNode lueckeErledigen(String id, JsonNode d, Benutzer b) {
+        nurRedaktion(b);
+        ObjectNode l = repo.wissensluecke(id).orElseThrow(() -> new ApiFehler(404, "Diese Meldung gibt es nicht.", null, "NICHT_GEFUNDEN"));
+        if (!l.path("offen").asBoolean(false)) throw new ApiFehler(409, "Die Meldung ist bereits erledigt.", null, "ERLEDIGT");
+        String vermerk = pflicht(d, "vermerk", Wissensregeln.MAX_BEGRUENDUNG, "Der Vermerk", "Bitte halten Sie fest, wie die Lücke geschlossen wurde.");
+        String artikel = d == null ? "" : t(d, "artikel");
+        if (!artikel.isEmpty() && repo.wissensartikel(artikel).isEmpty()) throw new ApiFehler(400, "Diesen Artikel gibt es nicht.", "artikel");
+        l.put("offen", false);
+        ObjectNode e = l.putObject("erledigt").put("am", zeit.jetztIso()).put("von", b.vollerName()).put("vermerk", vermerk);
+        if (!artikel.isEmpty()) e.put("artikel", artikel);
+        repo.wissenslueckeSpeichern(l, zeit.jetzt());
+        revision.revisionEintragen("WISSENSLUECKE", id, "ERLEDIGT", b, vermerk, null);
+        return luecken(b);
     }
 }

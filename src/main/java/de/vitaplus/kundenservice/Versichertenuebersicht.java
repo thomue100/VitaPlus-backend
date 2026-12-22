@@ -289,6 +289,24 @@ public class Versichertenuebersicht {
         return o;
     }
 
+    /**
+     * Verlaufsdaten einer Person in der Sicht der Rolle (für die KI-Zusammenfassung): Vorgänge im Fachsystem, Beschwerden und
+     * Kontaktverlauf, ohne Revisionseintrag für eine Ansicht.
+     */
+    public ObjectNode verlaufsdaten(String kundenId, Benutzer b) {
+        Kunde k = kunde(kundenId);
+        boolean leistung = Kundenregeln.leistungsbezug(b);
+        ObjectNode o = json.createObjectNode();
+        o.put("kundenId", k.kundenId());
+        o.putObject("rechte").put("leistungsbezug", leistung);
+        List<ObjectNode> vorgangsliste = k.konto() == null ? List.of() : vorgaenge.vonBenutzer(k.konto().id);
+        o.set("vorgaenge", vorgangsuebersicht(vorgangsliste, leistung));
+        o.set("beschwerden", json.valueToTree(vorgangsliste.stream().filter(v -> Kundenregeln.BESCHWERDEN.contains(v.path("typ").asString()))
+                .map(v -> vorgang(v, leistung)).toList()));
+        o.set("kontaktverlauf", kontaktverlauf(k, vorgangsliste, leistung));
+        return o;
+    }
+
     /** Stammdaten, Versicherungsstatus und Familie aus dem Bestand – oder der letzte Abgleich, gekennzeichnet als nicht aktuell. */
     private void bestandsteil(ObjectNode o, Kunde k) {
         ObjectNode b = o.putObject("bestand");

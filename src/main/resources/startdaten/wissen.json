@@ -1041,6 +1041,301 @@
           "von": "Jana Köhler"
         }
       ]
+    },
+    {
+      "id": "WA-1014",
+      "art": "FAQ",
+      "erstellt": "@heute-1M 10:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-1M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Wofür Versicherte eine Mitgliedsbescheinigung brauchen und wie sie sie am schnellsten erhalten.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Wofür",
+              "text": "Arbeitgeber, Hochschulen, Behörden und Sozialleistungsträger verlangen eine Bescheinigung über die Mitgliedschaft, z. B. bei einem neuen Arbeitsverhältnis oder zur Einschreibung."
+            },
+            {
+              "ueberschrift": "So geht es am schnellsten",
+              "text": "In der VitaPlus-App unter „Bescheinigungen“ steht die Mitgliedsbescheinigung sofort als PDF bereit. Per Post dauert es in der Regel drei bis fünf Werktage."
+            },
+            {
+              "ueberschrift": "Im Gespräch",
+              "text": "Bescheinigungen nur an die versicherte Person selbst oder an Bevollmächtigte (siehe „Auskünfte an Angehörige und Dritte“). Der Arbeitgeber erhält die Mitgliedschaft zusätzlich über das Meldeverfahren."
+            }
+          ],
+          "schlagwoerter": [
+            "Mitgliedsbescheinigung",
+            "Arbeitgeber",
+            "Bescheinigung",
+            "Nachweis"
+          ],
+          "fundstelle": "§ 175 Abs. 3 SGB V",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": [
+              "BESCHEINIGUNG",
+              "MITGLIEDSCHAFT"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Mitgliedsbescheinigung anfordern",
+          "erstellt": "@heute-1M 10:00",
+          "gueltigAb": "@heute-1M",
+          "freigegeben": {
+            "am": "@heute-1M 12:00",
+            "von": "Thomas Reuter"
+          },
+          "antwortbaustein": "Ihre Mitgliedsbescheinigung können Sie jederzeit selbst in der VitaPlus-App unter „Bescheinigungen“ als PDF abrufen und direkt an Ihren Arbeitgeber weitergeben. Möchten Sie die Bescheinigung lieber per Post erhalten, geben Sie uns bitte kurz Bescheid; sie ist dann in der Regel innerhalb von drei bis fünf Werktagen bei Ihnen."
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-1M 10:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1015",
+      "art": "FAQ",
+      "erstellt": "@heute-1M 10:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-1M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Was Versicherte bei einem Umzug tun müssen und was nicht.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Selbst ändern",
+              "text": "Die neue Anschrift tragen Versicherte in der VitaPlus-App unter „Persönliche Daten“ ein; sie ist dann sofort gespeichert. Ohne App nehmen wir die Anschrift telefonisch nach Identifikation oder schriftlich auf."
+            },
+            {
+              "ueberschrift": "Gesundheitskarte",
+              "text": "Die Gesundheitskarte bleibt gültig. Die neue Anschrift wird beim nächsten Arztbesuch automatisch auf der Karte aktualisiert; eine neue Karte ist nicht nötig."
+            },
+            {
+              "ueberschrift": "Im Gespräch",
+              "text": "Eine Meldebescheinigung ist nicht erforderlich. Versicherte sollten auch ihren Arbeitgeber informieren; bei einem Umzug ins Ausland ist eine Beratung zur Mitgliedschaft nötig (Vorgang anlegen)."
+            }
+          ],
+          "schlagwoerter": [
+            "Umzug",
+            "Adresse",
+            "Anschrift",
+            "Adressänderung"
+          ],
+          "fundstelle": "",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": [
+              "KONTAKTDATEN"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Umzug: neue Anschrift",
+          "erstellt": "@heute-1M 10:00",
+          "gueltigAb": "@heute-1M",
+          "freigegeben": {
+            "am": "@heute-1M 12:00",
+            "von": "Thomas Reuter"
+          },
+          "antwortbaustein": "Vielen Dank für die Mitteilung Ihrer neuen Anschrift. Wenn Sie die Adresse in der VitaPlus-App unter „Persönliche Daten“ eingetragen haben, ist sie bei uns bereits gespeichert – Sie müssen nichts weiter tun. Ihre Gesundheitskarte bleibt gültig; die neue Anschrift wird beim nächsten Arztbesuch automatisch auf der Karte aktualisiert. Bitte informieren Sie auch Ihren Arbeitgeber über den Umzug."
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-1M 10:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1016",
+      "art": "FAQ",
+      "erstellt": "@heute-1M 10:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-1M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Voraussetzungen und Anmeldung der beitragsfreien Familienversicherung für Ehegatten und eingetragene Lebenspartner.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Voraussetzungen",
+              "text": "Wohnsitz oder gewöhnlicher Aufenthalt in Deutschland, keine eigene Versicherungspflicht, keine hauptberufliche Selbstständigkeit und ein regelmäßiges Gesamteinkommen bis zur gesetzlichen Grenze (siehe „Familienversicherung: Einkommensgrenze“)."
+            },
+            {
+              "ueberschrift": "Anmeldung",
+              "text": "Familienfragebogen in der VitaPlus-App unter „Familie“ oder auf Papier; dazu, falls vorhanden, die Bescheinigung über das Ende der bisherigen Versicherung. Die Familienversicherung schließt lückenlos an das Ende der bisherigen Versicherung an."
+            },
+            {
+              "ueberschrift": "Im Gespräch",
+              "text": "Keine Zusage am Telefon: Ob die Voraussetzungen vorliegen, prüft die Abteilung Mitgliedschaft & Beiträge anhand des Fragebogens."
+            }
+          ],
+          "schlagwoerter": [
+            "Ehegatte",
+            "Lebenspartner",
+            "Familienfragebogen",
+            "beitragsfrei"
+          ],
+          "fundstelle": "§ 10 SGB V",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [
+              "FAMILIENVERSICHERUNG"
+            ],
+            "anliegen": [
+              "FAMILIE"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Familienversicherung für Ehe- und Lebenspartner",
+          "erstellt": "@heute-1M 10:00",
+          "gueltigAb": "@heute-1M",
+          "freigegeben": {
+            "am": "@heute-1M 12:00",
+            "von": "Thomas Reuter"
+          },
+          "antwortbaustein": "Ihr Ehe- oder eingetragener Lebenspartner kann bei Ihnen beitragsfrei familienversichert werden, wenn er nicht selbst versicherungspflichtig oder hauptberuflich selbstständig ist und sein regelmäßiges Gesamteinkommen die gesetzliche Grenze nicht übersteigt (§ 10 SGB V). Bitte füllen Sie dazu den Familienfragebogen aus – in der VitaPlus-App unter „Familie“ oder auf Papier – und legen Sie, falls vorhanden, die Bescheinigung über das Ende der bisherigen Versicherung bei. Die Familienversicherung schließt dann lückenlos an. Wir prüfen die Angaben und melden uns bei Ihnen."
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-1M 10:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
+    },
+    {
+      "id": "WA-1017",
+      "art": "FAQ",
+      "erstellt": "@heute-1M 10:00",
+      "erstelltVon": "Jana Köhler",
+      "letztePruefung": {
+        "am": "@heute-1M",
+        "von": "Thomas Reuter",
+        "anlass": "Freigabe der Fassung 1"
+      },
+      "versionen": [
+        {
+          "nr": 1,
+          "status": "FREIGEGEBEN",
+          "zusammenfassung": "Woraus sich der Beitrag zusammensetzt und warum er sich ändern kann.",
+          "abschnitte": [
+            {
+              "ueberschrift": "Berechnung",
+              "text": "Allgemeiner Beitragssatz 14,6 % plus Zusatzbeitrag der VitaPlus auf die beitragspflichtigen Einnahmen bis zur Beitragsbemessungsgrenze; dazu der Beitrag zur Pflegeversicherung. Bei Beschäftigten trägt der Arbeitgeber die Hälfte."
+            },
+            {
+              "ueberschrift": "Warum sich der Beitrag ändert",
+              "text": "Geänderte Einnahmen, neue Rechengrößen zum Jahreswechsel oder ein geänderter Zusatzbeitrag."
+            },
+            {
+              "ueberschrift": "Sonderkündigungsrecht",
+              "text": "Erhöht die Kasse den Zusatzbeitrag, können Mitglieder bis zum Ende des Monats kündigen, für den die Erhöhung erstmals gilt; die Kasse informiert vorher schriftlich (§ 175 Abs. 4 SGB V)."
+            }
+          ],
+          "schlagwoerter": [
+            "Beitrag",
+            "Zusatzbeitrag",
+            "Beitragssatz",
+            "Beitragserhöhung"
+          ],
+          "fundstelle": "§§ 241, 242 SGB V",
+          "regionen": [],
+          "rollen": [],
+          "regionaleHinweise": [],
+          "bezuege": {
+            "vorgangsarten": [],
+            "anliegen": [
+              "BEITRAG"
+            ]
+          },
+          "pruefintervallMonate": 12,
+          "gueltigBis": "",
+          "aenderungsgrund": "",
+          "autor": "Jana Köhler",
+          "bearbeiterIds": [
+            "wr1"
+          ],
+          "bearbeitet": [
+            "Jana Köhler"
+          ],
+          "titel": "Beitragshöhe verständlich erklärt",
+          "erstellt": "@heute-1M 10:00",
+          "gueltigAb": "@heute-1M",
+          "freigegeben": {
+            "am": "@heute-1M 12:00",
+            "von": "Thomas Reuter"
+          },
+          "antwortbaustein": "Ihr Beitrag zur Krankenversicherung richtet sich nach Ihren beitragspflichtigen Einnahmen. Er setzt sich aus dem allgemeinen Beitragssatz von 14,6 Prozent und dem Zusatzbeitrag der VitaPlus zusammen; hinzu kommt der Beitrag zur Pflegeversicherung. Sind Sie beschäftigt, trägt Ihr Arbeitgeber die Hälfte. Der Beitrag ändert sich, wenn sich Ihre Einnahmen ändern, wenn zum Jahreswechsel neue Rechengrößen gelten oder wenn sich der Zusatzbeitrag ändert. Erhöht die VitaPlus ihren Zusatzbeitrag, haben Sie ein Sonderkündigungsrecht; darüber informieren wir Sie vorher schriftlich. Gern erläutern wir Ihnen Ihre persönliche Berechnung auch telefonisch unter 0800 123 456 0 (kostenfrei)."
+        }
+      ],
+      "verlauf": [
+        {
+          "zeitpunkt": "@heute-1M 10:00",
+          "text": "Artikel angelegt",
+          "von": "Jana Köhler"
+        }
+      ]
     }
   ]
 }

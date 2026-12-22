@@ -221,6 +221,32 @@ public class KundenRepository {
         jdbc.sql("delete from wissensartikel where id = ?").param(id).update();
     }
 
+    /** Nächste Nummer WL-<laufende Nummer> für gemeldete Wissenslücken. */
+    public String naechsteLueckennummer() {
+        long n = jdbc.sql("select coalesce(max(substring(id from 4)::int), 100) from wissensluecke where id ~ '^WL-[0-9]+$'").query(Long.class).single();
+        return "WL-" + (n + 1);
+    }
+
+    public Optional<ObjectNode> wissensluecke(String id) {
+        return jdbc.sql("select daten from wissensluecke where id = ?").param(id).query((rs, n) -> lesen(rs.getString(1))).optional();
+    }
+
+    /** Offene Lücken (älteste zuerst), danach die zuletzt erledigten. */
+    public List<ObjectNode> wissensluecken(int erledigte) {
+        List<ObjectNode> l = new java.util.ArrayList<>(liste("select daten from wissensluecke where offen order by erstellt"));
+        l.addAll(jdbc.sql("select daten from wissensluecke where not offen order by erstellt desc limit ?").param(erledigte).query((rs, n) -> lesen(rs.getString(1))).list());
+        return l;
+    }
+
+    public long offeneWissensluecken() {
+        return jdbc.sql("select count(*) from wissensluecke where offen").query(Long.class).single();
+    }
+
+    public void wissenslueckeSpeichern(ObjectNode l, java.time.Instant erstellt) {
+        jdbc.sql("insert into wissensluecke (id, erstellt, offen, daten) values (?, ?, ?, cast(? as jsonb)) on conflict (id) do update set offen = excluded.offen, daten = excluded.daten")
+                .params(l.path("id").asString(), java.sql.Timestamp.from(erstellt), l.path("offen").asBoolean(true), json.writeValueAsString(l)).update();
+    }
+
     // ------------------------------------------------------------------ Servicecenter (Modul 4)
 
     public List<ObjectNode> serviceteams() {

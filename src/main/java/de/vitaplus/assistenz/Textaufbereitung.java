@@ -87,6 +87,14 @@ public final class Textaufbereitung {
         return woerter(text).stream().map(Wort::grundform).toList();
     }
 
+    private static final Pattern TELEFON = Pattern.compile("[+]?\\d[\\d /-]{6,}\\d");
+
+    /** Enthält der Text Kennungen einer Person (E-Mail-Adresse, IBAN, Versichertennummer, Telefonnummer)? */
+    public static boolean enthaeltKennungen(String text) {
+        if (text == null) return false;
+        return E_MAIL.matcher(text).find() || IBAN.matcher(text).find() || VERSICHERTENNUMMER.matcher(text).find() || TELEFON.matcher(text).find();
+    }
+
     /**
      * Für Trainingsbeispiele: E-Mail-Adressen, IBAN, Versichertennummern und Zahlenfolgen ersetzen, bekannte Namen (z. B. des Absenders)
      * entfernen und alles ab der Grußformel abschneiden.

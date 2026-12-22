@@ -23,6 +23,7 @@ import de.vitaplus.gemeinsam.JsWerte;
 import de.vitaplus.gemeinsam.VitaPlusEigenschaften;
 import de.vitaplus.kundenservice.Kontaktcenter;
 import de.vitaplus.kundenservice.Versichertenuebersicht;
+import de.vitaplus.kundenservice.Verlaufszusammenfassung;
 import de.vitaplus.kundenservice.Vorgangsmanagement;
 import de.vitaplus.zugang.Anfragekontext;
 import de.vitaplus.zugang.Zugang.NurRolle;
@@ -44,8 +45,11 @@ public class KundenserviceController {
     private final Kontaktcenter kontakte;
     private final Vorgangsmanagement vorgaenge;
     private final VitaPlusEigenschaften eigenschaften;
+    private final Verlaufszusammenfassung zusammenfassung;
 
-    public KundenserviceController(Versichertenuebersicht uebersicht, Kontaktcenter kontakte, Vorgangsmanagement vorgaenge, VitaPlusEigenschaften eigenschaften) {
+    public KundenserviceController(Versichertenuebersicht uebersicht, Kontaktcenter kontakte, Vorgangsmanagement vorgaenge, VitaPlusEigenschaften eigenschaften,
+                                   Verlaufszusammenfassung zusammenfassung) {
+        this.zusammenfassung = zusammenfassung;
         this.uebersicht = uebersicht;
         this.kontakte = kontakte;
         this.vorgaenge = vorgaenge;
@@ -269,6 +273,32 @@ public class KundenserviceController {
     public Map<String, Object> suchen(@RequestParam(name = "q", required = false) String q,
                                       @RequestParam(name = "geburtsdatum", required = false) String geburtsdatum) {
         return uebersicht.suchen(q, geburtsdatum);
+    }
+
+    /** KI-Zusammenfassung des Verlaufs einer Person (optional ohne den gerade geöffneten Kontakt) */
+    @NurRolle({KB, SC, TL})
+    @PostMapping("/api/kundenservice/kunden/{kundenId}/zusammenfassung")
+    public ObjectNode zusammenfassen(@PathVariable String kundenId, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return zusammenfassung.erstellen(kundenId, body, k.angemeldet());
+    }
+
+    @NurRolle({KB, SC, TL})
+    @PostMapping("/api/kundenservice/kunden/{kundenId}/zusammenfassung/{kiId}")
+    public ObjectNode zusammenfassungBewerten(@PathVariable String kundenId, @PathVariable String kiId, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return zusammenfassung.entscheiden(kundenId, kiId, body, k.angemeldet());
+    }
+
+    /** KI-Antwortvorschlag zu einem schriftlichen Eingang */
+    @NurRolle({KB, SC, TL})
+    @PostMapping("/api/kundenservice/kontakte/{id}/antwortvorschlag")
+    public ObjectNode antwortvorschlag(@PathVariable String id, Anfragekontext k) {
+        return kontakte.antwortvorschlag(id, k.angemeldet());
+    }
+
+    @NurRolle({KB, SC, TL})
+    @PostMapping("/api/kundenservice/kontakte/{id}/antwortvorschlag/{kiId}")
+    public ObjectNode antwortVerwerfen(@PathVariable String id, @PathVariable String kiId, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return kontakte.antwortVerwerfen(id, kiId, body, k.angemeldet());
     }
 
     @NurRolle({KB, SC, TL})

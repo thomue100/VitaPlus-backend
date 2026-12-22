@@ -55,6 +55,37 @@ public class WissenController {
         return wissen.passend(k.angemeldet(), vorgangsart, anliegen);
     }
 
+    /** Wissensassistent: Fundstellen zu einer Frage (Modul 8) */
+    @NurRolle({KB, SC, TL, WR, CA, VT, AD, VL, PB, CO, AB})
+    @PostMapping("/api/wissen/assistent")
+    public ObjectNode assistent(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return wissen.assistent(body, k.angemeldet());
+    }
+
+    @NurRolle({KB, SC, TL, WR, CA, VT, AD, VL, PB, CO, AB})
+    @PostMapping("/api/wissen/assistent/{kiId}")
+    public ObjectNode assistentRueckmeldung(@PathVariable String kiId, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return wissen.assistentRueckmeldung(kiId, body, k.angemeldet());
+    }
+
+    @NurRolle({KB, SC, TL, WR, CA, VT, AD, VL, PB, CO, AB})
+    @PostMapping("/api/wissen/luecken")
+    public ObjectNode lueckeMelden(@RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return wissen.lueckeMelden(body, k.angemeldet());
+    }
+
+    @NurRolle({WR, TL})
+    @GetMapping("/api/wissen/luecken")
+    public ObjectNode luecken(Anfragekontext k) {
+        return wissen.luecken(k.angemeldet());
+    }
+
+    @NurRolle({WR, TL})
+    @PostMapping("/api/wissen/luecken/{id}/erledigt")
+    public ObjectNode lueckeErledigen(@PathVariable String id, @RequestBody(required = false) JsonNode body, Anfragekontext k) {
+        return wissen.lueckeErledigen(id, body, k.angemeldet());
+    }
+
     @NurRolle({KB, SC, TL, WR, CA, VT, AD, VL, PB, CO, AB})
     @GetMapping("/api/wissen/{id}")
     public ObjectNode detail(@PathVariable("id") String id, @RequestParam(name = "version", required = false) Integer version, Anfragekontext k) {

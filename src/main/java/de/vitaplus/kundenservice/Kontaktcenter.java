@@ -60,13 +60,15 @@ public class Kontaktcenter {
     private final KiProtokoll kiProtokoll;
     private final KiModelle kiModelle;
     private final Dokumentanalyse dokumente;
+    private final Wissensmanagement wissen;
     private final JsonMapper json;
     private final Zeit zeit;
 
     public Kontaktcenter(Versichertenuebersicht uebersicht, KundenRepository repo, Partnerverwaltung revision, Postfach postfach, Versand versand,
                          Beratungstermine termine, Vorgangsmanagement vorgaenge, Posteingangsanalyse analyse, KiProtokoll kiProtokoll, KiModelle kiModelle,
-                         Dokumentanalyse dokumente, JsonMapper json, Zeit zeit) {
+                         Dokumentanalyse dokumente, Wissensmanagement wissen, JsonMapper json, Zeit zeit) {
         this.dokumente = dokumente;
+        this.wissen = wissen;
         this.analyse = analyse;
         this.kiProtokoll = kiProtokoll;
         this.kiModelle = kiModelle;
@@ -1061,6 +1063,104 @@ public class Kontaktcenter {
         return json.createObjectNode().put("code", v.code()).put("titel", v.titel()).put("betreff", ausfuellen(v.betreff(), w)).put("text", ausfuellen(v.text(), w));
     }
 
+    // ------------------------------------------------------------------ KI: Antwortvorschlag (Modul 8)
+
+    /** Ab diesem Wert (Ähnlichkeit, plus Bonus bei passendem Anliegen) wird ein Antwortbaustein vorgeschlagen. */
+    static final double BAUSTEIN_AB = 0.35;
+    private static final double BONUS_ANLIEGEN = 0.3;
+    private static final String ANTWORT_MODELL = "Bausteinauswahl Version 1";
+
+    private static String pruefsumme(String betreff, String text) {
+        try {
+            byte[] h = java.security.MessageDigest.getInstance("SHA-256").digest((betreff + "\n" + text).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(h, 0, 16);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * Antwortvorschlag zu einem schriftlichen Eingang: Versandvorlage mit dem passenden freigegebenen Antwortbaustein. Bei
+     * Leistungs- oder Gesundheitsbezug nur die Weiterleitungsvorlage. Versandt wird erst, wenn die Person den Text prüft und sendet.
+     */
+    @Transactional
+    public ObjectNode antwortvorschlag(String id, Benutzer b) {
+        ObjectNode c = kontaktOderFehler(id);
+        if (!"EIN".equals(t(c, "richtung")) || Kontaktregeln.MUENDLICH.contains(t(c, "kanal")) || c.path("versand").asBoolean(false)) {
+            throw new ApiFehler(409, "Antwortvorschläge gibt es nur für schriftliche Eingänge.", null, "NICHT_SCHRIFTLICH");
+        }
+        if (t(c, "kundenId").isEmpty()) throw new ApiFehler(409, "Bitte ordnen Sie den Kontakt zuerst einer Person zu.", null, "NICHT_ZUGEORDNET");
+        String kundenId = t(c, "kundenId");
+        List<String> begruendung = new ArrayList<>();
+        ObjectNode vorschlag = json.createObjectNode();
+        ObjectNode o = json.createObjectNode();
+        ObjectNode v;
+        String hinweis;
+        if (Kontaktregeln.leistungsbezogen(c)) {
+            v = vorlage(kundenId, "WEITERGELEITET", null, id, b);
+            if (t(v, "text").contains("[Abteilung]")) {
+                String abt = Kontaktregeln.ABTEILUNGEN.get(Kontaktregeln.ZUSTAENDIGKEIT.getOrDefault(t(c, "anliegen"), "LEISTUNGEN"));
+                if (abt != null) v.put("text", t(v, "text").replace("[Abteilung]", abt));
+            }
+            begruendung.add("Leistungs- oder Gesundheitsbezug: keine inhaltliche Antwort – nur die Vorlage „Weiterleitung an die Fachabteilung“; die Antwort gibt die Fachabteilung.");
+            hinweis = "Nur Weiterleitung: Über Leistungen entscheidet und antwortet die Fachabteilung.";
+            o.put("leistungsbezug", true);
+        } else {
+            String anliegen = t(c, "anliegen");
+            String eingang = t(c, "betreff") + " " + t(c, "inhalt");
+            ObjectNode best = null;
+            double bestWert = 0;
+            Aehnlichkeit.Ergebnis bestE = null;
+            boolean bestAnliegen = false;
+            for (ObjectNode x : wissen.antwortbausteine(b)) {
+                Aehnlichkeit.Ergebnis e = Aehnlichkeit.vergleichen(eingang, t(x, "vergleich"));
+                boolean passt = false;
+                for (JsonNode a : x.path("anliegen")) if (anliegen.equals(a.asString(""))) passt = true;
+                double wert = e.wert() + (passt ? BONUS_ANLIEGEN : 0);
+                if (wert > bestWert) {
+                    bestWert = wert;
+                    best = x;
+                    bestE = e;
+                    bestAnliegen = passt;
+                }
+            }
+            v = vorlage(kundenId, "AUSKUNFT", null, id, b);
+            if (best != null && bestWert >= BAUSTEIN_AB) {
+                v.put("text", t(v, "text").replace("[Antwort ergänzen]", t(best, "baustein")));
+                o.putObject("baustein").put("artikelId", t(best, "id")).put("version", best.path("version").asInt()).put("titel", t(best, "titel"));
+                vorschlag.put("artikelId", t(best, "id")).put("version", best.path("version").asInt());
+                begruendung.add("Antwortbaustein aus „" + t(best, "titel") + "“ (" + t(best, "id") + ", Fassung " + best.path("version").asInt() + ")");
+                if (bestAnliegen) begruendung.add("Passt zum Anliegen „" + Kontaktregeln.ANLIEGEN.getOrDefault(anliegen, anliegen) + "“");
+                if (!bestE.gemeinsam().isEmpty()) begruendung.add("Gemeinsame Wörter: " + String.join(", ", bestE.gemeinsam()));
+                o.put("wert", Math.round(Math.min(1, bestWert) * 100) / 100.0);
+                hinweis = "Bitte prüfen und an den Einzelfall anpassen – der Baustein ist allgemein formuliert.";
+            } else {
+                begruendung.add("Kein freigegebener Antwortbaustein passt ausreichend (mindestens " + Math.round(BAUSTEIN_AB * 100) + " %).");
+                hinweis = "Kein passender Antwortbaustein – bitte formulieren Sie die Antwort selbst.";
+            }
+            o.put("leistungsbezug", false);
+        }
+        vorschlag.put("vorlage", t(v, "code")).put("pruefsumme", pruefsumme(t(v, "betreff"), t(v, "text")));
+        ObjectNode p = kiProtokoll.erfassen(KiVerzeichnis.ANTWORTVORSCHLAG, Posteingangsanalyse.OBJEKT, id, vorschlag, begruendung, ANTWORT_MODELL);
+        o.put("kiId", t(p, "id")).put("code", t(v, "code")).put("titel", t(v, "titel")).put("betreff", t(v, "betreff")).put("text", t(v, "text"))
+                .put("modell", ANTWORT_MODELL).put("hinweis", hinweis);
+        o.set("begruendung", json.valueToTree(begruendung));
+        return o;
+    }
+
+    /** Antwortvorschlag verwerfen (nicht verwendet). */
+    @Transactional
+    public ObjectNode antwortVerwerfen(String id, String kiId, JsonNode d, Benutzer b) {
+        ObjectNode v = antwortvorschlagZu(id, kiId);
+        String grund = d == null ? null : t(d, "grund");
+        return kiProtokoll.entscheiden(t(v, "id"), KiProtokoll.ABGELEHNT, null, grund, b);
+    }
+
+    private ObjectNode antwortvorschlagZu(String kontaktId, String kiId) {
+        return kiProtokoll.lesen(kiId).filter(x -> KiVerzeichnis.ANTWORTVORSCHLAG.equals(t(x, "komponente")) && kontaktId.equals(t(x, "objektId")))
+                .orElseThrow(() -> new ApiFehler(404, "Diesen Antwortvorschlag gibt es nicht (mehr).", null, "NICHT_GEFUNDEN"));
+    }
+
     /** Zustellen über den gewählten Kanal; liefert die Empfangsangabe. */
     private String zustellen(String kanal, Person p, String an, String betreff, String text, String vorgangId) {
         Benutzer konto = p == null ? null : p.konto();
@@ -1142,6 +1242,12 @@ public class Kontaktcenter {
             bezug = repo.kontakt(kontaktId).filter(x -> p.kundenId().equals(t(x, "kundenId")))
                     .orElseThrow(() -> new ApiFehler(400, "Dieser Kontakt gehört nicht zu der Person.", "kontaktId"));
         }
+        String kiId = t(d, "kiVorschlagId");
+        ObjectNode kiVorschlag = null;
+        if (!kiId.isEmpty()) {
+            if (bezug == null) throw new ApiFehler(400, "Ein Antwortvorschlag gehört zu einem Kontakt.", "kiVorschlagId");
+            kiVorschlag = antwortvorschlagZu(kontaktId, kiId);
+        }
         String betreffText = betreff.isEmpty() ? "SMS" : betreff;
         String an = zustellen(kanal, p, null, betreffText, inhalt, vorgangId);
         ObjectNode c = versandFesthalten(kanal, p, betreffText, inhalt, bezug == null ? Kontaktregeln.anliegenErkennen(betreff, inhalt) : t(bezug, "anliegen"),
@@ -1155,6 +1261,11 @@ public class Kontaktcenter {
             repo.kontaktSpeichern(bezug);
         }
         protokoll(KONTAKT, t(c, "id"), "VERSANDT", b, "Nachricht per " + Kontaktregeln.VERSANDKANAELE.get(kanal) + " an " + p.kundenId());
+        if (kiVorschlag != null && KiProtokoll.OFFEN.equals(t(kiVorschlag, "status"))) {
+            boolean unveraendert = pruefsumme(betreff, inhalt).equals(t(kiVorschlag.path("vorschlag"), "pruefsumme"));
+            kiProtokoll.entscheiden(kiId, unveraendert ? KiProtokoll.UEBERNOMMEN : KiProtokoll.GEAENDERT,
+                    unveraendert ? null : json.createObjectNode().put("geaendert", true), null, b);
+        }
         return json.createObjectNode().put("id", t(c, "id")).put("kanal", kanal).put("an", "POSTFACH".equals(kanal) ? "Postfach" : an);
     }
 
