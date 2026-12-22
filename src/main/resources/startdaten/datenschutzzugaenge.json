@@ -1,0 +1,61 @@
+{
+  "quelle": "VitaSale Datenschutz: Zugang der Datenschutzbeauftragten",
+  "benutzer": [
+    {
+      "id": "ds1",
+      "rolle": "DATENSCHUTZ",
+      "email": "eva.winkler@vitaplus.de",
+      "passwort": "Datenschutz#Eva1",
+      "anrede": "FRAU",
+      "vorname": "Eva",
+      "nachname": "Winkler",
+      "geburtsdatum": "1976-09-14",
+      "team": "Datenschutz",
+      "sprache": "de",
+      "hoherKontrast": false,
+      "benachrichtigungen": {
+        "email": true,
+        "push": false,
+        "sms": false,
+        "kategorien": {
+          "NACHRICHT": true,
+          "STATUS": true,
+          "DOKUMENT": true,
+          "FRIST": true,
+          "BONUS": true,
+          "SICHERHEIT": true
+        },
+        "ruhezeitAktiv": false,
+        "ruhezeitVon": "22:00",
+        "ruhezeitBis": "07:00"
+      },
+      "bekannteGeraete": [],
+      "konto": "AKTIV",
+      "datenschutzPraeferenzen": {
+        "nutzungsanalyse": false,
+        "komfortCookies": true
+      },
+      "kommunikation": {
+        "email": true,
+        "post": false,
+        "sms": false,
+        "newsletter": false,
+        "erinnerungVorsorge": true
+      },
+      "schriftgroesse": "NORMAL",
+      "kinderAnzahl": 0,
+      "fehlversuche": 0,
+      "gesperrt": false,
+      "tarif": "BASIS",
+      "beschaeftigung": "ANGESTELLT",
+      "mitgliedSeit": "2015-03-01",
+      "adresse": {
+        "strasse": "Hauptverwaltung",
+        "hausnummer": "1",
+        "plz": "10117",
+        "ort": "Berlin",
+        "land": "Deutschland"
+      }
+    }
+  ]
+}

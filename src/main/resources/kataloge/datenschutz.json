@@ -1,0 +1,164 @@
+{
+  "hinweis": "Entwurf für die Abstimmung mit dem Datenschutzbeauftragten (Pflichtenheft 12.4). Die rechtliche Zulässigkeit bestätigen Datenschutz- und Rechtsabteilung des Auftraggebers vor der Produktivsetzung (12.1).",
+  "bereiche": [
+    {
+      "code": "KOMMUNIKATION",
+      "name": "Allgemeine Kundenkommunikation",
+      "daten": "Kontaktdaten, Kontakte aller Kanäle, Rückrufe, Termine, Wiedervorlagen, Beschwerden, Zufriedenheitsbefragungen",
+      "pfade": ["/api/kundenservice/kunden", "/api/kundenservice/kontakte", "/api/kundenservice/rueckrufe", "/api/kundenservice/termine",
+        "/api/kundenservice/telefonie", "/api/kundenservice/wiedervorlagen", "/api/kundenservice/beschwerden"],
+      "inhaltsregeln": [
+        { "text": "Kontakte und Dokumente mit Leistungsbezug zeigen außerhalb von Kundenberatung und Teamleitung nur Anliegen, Kanal und Zeitpunkt.", "fundstelle": "Kundenregeln.leistungsbezug, Kontaktcenter" },
+        { "text": "Jeder Aufruf der Versichertenübersicht (360°) steht im Revisionsprotokoll.", "fundstelle": "Versichertenuebersicht (Aktion ANGESEHEN)" }
+      ]
+    },
+    {
+      "code": "LEISTUNG",
+      "name": "Leistungsbezogene Vorgänge",
+      "daten": "Vorgänge zu Krankengeld, Hilfsmitteln, Rehabilitation, Zahnersatz, Pflege u. a. mit Verlauf und Dokumenten",
+      "pfade": ["/api/kundenservice/vorgaenge"],
+      "inhaltsregeln": [
+        { "text": "Inhalte von Vorgängen mit Leistungsbezug sehen nur Kundenberatung und Teamleitung; das Servicecenter nimmt auf und leitet weiter.", "fundstelle": "Kundenregeln.leistungsbezug, Vorgangsmanagement" },
+        { "text": "Die Entscheidung über Leistungen trifft die Sachbearbeitung in der Online-Geschäftsstelle (eigene Rolle, eigener Zugang); die KI schlägt dazu nie etwas vor.", "fundstelle": "KiVerzeichnis" }
+      ]
+    },
+    {
+      "code": "GESUNDHEIT",
+      "name": "Besonders schutzbedürftige Gesundheitsinformationen",
+      "daten": "Arbeitsunfähigkeitsbescheinigungen, ärztliche Unterlagen, Diagnosen (Art. 9 DSGVO)",
+      "pfade": [],
+      "inhaltsregeln": [
+        { "text": "VitaSale hat keine eigenen Endpunkte für Gesundheitsdaten. Eingehende Gesundheitsdokumente erkennt die KI nur nach Typ; Inhalt und ausgelesene Angaben sehen nur Kundenberatung und Teamleitung.", "fundstelle": "Kontaktcenter (dokumentGeschuetzt), Dokumentanalyse" },
+        { "text": "Die Gesundheitsakte der Versicherten liegt in der Online-Geschäftsstelle; Zugriff nur Versicherte selbst und Sachbearbeitung, jeder Zugriff durch andere im Protokoll der Person.", "fundstelle": "Modul gesundheit, Protokoll (DATENZUGRIFF)" }
+      ]
+    },
+    {
+      "code": "MARKETING",
+      "name": "Marketingdaten",
+      "daten": "Einwilligungen und Widersprüche, Zielgruppen, Kampagnen, Strecken, Versandprotokoll",
+      "pfade": ["/api/marketing"],
+      "inhaltsregeln": [
+        { "text": "Zielgruppen nur aus Personen mit Einwilligung für den Kanal; Widerspruch wirkt sofort. Versand erst nach Freigabe durch Compliance.", "fundstelle": "Marketingregeln" }
+      ]
+    },
+    {
+      "code": "PARTNER",
+      "name": "Partner- und Vermittlerdaten",
+      "daten": "Partnerstammdaten, Verträge, Vermittler, Portalkonten, Portalnachrichten und -dokumente",
+      "pfade": ["/api/vertrieb/partner", "/api/vertrieb/partnertypen", "/api/vertrieb/vermittler", "/api/vertrieb/vermittlerauswahl",
+        "/api/vertrieb/portalkonten", "/api/vertrieb/portaldokumente", "/api/vertrieb/portalnachrichten", "/api/portal"],
+      "inhaltsregeln": [
+        { "text": "Externe Konten erreichen nur Endpunkte, die ihre Rolle ausdrücklich nennen, und sehen nur Daten des eigenen Partnerunternehmens.", "fundstelle": "ZugangInterceptor, Partnerportal" }
+      ]
+    },
+    {
+      "code": "ABRECHNUNG",
+      "name": "Abrechnungsinformationen",
+      "daten": "Vergütungsregeln, Provisionsabrechnungen, Zahlläufe, Rückforderungen",
+      "pfade": ["/api/vertrieb/verguetung", "/api/portal/abrechnungen"],
+      "inhaltsregeln": [
+        { "text": "Freigaben im Vier-Augen-Prinzip; Externe sehen nur eigene Abrechnungen.", "fundstelle": "Verguetung" }
+      ]
+    },
+    {
+      "code": "INTERESSENTEN",
+      "name": "Interessenten (Leads)",
+      "daten": "Kontaktdaten und Beratungswunsch von Interessenten, Herkunft, Vermittlung",
+      "pfade": ["/api/vertrieb/leads", "/api/vertrieb/cockpit"],
+      "inhaltsregeln": [
+        { "text": "Vertrieb und Außendienst sehen nur Leads ihrer Vertriebsgebiete.", "fundstelle": "Vertriebsgebiete" }
+      ]
+    },
+    {
+      "code": "BESCHAEFTIGTE",
+      "name": "Beschäftigtendaten im Servicecenter",
+      "daten": "Anwesenheit, Kennzahlen je Person, Gesprächsbewertungen und Stellungnahmen",
+      "pfade": ["/api/servicecenter", "/api/kundenservice/mitarbeitende"],
+      "inhaltsregeln": [
+        { "text": "Einzelwerte nur für die Person selbst und ihre Teamleitung, keine Rangliste, erst ab einer Mindestzahl von Kontakten (Dienstvereinbarung, § 26 BDSG).", "fundstelle": "Servicecenterregeln" }
+      ]
+    },
+    {
+      "code": "BERICHTE",
+      "name": "Berichte und Kennzahlen",
+      "daten": "Zahlen ohne Personenbezug; kleine Fallzahlen (1–4) ausgeblendet",
+      "pfade": ["/api/berichte", "/api/kundenservice/statistik"],
+      "inhaltsregeln": [
+        { "text": "Berichte werden aus anonymen Fakten der Fachmodule gebildet.", "fundstelle": "Berichtsquelle, Berichtsregeln" }
+      ]
+    },
+    {
+      "code": "KI",
+      "name": "KI-Assistenz",
+      "daten": "KI-Vorschläge mit Begründung und Entscheidung (ohne Texte), Trainingsbeispiele ohne Leistungsbezug",
+      "pfade": ["/api/assistenz"],
+      "inhaltsregeln": [
+        { "text": "Die KI sieht nur, was die Person sehen darf; keine Daten verlassen das System.", "fundstelle": "KiVerzeichnis" }
+      ]
+    },
+    {
+      "code": "WISSEN",
+      "name": "Wissensmanagement",
+      "daten": "Wissensartikel und gemeldete Lücken – ohne Personendaten",
+      "pfade": ["/api/wissen"],
+      "inhaltsregeln": [
+        { "text": "Lückenmeldungen mit Personendaten werden abgewiesen; Fragen an den Wissensassistenten werden nicht gespeichert.", "fundstelle": "Wissensmanagement" }
+      ]
+    },
+    {
+      "code": "KONFIGURATION",
+      "name": "Konfiguration und Kataloge",
+      "daten": "Vorgangsarten, Workflows, Eskalationsregeln, Auswahllisten – ohne Personendaten",
+      "pfade": ["/api/kundenservice/vorgaenge/konfiguration", "/api/kundenservice/vorgaenge/kataloge", "/api/kundenservice/kataloge",
+        "/api/marketing/kataloge", "/api/wissen/kataloge", "/api/vertrieb/kataloge"],
+      "inhaltsregeln": [
+        { "text": "Änderungen an Vorgangsarten, Workflows und Regeln stehen im Revisionsprotokoll; Vorgänge selbst sind hier nicht erreichbar.", "fundstelle": "Vorgangsmanagement" }
+      ]
+    },
+    {
+      "code": "AUFSICHT",
+      "name": "Revision und Datenschutz",
+      "daten": "Revisionsprotokoll, Löschprotokoll, Berechtigungs- und Löschkonzept",
+      "pfade": ["/api/vertrieb/protokoll", "/api/datenschutz"],
+      "inhaltsregeln": [
+        { "text": "Das Revisionsprotokoll lässt sich nicht ändern oder löschen (Trigger in der Datenbank).", "fundstelle": "PartnerRepository" }
+      ]
+    }
+  ],
+  "ohneFrist": [
+    { "code": "KONTAKTE", "datenart": "Kontakte, Rückrufe, Termine", "bereich": "KOMMUNIKATION", "modul": "kundenservice",
+      "vorschlag": "6 Jahre nach Ende des Jahres des letzten Kontakts", "grundlage": "§ 84 SGB X; Aufbewahrungsfristen des Auftraggebers" },
+    { "code": "VORGAENGE", "datenart": "Vorgänge und Beschwerden", "bereich": "LEISTUNG", "modul": "kundenservice",
+      "vorschlag": "10 Jahre nach Abschluss (Leistungsvorgänge), 6 Jahre (übrige)", "grundlage": "§ 84 SGB X; § 304 SGB V; § 110a SGB IV" },
+    { "code": "LEADS", "datenart": "Interessenten ohne Mitgliedschaft", "bereich": "INTERESSENTEN", "modul": "vertrieb",
+      "vorschlag": "6 Monate nach Abschluss als „verloren“", "grundlage": "Art. 6 Abs. 1 Buchst. a DSGVO; der Datenschutzhinweis im Partnerportal sagt die Löschung zu" },
+    { "code": "REVISION", "datenart": "Revisionsprotokoll", "bereich": "AUFSICHT", "modul": "vertrieb",
+      "vorschlag": "2 Jahre, danach Löschung über ein eigenes Verfahren (Trigger verhindert Löschung im Betrieb)", "grundlage": "Art. 5 Abs. 2 DSGVO; BSI-Grundschutz OPS.1.1.5" }
+  ],
+  "massnahmen": [
+    { "code": "ROLLEN", "name": "Rollen- und Rechteverwaltung, granulare Zugriffsrechte", "stand": "UMGESETZT",
+      "text": "Jeder Endpunkt nennt die zulässigen Rollen; Inhalte mit Leistungs- oder Gesundheitsbezug sind zusätzlich im Dienst geschützt. Die Matrix oben ist aus dem laufenden System erzeugt." },
+    { "code": "MANDANTEN", "name": "Mandantentrennung", "stand": "UMGESETZT",
+      "text": "Jeder Bestand liegt in einem eigenen Datenbankschema; die Auswahl erfolgt je Anfrage." },
+    { "code": "VERSCHLUESSELUNG", "name": "Verschlüsselung bei Übertragung und Speicherung", "stand": "UMGESETZT",
+      "text": "Übertragung nur über HTTPS (vom Hosting erzwungen), Sicherheits-Header und Content-Security-Policy im Frontend. Schlüssel der Authenticator-App verschlüsselt (AES-256-GCM); Datenträgerverschlüsselung der Datenbank durch den Betreiber." },
+    { "code": "MFA", "name": "Mehr-Faktor-Authentifizierung", "stand": "UMGESETZT",
+      "text": "Für alle Mitarbeitenden und externen Konten Pflicht (Authenticator-App)." },
+    { "code": "SSO", "name": "Single Sign-on", "stand": "GEPLANT",
+      "text": "Anbindung an den Verzeichnisdienst des Auftraggebers über OpenID Connect im Schritt Rollen und Berechtigungen (B11) – ohne zusätzlichen kostenpflichtigen Dienst." },
+    { "code": "ZUGRIFFE", "name": "Protokollierung von Zugriffen", "stand": "UMGESETZT",
+      "text": "Aufrufe der Versichertenübersicht und Zugriffe auf Vorgänge im Revisionsprotokoll; Zugriffe Dritter im Protokoll der versicherten Person." },
+    { "code": "AENDERUNGEN", "name": "Protokollierung von Datenänderungen", "stand": "UMGESETZT",
+      "text": "Jede Änderung steht mit Person, Zeitpunkt und Aktion im unveränderlichen Revisionsprotokoll." },
+    { "code": "LOESCHEN", "name": "Lösch- und Aufbewahrungskonzept", "stand": "UMGESETZT",
+      "text": "Löschregeln je Datenart mit täglichem Löschlauf und Löschprotokoll (nur Anzahlen); offene Fristen sind ausgewiesen." },
+    { "code": "TESTDATEN", "name": "Datenschutzgerechte Testdaten", "stand": "UMGESETZT",
+      "text": "Alle Personen, Kontakte und Dokumente der Demo sind erfunden; Testbestände sind getrennt und verfallen automatisch." },
+    { "code": "SICHERHEITSPRUEFUNG", "name": "Regelmäßige Sicherheitsprüfungen", "stand": "KONZEPT",
+      "text": "Automatische Prüfungen bei jeder Auslieferung (Abhängigkeiten, Sicherheits-Header, Rollenprüfung je Endpunkt); jährlicher Penetrationstest durch den Auftraggeber vor und nach der Produktivsetzung." },
+    { "code": "BACKUP", "name": "Backup- und Wiederherstellungskonzept", "stand": "KONZEPT",
+      "text": "Tägliche Sicherung der Datenbank beim Betreiber mit Aufbewahrung nach Löschkonzept; Wiederherstellung wird halbjährlich geprobt. Gelöschte Daten verschwinden aus den Sicherungen mit deren Ablauf." },
+    { "code": "UEBERWACHUNG", "name": "Sicherheitsüberwachung", "stand": "IN_ARBEIT",
+      "text": "Erkennung auffälliger Zugriffe mit Meldung an den Datenschutz (Schritt B10c); Anmeldeversuche werden begrenzt, Konten nach Fehlversuchen gesperrt." }
+  ]
+}

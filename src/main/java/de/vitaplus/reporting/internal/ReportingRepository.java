@@ -95,6 +95,10 @@ public class ReportingRepository {
         return jdbc.sql("select count(*) from berichtsstand").query(Long.class).single();
     }
 
+    public long staendeVor(Instant stichtag) {
+        return jdbc.sql("select count(*) from berichtsstand where erstellt < ?").param(Timestamp.from(stichtag)).query(Long.class).single();
+    }
+
     public int staendeLoeschenVor(Instant stichtag) {
         return jdbc.sql("delete from berichtsstand where erstellt < ?").param(Timestamp.from(stichtag)).update();
     }

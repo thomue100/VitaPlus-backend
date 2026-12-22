@@ -65,6 +65,10 @@ public class AssistenzRepository {
         return jdbc.sql("select count(*) from ki_vorschlag").query(Long.class).single();
     }
 
+    public long vorschlaegeVor(Instant stichtag) {
+        return jdbc.sql("select count(*) from ki_vorschlag where erstellt < ?").param(Timestamp.from(stichtag)).query(Long.class).single();
+    }
+
     public int vorschlaegeLoeschenVor(Instant stichtag) {
         return jdbc.sql("delete from ki_vorschlag where erstellt < ?").param(Timestamp.from(stichtag)).update();
     }

@@ -160,6 +160,7 @@ Anmeldeseite der Anwendung die aktuellen Codes an:
 | jana.koehler@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2STBNZQS2MBR` |
 | sabine.krause@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2S3SMF2XGZJR` |
 | vanessa.kessler@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2VTBNZSXG43B` |
+| eva.winkler@vitaplus.de | `KZUXIYKQNR2XGRDFNVXS2RLWMEWTAMBR` |
 
 ## Grenzwerte und Familienversicherung
 
@@ -688,6 +689,28 @@ Reporting greift auf keine fremde Tabelle zu. Migration V33: Rolle `VERTRIEBSCON
 Die Startdaten (`startdaten/reportingzugaenge.json`, `startdaten/reporting.json`) enthalten das Vertriebscontrolling (Nora Brückner) mit
 einem Dashboard aus 8 Kennzahlen und einem heute fälligen Monatsabo sowie ein Wochenabo der Teamleitung.
 
+### Datenschutz
+
+Pflichtenheft Abschnitt 12 (Modul 10), eigenes Modul `datenschutz`. Migration V37: Rolle `DATENSCHUTZ`, Tabelle `loeschlauf`.
+
+- **Rolle Datenschutz** (Eva Winkler): Löschkonzept, Löschlauf, Berechtigungskonzept; kein Zugriff auf Kundendaten, Vorgänge oder
+  Marketing. Die Revision liest Lösch- und Berechtigungskonzept mit, die CRM-Administration das Berechtigungskonzept.
+- **Löschkonzept:** Jedes Fachmodul beschreibt die Löschregeln seiner Tabellen über den Erweiterungspunkt `gemeinsam.Loeschregel`
+  (Datenart, Bereich, Frist, Rechtsgrundlage, Löschen oder Personenbezug entfernen) und setzt sie selbst durch. Der Löschlauf läuft
+  einmal am Tag je Bestand bei der ersten Anfrage (`AnfrageZugelassen`, Demo-Zeit, Datenbanksperre) und auf Knopfdruck; das
+  Löschprotokoll enthält nur Anzahlen je Regel. Vorschau: fällig heute und in 30 Tagen. Datenarten ohne festgelegte Frist (Kontakte,
+  Vorgänge, Leads, Revisionsprotokoll) stehen mit einem Vorschlag im Katalog `kataloge/datenschutz.json`. Die bisherigen Löschungen
+  beim Zugriff bleiben zusätzlich bestehen.
+- **Berechtigungskonzept:** Die Matrix Rolle × Datenbereich (Pflichtenheft 12.4) entsteht zur Laufzeit aus den `@NurRolle`-Angaben aller
+  Endpunkte und den Pfadpräfixen der Bereiche im Katalog („ändern“, sobald ein nicht lesender Endpunkt erlaubt ist). Schutzregeln
+  innerhalb eines Bereichs und die Maßnahmen aus 12.3 (mit Stand) stehen im Katalog, jeweils mit Fundstelle.
+
+| Endpunkt | Zweck | Rollen |
+|---|---|---|
+| `GET /api/datenschutz/loeschkonzept` | Regeln mit Vorschau, offene Fristen, Löschprotokoll | Datenschutz, Revision |
+| `POST /api/datenschutz/loeschlauf` | Löschlauf sofort (Revision `DATENSCHUTZ/LOESCHLAUF`) | Datenschutz |
+| `GET /api/datenschutz/berechtigungskonzept` | Matrix, Bereiche mit Endpunkten, Maßnahmen | Datenschutz, Revision, CRM-Administration |
+
 ## E-Mail-Versand
 
 E-Mails (Passwort zurücksetzen, Willkommen, Eingangsbestätigung, Entscheidung, Mitgliedsbestätigung, Hinweis auf neue
@@ -812,7 +835,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
 
   | Ereignis | gemeldet von | gehört von |
   |---|---|---|
-  | `zugang.AnfrageZugelassen` | Zugangsprüfung jeder Anfrage | `bearbeitung` (Hintergrundverarbeitung nachholen), `vertrieb` (Wiedervorlagen und Antragsergebnisse nachholen) |
+  | `zugang.AnfrageZugelassen` | Zugangsprüfung jeder Anfrage | `bearbeitung` (Hintergrundverarbeitung nachholen), `vertrieb` (Wiedervorlagen und Antragsergebnisse nachholen), `datenschutz` (täglicher Löschlauf) |
   | `antraege.MitgliedsantragEingegangen` | Mitgliedsantrag über „Mitglied werden“ | `vertrieb` (Einladung einlösen, Lead verknüpfen oder Web-Lead anlegen) |
   | `anmeldung.Angemeldet` | erfolgreiche Anmeldung | `familie`, `krankengeld`, `versicherung`, `einmal` (Fälliges nachholen, in dieser Reihenfolge) |
   | `vorgaenge.VorgangStatusGeaendert` | Statuswechsel eines Vorgangs | `kommunikation` (Benachrichtigung) |
@@ -831,6 +854,7 @@ unter `de.vitaplus` ist ein fachliches Modul, von unten (Basis) nach oben (nutzt
   | `dateien.DateiZugriff` | `konto` | Bevollmächtigte mit Online-Zugriff dürfen Dateien abrufen |
   | `anmeldung.GesundheitsIdPruefung` | `konto` | Anmeldung mit GesundheitsID nur, wenn sie eingerichtet ist |
   | `gemeinsam.Datenauskunft` | `familie`, `kommunikation`, `gesundheit`, `versicherung` | Bereiche der Datenauskunft (Art. 15 DSGVO), zusammengesetzt von `konto` |
+  | `gemeinsam.Loeschregel` | `kundenservice`, `marketing`, `assistenz`, `reporting` | Löschregeln je Datenart, Löschlauf durch `datenschutz` |
 
 - **Jede Tabelle hat genau ein Besitzer-Modul.** Nur dieses spricht sie per SQL an; andere Module nutzen seine öffentlichen Klassen
   (z. B. `dateien.Dateiablage`, `versicherung.Gesundheitskarten`, `benutzer.Stammdaten`, `konto.Einwilligungen`, `konto.Aenderungshistorie`, `kommunikation.Postausgang`).

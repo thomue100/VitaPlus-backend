@@ -67,7 +67,8 @@ public class StartdatenLader implements ApplicationRunner {
             java.util.Map.entry("kb2", "VitaPlusDemo-Deniz01"), java.util.Map.entry("sc1", "VitaPlusDemo-Mona-01"),
             java.util.Map.entry("tl1", "VitaPlusDemo-Thomas1"), java.util.Map.entry("ca1", "VitaPlusDemo-Carina1"),
             java.util.Map.entry("wr1", "VitaPlusDemo-Jana-01"), java.util.Map.entry("bm1", "VitaPlusDemo-Krause1"),
-            java.util.Map.entry("mk1", "VitaPlusDemo-Vanessa"), java.util.Map.entry("vc1", "VitaPlusDemo-Nora-01"));
+            java.util.Map.entry("mk1", "VitaPlusDemo-Vanessa"), java.util.Map.entry("vc1", "VitaPlusDemo-Nora-01"),
+            java.util.Map.entry("ds1", "VitaPlusDemo-Eva-001"));
 
     public StartdatenLader(JdbcClient jdbc, JsonMapper json, BenutzerRepository benutzer, PasswordEncoder passwoerter,
                            de.vitaplus.anmeldung.Geheimnisse geheimnisse, de.vitaplus.gemeinsam.Zeit zeit,
@@ -118,7 +119,7 @@ public class StartdatenLader implements ApplicationRunner {
      * Startdaten in Bereichen, die nacheinander zum Java-Backend hinzukamen. Fehlt ein Bereich in einer bestehenden
      * Datenbank, wird er beim Start ergänzt.
      */
-    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden", "marketingzugaenge", "marketing", "reportingzugaenge", "reporting");
+    private static final List<String> BEREICHE = List.of("benutzer", "authenticator-app", "vorgaenge", "benachrichtigungen", "konto", "versicherung", "gesundheit", "inhalte", "familienfaelle", "testausweise", "testpersonen", "anhaenge", "vertrieb", "partnerzugaenge", "partner", "verguetungszugaenge", "verguetung", "portalzugaenge", "portal", "kundenservicezugaenge", "kundenservice", "vorgangszugaenge", "vorgangsmanagement", "wissenszugaenge", "wissen", "servicecenter", "beschwerdezugaenge", "beschwerden", "marketingzugaenge", "marketing", "reportingzugaenge", "reporting", "datenschutzzugaenge");
 
     /**
      * Datenbestände aus der Zeit vor der Authenticator-App: Testzugänge mit zweitem Faktor bekommen ihre festen Schlüssel.
@@ -807,6 +808,7 @@ public class StartdatenLader implements ApplicationRunner {
             case "marketingzugaenge" -> zugaengeLaden("startdaten/marketingzugaenge.json");
             case "marketing" -> marketingLaden();
             case "reportingzugaenge" -> zugaengeLaden("startdaten/reportingzugaenge.json");
+            case "datenschutzzugaenge" -> zugaengeLaden("startdaten/datenschutzzugaenge.json");
             case "reporting" -> reportingLaden();
             case "partner" -> partnerLaden();
             case "verguetung" -> verguetungLaden();

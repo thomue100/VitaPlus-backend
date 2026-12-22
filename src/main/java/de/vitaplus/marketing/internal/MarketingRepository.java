@@ -116,6 +116,10 @@ public class MarketingRepository {
     }
 
     /** Löschfrist: Versandeinträge vor dem Stichtag (ISO-Zeitpunkt) */
+    public long versandVor(String stichtag) {
+        return jdbc.sql("select count(*) from kampagnenversand where daten ->> 'am' < ?").param(stichtag).query(Long.class).single();
+    }
+
     public int versandLoeschenVor(String stichtag) {
         return jdbc.sql("delete from kampagnenversand where daten ->> 'am' < ?").param(stichtag).update();
     }

@@ -301,6 +301,42 @@ public class KundenRepository {
         return jdbc.sql("delete from servicekennzahl where (tag < ? and schluessel <> 'GESAMT') or tag < ?").params(stichtag, stichtagGesamt).update();
     }
 
+    /** Anzahl der Tageswerte je Person vor dem Stichtag (Löschkonzept, Vorschau). */
+    public long kennzahlenPersonVor(java.time.LocalDate stichtag) {
+        return jdbc.sql("select count(*) from servicekennzahl where tag < ? and schluessel <> 'GESAMT'").param(stichtag).query(Long.class).single();
+    }
+
+    /** Anzahl der Gesamtwerte (ohne Personenbezug) vor dem Stichtag (Löschkonzept, Vorschau). */
+    public long kennzahlenGesamtVor(java.time.LocalDate stichtag) {
+        return jdbc.sql("select count(*) from servicekennzahl where tag < ? and schluessel = 'GESAMT'").param(stichtag).query(Long.class).single();
+    }
+
+    /** Löscht nur Tageswerte je Person vor dem Stichtag. */
+    public int kennzahlenPersonLoeschen(java.time.LocalDate stichtag) {
+        return jdbc.sql("delete from servicekennzahl where tag < ? and schluessel <> 'GESAMT'").param(stichtag).update();
+    }
+
+    /** Löscht nur Gesamtwerte vor dem Stichtag. */
+    public int kennzahlenGesamtLoeschen(java.time.LocalDate stichtag) {
+        return jdbc.sql("delete from servicekennzahl where tag < ? and schluessel = 'GESAMT'").param(stichtag).update();
+    }
+
+    /** Anzahl der Bewertungen, deren Löschdatum am Stichtag erreicht ist. */
+    public long bewertungenFaellig(java.time.LocalDate stichtag) {
+        return jdbc.sql("select count(*) from gespraechsbewertung where (daten ->> 'loeschenAm')::date <= ?").param(stichtag).query(Long.class).single();
+    }
+
+    /** Anzahl der Befragungen, deren Löschdatum am Stichtag erreicht ist. */
+    public long befragungenFaellig(java.time.LocalDate stichtag) {
+        return jdbc.sql("select count(*) from zufriedenheitsbefragung where (daten ->> 'loeschenAm')::date <= ?").param(stichtag).query(Long.class).single();
+    }
+
+    /** Anzahl der Befragungen, deren Personenbezug am Stichtag zu entfernen ist. */
+    public long befragungenZuAnonymisieren(java.time.LocalDate stichtag) {
+        return jdbc.sql("select count(*) from zufriedenheitsbefragung where daten ->> 'benutzerId' is not null and (daten ->> 'antwortBis')::date < ?")
+                .param(stichtag).query(Long.class).single();
+    }
+
     public record Tageswert(java.time.LocalDate tag, String schluessel, ObjectNode daten) {
     }
 
